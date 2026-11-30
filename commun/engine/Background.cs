@@ -642,6 +642,9 @@ static partial class Program
     // are then resolved in THIS popup (scope of the next observation, MenuSearch.Scope).
     internal static object? OpenedMenu(nint window, HashSet<nint> before)
     {
+        // Only WinForms and WPF open such a popup (Win32.LinkedMenuPopups): elsewhere (Chromium, Win32, Tk) the full
+        // second was waited at every right click for a window that cannot exist.
+        if (!Win32.MayOpenLinkedMenus(window)) return null;
         var clock = Stopwatch.StartNew();
         while (true)
         {

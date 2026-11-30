@@ -11,6 +11,40 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+### Fixed
+- Outward actions (send, pay, publish...): a click on the icon or text inside such a button, by `[N]` or by a point,
+  is now held like a click on the button itself; only the inner element's own (often empty) name was checked. A key
+  that can press several outward buttons (Enter on a page with "Publish" and "Send", or the same button found twice)
+  is authorized by one accord naming them all: the single-use token was consumed by the first button and the second
+  refused it at every try, even with the user's yes. A `menu` path is checked command by command, so a word that must
+  be the whole label ("Reply", "Formater") is held in "Message > Reply" as it is on a click.
+- `double_click` and `right_click` on a list item, tree item or tab are no longer proven by the item's selection: on
+  an item already selected they were answered `=` (already true, nothing sent) and the file never opened. Without an
+  `expect` they now report `~`.
+- `clipboard`: a give-back that fails (another application holding the clipboard, a format refused) keeps the loan
+  and tries again; the loan was dropped at the first failure and the user's content was lost. A write that fails after
+  the clipboard was emptied gives the user's content back, and content that cannot be set aside (a metafile alone) is
+  refused instead of being destroyed.
+- A request cancelled by the client while it waited behind the running one starts cancelled; its cancellation was
+  dropped and it ran in full.
+- A right click no longer waits one second for a WinForms or WPF context-menu window in applications that have
+  neither (Chromium, Win32, Tk).
+- `get.ps1` under Windows PowerShell 5.1 with a profile path that has an accent (`C:\Users\Hélène`): the engine path
+  was read back as ANSI into `installation.json` and the launcher refused every start.
+- Codex `config.toml`: updating or removing the `nexus-windows` table no longer deletes the comment lines above the
+  next table, a table followed by such a comment is no longer rewritten at every install, and a CRLF file keeps its
+  line endings.
+- `--register`: a Claude CLI that never answers is stopped after 60 s (the wait had no effect and blocked the
+  installation) and one that cannot start is a failed declaration, not a crash; an unreadable Antigravity
+  `config.json` no longer turns a finished installation into "failed".
+- The stable launcher answers "run the installer again" (exit code 3) for an `installation.json` without an engine
+  path or with a non-integer schema, instead of an unhandled exception.
+- DevTools requests to `127.0.0.1` never go through a proxy from the environment or the system.
+
+### Changed
+- Claude and Codex READMEs: the `clipboard` tool (and, for Codex, `notifications` and `logs`) is described in the
+  tools table.
+
 ## [3.18.3] - 2026-11-30
 
 ### Fixed

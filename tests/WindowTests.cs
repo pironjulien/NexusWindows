@@ -8,6 +8,16 @@ namespace NexusWindows.Tests;
 [Collection("Engine")]
 public class WindowTests
 {
+    [Fact]
+    public void A_right_click_does_not_wait_for_a_menu_popup_its_application_cannot_open()
+    {
+        // No WinForms or WPF window in the process: the popup the wait looks for cannot exist (one second per right
+        // click on Chromium, Win32 and Tk windows).
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        Assert.Null(Program.OpenedMenu(0, []));
+        Assert.True(watch.ElapsedMilliseconds < 500, $"waited {watch.ElapsedMilliseconds} ms");
+    }
+
     static JsonArray Window(string cases) => SelfTest.Json(WindowManagementSelfTests.SelfTest, cases).AsArray();
 
     [Fact]

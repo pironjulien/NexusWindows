@@ -68,14 +68,15 @@ static partial class Launcher
     {
         using var document = JsonDocument.Parse(manifest);
         var root = document.RootElement;
-        if (!root.TryGetProperty("Schema", out var schema) || schema.ValueKind != JsonValueKind.Number || schema.GetInt32() != 2)
+        if (!root.TryGetProperty("Schema", out var schema) || schema.ValueKind != JsonValueKind.Number || !schema.TryGetInt32(out var version) || version != 2)
             throw new InvalidDataException("installation.json has an unknown schema.");
         var hash = root.TryGetProperty("NativeHash", out var h) && h.ValueKind == JsonValueKind.String ? h.GetString()! : "";
         if (!Sha256Pattern().IsMatch(hash)) throw new InvalidDataException("installation.json names no engine version.");
         var directory = Path.GetFullPath(Path.Combine(home, "native", hash));
         var engine = Path.Combine(directory, "NexusWindows.exe");
         var declared = root.TryGetProperty("NativeExecutable", out var e) && e.ValueKind == JsonValueKind.String ? e.GetString()! : "";
-        if (!string.Equals(Path.GetFullPath(declared), engine, StringComparison.OrdinalIgnoreCase))
+        // An absent or empty path is refused here: Path.GetFullPath("") throws an ArgumentException nobody catches.
+        if (declared.Length == 0 || declared.Contains('\0') || !string.Equals(Path.GetFullPath(declared), engine, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("installation.json names an engine outside its versioned folder.");
         if (!root.TryGetProperty("NativeArtifacts", out var artifacts) || artifacts.ValueKind != JsonValueKind.Object)
             throw new InvalidDataException("installation.json lists no engine files.");

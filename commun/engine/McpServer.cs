@@ -831,6 +831,7 @@ static partial class McpServer
                     var trimmed = line.Trim();
                     if (trimmed.Length == 0) continue;
                     if (CancelledRequestId(trimmed) is { } cancelledId) RequestCancellation.Cancel(cancelledId);
+                    else RequestCancellation.Queued(RequestId(trimmed));
                     lines.Add(trimmed);
                 }
             }

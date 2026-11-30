@@ -70,6 +70,47 @@ public class TextGestureGuardTests
     }
 
     [Fact]
+    public void A_click_on_the_icon_inside_an_outward_button_needs_the_accord_of_that_button()
+    {
+        // By point or by [N], the element found is the unnamed image inside « Envoyer pour examen »: only its own
+        // (empty) name was checked and the click went out.
+        var state = Session(); var snapshot = Snapshot();
+        var icon = new JsonObject { ["index"] = 2, ["role"] = "image", ["name"] = "", ["runtimeId"] = new JsonArray(4), ["ancestors"] = new JsonArray(1) };
+        snapshot["elements"]!.AsArray().Add(icon);
+        var step = new JsonObject { ["kind"] = "click" };
+        var refusal = Refusal(() => Check(state, step, snapshot, icon));
+        Assert.Contains("Envoyer pour examen", refusal.Message);
+        step["confirm"] = true; step["accord"] = Token(refusal);
+        Check(state, step, snapshot, icon);
+    }
+
+    [Fact]
+    public void One_accord_covers_every_outward_button_a_key_can_press()
+    {
+        // The single-use token was consumed by the first button and the second refused it, at every try.
+        var state = Session(); var snapshot = Snapshot();
+        snapshot["elements"]!.AsArray().Add(new JsonObject { ["index"] = 2, ["role"] = "button", ["name"] = "Publier", ["runtimeId"] = new JsonArray(5) });
+        snapshot["elements"]!.AsArray().Add(new JsonObject { ["index"] = 3, ["role"] = "button", ["name"] = "Envoyer pour examen", ["runtimeId"] = new JsonArray(6) });
+        var step = new JsonObject { ["kind"] = "key", ["key"] = "enter" };
+        var refusal = Refusal(() => Check(state, step, snapshot));
+        Assert.Contains("Envoyer pour examen", refusal.Message);
+        Assert.Contains("Publier", refusal.Message);
+        step["confirm"] = true; step["accord"] = Token(refusal);
+        Check(state, step, snapshot);
+        Assert.Contains("already used", Refusal(() => Check(state, step, snapshot)).Message);
+    }
+
+    [Theory]
+    [InlineData("Message > Reply")]
+    [InlineData("Action > Formater")]
+    public void A_menu_path_is_held_like_a_click_on_its_command(string path)
+    {
+        // Words anchored on a whole label (^reply$, ^formater$) never matched the path as one string.
+        Refusal(() => Check(Session(), new JsonObject { ["kind"] = "menu", ["path"] = path }, Snapshot(publish: false)));
+        Check(Session(), new JsonObject { ["kind"] = "menu", ["path"] = "File > Save" }, Snapshot(publish: false));
+    }
+
+    [Fact]
     public void A_submit_accord_does_not_authorize_changed_field_content()
     {
         var state = Session(); var snapshot = Snapshot();

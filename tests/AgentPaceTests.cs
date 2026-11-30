@@ -19,6 +19,24 @@ public class AgentPaceTests
         """)!.AsObject();
     }
 
+    [Theory]
+    [InlineData("click", true)]
+    [InlineData("double_click", false)]
+    [InlineData("right_click", false)]
+    public void Only_a_plain_click_is_proven_by_the_selection_of_its_item(string action, bool inferred)
+    {
+        // A double or right click on a list item already selected was answered "=" (already true, nothing sent): the
+        // file never opened, the menu never showed.
+        var snapshot = JsonNode.Parse("""
+        {"elements":[
+          {"index":0,"role":"window","name":"Files","runtimeId":[1],"ancestors":[]},
+          {"index":1,"role":"listitem","name":"rapport.docx","runtimeId":[2],"ancestors":[0],"selected":true}
+        ]}
+        """)!.AsObject();
+        var step = McpServer.NormalizeStep(new McpServer.SessionState("claude"), snapshot, new JsonObject { ["do"] = action, ["target"] = "rapport.docx" });
+        Assert.Equal(inferred, step["expect"] != null);
+    }
+
     [Fact]
     public void Two_buttons_with_the_same_name_resolve_to_the_one_on_screen()
     {

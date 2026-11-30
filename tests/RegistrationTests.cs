@@ -132,6 +132,56 @@ public sealed class RegistrationTests : IDisposable
         Assert.EndsWith(Registration.CodexBlock(profile), File.ReadAllText(config));
     }
 
+    [Fact]
+    public void Codex_table_update_keeps_the_comment_above_the_next_table_and_the_file_line_endings()
+    {
+        // The table ends at its last key: "# my fast profile" introduces [profiles.fast] and was deleted with our table;
+        // a CRLF file was rewritten whole with LF.
+        var config = Path.Combine(profile.CodexHome, "config.toml");
+        var rest = "\r\n# my fast profile\r\n[profiles.fast]\r\nmodel = \"y\"\r\n";
+        Put(config, "model = \"gpt\"\r\n\r\n[mcp_servers.nexus-windows]\r\ncommand = \"npx\"\r\nargs = [\"-y\", \"nexus-windows-codex@latest\"]\r\n" + rest);
+        Assert.Equal("updated", Run("codex")["Codex"]);
+        var block = Registration.CodexBlock(profile).Replace("\n", "\r\n");
+        Assert.Equal("model = \"gpt\"\r\n\r\n" + block + rest, File.ReadAllText(config));
+        // A current table followed by such a comment is current: it was "not aligned" and rewritten at every install.
+        Assert.Equal("already declared", Run("codex", Registration.Mode.Check)["Codex"]);
+        Assert.Equal("already declared", Run("codex")["Codex"]);
+        Assert.Equal("removed", Run("codex", Registration.Mode.Remove)["Codex"]);
+        Assert.Equal("model = \"gpt\"\r\n" + rest, File.ReadAllText(config));
+    }
+
+    [Fact]
+    public void A_claude_cli_that_never_answers_is_stopped_at_the_timeout()
+    {
+        // Standard error was read to its end before the wait: the timeout could not run and --register (and get.ps1
+        // behind it, holding the installation mutex) waited as long as the CLI did.
+        var cli = Path.Combine(root, "claude.cmd");
+        Put(cli, "@echo off\r\nping -n 20 127.0.0.1 >nul\r\n");
+        Put(Path.Combine(profile.Home, ".claude.json"), """{"mcpServers":{}}""");
+        var waiting = profile with { ClaudeCli = cli };
+        var before = Registration.ClaudeCliTimeoutMs;
+        Registration.ClaudeCliTimeoutMs = 1_000;
+        try
+        {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            Assert.Equal("failed: claude CLI timed out", Registration.Run(waiting, ["claude"], Registration.Mode.Install, desktop: false)["Claude Code"]);
+            Assert.True(watch.ElapsedMilliseconds < 10_000, $"waited {watch.ElapsedMilliseconds} ms");
+            // A CLI that cannot start is a failed declaration, not a crash of the whole command.
+            var missing = profile with { ClaudeCli = Path.Combine(root, "absent", "claude.exe") };
+            Assert.StartsWith("failed: claude CLI could not start", Registration.Run(missing, ["claude"], Registration.Mode.Install, desktop: false)["Claude Code"]);
+        }
+        finally { Registration.ClaudeCliTimeoutMs = before; }
+    }
+
+    [Fact]
+    public void Antigravity_installation_is_not_failed_by_an_unreadable_config_json()
+    {
+        // The unreadable file was tolerated at the first read, then parsed again once everything was installed.
+        Put(Path.Combine(profile.Home, @".gemini\config\config.json"), "{broken");
+        Assert.StartsWith("installed", Run("antigravity", source: AntigravitySource())["Antigravity"]);
+        Assert.Equal("{broken", File.ReadAllText(Path.Combine(profile.Home, @".gemini\config\config.json")));
+    }
+
     [Theory]
     [InlineData("[plugins.\"nexus-windows@personal\"]\nenabled = false\n", "plugin")]
     [InlineData("[ plugins . 'nexus-windows@another' ] # kept\nenabled=true\n", "plugin")]

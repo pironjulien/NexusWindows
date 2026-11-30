@@ -112,7 +112,7 @@ static partial class Cdp
         if (!OwnsPort((uint)ownerPid, Listeners(port))) throw new ActionRefusedException("DevTools listener is no longer owned by the registered launch");
         if (!Win32.IsWindowEnabled(window) || Win32.IsIconic(window)) throw new ActionRefusedException("DevTools target is disabled or minimized; observe its dialog first");
         string url;
-        using (var http = new HttpClient { Timeout = TimeSpan.FromMilliseconds(TimeoutMs) })
+        using (var http = Cdp.LoopbackHttp())
         using (var targets = JsonDocument.Parse(http.GetStringAsync($"http://127.0.0.1:{port}/json/list").GetAwaiter().GetResult()))
             url = PickPage(targets.RootElement, document?.Name ?? Win32.Title(window), port);
         var session = new Session(url);

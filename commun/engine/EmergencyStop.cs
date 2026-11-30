@@ -184,7 +184,21 @@ static class RequestCancellation
     static string? running;
     static bool cancelled;
 
-    public static void Begin(string? requestId) { lock (Gate) { running = requestId; cancelled = false; } }
+    // Requests read from stdin and still waiting behind the running one, and those of them the client cancelled: such a
+    // request starts cancelled. Its cancellation was dropped and it ran in full, input included. Only a waiting request
+    // is remembered: a late cancellation of a finished one never reaches a later request that reuses its id.
+    static readonly HashSet<string> queued = [], cancelledWhileQueued = [];
+
+    public static void Queued(string? requestId) { if (requestId != null) lock (Gate) queued.Add(requestId); }
+    public static void Begin(string? requestId)
+    {
+        lock (Gate)
+        {
+            running = requestId;
+            if (requestId != null) queued.Remove(requestId);
+            cancelled = requestId != null && cancelledWhileQueued.Remove(requestId);
+        }
+    }
     public static void End() { lock (Gate) { running = null; cancelled = false; } }
 
     // True when the notification targeted the running request (JSON-RPC id compared in its JSON form).
@@ -192,7 +206,12 @@ static class RequestCancellation
     {
         lock (Gate)
         {
-            if (requestId == null || running == null || requestId != running) return false;
+            if (requestId == null) return false;
+            if (requestId != running)
+            {
+                if (queued.Contains(requestId)) cancelledWhileQueued.Add(requestId);
+                return false;
+            }
             cancelled = true;
             return true;
         }

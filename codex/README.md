@@ -93,6 +93,9 @@ retired and no longer updated: an older `npx -y nexus-windows-codex` declaration
 | `act(observation, steps)` | One step, or a procedure of any length, each with its own `expect`, on the observation id returned by `look` (or by the previous `act`); refused once another `look` replaced it; stops at the first step not verified |
 | `launch(app)` | Start an application (name, path, Store app id), a folder, a document or a Settings page (`ms-settings:`) and give the foreground back |
 | `window(action, window)` | `restore`, `minimize`, `maximize`, `bottom`, `move`, `resize`, `front` (with `foreground=true`) or `close`: one close message, read back; a "save?" prompt is reported, never answered |
+| `notifications(limit, app)` | Windows notifications read from their database (read-only), nothing opened on screen; security codes masked |
+| `clipboard(action, text)` | `read` (default): copied text (security codes masked), copied file paths, whether an image is there; `write`: lends the clipboard to the task, the user's content given back after 61.8 s or with `restore` (never if they copied something meanwhile); content a password manager marked private is never read |
+| `logs(count, errors_only)` | Debug log: techniques tried, durations, errors, server state |
 
 Step kinds: `click` (selector, or point and native capture id; `button`, `count`), `setValue`, `typeText`, `key`,
 `select`, `menu`, `secondary`, `scroll`, `drag`, `hover` (one mouse move, no button), `wait`. Each step reports ✓ verified, = already done, ~ unknown (look again,

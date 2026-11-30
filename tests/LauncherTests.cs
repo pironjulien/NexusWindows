@@ -74,7 +74,16 @@ public sealed class LauncherTests : IDisposable
         InstallFakeEngine('b');
         File.AppendAllText(Path.Combine(home, "native", new string('b', 64), "NexusWindows.dll"), "changed");
         Assert.Throws<InvalidDataException>(() => StableLauncher.Resolve(home));
-        File.Delete(Path.Combine(home, "installation.json"));
+        // No engine path, or a schema that is not an integer: refused like the others (exit code 3 and "run the
+        // installer again"), not an unhandled ArgumentException or FormatException.
+        var valid = InstallFakeEngine('f');
+        var manifest = Path.Combine(home, "installation.json");
+        var text = File.ReadAllText(manifest);
+        File.WriteAllText(manifest, text.Replace(System.Text.Json.JsonSerializer.Serialize(valid), "\"\""));
+        Assert.Throws<InvalidDataException>(() => StableLauncher.Resolve(home));
+        File.WriteAllText(manifest, text.Replace("\"Schema\":2", "\"Schema\":2.5"));
+        Assert.Throws<InvalidDataException>(() => StableLauncher.Resolve(home));
+        File.Delete(manifest);
         Assert.Throws<FileNotFoundException>(() => StableLauncher.Resolve(home));
     }
 

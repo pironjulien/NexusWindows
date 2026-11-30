@@ -324,7 +324,7 @@ static partial class McpServer
         }
         else if (selector != null)
         {
-            var field = kind switch { "setValue" or "typeText" or "select" => "value", "secondary" when Str(step, "action") is "Expand" or "Collapse" => "expanded", "click" when action is "check" or "uncheck" || target?["checked"] != null => "checked", "click" when Str(target, "role") is "listitem" or "radio" or "tab" or "treeitem" => "selected", "focus" => "focused", _ => "" };
+            var field = kind switch { "setValue" or "typeText" or "select" => "value", "secondary" when Str(step, "action") is "Expand" or "Collapse" => "expanded", "click" when action is "check" or "uncheck" || target?["checked"] != null => "checked", "click" when PlainClick(step) && Str(target, "role") is "listitem" or "radio" or "tab" or "treeitem" => "selected", "focus" => "focused", _ => "" };
             if (field.Length > 0)
             {
                 JsonNode? wanted = kind switch
@@ -492,6 +492,9 @@ static partial class McpServer
         if (error.Data[NativeAttemptsKey] is JsonArray attempts) result["attempts"] = attempts.DeepClone();
         return result;
     }
+    // A single left click. A double or right click on a list item, tree item or tab does more than select it: with
+    // "selected" as its inferred proof, one on an item already selected was dropped as "=" (nothing sent, nothing opened).
+    internal static bool PlainClick(JsonObject step) => Number(step, "count", 1) <= 1 && Str(step, "button", "left") == "left";
     // The one enabled element under a point that has its own UIA gesture, or null (none, or several nested: ambiguous).
     internal static JsonObject? PointGesture(IEnumerable<JsonObject> hits)
     {
@@ -510,8 +513,23 @@ static partial class McpServer
         var kind = Str(step, "kind");
         var triggers = new List<JsonObject>();
         if (step["ocrTarget"] is JsonObject ocrTrigger && kind is "click" or "drag" or "secondary") triggers.Add(ocrTrigger);
-        if (target != null && kind is "click" or "secondary" or "drag") triggers.Add(target);
-        if (kind == "menu") triggers.Add(new JsonObject { ["name"] = Str(step, "path"), ["role"] = "menuitem" });
+        if (target != null && kind is "click" or "secondary" or "drag")
+        {
+            triggers.Add(target);
+            // The control that receives the click is also the button, link or menu item around the element named or found
+            // under the point: the icon or text inside « Envoyer » carries no word of its own and went out without accord.
+            foreach (var i in target["ancestors"] as JsonArray ?? [])
+                if (Elements(observation).OfType<JsonObject>().FirstOrDefault(e => Number(e, "index", -1) == i!.GetValue<int>()) is { } ancestor &&
+                    Str(ancestor, "role") is "button" or "splitbutton" or "link" or "menuitem") triggers.Add(ancestor);
+        }
+        if (kind == "menu")
+        {
+            // The whole path, then each segment: a word anchored on the whole label (^reply$, ^formater$) never matched
+            // "Message > Reply".
+            triggers.Add(new JsonObject { ["name"] = Str(step, "path"), ["role"] = "menuitem" });
+            foreach (var segment in Str(step, "path").Split('>', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+                triggers.Add(new JsonObject { ["name"] = segment, ["role"] = "menuitem" });
+        }
         // ValuePattern/WM_SETTEXT replace field contents, including newlines, without pressing Enter.
         // A transport that really types Enter rechecks the current submission context at that boundary.
         var keyKinds = kind == "key" ? GardeFous.KeyKinds(Str(step, "key")) :
@@ -530,18 +548,20 @@ static partial class McpServer
         }
         var fields = Elements(observation).OfType<JsonObject>().Where(e => !Bool(e, "password") && Str(e, "value").Length > 0).Select(e => Str(e, "name") + "=" + Str(e, "value")).ToArray();
         var context = currentTitle ?? Win32.Title((nint)state.BoundWindow!.Value.Id);
-        foreach (var trigger in triggers)
+        // One gesture, one accord: a token is single-use, so every outward label the gesture can trigger is authorized
+        // together (two outward buttons under Enter, or the same button found twice, consumed the token at the first one
+        // and refused the second for ever, even with the user's yes).
+        var outward = new List<string>();
+        foreach (var label in triggers.Select(t => Str(t, "name")).Distinct(StringComparer.Ordinal))
         {
-            var label = Str(trigger, "name");
-            if (GardeFous.OutwardWord(label, context).Length > 0)
-            {
-                var action = GardeFous.BuildAction($"{state.Agent}-windows", kind + (kind == "key" ? " " + Str(step, "key") : ""), label,
-                    [], string.Join("; ", fields) + "\n" + Str(step, "text", Str(step, "value")), [], context);
-                var refusal = textSubmit != null ? textSubmit.Authorize(action) : state.Accords.Check(action, Bool(step, "confirm"), Str(step, "accord"));
-                if (refusal.Length > 0) throw new NativeConfirmationException(refusal);
-            }
+            if (GardeFous.OutwardWord(label, context).Length > 0) outward.Add(label);
             else if (GardeFous.ConfirmWord(label, context).Length > 0 && !Bool(step, "confirm")) throw new NativeConfirmationException($"Irreversible action \"{label}\": nothing sent; confirm:true requires the user's explicit order");
         }
+        if (outward.Count == 0) return;
+        var action = GardeFous.BuildAction($"{state.Agent}-windows", kind + (kind == "key" ? " " + Str(step, "key") : ""), string.Join(" + ", outward.Order(StringComparer.Ordinal)),
+            [], string.Join("; ", fields) + "\n" + Str(step, "text", Str(step, "value")), [], context);
+        var refusal = textSubmit != null ? textSubmit.Authorize(action) : state.Accords.Check(action, Bool(step, "confirm"), Str(step, "accord"));
+        if (refusal.Length > 0) throw new NativeConfirmationException(refusal);
     }
     internal sealed class NativeConfirmationException(string message) : InvalidOperationException(message);
     // The outward-action guard of a gesture without a named target (keys), for the offline tests.

@@ -16,7 +16,9 @@ public sealed class PublicMaintenanceTests
     public async Task UpdateOnly_installs_an_engine_and_preserves_all_client_files_byte_for_byte(bool nativeAot)
     {
         var root = Path.Combine(TestEnvironment.SharedHome, "maintenance-" + Guid.NewGuid().ToString("N"));
-        var profile = Path.Combine(root, "profile");
+        // A profile path with an accent (C:\Users\Hélène): Windows PowerShell 5.1 read runtime.json back as ANSI and
+        // wrote an altered engine path into installation.json, which the launcher then refused at every start.
+        var profile = Path.Combine(root, "profil é");
         var home = Path.Combine(profile, ".nexus", "nexus-windows");
         Directory.CreateDirectory(home);
         File.Copy(Path.Combine(Environment.SystemDirectory, "cmd.exe"), Path.Combine(home, "NexusWindows.exe"));

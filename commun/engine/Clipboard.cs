@@ -107,69 +107,112 @@ static partial class Clipboard
         if (SetClipboardData(format, memory) == 0) { GlobalFree(memory); throw new InvalidOperationException("The clipboard refused the content"); }
     }
 
-    public static JsonObject Write(string text)
+    // The system calls of a loan, replaced in the tests: the loan is never tried on the user's real clipboard there.
+    internal sealed record Os(Action Open, Action Close, Func<bool> Empty, Action<uint, byte[]> Put, Func<uint> Sequence,
+        Func<List<(uint Format, byte[] Bytes)>?> Keep, Func<string?> Text, Func<bool> Private);
+    static readonly Os Real = new(Open, () => CloseClipboard(), EmptyClipboard, Put, GetClipboardSequenceNumber, Keep, Text,
+        () => IsClipboardFormatAvailable(Exclude) || Denied(History));
+    internal static int RetryMs = 2_000;
+    const int MaxRetries = 10;
+    static int retries;
+    internal static bool Lending { get { lock (Gate) return lent != null; } }
+
+    static void Arm(Os os, int delay)
+    {
+        giveBack?.Dispose();
+        giveBack = new Timer(_ => { try { Restore(os); } catch { /* Restore keeps the loan and arms the next try itself. */ } }, null, delay, Timeout.Infinite);
+    }
+
+    public static JsonObject Write(string text) => Write(text, Real);
+
+    internal static JsonObject Write(string text, Os os)
     {
         if (text.Length > MaxText) throw new ActionRefusedException($"Text longer than {MaxText} characters; nothing was written");
         EmergencyStop.ThrowIfStopped();
         lock (Gate)
         {
             // A lend still running keeps the user's original content, never the task's own earlier text.
-            if (lent != null && GetClipboardSequenceNumber() != lentSequence) { lent = null; giveBack?.Dispose(); giveBack = null; }
-            var verified = false;
-            Open();
+            if (lent != null && os.Sequence() != lentSequence) { lent = null; giveBack?.Dispose(); giveBack = null; }
+            var verified = false; var written = false;
+            os.Open();
             try
             {
                 if (lent == null)
                 {
-                    if (IsClipboardFormatAvailable(Exclude) || Denied(History))
+                    if (os.Private())
                         throw new GuardRailException("The user's clipboard holds private content (password manager); nothing was written");
-                    lent = Keep();
+                    // Content that cannot be set aside (a metafile alone, a format its owner does not render) would be
+                    // lost for good: the clipboard is left as it is.
+                    lent = os.Keep() ?? throw new GuardRailException("The user's clipboard holds content that cannot be set aside and given back; nothing was written");
                 }
-                if (!EmptyClipboard()) throw new InvalidOperationException("The clipboard could not be emptied; nothing was written");
-                Put(CfUnicodeText, System.Text.Encoding.Unicode.GetBytes(text + "\0"));
-                verified = Text() == text;
+                if (!os.Empty()) throw new InvalidOperationException("The clipboard could not be emptied; nothing was written");
+                os.Put(CfUnicodeText, System.Text.Encoding.Unicode.GetBytes(text + "\0"));
+                verified = os.Text() == text;
+                written = true;
             }
-            finally { CloseClipboard(); }
-            // Read after closing: closing the clipboard advances its sequence (live test of 31/10 took the task's own
-            // write for a newer copy and kept the user's content aside).
-            lentSequence = GetClipboardSequenceNumber();
-            giveBack?.Dispose(); giveBack = new Timer(_ => { try { Restore(); } catch { /* The next call or the exit tries again. */ } }, null, LendMs, Timeout.Infinite);
+            finally
+            {
+                os.Close();
+                // Read after closing: closing the clipboard advances its sequence (live test of 31/10 took the task's own
+                // write for a newer copy and kept the user's content aside).
+                if (lent != null) { lentSequence = os.Sequence(); retries = 0; Arm(os, written ? LendMs : RetryMs); }
+            }
             return new JsonObject { ["status"] = verified ? "verified" : "unknown", ["verified"] = verified, ["length"] = text.Length, ["givenBackInMs"] = LendMs };
         }
     }
 
-    static List<(uint Format, byte[] Bytes)> Keep()
+    // Null: formats are there and none could be copied aside.
+    static List<(uint Format, byte[] Bytes)>? Keep()
     {
-        var kept = new List<(uint, byte[])>();
+        var kept = new List<(uint, byte[])>(); var present = 0;
         for (var format = EnumClipboardFormats(0); format != 0; format = EnumClipboardFormats(format))
         {
+            present++;
             if (NotMemory.Contains(format)) continue;
             var data = GetClipboardData(format); var size = data == 0 ? 0 : (long)GlobalSize(data);
             if (size <= 0) continue;
             var locked = GlobalLock(data); if (locked == 0) continue;
             try { var bytes = new byte[size]; Marshal.Copy(locked, bytes, 0, (int)size); kept.Add((format, bytes)); } finally { GlobalUnlock(data); }
         }
-        return kept;
+        return present > 0 && kept.Count == 0 ? null : kept;
     }
 
-    // Gives the user's content back, unless someone copied after the task's text (their newer copy wins).
-    public static JsonObject Restore()
+    // Gives the user's content back, unless someone copied after the task's text (their newer copy wins). The loan is
+    // closed only once everything is back: a clipboard held by another application, or a refused format, keeps it and
+    // arms another try (it was dropped at the first failure, and the user's content with it).
+    public static JsonObject Restore() => Restore(Real);
+
+    internal static JsonObject Restore(Os os)
     {
         lock (Gate)
         {
             giveBack?.Dispose(); giveBack = null;
             if (lent == null) return new JsonObject { ["status"] = "nothing-lent" };
-            var kept = lent; lent = null;
-            if (GetClipboardSequenceNumber() != lentSequence)
+            if (os.Sequence() != lentSequence)
+            {
+                lent = null;
                 return new JsonObject { ["status"] = "kept-newer-copy", ["note"] = "The clipboard changed after the task's text; that newer content stays." };
-            Open();
+            }
+            var opened = false;
             try
             {
-                if (!EmptyClipboard()) throw new InvalidOperationException("The clipboard could not be emptied; the user's content was not given back");
-                foreach (var (format, bytes) in kept) Put(format, bytes);
-                return new JsonObject { ["status"] = "given-back", ["formats"] = kept.Count };
+                os.Open(); opened = true;
+                try
+                {
+                    if (!os.Empty()) throw new InvalidOperationException("The clipboard could not be emptied; the user's content was not given back");
+                    foreach (var (format, bytes) in lent) os.Put(format, bytes);
+                }
+                finally { os.Close(); }
             }
-            finally { CloseClipboard(); }
+            catch
+            {
+                // What this attempt changed is the loan's own state, not a newer copy of the user's.
+                if (opened) lentSequence = os.Sequence();
+                if (retries++ < MaxRetries) Arm(os, RetryMs);
+                throw;
+            }
+            var count = lent.Count; lent = null;
+            return new JsonObject { ["status"] = "given-back", ["formats"] = count };
         }
     }
 

@@ -209,7 +209,9 @@ function Install-NexusWindows {
                 if (Test-Path -LiteralPath $staging) { Remove-Item -LiteralPath $staging -Recurse -Force -ErrorAction SilentlyContinue }
             }
         }
-        $runtime = Get-Content -LiteralPath (Join-Path $target 'runtime.json') -Raw | ConvertFrom-Json
+        # -Encoding UTF8: Windows PowerShell 5.1 reads a file without BOM as ANSI, and a profile path with an accent
+        # (a user name with "e" acute) came back altered, into installation.json, which the launcher then refused at every start.
+        $runtime = Get-Content -LiteralPath (Join-Path $target 'runtime.json') -Raw -Encoding UTF8 | ConvertFrom-Json
         $installedCode = @(Get-NexusWindowsCodeFiles @($runtime.NativeArtifacts.PSObject.Properties | ForEach-Object Name))
         if (-not $installedCode) { throw "Installed engine $target lists an incomplete set of files: delete it and run this again." }
         foreach ($name in $installedCode) {

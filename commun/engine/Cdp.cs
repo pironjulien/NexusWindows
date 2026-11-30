@@ -142,6 +142,11 @@ static partial class Cdp
         return (0, gapWidth, gapHeight);
     }
 
+    // HTTP to the proven listener on 127.0.0.1 only: no proxy (HTTP_PROXY or the system one would carry the request
+    // elsewhere, or fail it) and no redirect.
+    internal static HttpClient LoopbackHttp() =>
+        new(new HttpClientHandler { UseProxy = false, AllowAutoRedirect = false }) { Timeout = TimeSpan.FromMilliseconds(TimeoutMs) };
+
     // A DevTools connection to a page (one request at a time, answers matched by id; events received on the way are kept
     // for whoever waits for them: Input.dragIntercepted).
     internal sealed class Session : IDisposable
@@ -153,6 +158,7 @@ static partial class Cdp
         public Session(string url)
         {
             using var cancel = new CancellationTokenSource(TimeoutMs);
+            socket.Options.Proxy = null; // loopback only: never through a proxy from the environment or the system
             socket.ConnectAsync(new Uri(url), cancel.Token).GetAwaiter().GetResult();
         }
         public JsonElement Call(string method, object parameters)
@@ -279,7 +285,7 @@ static partial class Cdp
         string url;
         try
         {
-            using var http = new HttpClient { Timeout = TimeSpan.FromMilliseconds(TimeoutMs) };
+            using var http = LoopbackHttp();
             using var targets = JsonDocument.Parse(http.GetStringAsync($"http://127.0.0.1:{port}/json/list").GetAwaiter().GetResult());
             url = PickPage(targets.RootElement, Win32.Title(window), port);
         }

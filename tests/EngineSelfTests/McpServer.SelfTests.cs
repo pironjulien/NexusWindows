@@ -37,6 +37,20 @@ static partial class McpServerSelfTests
         RequestCancellation.End();
         RequestCancellation.ThrowIfCancelled();
         Assert(!RequestCancellation.Cancel("7"), "a finished request cannot be cancelled");
+        // Cancelled while it waited behind the running request: it starts cancelled (it used to run in full).
+        RequestCancellation.Begin("20");
+        RequestCancellation.Queued("21");
+        Assert(!RequestCancellation.Cancel("21"), "a queued request is not the running one");
+        RequestCancellation.ThrowIfCancelled();
+        RequestCancellation.End();
+        RequestCancellation.Begin("21");
+        var queuedStopped = false;
+        try { RequestCancellation.ThrowIfCancelled(); } catch (EmergencyStopException) { queuedStopped = true; }
+        Assert(queuedStopped, "a request cancelled while queued starts cancelled");
+        RequestCancellation.End();
+        RequestCancellation.Begin("21");
+        RequestCancellation.ThrowIfCancelled();
+        RequestCancellation.End();
         Assert(ChromiumInput.McpTextBudget == 170_000 && ChromiumInput.Budget == 9000, "MCP text keeps the historical 170 s budget, other gestures 9 s");
 
         foreach (var agent in GardeFous.ValidAgents)

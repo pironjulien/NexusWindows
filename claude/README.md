@@ -120,6 +120,7 @@ declarations; an entry of your own is never changed.
 | `launch(app, args, devtools, restart)` | Start an application (Start menu name, Store app, executable), a folder, a document or an address (`ms-settings:<page>`, `mailto:`, `https:`) without giving it focus; the opening is verified |
 | `window(action, ...)` | Restore behind, minimize, maximize, close, move, resize |
 | `notifications(limit, app)` | Windows notifications read from their database (read-only), nothing opened on screen; security codes masked |
+| `clipboard(action, text)` | `read` (default): copied text (security codes masked), copied file paths, whether an image is there; `write`: lends the clipboard to the task, the user's content given back after 61.8 s or with `restore` (never if they copied something meanwhile); content a password manager marked private is never read |
 | `logs(count, errors_only)` | Debug log: techniques tried, durations, errors, server state |
 
 Step actions: `click`, `double_click`, `right_click`, `type`, `set`, `clear`, `key`, `select`, `check`, `uncheck`,
@@ -321,7 +322,7 @@ with it.
   posting, deleting permanently, emptying the bin, formatting, uninstalling, resetting, cancelling a subscription,
   deleting an account or making a repository public need `confirm: true` on the step, which the model sets only on the
   user's explicit order or yes. The check covers what the gesture triggers: click by `[N]`, by name or by coordinates,
-  double-click, Enter (target, default button, nearby send button), Ctrl+Enter, Space, Alt+letter, a typed line break
+  double-click, Enter (target, default button, nearby send button), Ctrl+Enter, Space, Alt+letter, a typed line break,
   DevTools pages and Win32 menus. A routine never records nor replays `confirm`.
 - **Approval bound to the exact action**: an outward gesture (sending, calling, paying, publishing, transferring) also
   needs `accord: "<token>"`. The first try is refused before any input with a summary of the exact action (trigger,

@@ -257,6 +257,21 @@ static partial class Win32
     // (ContextMenuStrip, ToolStripDropDown): proven transient popup (menu role AND link). WPF (ContextMenu, measured on
     // 22/10): an HwndWrapper popup without activation OWNED by the followed window, on the same thread, holding a UIA menu
     // (its root is a "window": role read in its tree).
+    // Whether the process of the followed window has any WinForms or WPF top-level window (visible or not: both
+    // frameworks keep hidden ones), the only families LinkedMenuPopups recognises.
+    public static bool MayOpenLinkedMenus(nint bound)
+    {
+        var pid = ProcessOf(bound);
+        var found = false;
+        EnumWindows((h, _) =>
+        {
+            if (ProcessOf(h) != pid) return true;
+            var cls = ClassName(h);
+            found = cls.StartsWith("WindowsForms10.", StringComparison.Ordinal) || cls.StartsWith("HwndWrapper", StringComparison.Ordinal);
+            return !found;
+        }, 0);
+        return found;
+    }
     public static List<nint> LinkedMenuPopups(nint bound)
     {
         var pid = ProcessOf(bound);

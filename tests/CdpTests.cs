@@ -16,6 +16,21 @@ public class CdpTests
     static JsonNode Pick(object input) => SelfTest.Json(CdpSelfTests.SelfTest, input);
 
     [Fact]
+    public void DevTools_requests_stay_on_the_loopback_without_a_proxy()
+    {
+        // HTTP_PROXY or a system proxy carried /json/list and the WebSocket away from the listener whose owner was
+        // just proven (or failed every wheel, drag and DOM input as "DevTools port unavailable").
+        var engine = Path.Combine(TestEnvironment.RepositoryRoot, "commun", "engine");
+        foreach (var file in Directory.GetFiles(engine, "*.cs"))
+        {
+            var source = File.ReadAllText(file);
+            Assert.False(System.Text.RegularExpressions.Regex.IsMatch(source, @"new HttpClient\s*(\(\s*\))?\s*[{;]"), Path.GetFileName(file) + " opens an HttpClient that follows the proxy settings");
+            foreach (System.Text.RegularExpressions.Match socket in System.Text.RegularExpressions.Regex.Matches(source, @"ClientWebSocket (\w+) = new\(\);"))
+                Assert.Contains(socket.Groups[1].Value + ".Options.Proxy = null", source);
+        }
+    }
+
+    [Fact]
     public void DevTools_page_decoded_title_exact_match_up_to_the_browser_suffix_otherwise_nothing_is_sent()
     {
         const string edge = "Labo Web — zone gauche - Microsoft Edge";

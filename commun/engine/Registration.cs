@@ -292,14 +292,29 @@ static class Registration
 
     static (int Code, string Output) RunClaude(string cli, params string[] args)
     {
-        var start = new ProcessStartInfo(cli) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+        // Both streams are read asynchronously (a synchronous read would wait for the CLI's exit and the timeout below
+        // would never run) and standard input is closed: a CLI that asks a question gets an end of file, not a wait.
+        var start = new ProcessStartInfo(cli) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true };
         foreach (var arg in args) start.ArgumentList.Add(arg);
-        using var process = Process.Start(start)!;
-        var output = process.StandardOutput.ReadToEndAsync();
-        var error = process.StandardError.ReadToEnd();
-        if (!process.WaitForExit(60_000)) { process.Kill(true); return (-1, "claude CLI timed out"); }
-        return (process.ExitCode, output.Result + error);
+        Process? process;
+        try { process = Process.Start(start); }
+        catch (System.ComponentModel.Win32Exception failure) { return (-1, "claude CLI could not start: " + failure.Message); }
+        if (process is null) return (-1, "claude CLI could not start");
+        using (process)
+        {
+            process.StandardInput.Close();
+            var output = process.StandardOutput.ReadToEndAsync();
+            var error = process.StandardError.ReadToEndAsync();
+            if (!process.WaitForExit(ClaudeCliTimeoutMs))
+            {
+                try { process.Kill(true); } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { }
+                return (-1, "claude CLI timed out");
+            }
+            return (process.ExitCode, output.Result + error.Result);
+        }
     }
+
+    internal static int ClaudeCliTimeoutMs = 60_000;
 
     // ---------------------------------------------------------------- Claude Desktop
 
@@ -375,7 +390,11 @@ static class Registration
     {
         var path = Path.Combine(profile.CodexHome, "config.toml");
         var text = File.Exists(path) ? File.ReadAllText(path, Encoding.UTF8).TrimStart('\uFEFF') : "";
-        var lines = text.Replace("\r\n", "\n").Split('\n').ToList();
+        // The file keeps its own line endings: it is worked on with "\n" and written back as it was read.
+        var crlf = text.Contains("\r\n", StringComparison.Ordinal);
+        string Endings(string content) => crlf ? content.Replace("\n", "\r\n") : content;
+        text = text.Replace("\r\n", "\n");
+        var lines = text.Split('\n').ToList();
         // A plugin declaration (enabled or not) owns the server and its guide: left to the plugin and its installer.
         if (lines.Any(l => TomlHeader.Match(l) is { Success: true } h && TomlKeyPath(h.Groups["path"].Value).StartsWith("plugins." + Name + "@", StringComparison.Ordinal)) ||
             Regex.IsMatch(text, @"^\s*plugins\s*=.*" + Regex.Escape(Name) + "@", RegexOptions.Multiline))
@@ -398,13 +417,16 @@ static class Registration
             if (mode == Mode.Remove) return "absent";
             if (mode == Mode.Check) throw new Drift("not declared");
             var appended = text.Length == 0 ? block : text.TrimEnd('\n', '\r') + "\n\n" + block;
-            Write(profile, mode, path, appended);
+            Write(profile, mode, path, Endings(appended));
             return "declared";
         }
         var start = starts[0];
         var end = start + 1;
         while (end < lines.Count && !TomlHeader.IsMatch(lines[end])) end++;
         var server = new JsonObject();
+        // The table ends at its last key: blank lines and comments after it introduce the next table and are the
+        // user's (a "# my profile" line above the next header was deleted with our table).
+        var trailing = start + 1;
         for (var i = start + 1; i < end; i++)
         {
             var line = lines[i].Trim();
@@ -412,10 +434,9 @@ static class Registration
             var eq = line.IndexOf('=');
             if (eq <= 0 || TomlValue(line[(eq + 1)..]) is not { } value) return "kept (your own entry)";
             server[line[..eq].Trim().Trim('"', '\'')] = value;
+            trailing = i + 1;
         }
         if (!Owned(profile, server, "codex")) return "kept (your own entry)";
-        var trailing = end;
-        while (trailing > start + 1 && lines[trailing - 1].Trim().Length == 0) trailing--;
         var current = string.Join("\n", lines.Skip(start).Take(trailing - start)) + "\n";
         if (mode != Mode.Remove && current == block) return "already declared";
         var replacement = mode == Mode.Remove ? [] : block.TrimEnd('\n').Split('\n');
@@ -423,7 +444,7 @@ static class Registration
         lines.InsertRange(start, replacement);
         var result = string.Join("\n", lines);
         if (mode == Mode.Remove) result = Regex.Replace(result, @"\n{3,}", "\n\n").TrimStart('\n');
-        Write(profile, mode, path, result);
+        Write(profile, mode, path, Endings(result));
         return mode == Mode.Remove ? "removed" : "updated";
     }
 
@@ -550,7 +571,9 @@ static class Registration
             if (!Directory.EnumerateFileSystemEntries(Path.GetDirectoryName(skill)!).Any()) Directory.Delete(Path.GetDirectoryName(skill)!);
         }
         var state = mode == Mode.Check ? "up to date" : changes > 0 ? "installed (restart Antigravity or open a new conversation)" : "already up to date";
-        var disabledByUser = (config ?? (File.Exists(settings) ? ReadObject(settings) : null))?["plugins"]?[Name] is JsonObject entry &&
+        // config.json as read at step 0: an unreadable one was tolerated there and is not parsed again here (it turned a
+        // finished installation into "failed").
+        var disabledByUser = config?["plugins"]?[Name] is JsonObject entry &&
                              entry["enabled"] is JsonValue ev && ev.TryGetValue<bool>(out var isOn) && !isOn;
         return disabledByUser ? state + "; turned off in Antigravity (Customizations > Installed)" : state;
     }
