@@ -11,6 +11,8 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.18.4] - 2026-11-30
+
 ### Fixed
 - Outward actions (send, pay, publish...): a click on the icon or text inside such a button, by `[N]` or by a point,
   is now held like a click on the button itself; only the inner element's own (often empty) name was checked. A key
@@ -1061,7 +1063,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.3...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.4...HEAD
+[3.18.4]: https://github.com/pironjulien/NexusWindows/compare/v3.18.3...v3.18.4
 [3.18.3]: https://github.com/pironjulien/NexusWindows/compare/v3.18.2...v3.18.3
 [3.18.2]: https://github.com/pironjulien/NexusWindows/compare/v3.18.1...v3.18.2
 [3.18.1]: https://github.com/pironjulien/NexusWindows/compare/v3.18.0...v3.18.1
