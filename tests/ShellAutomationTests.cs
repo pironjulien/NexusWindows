@@ -21,6 +21,20 @@ public partial class ShellAutomationTests
         Assert.Contains(apps, app => app.Id.Contains('!', StringComparison.Ordinal));
     }
 
+    // NexusWindows#14: on a desktop with no Explorer shell the missing taskbar threw, and `windows` and every window
+    // named by its id failed with it. A missing surface is simply absent; a name that is no surface stays a window name.
+    [Fact]
+    public void A_desktop_without_an_explorer_shell_has_no_shell_surface_instead_of_an_error()
+    {
+        Assert.Null(McpServer.ShellWindow("taskbar", _ => 0));
+        Assert.Null(McpServer.ShellWindow("desktop", _ => 0));
+        var asked = new List<string>();
+        Assert.Null(McpServer.ShellWindow("notepad", cls => { asked.Add(cls); return 0; }));
+        Assert.Empty(asked);
+        Assert.Equal("Shell_TrayWnd", McpServer.ShellClass("taskbar"));
+        Assert.Equal("Progman", McpServer.ShellClass("desktop"));
+    }
+
     [Fact]
     public void The_shell_window_inventory_is_read_and_a_window_without_a_folder_view_is_not_a_tab()
     {

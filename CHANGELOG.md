@@ -11,6 +11,18 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.18.3] - 2026-11-30
+
+### Fixed
+- `windows`, and `look`, `act` and `window` on a window named by its id, now work on a desktop that has no Explorer
+  shell (a kiosk or custom shell, a desktop made with `CreateDesktop`)
+  ([#14](https://github.com/pironjulien/NexusWindows/issues/14)). They failed with "Windows shell surface
+  unavailable" because the taskbar and the desktop were looked up first and their absence was an error. A missing
+  taskbar or desktop is now simply absent from the list; only a request for that surface itself (`window="taskbar"`)
+  still says it is unavailable. `launch` is unchanged there: it starts applications through Explorer so that they
+  belong to the user's session and not to the engine's process tree, and without Explorer it launches nothing and
+  says so.
+
 ## [3.18.2] - 2026-11-27
 
 ### Changed
@@ -1015,7 +1027,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.2...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.3...HEAD
+[3.18.3]: https://github.com/pironjulien/NexusWindows/compare/v3.18.2...v3.18.3
 [3.18.2]: https://github.com/pironjulien/NexusWindows/compare/v3.18.1...v3.18.2
 [3.18.1]: https://github.com/pironjulien/NexusWindows/compare/v3.18.0...v3.18.1
 [3.18.0]: https://github.com/pironjulien/NexusWindows/compare/v3.17.12...v3.18.0

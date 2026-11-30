@@ -12,7 +12,7 @@ using System.Text.Json.Nodes;
 // - applies the common guardrails (GardeFous.cs), logs every action (Journal.cs) and drives Windows in process through Program.Execute.
 static partial class McpServer
 {
-    public const string Version = "3.18.2";
+    public const string Version = "3.18.3";
     static readonly string[] ModernProtocolVersions = ["2026-07-28"];
     static readonly string[] LegacyProtocolVersions = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
     const string ProtocolVersionMeta = "io.modelcontextprotocol/protocolVersion";
@@ -372,8 +372,13 @@ static partial class McpServer
             if (state.BoundWindow is { } bound) return bound;
             throw new InvalidOperationException("Name a window (look window=...)");
         }
-        if (winNode is JsonValue surfaceValue && surfaceValue.TryGetValue<string>(out var surfaceName) && ShellWindow(surfaceName.Trim().ToLowerInvariant() switch { "bureau" => "desktop", "barre des tâches" or "barre des taches" => "taskbar", var other => other }) is { } surface)
-        { state.BoundWindow = surface; return surface; }
+        if (winNode is JsonValue surfaceValue && surfaceValue.TryGetValue<string>(out var surfaceName))
+        {
+            var shellSurface = surfaceName.Trim().ToLowerInvariant() switch { "bureau" => "desktop", "barre des tâches" or "barre des taches" => "taskbar", var other => other };
+            if (ShellWindow(shellSurface) is { } surface) { state.BoundWindow = surface; return surface; }
+            // Only a request for the surface itself fails without it; any other window resolves below.
+            if (ShellClass(shellSurface).Length != 0) throw new InvalidOperationException($"Windows shell surface unavailable: this desktop has no Explorer {shellSurface}");
+        }
         if (ResolveBoundShellWindow(state, winNode) is { } shellBound) return shellBound;
         // The taskbar and desktop rows of windows carry their ids: those ids name the same shell surfaces (31/10).
         if (long.TryParse(winNode.ToString(), out var shellId))

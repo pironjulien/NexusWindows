@@ -33,12 +33,16 @@ static partial class McpServer
         var outcome = ObjectOf(ExecuteWindowTool(state, target, "restore", new JsonObject()));
         return Str(outcome, "status");
     }
-    static (long Id, string App, string Title, long Pid)? ShellWindow(string name)
+    internal static string ShellClass(string name) => name == "taskbar" ? "Shell_TrayWnd" : name == "desktop" ? "Progman" : "";
+    // Explorer's taskbar or desktop, null when this desktop has none: a desktop without an Explorer shell (kiosk, custom
+    // shell, a desktop made with CreateDesktop) still has ordinary windows to list and act in. Until 3.18.2 the missing
+    // surface threw, and `windows` and every window named by its id failed with it (NexusWindows#14).
+    internal static (long Id, string App, string Title, long Pid)? ShellWindow(string name, Func<string, nint>? find = null)
     {
-        var cls = name == "taskbar" ? "Shell_TrayWnd" : name == "desktop" ? "Progman" : "";
+        var cls = ShellClass(name);
         if (cls.Length == 0) return null;
-        var hwnd = Win32.FindWindowExW(0, 0, cls, null);
-        if (hwnd == 0) throw new InvalidOperationException("Windows shell surface unavailable");
+        var hwnd = find != null ? find(cls) : Win32.FindWindowExW(0, 0, cls, null);
+        if (hwnd == 0) return null;
         using var process = Process.GetProcessById((int)Win32.ProcessOf(hwnd));
         return ((long)hwnd, "process:" + process.MainModule!.FileName, name, process.Id);
     }
