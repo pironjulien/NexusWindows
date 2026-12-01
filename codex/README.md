@@ -95,7 +95,7 @@ retired and no longer updated: an older `npx -y nexus-windows-codex` declaration
 | `window(action, window)` | `restore`, `minimize`, `maximize`, `bottom`, `move`, `resize`, `front` (with `foreground=true`) or `close`: one close message, read back; a "save?" prompt is reported, never answered |
 | `notifications(limit, app)` | Windows notifications read from their database (read-only), nothing opened on screen; security codes masked |
 | `clipboard(action, text)` | `read` (default): copied text (security codes masked), copied file paths, whether an image is there; `write`: lends the clipboard to the task, the user's content given back after 61.8 s or with `restore` (never if they copied something meanwhile); content a password manager marked private is never read |
-| `logs(count, errors_only)` | Debug log: techniques tried, durations, errors, server state |
+| `logs(count, errors_only, source, tool, since)` | Debug log: each call's app, engine version, session, cause of a failure, techniques tried and durations, merged with the shared journal's gestures; server state |
 
 Step kinds: `click` (selector, or point and native capture id; `button`, `count`), `setValue`, `typeText`, `key`,
 `select`, `menu`, `secondary`, `scroll`, `drag`, `hover` (one mouse move, no button), `wait`. Each step reports ✓ verified, = already done, ~ unknown (look again,

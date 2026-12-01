@@ -31,8 +31,9 @@ static partial class McpServerSelfTests
             var errors = ReadDebugRecords(roots, Path.Combine(root, "journal"), 1, true);
             var serialized = all.ToJsonString();
             void Assert(bool condition, string reason) { if (!condition) throw new InvalidOperationException("Logs selftest: " + reason); }
-            Assert(all.Count == 2 && errors.Count == 1 && !Bool(errors[0], "ok"), "legacy/native merge and errors_only");
-            Assert(Number(all[0], "ms", -1) == 9 && Number(all[1], "ms", -1) == 3 && Number(DebugFields(new JsonObject { ["index"] = 7 }, DebugStepFields), "index", -1) == 7, "durations and native numeric step identifiers retained");
+            Assert(all.Count == 3 && errors.Count == 1 && !Bool(errors[0], "ok") && all.Count(r => Str(r, "source") == "journal") == 1, "legacy/native/journal merge and errors_only");
+            var calls = all.Where(r => Str(r, "source") == "call").ToList();
+            Assert(Number(calls[0], "ms", -1) == 9 && Number(calls[1], "ms", -1) == 3 && Number(DebugFields(new JsonObject { ["index"] = 7 }, DebugStepFields), "index", -1) == 7, "durations and native numeric step identifiers retained");
             Assert(ReadDebugRecords(roots, Path.Combine(root, "journal"), 1, false).Count == 1, "count");
             Assert(serialized.Contains("uia:Invoke") && serialized.Contains("background:win32") && serialized.Contains("win32"), "diagnostic techniques retained");
             Assert(!serialized.Contains("secret") && !serialized.Contains("private-target"), "typed data and permissions excluded");
@@ -43,16 +44,16 @@ static partial class McpServerSelfTests
             foreach (var tool in new[] { "launch", "window" }) WriteDebugRecord(state, tool, new JsonObject(), new JsonObject { ["structuredContent"] = new JsonObject { ["status"] = "unknown", ["opened"] = null, ["verified"] = false } }, 2);
             WriteDebugRecord(state, "act", new JsonObject(), new JsonObject { ["structuredContent"] = new JsonObject { ["status"] = "paused", ["paused"] = true, ["success"] = false, ["continuation"] = "fixture-token" } }, 3);
             var final = ReadDebugRecords(roots, Path.Combine(root, "journal"), 20, false);
-            Assert(final.Count == 6 && ReadDebugRecords(roots, Path.Combine(root, "journal"), 20, true).Count == 4, "unknown is a diagnostic failure; normal pause is not");
+            Assert(final.Count == 7 && ReadDebugRecords(roots, Path.Combine(root, "journal"), 20, true).Count == 5, "unknown is a diagnostic failure; normal pause is not");
             Assert(!final.ToJsonString().Contains("typed-secret"), "unquoted exception content excluded by the real writer");
             Assert(DebugFields(new JsonObject { ["technique"] = "UIA Invoke", ["method"] = "messages without activation" }, DebugStepFields).ToJsonString() == """{"method":"messages without activation","technique":"UIA Invoke"}""", "historical technique names with spaces are kept");
             Assert(DebugDiagnostic("Unknown modifier typed-secret") == "Unknown modifier" && !DebugFields(new JsonObject { ["message"] = "unquoted-step-secret", ["attempts"] = new JsonArray("unquoted-attempt-secret") }, DebugStepFields).ToJsonString().Contains("secret"), "step and attempt diagnostic content excluded");
             foreach (var category in new[] { "Observation expired", "Observation already consumed or replaced", "Interface structure changed", "Needs the foreground", "Unknown postcondition field", "Postcondition not observed", "Control identity changed", "Window application identity changed" })
             {
                 Assert(DebugDiagnostic(category + ": typed-secret") == category, "safe actionable category retained");
-                Assert(DebugException(new ActionRefusedException(category + ": typed-secret")) == category, "exception writer preserves only the safe category");
+                Assert(DebugException(new ActionRefusedException(category + ": typed-secret")) == "ActionRefusedException: " + category, "exception writer keeps the type and only the safe category");
             }
-            Assert(DebugDiagnostic("unmet") == "unmet" && DebugException(new InvalidOperationException("private-unrecognized-secret")) == "InvalidOperationException", "fixed statuses retained and unknown exception content excluded");
+            Assert(DebugDiagnostic("unmet") == "unmet" && DebugException(new InvalidOperationException("private-unrecognized-secret"), ["private-unrecognized-secret"]) == "InvalidOperationException", "fixed statuses retained and a caller's value echoed by an exception excluded");
             var historicalVerdicts = DebugFields(new JsonObject { ["ok"] = true, ["already"] = true, ["preuve"] = "unquoted-proof-secret", ["error_type"] = "TimeoutException" }, DebugStepFields);
             Assert(Bool(historicalVerdicts, "ok") && Bool(historicalVerdicts, "already") && Str(historicalVerdicts, "error_type") == "TimeoutException" && !historicalVerdicts.ToJsonString().Contains("secret"), "legacy verdicts retained and proof text redacted");
             Assert(DebugAttempt("UIA Invoke ✗ unquoted-attempt-secret") == "UIA Invoke ✗" && DebugAttempt("DevTools insertText ✓") == "DevTools insertText ✓" && !DebugAttempt("unknown-attempt-secret ✗ private")!.Contains("secret"), "real legacy attempt strings retain known technique/verdict only");

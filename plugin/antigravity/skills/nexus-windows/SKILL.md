@@ -128,6 +128,7 @@ for an ordinary task. The older `action` / `target` / `check` forms remain compa
   the owner and upload result; never replay Open. See the tested [MCP cookbook](https://github.com/pironjulien/NexusWindows/blob/main/commun/mcp-cookbook.md).
 - `act(..., foreground=true)` (real mouse and keyboard, window kept in front for the batch) only with the user's
   agreement: ask first ("I need your mouse for a few seconds to ...").
-- Debugging: `logs(count=20, errors_only=true)`.
+- Debugging: `logs(count=20, errors_only=true)`: each failed call says its app, engine version, session and cause;
+  journal gestures come with it (`source` all, calls or journal; `tool`, `since` to narrow).
 
 Full guide: https://github.com/pironjulien/NexusWindows

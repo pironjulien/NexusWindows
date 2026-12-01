@@ -121,7 +121,7 @@ declarations; an entry of your own is never changed.
 | `window(action, ...)` | Restore behind, minimize, maximize, close, move, resize |
 | `notifications(limit, app)` | Windows notifications read from their database (read-only), nothing opened on screen; security codes masked |
 | `clipboard(action, text)` | `read` (default): copied text (security codes masked), copied file paths, whether an image is there; `write`: lends the clipboard to the task, the user's content given back after 61.8 s or with `restore` (never if they copied something meanwhile); content a password manager marked private is never read |
-| `logs(count, errors_only)` | Debug log: techniques tried, durations, errors, server state |
+| `logs(count, errors_only, source, tool, since)` | Debug log: each call's app, engine version, session, cause of a failure, techniques tried and durations, merged with the shared journal's gestures; server state |
 
 Step actions: `click`, `double_click`, `right_click`, `type`, `set`, `clear`, `key`, `select`, `check`, `uncheck`,
 `toggle`, `expand`, `collapse`, `scroll`, `focus`, `menu`, `wait`, `drag`, `hover`. A target is an `[N]` from the last

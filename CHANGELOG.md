@@ -11,7 +11,23 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.18.6] - 2026-12-01
+
+### Added
+- `logs`: `source` (`all` by default, `calls` or `journal`), `tool` and `since` (ISO date or date-time) narrow the
+  records. Each record says its `source`.
+
 ### Fixed
+- `logs` now always returns the shared journal's gestures with the call records; the journal was read only when no
+  call record existed at all, so in practice never.
+- A call record now says which app the call worked on (executable name only, never a window title), the engine
+  version and the session.
+- A failure now says why: an exception gives its type and the short head of its message (`InvalidOperationException:
+  No window matches`), a refusal its reason (`Refused: accord expired`), a step its message. Most of them read
+  "Diagnostic detail omitted" before. The head is cut where screen text starts (first quote, colon, parenthesis or
+  bracket) and dropped when it repeats a value of the call (typed text, key, target, window).
+- Unknown tools and JSON-RPC internal errors are kept in the call records, not only written to stderr.
+- Call records older than 30 days are removed at server start; nothing removed them before.
 - `.cmd`/`.bat` are stored with CRLF and never converted (`-text` instead of `eol=crlf`): the Claude directory
   refused the plugin folder because a line-ending rule could change its `start.cmd` at install.
 
@@ -1083,7 +1099,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.5...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.6...HEAD
+[3.18.6]: https://github.com/pironjulien/NexusWindows/compare/v3.18.5...v3.18.6
 [3.18.5]: https://github.com/pironjulien/NexusWindows/compare/v3.18.4...v3.18.5
 [3.18.4]: https://github.com/pironjulien/NexusWindows/compare/v3.18.3...v3.18.4
 [3.18.3]: https://github.com/pironjulien/NexusWindows/compare/v3.18.2...v3.18.3
