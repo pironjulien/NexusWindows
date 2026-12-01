@@ -213,6 +213,37 @@ public class SharedProtocolProcessTests
         finally { DeleteHome(home); }
     }
 
+    // The Chromium dialog watcher gives the foreground back only under a token that is free, and stands down once this
+    // process took the token on purpose: it acted outside the token and could undo a later, deliberate activation.
+    [Fact]
+    public void A_watcher_never_waits_for_the_real_token_and_sees_a_deliberate_acquisition()
+    {
+        Assert.SkipUnless(Environment.GetEnvironmentVariable("NEXUS_TESTS_FULL") == "1", "Real shared foreground token: test.ps1 -Full.");
+        var home = NewHome();
+        try
+        {
+            var started = ForegroundToken.Generation;
+            using (var holder = new Engine(home, "--foreground-token", "held by a peer"))
+            {
+                Assert.True(holder.NextJson()["ok"]!.GetValue<bool>());
+                var clock = Stopwatch.StartNew();
+                Assert.Null(ForegroundToken.TryAcquire("watcher"));
+                Assert.True(clock.ElapsedMilliseconds < 1000, "a watcher never waits");
+                holder.CloseInput();
+                Assert.Equal(0, holder.Exit());
+            }
+            using (var free = ForegroundToken.TryAcquire("watcher"))
+            {
+                Assert.NotNull(free);
+                Assert.Contains("watcher", ReadLock());
+            }
+            Assert.Equal("", ReadLock());
+            Assert.Equal(started, ForegroundToken.Generation); // a watcher's own token is not a deliberate gesture
+            using (ForegroundToken.Acquire("deliberate")) Assert.Equal(started + 1, ForegroundToken.Generation);
+        }
+        finally { DeleteHome(home); }
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

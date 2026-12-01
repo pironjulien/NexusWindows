@@ -260,10 +260,21 @@ function Remove-NexusWindows {
     if (-not (Test-Path -LiteralPath $Stable)) { Say 'NexusWindows is not installed.'; return [pscustomobject]@{ Code = 0; Result = @('NEXUS_PACK_RESULT NexusWindows=absent') } }
     $removed = Invoke-Register @('--register', 'all', '--remove')
     if ($removed.Code) { return $removed }
-    # Files still used by a running session stay until the next run; everything else goes.
-    foreach ($item in @(Get-ChildItem -LiteralPath $Home_ -Force)) {
-        try { Remove-Item -LiteralPath $item.FullName -Recurse -Force -ErrorAction Stop } catch { Say "Still in use (removed later): $($item.Name)" Yellow }
+    # Files still used by a running session stay until the next run; everything else goes. An engine version goes
+    # executable first: Windows refuses to delete it while a session runs it, and the version then stays complete.
+    # Deleted in directory order, it lost runtime.json and its policy under the running engine, and a later
+    # installation was left with a folder that was neither usable nor replaced.
+    $versions = Join-Path $Home_ 'native'
+    $items = @(Get-ChildItem -LiteralPath $Home_ -Force | Where-Object { $_.FullName -ne $versions })
+    if (Test-Path -LiteralPath $versions -PathType Container) { $items = @(Get-ChildItem -LiteralPath $versions -Force) + $items }
+    foreach ($item in $items) {
+        try {
+            $engine = Join-Path $item.FullName 'NexusWindows.exe'
+            if ($item.PSIsContainer -and (Test-Path -LiteralPath $engine -PathType Leaf)) { Remove-Item -LiteralPath $engine -Force -ErrorAction Stop }
+            Remove-Item -LiteralPath $item.FullName -Recurse -Force -ErrorAction Stop
+        } catch { Say "Still in use (removed later): $($item.Name)" Yellow }
     }
+    if ((Test-Path -LiteralPath $versions -PathType Container) -and -not @(Get-ChildItem -LiteralPath $versions -Force).Count) { [IO.Directory]::Delete($versions) }
     Say 'NexusWindows removed. Your routines and logs stay in %USERPROFILE%\.nexus.' Green
     return $removed
 }

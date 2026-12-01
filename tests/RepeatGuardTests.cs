@@ -64,6 +64,25 @@ public sealed class RepeatGuardTests
         Assert.Contains("nothing was sent", McpServer.RepeatRefusal);
     }
 
+    // A batch deferred because the user was typing was remembered as sent: sent again once they paused, it was refused
+    // ("same batch already sent") although nothing had left.
+    [Theory]
+    [InlineData("""[{"status":"deferred","mark":"✗"}]""", true)]
+    [InlineData("""[{"status":"refused","mark":"✗"},{"status":"confirmation-required","mark":"✗"}]""", true)]
+    [InlineData("""[{"status":"stopped","mark":"✗"}]""", false)]
+    [InlineData("""[{"status":"success","mark":"✓"},{"status":"deferred","mark":"✗"}]""", false)]
+    [InlineData("""[{"status":"unknown","mark":"~","preparation":{"inputAttempted":true}}]""", false)]
+    [InlineData("""[{"status":"deferred","mark":"✗","preparation":{"inputAttempted":true}}]""", false)]
+    [InlineData("""[{"status":"failed","mark":"✗"}]""", false)]
+    [InlineData("""[{"status":"interrupted","mark":"~"}]""", false)]
+    [InlineData("[]", false)]
+    public void Only_a_batch_held_before_any_input_is_not_remembered(string steps, bool nothingSent)
+    {
+        Assert.Equal(nothingSent, McpServer.NothingWasSent(new JsonObject { ["steps"] = JsonNode.Parse(steps) }));
+        Assert.False(McpServer.NothingWasSent(null));
+        Assert.False(McpServer.NothingWasSent(new JsonObject { ["status"] = "success" }));
+    }
+
     [Fact]
     public void The_signature_is_the_batch_not_its_window_designation_or_presentation()
     {

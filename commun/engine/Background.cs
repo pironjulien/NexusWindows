@@ -68,6 +68,7 @@ static partial class Program
     {
         if (noted == 0 || Win32.ProcessOf(noted) == Win32.ProcessOf(window)) return; // the user was in that app: nothing to give back
         var exe = ProcessName(Win32.ProcessOf(window));
+        var started = ForegroundToken.Generation;
         new Thread(() =>
         {
             try
@@ -77,9 +78,16 @@ static partial class Program
                 {
                     Thread.Sleep(10);
                     if (Win32.Probe().LastInput != input) return; // the user acted: his choice stands
+                    // A later gesture of this session took the token (window focus, foreground step): the window it
+                    // put in front on purpose was sent back behind within these 3 s.
+                    if (ForegroundToken.Generation != started) return;
                     var fg = Win32.GetForegroundWindow();
                     if (fg == 0 || fg == noted) continue;
                     if (!OpenedBy(fg, window, exe)) return; // another window took it: not ours to undo
+                    // Under the token like every other give-back, and only if it is free: a holder (this session or
+                    // a peer agent) is using the foreground right now.
+                    using var token = ForegroundToken.TryAcquire("Chromium dialog foreground give-back");
+                    if (token == null || ForegroundToken.Generation != started) return;
                     ForegroundReturn.GiveBack(noted, fg, input);
                     return;
                 }

@@ -162,6 +162,58 @@ public sealed class PublicMaintenanceTests
         Assert.Empty(Directory.GetDirectories(home, "stage-*"));
     }
 
+    // -Remove while a session still runs an engine version: that version stays whole (it was deleted file by file
+    // around the running executable, runtime.json and the policy first), and everything unused goes.
+    [Fact]
+    public async Task Remove_keeps_a_running_engine_version_whole_and_deletes_the_rest()
+    {
+        var root = Path.Combine(TestEnvironment.SharedHome, "remove-" + Guid.NewGuid().ToString("N"));
+        var profile = Path.Combine(root, "profile");
+        var home = Path.Combine(profile, ".nexus", "nexus-windows");
+        Directory.CreateDirectory(home);
+        // The launcher's stand-in is the test engine: -Remove asks it to remove the declarations of the test profile.
+        File.Copy(SelfTest.Engine, Path.Combine(home, "NexusWindows.exe"));
+        foreach (var file in new[] { "NexusWindows.Engine.dll", "NexusWindows.Engine.runtimeconfig.json", "NexusWindows.Engine.deps.json" })
+            File.Copy(Path.Combine(AppContext.BaseDirectory, file), Path.Combine(home, file));
+        File.Copy(Path.Combine(TestEnvironment.RepositoryRoot, "commun", "garde-fous.json"), Path.Combine(home, "garde-fous.json"));
+        File.WriteAllText(Path.Combine(home, "installation.json"), "{\"previous\":true}");
+        string Version(char name)
+        {
+            var folder = Path.Combine(home, "native", new string(name, 64));
+            Directory.CreateDirectory(folder);
+            File.Copy(Path.Combine(Environment.SystemDirectory, "cmd.exe"), Path.Combine(folder, "NexusWindows.exe"));
+            File.WriteAllText(Path.Combine(folder, "garde-fous.json"), "{}");
+            File.WriteAllText(Path.Combine(folder, "runtime.json"), "{}");
+            return folder;
+        }
+        var used = Version('a'); var unused = Version('b');
+        // A session's engine: a process running from the version folder until its input closes.
+        using var session = Process.Start(new ProcessStartInfo(Path.Combine(used, "NexusWindows.exe"))
+        {
+            UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
+        })!;
+        try
+        {
+            var start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe"))
+            {
+                UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true,
+            };
+            foreach (var arg in new[] { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(TestEnvironment.RepositoryRoot, "get.ps1"), "-Remove" }) start.ArgumentList.Add(arg);
+            start.Environment["NEXUS_WINDOWS_PROFILE"] = profile;
+            start.Environment["NEXUS_PACK"] = "1";
+            using var process = Process.Start(start)!;
+            var output = process.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
+            var error = process.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
+            await process.WaitForExitAsync(TestContext.Current.CancellationToken);
+            Assert.True(process.ExitCode == 0, await error + await output);
+            Assert.False(session.HasExited);
+            foreach (var file in new[] { "NexusWindows.exe", "garde-fous.json", "runtime.json" }) Assert.True(File.Exists(Path.Combine(used, file)), file);
+            Assert.False(Directory.Exists(unused));
+            Assert.False(File.Exists(Path.Combine(home, "installation.json")));
+        }
+        finally { session.Kill(); session.WaitForExit(5_000); }
+    }
+
     // NexusFree 1.3.3's failure (07/11): its update renamed the running single-file engine aside and wrote the new
     // version at its path; sessions already open then read the new file and every call failed. Here a real engine runs an
     // MCP session from the installed version, get.ps1 -UpdateOnly installs another version, and that session keeps

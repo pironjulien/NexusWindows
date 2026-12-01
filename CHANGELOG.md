@@ -11,6 +11,20 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+### Fixed
+- `get.ps1 -Remove` while a session is running: the engine version that session uses stays whole until the next run.
+  It was deleted file by file around the running executable (`runtime.json` and the policy first), and a later
+  installation of the same release kept that incomplete folder.
+- `act`: a batch whose every step was held before any input (the user was typing, a guard rail, a confirmation asked)
+  is no longer remembered as sent; sent again once the cause was gone, it was refused as "same batch already sent".
+  A batch held by the emergency stop stays remembered.
+- A click in a Chromium page that opens a window of its own: for the 3 seconds the foreground is watched, it is given
+  back under the shared foreground token and only while that token is free, and no longer after a later gesture of
+  the session took the foreground on purpose (`window` focus, a `foreground` step), which was sent back behind.
+
+### Changed
+- CI: zizmor-action 0.9.2.
+
 ## [3.18.4] - 2026-11-30
 
 ### Fixed

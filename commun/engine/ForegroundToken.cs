@@ -48,6 +48,30 @@ sealed class ForegroundToken : IDisposable
         catch { stream.Dispose(); throw; }
         // The wait can last up to eight seconds: a stop requested meanwhile refuses the action before any input.
         try { EmergencyStop.ThrowIfStopped(); } catch { stream.Unlock(Offset, 1); stream.Dispose(); throw; }
+        Interlocked.Increment(ref generation);
+        return Hold(stream, purpose);
+    }
+
+    // Counts the tokens this process took on purpose: a watcher started before one of them stands down (Generation
+    // changed), since what holds the foreground afterwards may be that later, deliberate gesture.
+    static int generation;
+    internal static int Generation => Volatile.Read(ref generation);
+
+    // The token only if it is free right now, null otherwise (a peer, or another thread of this process, holds it): for
+    // a background watcher, which never waits and never acts over a holder.
+    internal static ForegroundToken? TryAcquire(string purpose)
+    {
+        if (current is { released: false }) return null;
+        var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nexus", "foreground.lock");
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        var stream = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
+        try { stream.Lock(Offset, 1); }
+        catch (IOException) { stream.Dispose(); return null; }
+        return Hold(stream, purpose);
+    }
+
+    static ForegroundToken Hold(FileStream stream, string purpose)
+    {
         var token = new ForegroundToken(stream);
         try
         {

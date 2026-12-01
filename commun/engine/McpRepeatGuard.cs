@@ -122,7 +122,18 @@ static partial class McpServer
             if (Program.InputStarted) state.Repeats.Record(window, signature, before, verified: false);
             throw;
         }
-        state.Repeats.Record(window, signature, before, Str(result["structuredContent"], "status") == "success");
+        // A batch whose every step was held before any input (user active, guard rail, confirmation asked) sent
+        // nothing: it is not remembered, and the same batch may come back once the cause is gone. An emergency stop
+        // stays remembered: what it refused is never replayed blind.
+        if (!NothingWasSent(result["structuredContent"]))
+            state.Repeats.Record(window, signature, before, Str(result["structuredContent"], "status") == "success");
         return result;
     }
+
+    // Statuses a step only gets before its input (RoutineFailure with no input attempted); a target prepared first
+    // (scrolled or realized into view) did send something.
+    static readonly HashSet<string> HeldBeforeInput = new(StringComparer.Ordinal) { "deferred", "refused", "confirmation-required" };
+    internal static bool NothingWasSent(JsonNode? content) =>
+        content?["steps"] is JsonArray { Count: > 0 } steps
+        && steps.All(step => step is JsonObject o && o["preparation"] == null && HeldBeforeInput.Contains(Str(o, "status")));
 }
