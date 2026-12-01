@@ -263,7 +263,8 @@ function Remove-NexusWindows {
     # Files still used by a running session stay until the next run; everything else goes. An engine version goes
     # executable first: Windows refuses to delete it while a session runs it, and the version then stays complete.
     # Deleted in directory order, it lost runtime.json and its policy under the running engine, and a later
-    # installation was left with a folder that was neither usable nor replaced.
+    # installation was left with a folder that was neither usable nor replaced. (Renaming the folder aside first
+    # protects nothing: Windows 11 renames a folder whose executable is running.)
     $versions = Join-Path $Home_ 'native'
     $items = @(Get-ChildItem -LiteralPath $Home_ -Force | Where-Object { $_.FullName -ne $versions })
     if (Test-Path -LiteralPath $versions -PathType Container) { $items = @(Get-ChildItem -LiteralPath $versions -Force) + $items }

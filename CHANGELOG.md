@@ -11,6 +11,8 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.18.5] - 2026-12-01
+
 ### Fixed
 - `get.ps1 -Remove` while a session is running: the engine version that session uses stays whole until the next run.
   It was deleted file by file around the running executable (`runtime.json` and the policy first), and a later
@@ -22,8 +24,8 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
   back under the shared foreground token and only while that token is free, and no longer after a later gesture of
   the session took the foreground on purpose (`window` focus, a `foreground` step), which was sent back behind.
 
-### Changed
-- CI: zizmor-action 0.9.2.
+### Removed
+- CI: the zizmor workflow audit. CodeQL (language `actions`) and OpenSSF Scorecard already audit the workflows.
 
 ## [3.18.4] - 2026-11-30
 
@@ -1077,7 +1079,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.4...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.5...HEAD
+[3.18.5]: https://github.com/pironjulien/NexusWindows/compare/v3.18.4...v3.18.5
 [3.18.4]: https://github.com/pironjulien/NexusWindows/compare/v3.18.3...v3.18.4
 [3.18.3]: https://github.com/pironjulien/NexusWindows/compare/v3.18.2...v3.18.3
 [3.18.2]: https://github.com/pironjulien/NexusWindows/compare/v3.18.1...v3.18.2
