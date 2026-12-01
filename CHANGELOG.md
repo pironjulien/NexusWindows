@@ -11,6 +11,10 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+### Fixed
+- `.cmd`/`.bat` are stored with CRLF and never converted (`-text` instead of `eol=crlf`): the Claude directory
+  refused the plugin folder because a line-ending rule could change its `start.cmd` at install.
+
 ## [3.18.5] - 2026-12-01
 
 ### Fixed
