@@ -11,6 +11,14 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.18.9] - 2026-12-02
+
+### Fixed
+- `launch calc` now returns the Calculator's window and its observation in a few seconds. `calc.exe` only hands over
+  to the Calculator app (`ms-calculator:`) and exits, so the launch waited 15 s and returned no window. When a
+  launched program shows no window of its own, the only new app window born after the launch is returned as a
+  candidate (`opened` stays unknown: timing is no proof); with none or several, nothing is returned, as before.
+
 ## [3.18.8] - 2026-12-01
 
 ### Fixed
@@ -1122,7 +1130,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.8...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.9...HEAD
+[3.18.9]: https://github.com/pironjulien/NexusWindows/compare/v3.18.8...v3.18.9
 [3.18.8]: https://github.com/pironjulien/NexusWindows/compare/v3.18.7...v3.18.8
 [3.18.7]: https://github.com/pironjulien/NexusWindows/compare/v3.18.6...v3.18.7
 [3.18.6]: https://github.com/pironjulien/NexusWindows/compare/v3.18.5...v3.18.6

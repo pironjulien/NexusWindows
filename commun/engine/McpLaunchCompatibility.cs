@@ -473,6 +473,14 @@ static partial class McpServer
                     Select(chosen.Windows, chosen.Fresh ? plan.Kind != "uri" || associatedExecutable != null : plan.Kind is "folder" or "document" or "packaged");
                     break;
                 }
+                if (plan.Kind == "executable" && !plan.Devtools && LaunchHandOff(matches.Count, clock.Elapsed.TotalSeconds >= 1.5,
+                        windows.Where(w => !before.Contains(w.Id) && w.Owner == 0 && w.App.Contains('!') && LaunchPresenceOf((nint)w.Id) == LaunchPresence.Shown
+                            && ClaudeContentPids(w.Id).Any(pid => ClaudeBornAfter(pid, started))).ToList()) is { } handed)
+                {
+                    Select([handed], false);
+                    notes.Add($"{Path.GetFileName(plan.Executable)} showed no window of its own and handed over to another application: its new window, the only one opened since the launch, is returned as a candidate.");
+                    break;
+                }
                 if (deadline) break;
                 Thread.Sleep(50);
             }
@@ -528,6 +536,18 @@ static partial class McpServer
         var shown = matches.Where(w => presence(w) == LaunchPresence.Shown).ToList();
         if (Among(shown, settled) is { } pick) return pick;
         return patient ? Among(matches.Where(w => presence(w) == LaunchPresence.HiddenStore).ToList(), true) : null;
+    }
+    // A program that only hands over to a packaged app and exits (01/12/2026: System32\calc.exe runs
+    // ShellExecute("ms-calculator:"), the Calculator starts in its own process): none of its windows ever shows, and
+    // the launch waited 15 s to return no window. Once its own windows stay absent past the settling delay, the single
+    // new shown packaged-app window whose process was born after the launch is that app: returned as a candidate (the
+    // outcome stays unknown, the timing is no proof); none or several: nothing. Pure, tested offline.
+    internal static T? LaunchHandOff<T>(int ownWindows, bool settled, IReadOnlyList<T> bornAfter) where T : struct =>
+        ownWindows == 0 && settled && bornAfter.Count == 1 ? bornAfter[0] : null;
+    static bool ClaudeBornAfter(uint pid, DateTime launchedUtc)
+    {
+        try { using var process = Process.GetProcessById(checked((int)pid)); return process.StartTime.ToUniversalTime() >= launchedUtc; }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception) { return false; }
     }
     static JsonObject ClaudeFinishLaunchGuarded(SessionState state, JsonObject data, string show, bool modern, Action giveBack, uint notedInput, Func<string> returned)
     {

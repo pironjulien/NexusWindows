@@ -52,6 +52,18 @@ public class SystemAppFamiliesTests
     }
 
     [Fact]
+    public void A_program_that_hands_over_to_a_packaged_app_returns_that_apps_only_new_window_as_a_candidate()
+    {
+        // System32\calc.exe: ShellExecute("ms-calculator:") then exit; the Calculator window is born after the launch.
+        Assert.Equal(42L, McpServer.LaunchHandOff<long>(ownWindows: 0, settled: true, bornAfter: [42L]));
+        // Not before the settling delay, never beside a window of the program itself, never among several.
+        Assert.Null(McpServer.LaunchHandOff<long>(ownWindows: 0, settled: false, bornAfter: [42L]));
+        Assert.Null(McpServer.LaunchHandOff<long>(ownWindows: 1, settled: true, bornAfter: [42L]));
+        Assert.Null(McpServer.LaunchHandOff<long>(ownWindows: 0, settled: true, bornAfter: [42L, 43L]));
+        Assert.Null(McpServer.LaunchHandOff<long>(ownWindows: 0, settled: true, bornAfter: []));
+    }
+
+    [Fact]
     public void The_focused_element_and_the_full_tree_name_the_published_indices()
     {
         // Calculator, 01/12/2026: "focused_element": "14 text L'affichage est 0" beside the element published [15].
