@@ -49,6 +49,22 @@ static partial class McpServer
             element["index"] = translated[(int)Number(element, "index")];
             element["ancestors"] = new JsonArray((element["ancestors"] as JsonArray ?? new()).Select(i => (JsonNode)JsonValue.Create(translated[i!.GetValue<int>()])!).ToArray());
         }
+        // The focused element and the full tree name the same indices as the elements (01/12/2026: "focused_element":
+        // "14 text ..." beside an element list where that element was [15], in every native window).
+        if (snapshot["accessibility"] is JsonObject accessibility)
+        {
+            if (accessibility["focused_element"] is JsonValue focused && focused.TryGetValue<string>(out var line)) accessibility["focused_element"] = RenumberLine(line, translated);
+            if (accessibility["tree"] is JsonValue tree && tree.TryGetValue<string>(out var text))
+                accessibility["tree"] = string.Join("\n", text.Split('\n').Select(l => RenumberLine(l, translated)));
+        }
+    }
+    // "<spaces><index> <rest>" with the engine's index replaced by the published one; any other line unchanged.
+    internal static string RenumberLine(string line, IReadOnlyDictionary<int, int> translated)
+    {
+        var start = 0; while (start < line.Length && line[start] == ' ') start++;
+        var end = start; while (end < line.Length && char.IsAsciiDigit(line[end])) end++;
+        if (end == start || end >= line.Length || line[end] != ' ' || !int.TryParse(line.AsSpan(start, end - start), out var raw) || !translated.TryGetValue(raw, out var id)) return line;
+        return string.Concat(line.AsSpan(0, start), id.ToString(System.Globalization.CultureInfo.InvariantCulture), line.AsSpan(end));
     }
     internal static JsonObject RequireNativeFrame(JsonObject snapshot)
     {

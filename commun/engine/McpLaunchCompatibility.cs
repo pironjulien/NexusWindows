@@ -432,8 +432,9 @@ static partial class McpServer
             else UserApplication.Start(new ProcessStartInfo(plan.Target) { Arguments = launchArgs, UseShellExecute = false, WorkingDirectory = plan.Executable == null || plan.Kind == "shortcut" ? "" : Path.GetDirectoryName(plan.Executable)! }, () => Program.InputStarted = true, 4);
             var timeout = Math.Max(1, wait);
             var dispatchedAt = started.ToLocalTime();
-            while (clock.Elapsed.TotalSeconds < timeout)
+            while (true)
             {
+                var deadline = clock.Elapsed.TotalSeconds >= timeout;
                 EmergencyStop.ThrowIfStopped(); ReturnForeground();
                 // An unknown link (or a file type Windows did not resolve) may open the "choose an application" window
                 // after Explorer returned: the same refusal as during the dispatch, never left on the user's desktop.
@@ -465,9 +466,14 @@ static partial class McpServer
                     "uri" => !before.Contains(w.Id) && associatedExecutable != null && ClaudeSameExecutable(w.Pid, associatedExecutable),
                     _ => false,
                 }).ToList();
-                var fresh = matches.Where(w => !before.Contains(w.Id)).ToList();
-                if (fresh.Count > 0 && (!plan.Devtools || lease != null && ClaudePortOwner(lease.Process.Id, port!.Value))) { Select(fresh, plan.Kind != "uri" || associatedExecutable != null); break; }
-                if (matches.Count > 0 && clock.Elapsed.TotalSeconds >= 1.5 && (!plan.Devtools || lease != null && ClaudePortOwner(lease.Process.Id, port!.Value))) { Select(matches, plan.Kind is "folder" or "document" or "packaged"); break; }
+                var pick = LaunchAttribution(matches, w => !before.Contains(w.Id), w => LaunchPresenceOf((nint)w.Id), clock.Elapsed.TotalSeconds >= 1.5,
+                    deadline || clock.Elapsed.TotalSeconds >= Math.Min(timeout, HiddenStorePatience));
+                if (pick is { } chosen && (!plan.Devtools || lease != null && ClaudePortOwner(lease.Process.Id, port!.Value)))
+                {
+                    Select(chosen.Windows, chosen.Fresh ? plan.Kind != "uri" || associatedExecutable != null : plan.Kind is "folder" or "document" or "packaged");
+                    break;
+                }
+                if (deadline) break;
                 Thread.Sleep(50);
             }
             if (plan.Devtools)
@@ -498,6 +504,30 @@ static partial class McpServer
             return response;
         }
         finally { ReturnForeground(); }
+    }
+    internal enum LaunchPresence { Shown, HiddenStore, Invisible }
+    static LaunchPresence LaunchPresenceOf(nint window) =>
+        Win32.IsWindowVisible(window) && !Win32.IsCloaked(window) ? LaunchPresence.Shown
+        : StorePackages.IsHiddenStoreWindow(window) ? LaunchPresence.HiddenStore : LaunchPresence.Invisible;
+    // Which of the launched application's windows the launch names (bench of 01/12/2026, WinUI 3 / UWP apps). These apps
+    // create top-level windows that never show before their own: Notepad's "GDI+ Window (Notepad.exe)", Terminal's hidden
+    // "Windows Terminal", Clock's CoreWindow before ApplicationFrameHost frames it. Naming the first new one gave a window
+    // that cannot be observed or that vanished. A shown window (visible, not cloaked) is named as soon as it is new, or
+    // after 1.5 s when it already existed; a suspended Store app's hidden window only when patient (HiddenStorePatience,
+    // or the deadline if sooner) and nothing shown came; an invisible window never. Fresh: every named window is new (the
+    // stronger proof). Pure, tested offline.
+    const double HiddenStorePatience = 5;
+    internal static (List<T> Windows, bool Fresh)? LaunchAttribution<T>(IReadOnlyList<T> matches, Func<T, bool> isNew, Func<T, LaunchPresence> presence, bool settled, bool patient)
+    {
+        (List<T>, bool)? Among(List<T> candidates, bool allowExisting)
+        {
+            var fresh = candidates.Where(isNew).ToList();
+            if (fresh.Count > 0) return (fresh, true);
+            return allowExisting && candidates.Count > 0 ? (candidates, false) : null;
+        }
+        var shown = matches.Where(w => presence(w) == LaunchPresence.Shown).ToList();
+        if (Among(shown, settled) is { } pick) return pick;
+        return patient ? Among(matches.Where(w => presence(w) == LaunchPresence.HiddenStore).ToList(), true) : null;
     }
     static JsonObject ClaudeFinishLaunchGuarded(SessionState state, JsonObject data, string show, bool modern, Action giveBack, uint notedInput, Func<string> returned)
     {
@@ -534,7 +564,14 @@ static partial class McpServer
                     foreach (var block in observed["content"]!.AsArray()) content.Add(block!.DeepClone());
                     data["observation"] = observed["structuredContent"]?.DeepClone();
                 }
-                catch (Exception error) when (error is not ActionRefusedException && error is (InvalidOperationException or System.ComponentModel.Win32Exception)) { content.Add(EngineJson.Node(TextBlock("Application launched, observation unavailable: " + error.Message))); }
+                // The launch was dispatched and its window attributed: an observation that fails afterwards (a window still
+                // animating has no attested frame for its image, Microsoft Store 01/12/2026) is reported with the launch,
+                // never as a launch error that would invite a second launch.
+                catch (Exception error) when (error is not EmergencyStopException && error is (InvalidOperationException or System.ComponentModel.Win32Exception or ActionRefusedException))
+                {
+                    content.Add(EngineJson.Node(TextBlock("Application launched, observation unavailable (look again): " + error.Message)));
+                    data["observationError"] = error.Message;
+                }
             }
         }
         data["status"] = Bool(data, "opened") ? "opened" : "unknown";

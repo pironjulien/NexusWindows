@@ -11,6 +11,21 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.18.8] - 2026-12-01
+
+### Fixed
+- `launch` now names the application's real window in WinUI 3 and UWP apps. It named the first new window, which in
+  Notepad and Windows Terminal is a hidden helper window ("GDI+ Window (Notepad.exe)", a hidden "Windows Terminal")
+  and in Clock the content window before Windows frames it: the launch returned a window that never shows, or two
+  candidates, and no observation. A window that is shown wins; a suspended Store app's hidden window is named only
+  when nothing shown came after 5 s; an invisible window never.
+- `launch` with an observation (`then`) no longer fails as a whole when the observation does after a successful
+  launch (Microsoft Store: "The current window has no attested capture frame"), which invited a second launch. The
+  result says the application opened and gives `observationError`.
+- `look`: `focused_element` and the full tree (`detail="full"`) now use the same indices as the listed elements; they
+  showed the engine's internal index, off by one or more from the element they named (Calculator, Notepad, Terminal,
+  Settings).
+
 ## [3.18.7] - 2026-12-01
 
 ### Fixed
@@ -1107,7 +1122,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.7...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.8...HEAD
+[3.18.8]: https://github.com/pironjulien/NexusWindows/compare/v3.18.7...v3.18.8
 [3.18.7]: https://github.com/pironjulien/NexusWindows/compare/v3.18.6...v3.18.7
 [3.18.6]: https://github.com/pironjulien/NexusWindows/compare/v3.18.5...v3.18.6
 [3.18.5]: https://github.com/pironjulien/NexusWindows/compare/v3.18.4...v3.18.5
