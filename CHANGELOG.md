@@ -11,6 +11,14 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.18.7] - 2026-12-01
+
+### Fixed
+- `act` no longer refuses every click in WinUI 3 apps (Feedback Hub) with "Target or its window is disabled (a modal
+  dialog may be open)": UI Automation reports their root window disabled while the window is enabled and usable. A
+  window now counts as blocked by a modal dialog only when Windows itself has disabled it, as it does for a real
+  modal dialog; a disabled target is still refused.
+
 ## [3.18.6] - 2026-12-01
 
 ### Added
@@ -1099,7 +1107,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.6...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.7...HEAD
+[3.18.7]: https://github.com/pironjulien/NexusWindows/compare/v3.18.6...v3.18.7
 [3.18.6]: https://github.com/pironjulien/NexusWindows/compare/v3.18.5...v3.18.6
 [3.18.5]: https://github.com/pironjulien/NexusWindows/compare/v3.18.4...v3.18.5
 [3.18.4]: https://github.com/pironjulien/NexusWindows/compare/v3.18.3...v3.18.4

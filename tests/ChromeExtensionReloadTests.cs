@@ -153,6 +153,16 @@ public class ChromeExtensionReloadTests
     }
 
     [Fact]
+    public void A_winui_root_disabled_only_by_uia_does_not_block_the_window()
+    {
+        // Feedback Hub, 01/12/2026: UIA marks the WinUI root disabled, Win32 says the window is enabled, no dialog open.
+        Assert.False(Program.ModalGate(rootDisabledByUia: true, windowEnabled: true));
+        // Paint's « Enregistrer sous »: the owner is really disabled by its modal dialog.
+        Assert.True(Program.ModalGate(rootDisabledByUia: true, windowEnabled: false));
+        Assert.False(Program.ModalGate(rootDisabledByUia: false, windowEnabled: true));
+    }
+
+    [Fact]
     public void Chromes_box_from_its_file_dialog_process_is_routed_but_a_foreign_box_is_not()
     {
         // 04/11 (3.16.14): the box ran in Chrome's file-dialog utility process (42636), the window in 30592.

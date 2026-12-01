@@ -427,7 +427,7 @@ static partial class Program
                 ClassicCombos(nodes);
                 EmergencyStop.ThrowIfStopped(); // Reading the tree can take time: check again just before the input.
                 if (target.Disabled) throw new ActionRefusedException("Target or its window is disabled (a modal dialog may be open)");
-                if (nodes[0].Disabled)
+                if (ModalGate(nodes[0].Disabled, Win32.IsWindowEnabled(hwnd)))
                 {
                     // Window disabled by its modal dialog (bench of 28/10, Paint: « Enregistrer sous »): UIA files the dialog
                     // under its owner. A target INSIDE that dialog (Windows' active modal dialog, owned, same application,
@@ -604,6 +604,11 @@ static partial class Program
         }
         return true;
     }
+    // Is the window blocked by a modal dialog? Windows makes a dialog modal by disabling its owner (EnableWindow), so only
+    // a root that UIA reports disabled AND that Win32 reports disabled is. WinUI 3 / AppWindow roots are reported
+    // disabled by UIA while the window is enabled and usable (Feedback Hub, 01/12/2026: every click refused, "Target or
+    // its window is disabled", no dialog open). Pure, tested offline.
+    internal static bool ModalGate(bool rootDisabledByUia, bool windowEnabled) => rootDisabledByUia && !windowEnabled;
     // Active modal dialog of a disabled window, according to Windows (GW_ENABLEDPOPUP: the window Windows activates in
     // place of its owner): owned by it, of the same application, visible, active and allowed by the shared policy; 0
     // otherwise.
