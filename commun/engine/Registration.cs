@@ -82,22 +82,49 @@ static class Registration
                 results[key] = "failed: " + error.Message;
             }
         }
+        // The AI apps this PC skips in NexusSystem's own settings get no declaration (a removal still cleans them).
+        var skipped = mode == Mode.Remove ? [] : SkippedApps(profile);
+        void For(string app, string key, Func<string> action)
+        {
+            if (skipped.Contains(app)) results[key] = "skipped (nexussystem.json)";
+            else Try(key, action);
+        }
         foreach (var client in clients)
         {
             switch (client)
             {
                 case "claude":
-                    Try("Claude Code", () => ClaudeCode(profile, mode));
-                    if (desktop) Try("Claude Desktop", () => ClaudeDesktop(profile, mode));
+                    For("claude-code", "Claude Code", () => ClaudeCode(profile, mode));
+                    if (desktop) For("claude-desktop", "Claude Desktop", () => ClaudeDesktop(profile, mode));
                     break;
-                case "codex": Try("Codex", () => Codex(profile, mode)); break;
+                case "codex": For("codex", "Codex", () => Codex(profile, mode)); break;
                 case "antigravity":
-                    Try("Antigravity", () => Antigravity(profile, mode, pluginSource ?? Path.Combine(AppContext.BaseDirectory, "plugins", "antigravity"), guide));
+                    For("antigravity", "Antigravity", () => Antigravity(profile, mode, pluginSource ?? Path.Combine(AppContext.BaseDirectory, "plugins", "antigravity"), guide));
                     break;
                 default: throw new ArgumentException("Unknown client " + client);
             }
         }
         return results;
+    }
+
+    // %USERPROFILE%\.nexus\nexussystem.json, e.g. {"skip": ["claude-desktop"]}: NexusSystem's per-PC choices, whose AI app
+    // names (claude-code, claude-desktop, codex, antigravity) this registration honours too. Missing or unreadable: none.
+    internal static HashSet<string> SkippedApps(Profile profile)
+    {
+        var skipped = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            var file = Path.Combine(profile.Home, ".nexus", "nexussystem.json");
+            if (!File.Exists(file)) return skipped;
+            if (JsonNode.Parse(File.ReadAllText(file), documentOptions: new JsonDocumentOptions { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip })?["skip"] is JsonArray list)
+                foreach (var item in list)
+                    if (item is JsonValue value && value.TryGetValue<string>(out var name) && name.Trim().Length > 0) skipped.Add(name.Trim());
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException)
+        {
+            skipped.Clear();
+        }
+        return skipped;
     }
 
     // Unattended maintenance of plugin assets only: no migration, registration, enablement or configuration write.

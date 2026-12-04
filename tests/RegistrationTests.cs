@@ -115,6 +115,29 @@ public sealed class RegistrationTests : IDisposable
     }
 
     [Fact]
+    public void Ai_apps_skipped_in_nexussystem_json_get_no_declaration_but_a_removal_still_cleans_them()
+    {
+        var data = Path.Combine(profile.Local, @"Claude-Data\pkg");
+        var config = Path.Combine(data, "claude_desktop_config.json");
+        Put(config, """{"theme":"dark"}""");
+        Put(Path.Combine(profile.Home, ".claude.json"), """{"mcpServers":{}}""");
+        Put(Path.Combine(profile.Home, @".nexus\nexussystem.json"), """{"skip": ["Claude-Desktop", "codex",],}""");
+
+        var results = Run("claude");
+        Assert.Equal("skipped (nexussystem.json)", results["Claude Desktop"]);
+        Assert.Equal("declared", results["Claude Code"]);
+        Assert.Null(Read(config)["mcpServers"]);
+        Assert.Equal("skipped (nexussystem.json)", Run("codex")["Codex"]);
+        Assert.Equal("skipped (nexussystem.json)", Run("claude", Registration.Mode.Check)["Claude Desktop"]);
+
+        Put(config, new JsonObject { ["mcpServers"] = new JsonObject { ["nexus-windows"] = new JsonObject { ["command"] = Stable, ["args"] = new JsonArray("--mcp", "--agent", "claude") } } }.ToJsonString());
+        Assert.Equal("removed", Run("claude", Registration.Mode.Remove)["Claude Desktop"]);
+
+        Put(Path.Combine(profile.Home, @".nexus\nexussystem.json"), "not json");
+        Assert.Equal("declared", Run("claude")["Claude Desktop"]); // unreadable settings: no choice
+    }
+
+    [Fact]
     public void Codex_table_is_appended_replaced_and_removed_without_touching_the_rest()
     {
         var config = Path.Combine(profile.CodexHome, "config.toml");

@@ -11,6 +11,14 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.18.10] - 2026-12-04
+
+### Fixed
+- `--register` (run by `get.ps1` on a first installation) honours the AI apps skipped in NexusSystem's
+  `%USERPROFILE%\.nexus\nexussystem.json` (`claude-code`, `claude-desktop`, `codex`, `antigravity`): a PC that skips
+  Claude Desktop no longer gets a `nexus-windows` entry in `claude_desktop_config.json`, which Claude Desktop's Code
+  tab also loads, next to the plugin, as a second NexusWindows server. `--remove` still cleans skipped apps.
+
 ## [3.18.9] - 2026-12-02
 
 ### Fixed
@@ -1130,7 +1138,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.9...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.10...HEAD
+[3.18.10]: https://github.com/pironjulien/NexusWindows/compare/v3.18.9...v3.18.10
 [3.18.9]: https://github.com/pironjulien/NexusWindows/compare/v3.18.8...v3.18.9
 [3.18.8]: https://github.com/pironjulien/NexusWindows/compare/v3.18.7...v3.18.8
 [3.18.7]: https://github.com/pironjulien/NexusWindows/compare/v3.18.6...v3.18.7
