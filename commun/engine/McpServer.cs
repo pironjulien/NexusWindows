@@ -12,7 +12,7 @@ using System.Text.Json.Nodes;
 // - applies the common guardrails (GardeFous.cs), logs every action (Journal.cs) and drives Windows in process through Program.Execute.
 static partial class McpServer
 {
-    public const string Version = "3.18.10";
+    public const string Version = "3.18.11";
     static readonly string[] ModernProtocolVersions = ["2026-07-28"];
     static readonly string[] LegacyProtocolVersions = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
     const string ProtocolVersionMeta = "io.modelcontextprotocol/protocolVersion";
@@ -92,7 +92,7 @@ static partial class McpServer
                 ["name"] = "look",
                 ["title"] = "Look at a window",
                 ["annotations"] = WithTitle(readAnnotations, "Look at a window"),
-                ["description"] = "See a window in the background, without bringing it forward: UI Automation tree (roles, names, ids, values, states) and, with mode image or both, a native WebP capture.",
+                ["description"] = "See a window in the background, without bringing it forward: UI Automation tree (roles, names, ids, values, states) and, with show image or both, a native WebP capture.",
                 ["inputSchema"] = new JsonObject
                 {
                     ["type"] = "object",
@@ -101,7 +101,7 @@ static partial class McpServer
                     {
                         ["window"] = new JsonObject { ["type"] = new JsonArray("integer", "string"), ["description"] = "Window id, or part of its title or app" },
                         ["hwnd"] = new JsonObject { ["type"] = new JsonArray("integer", "string"), ["description"] = "Alias for window (Antigravity compatibility)" },
-                        ["mode"] = new JsonObject { ["type"] = "string", ["enum"] = new JsonArray("text", "image", "both") },
+                        ["mode"] = new JsonObject { ["type"] = "string", ["enum"] = new JsonArray("text", "image", "both"), ["description"] = "Older name of show (text: the elements)" },
                         ["region"] = new JsonObject { ["type"] = "array", ["items"] = new JsonObject { ["type"] = "number" }, ["minItems"] = 4, ["maxItems"] = 4 },
                         ["image"] = new JsonObject { ["type"] = "string" },
                         ["marks"] = new JsonObject { ["type"] = "string", ["enum"] = new JsonArray("none", "auto", "all") },
@@ -263,7 +263,64 @@ static partial class McpServer
             }
             if (contract["outputSchema"] != null && Str(tool, "name") != "windows") tool["outputSchema"] = contract["outputSchema"]!.DeepClone();
         }
+        // One step schema for the three profiles (03/12: Claude and Antigravity received an empty step object while Codex
+        // had the full form, and an AI invented {"do":"invoke"}); the look presentation is described the same way.
+        var steps = tools.OfType<JsonObject>().First(t => Str(t, "name") == "act")["inputSchema"]!["properties"]!["steps"]!.AsObject();
+        steps["items"] = StepSchema(); steps["minItems"] = 0;
+        var show = tools.OfType<JsonObject>().First(t => Str(t, "name") == "look")["inputSchema"]!["properties"]!.AsObject();
+        show["show"] = JsonNode.Parse("""{"type":"string","enum":["auto","elements","text","image","both","changes","table","none"],"description":"auto (default: the elements, the image only when the tree is too thin), elements, text (document text), image, both (elements and image), changes (only what changed since the last list), table (with within), none"}""");
         return tools;
+    }
+
+    // The step kinds the engine runs (NormalizeStep): the schema's enum and the refusal of an unknown kind both list them.
+    internal static readonly string[] StepKinds = ["click", "double_click", "right_click", "setValue", "clear", "typeText", "key", "select",
+        "check", "uncheck", "expand", "collapse", "secondary", "menu", "scroll", "drag", "hover", "focus", "wait"];
+
+    internal static JsonObject StepSchema()
+    {
+        var selector = """{"type":"object","description":"Element of the last look: automationId and role first, name when there is no id; ancestor narrows a repeated control","properties":{"automationId":{"type":"string"},"role":{"type":"string"},"name":{"type":"string"},"ancestor":{"type":"object","description":"Same fields, for an enclosing element"}}}""";
+        var point = """{"type":"object","required":["x","y"],"properties":{"x":{"type":"number"},"y":{"type":"number"}}}""";
+        var kinds = string.Join(",", StepKinds.Select(k => "\"" + k + "\""));
+        return JsonNode.Parse("""
+        {"type":"object","required":["kind"],
+         "description":"One action, proved before the next. kind: click (button left|right|middle, count 1|2), double_click, right_click, setValue (value: replaces the field), clear, typeText (text, appended at the end; replace:true replaces it with keystrokes), key (key: \"ctrl+s\", \"enter\"; without target it goes to the focused element), select (option), check, uncheck, expand, collapse, secondary (action: Expand, Collapse or ScrollIntoView), menu (path: \"File > Save\"), scroll (scrollY > 0 down, scrollX > 0 right, in wheel notches), drag (from, to), hover, focus, wait (only its expect). Element: target (\"[N]\" from the last look, a visible name \"OK\", a role-qualified name \"button:OK\", or \"x,y\" pixels of the last image with its screenshotId) or selector. Optional: expect (postcondition), timeoutMs, refresh, fallback:false (never the real mouse or keyboard), confirm and accord for sensitive gestures (see the refusal).",
+         "properties":{
+          "kind":{"type":"string","enum":[__KINDS__]},
+          "target":{"type":["string","integer"],"description":"\"[N]\" from the last look, a visible name, \"role:name\", or \"x,y\" pixels of the last image"},
+          "selector":__SELECTOR__,
+          "focus":__SELECTOR__,
+          "point":__POINT__,
+          "from":__POINT__,
+          "to":__POINT__,
+          "screenshotId":{"type":"string","description":"Image the point is in pixels of"},
+          "button":{"type":"string","enum":["left","right","middle"]},
+          "count":{"type":"integer","enum":[1,2]},
+          "value":{"type":"string"},
+          "text":{"type":"string"},
+          "replace":{"type":"boolean"},
+          "key":{"type":"string"},
+          "option":{"type":"string"},
+          "path":{"type":"string"},
+          "action":{"type":"string"},
+          "scrollX":{"type":"number"},
+          "scrollY":{"type":"number"},
+          "expect":{"type":"object","description":"Postcondition read back after the step, on a state the step changes (never one already true): {element or selector, field, equals} (includes for part of a text); {element, exists:false} for an element gone; {text, gone} for a text of the window; {title} for the window title; {all:[...]} for several","properties":{
+            "element":{"type":["string","integer"],"description":"\"[N]\" from the last look or a visible name"},
+            "selector":__SELECTOR__,
+            "field":{"type":"string","enum":["value","name","checked","selected","expanded","focused","disabled","description"]},
+            "equals":{"type":["string","boolean"]},
+            "includes":{"type":"string"},
+            "exists":{"type":"boolean"},
+            "text":{"type":"string"},
+            "gone":{"type":"boolean"},
+            "title":{"type":"string"},
+            "all":{"type":"array","items":{"type":"object"}}}},
+          "timeoutMs":{"type":"number","minimum":0,"maximum":15000},
+          "refresh":{"type":"string","enum":["text","image","both"]},
+          "fallback":{"type":"boolean"},
+          "confirm":{"type":"boolean"},
+          "accord":{"type":"string"}}}
+        """.Replace("__KINDS__", kinds).Replace("__SELECTOR__", selector).Replace("__POINT__", point))!.AsObject();
     }
 
     public sealed class SessionState

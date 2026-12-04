@@ -237,15 +237,25 @@ static partial class McpServer
             (int)Math.Ceiling((x2 - x1) * Number(f, "width") / width), (int)Math.Ceiling((y2 - y1) * Number(f, "height") / height));
     }
 
+    // The engine kind of a step's action; an unknown one is refused with the kinds that exist (03/12: an AI without the
+    // step schema sent {"do":"invoke"} and only read "Unsupported native action invoke").
+    internal static string StepKind(string action)
+    {
+        var kind = action switch { "set" or "clear" => "setValue", "type" => "typeText", "check" or "uncheck" or "double_click" or "right_click" => "click", "expand" or "collapse" => "secondary", "focus" => "focus", _ => action };
+        if (kind is not ("click" or "setValue" or "typeText" or "key" or "secondary" or "select" or "menu" or "scroll" or "hover" or "drag" or "wait" or "focus"))
+            throw new InvalidOperationException($"Unsupported native action {action}: kind is one of {string.Join(", ", StepKinds)}");
+        return kind;
+    }
     internal static JsonObject NormalizeStep(SessionState state, JsonObject snapshot, JsonObject original, bool allowFutureTarget = false)
     {
         // type keeps its insertion at the end (rich editors, documents, the shared bench); replace:true asks for the whole field.
         var replaceField = original["replace"] is JsonValue replaceValue && replaceValue.TryGetValue<bool>(out var replaceWanted) && replaceWanted;
+        // kind skips the older form's translation: a check beside it would be dropped without a word, so it is refused.
+        if (original["kind"] != null && original["check"] != null) throw new InvalidOperationException("check belongs to the older do form; with kind, prove the step with expect");
         var step = LegacyStep(original); step.Remove("observedIdentity"); step.Remove("ocrTarget"); step.Remove("observedDestination"); step.Remove("placeOnly");
         var action = Str(step, "kind", Str(step, "do", Str(step, "action", "")));
         if (action.Length == 0) throw new InvalidOperationException("Every step needs action or kind");
-        var kind = action switch { "set" or "clear" => "setValue", "type" => "typeText", "check" or "uncheck" or "double_click" or "right_click" => "click", "expand" or "collapse" => "secondary", "focus" => "focus", _ => action };
-        if (kind is not ("click" or "setValue" or "typeText" or "key" or "secondary" or "select" or "menu" or "scroll" or "hover" or "drag" or "wait" or "focus")) throw new InvalidOperationException($"Unsupported native action {action}");
+        var kind = StepKind(action);
         step["kind"] = kind; step.Remove("do");
         if (kind == "key") step["key"] = NormalizeKeySequence(Str(step, "key"));
         if (action is not ("secondary")) step.Remove("action");

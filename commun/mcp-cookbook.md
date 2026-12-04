@@ -5,8 +5,9 @@ Applies to the common native engine and its Claude, Codex and Antigravity profil
 ## Use the connected tools first
 
 Discover the MCP tools and their current input schemas; a custom client uses `tools/list`. Prefer the tools already
-connected to the agent over writing another stdio client. Older `computer_*`, `target` and `check` forms remain
-compatibility interfaces: do not mix their fields into a modern `selector` / `expect` request.
+connected to the agent over writing another stdio client. A step is `kind` + its fields
+(`target` or `selector`) + `expect`, the same schema for the three profiles. Older `computer_*` tools and the `do` /
+`check` step form remain compatibility interfaces: do not mix their fields into a `kind` / `expect` step.
 
 Start with `windows`, then `look(window=<observed HWND>)`. Pass the returned `observation` to `act` in that same
 MCP session. Take another look after navigation, a tab/dialog change, an external action or an unknown result.
@@ -65,7 +66,7 @@ separately from dispatch; no review submission or publication was sent. This doe
 
 ## Empty content and the Chromium warmup
 
-If UIA exposes only browser chrome, inspect `look(mode="both")` before diagnosing an accessibility regression.
+If UIA exposes only browser chrome, inspect `look(show="both")` before diagnosing an accessibility regression.
 If the native image also shows an empty page, the page itself is blank. Use a bounded observation for a real state
 change; if identical blank reads persist, inspect the current URL and loading state, then recover through normal
 navigation within the task. Do not keep waiting indefinitely, repeat an upload, or change the engine on that evidence.

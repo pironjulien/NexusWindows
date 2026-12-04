@@ -46,13 +46,35 @@ static partial class McpServer
         using var process = Process.GetProcessById((int)Win32.ProcessOf(hwnd));
         return ((long)hwnd, "process:" + process.MainModule!.FileName, name, process.Id);
     }
+    // UI family of a top-level window. A WinUI 3 app (Photos, Notepad, Feedback Hub) or a XAML Islands one (Terminal) has a
+    // Win32 frame class of its own and draws its content in a content bridge child: until 3.18.10 they were all "Win32".
+    // Explorer hosts a bridge for its header only, so the visible bridge must cover most of the window to name it.
+    internal static readonly string[] ContentBridgeClasses = ["Microsoft.UI.Content.DesktopChildSiteBridge", "Windows.UI.Composition.DesktopWindowContentBridge"];
+    internal static string FrameworkOf(string cls, Func<double> bridgeShare) =>
+        cls.StartsWith("HwndWrapper", StringComparison.Ordinal) ? "WPF"
+        : cls.StartsWith("Chrome_", StringComparison.Ordinal) ? "Chromium"
+        : cls.StartsWith("Windows.UI.", StringComparison.Ordinal) || cls == "ApplicationFrameWindow" ? "UWP"
+        : cls == "WinUIDesktopWin32WindowClass" || bridgeShare() >= 0.5 ? "WinUI"
+        : "Win32";
+    static double ContentBridgeShare(nint window, double area)
+    {
+        if (area <= 0) return 0;
+        double largest = 0;
+        Win32.EnumChildWindows(window, (child, _) =>
+        {
+            if (Array.IndexOf(ContentBridgeClasses, Win32.ClassName(child)) >= 0 && Win32.IsWindowVisible(child) && Win32.GetWindowRect(child, out var box))
+                largest = Math.Max(largest, box.Width * (double)box.Height);
+            return true;
+        }, 0);
+        return largest / area;
+    }
     // Process, framework, size and state of each listed window, for the three profiles.
     static void AddWindowFields(JsonObject row, long id, string app)
     {
         var hwnd = (nint)id; var cls = Win32.ClassName(hwnd);
         Win32.GetWindowRect(hwnd, out var rect);
         row["process"] = app.StartsWith("process:", StringComparison.Ordinal) ? System.IO.Path.GetFileName(app[8..]) : app;
-        row["framework"] = cls.StartsWith("HwndWrapper", StringComparison.Ordinal) ? "WPF" : cls.StartsWith("Chrome_", StringComparison.Ordinal) ? "Chromium" : cls.StartsWith("Windows.UI.", StringComparison.Ordinal) || cls == "ApplicationFrameWindow" ? "UWP" : "Win32";
+        row["framework"] = FrameworkOf(cls, () => ContentBridgeShare(hwnd, rect.Width * (double)rect.Height));
         row["width"] = rect.Width; row["height"] = rect.Height;
         row["minimized"] = Win32.IsIconic(hwnd); row["maximized"] = IsZoomed(hwnd);
         row["foreground"] = Win32.GetForegroundWindow() == hwnd; row["hidden"] = !Win32.IsWindowVisible(hwnd) || Win32.IsCloaked(hwnd);
@@ -79,6 +101,14 @@ static partial class McpServer
             throw new ActionRefusedException("Window identity changed while reading its owner; nothing was sent");
         return identity;
     }
+    // A window command whose outcome is unknown keeps its real cause (03/12: "front" on a sleeping screen only said "may
+    // have been sent", and the AI could not tell why).
+    internal static JsonObject WindowCommandUnconfirmed(string action, Exception error) => new()
+    {
+        ["ok"] = false, ["action"] = action, ["status"] = "sent-unconfirmed", ["verified"] = false,
+        ["performed"] = true, ["state"] = "unknown", ["technique"] = "background:win32", ["error_type"] = NativeAttemptError(error), ["cause"] = error.Message,
+        ["message"] = $"Window command may have been sent, then failed: {error.Message.TrimEnd('.')}. Inspect its current state before deciding anything else. No automatic replay.",
+    };
     static JsonElement ExecuteWindowTool(SessionState state, (long Id, string App, string Title, long Pid) target, string action, JsonObject args)
     {
         Program.InputStarted = false;
@@ -113,12 +143,7 @@ static partial class McpServer
             NativeMcpGuard.CheckInterruption(); CheckIdentity();
             outcome = ObjectOf(ExecuteInternal(request));
         }
-        catch (Exception error) when (Program.InputStarted)
-        {
-            outcome = new JsonObject { ["ok"] = false, ["action"] = action, ["status"] = "sent-unconfirmed", ["verified"] = false,
-                ["performed"] = true, ["state"] = "unknown", ["technique"] = "background:win32", ["error_type"] = NativeAttemptError(error),
-                ["message"] = "Window command may have been sent; inspect its current state before deciding anything else. No automatic replay." };
-        }
+        catch (Exception error) when (Program.InputStarted) { outcome = WindowCommandUnconfirmed(action, error); }
         finally
         {
             returned = NativeMcpGuard.UserResumed ? "kept-by-user" : action == "front" ? "kept-requested"

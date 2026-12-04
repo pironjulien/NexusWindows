@@ -105,7 +105,7 @@ Eight listed MCP tools (the five below, plus `notifications`, `clipboard` and `l
 | --- | --- |
 | `windows` | Application windows (`by_app=true`: grouped by application) |
 | `look` | One line per element `[N] role « name » = « value » states @x,y`, without bringing the window forward; the image only when the tree is too thin, or on request (text first: 59 % fewer tokens, same score) |
-| `act` | Several steps in one call (click, type, check, uncheck, select, menu, keys...), each read back: ✓ = ~ ✗ |
+| `act` | Several steps in one call (`kind`: click, typeText, setValue, check, uncheck, select, menu, key...; the same step schema as Claude and Codex), each read back: ✓ = ~ ✗ |
 | `launch` | Open an application, document, folder, script or shortcut; the opening is read back. Steam adds CEF switches on a new start and reuses an existing instance; `restart` and local `devtools` are explicit options with identity and game/port checks |
 | `window` | `restore`, `minimize`, `maximize`, `bottom`, `move`, `resize`, `front` (with `foreground=True`) or `close`: close a window (UI Automation, then `WM_CLOSE`) |
 

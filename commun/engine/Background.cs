@@ -246,7 +246,7 @@ static partial class Program
                 // Editable combo box (the « Nom du fichier » of a Windows Open dialog, 05/11): its own Edit, by messages.
                 if (classic && cls == "combobox" && Win32.FindWindowExW(own, 0, "Edit", null) is var comboEdit && comboEdit != 0)
                     return EditReplace(comboEdit, Text(request, "text"), replaceAll: replaceText);
-                if (!classic && framework != "Chrome" && target.Role is ("edit" or "document" or "combobox"))
+                if (UiaTypingApplies(framework, target.Role, ChromiumInput.HasChromiumContent(window)))
                     return replaceText ? UiaSetValue(window, target, Text(request, "text")) : UiaAppendValue(window, target, nodes, Text(request, "text"));
                 throw NothingSent("Background typing needs a native Edit control");
             case "focus":
@@ -269,6 +269,13 @@ static partial class Program
             default: throw new InvalidOperationException("Unknown native operation");
         }
     }
+
+    // Background typing through UI Automation Value: a modern field (not Win32/WinForms, served by messages above); a web
+    // field only when Chromium is embedded in another application's window (WebView2: the Feedback Hub's text box, 03/12,
+    // refused with "needs a native Edit control" while set wrote it). Chromium's own windows and CEF hosts keep their
+    // event-producing route. One route is chosen before any input: never a second technique after it.
+    internal static bool UiaTypingApplies(string framework, string role, bool chromiumWindow) =>
+        framework is not ("Win32" or "WinForm") && role is ("edit" or "document" or "combobox") && (framework != "Chrome" || !chromiumWindow);
 
     // Applicability refusals of BackgroundAction/ForegroundAction, raised before any call that can act (only RunAction's
     // Win32.Probe measurement comes before them): nothing left, InputStarted becomes false again (Codex's review of 24/10:

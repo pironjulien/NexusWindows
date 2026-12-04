@@ -3,11 +3,12 @@ using System.Text.Json;
 static partial class Program
 {
     // UIA append, for the three profiles: the value is read in the action worker, never from the preceding observation.
-    // Chromium keeps its event-producing text route.
+    // Chromium's own windows keep their event-producing text route; a web field embedded in another app (WebView2) has
+    // only this one (UiaTypingApplies).
     static Outcome UiaAppendValue(nint window, Node target, List<Node> nodes, string text)
     {
         InputStarted = false;
-        if (target.FrameworkId == "Chrome" || target.Password || target.Disabled || target.ValueTruncated)
+        if (!UiaTypingApplies(target.FrameworkId, target.Role, ChromiumInput.HasChromiumContent(window)) || target.Password || target.Disabled || target.ValueTruncated)
             throw new ActionRefusedException("The exact non-secret writable UIA field is required for UIA append");
         var pid = Win32.ProcessOf(window);
         var birth = ProcessStartedUtc(pid) ?? throw new ActionRefusedException("Window process birth unavailable; no text sent");
@@ -59,8 +60,8 @@ static partial class ComWorker
             var target = tree.Nodes.LastOrDefault();
             var ancestors = request.GetProperty("ancestors").EnumerateArray().ToArray();
             if (target == null || !ComUia.Shared.SameElement(element, target.Element) || !AppendIdentityMatches(target, request.GetProperty("identity"))
-                || target.FrameworkId == "Chrome" || target.Password || target.Disabled || target.ValueTruncated
-                || target.Role is not ("edit" or "document" or "combobox") || target.Ancestors.Length != ancestors.Length)
+                || !Program.UiaTypingApplies(target.FrameworkId, target.Role, ChromiumInput.HasChromiumContent(window)) || target.Password || target.Disabled || target.ValueTruncated
+                || target.Ancestors.Length != ancestors.Length)
                 throw new ActionRefusedException("The original UIA append target changed or became unreadable; no text sent");
             for (var i = 0; i < ancestors.Length; i++)
                 if (!AppendIdentityMatches(tree.Nodes[target.Ancestors[i]], ancestors[i]))

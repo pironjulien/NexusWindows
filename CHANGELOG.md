@@ -11,6 +11,27 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.18.11] - 2026-12-04
+
+### Fixed
+- `act` gives Claude and Antigravity the full step schema Codex had: the three profiles now receive the same one
+  (`kind`, `target` or `selector`, the fields of each kind, `expect`). Claude and Antigravity received an empty step
+  object, and an AI invented `{"do": "invoke"}`. An unknown kind is now refused with the list of kinds, and a `kind`
+  step carrying the older `check` is refused instead of losing its postcondition.
+- The guides (the four READMEs, the skill of each AI, the cookbook) describe that one step form, `kind` + `expect`,
+  the older `do` / `check` form being still accepted; `look(show=...)` is named the same everywhere (`mode` is its
+  older name, now described in the schema), and the Codex guide gives `marks` its real default, `auto`.
+- Typing in the background into a web field embedded in another application (WebView2: the Feedback Hub's text box)
+  goes through UI Automation Value, like `setValue` already did, instead of "Needs the foreground: Background typing
+  needs a native Edit control". Chromium's own windows keep their simulated-activation route; one route is chosen
+  before any input.
+- `launch` of a link handled by a Store app (`feedback-hub:?newFeedback=true`) names the app's new window by the app
+  id Windows associates with the link, instead of "no window could be attributed".
+- `window` keeps the real cause of a command whose outcome is unknown (`cause`, and in the message), such as a
+  sleeping screen for `front`, instead of only "Window command may have been sent".
+- `windows` reports `framework` `WinUI` for WinUI 3 and XAML Islands apps (Photos, Notepad, Feedback Hub, Terminal)
+  instead of `Win32`.
+
 ## [3.18.10] - 2026-12-04
 
 ### Fixed
@@ -1138,7 +1159,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.10...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.11...HEAD
+[3.18.11]: https://github.com/pironjulien/NexusWindows/compare/v3.18.10...v3.18.11
 [3.18.10]: https://github.com/pironjulien/NexusWindows/compare/v3.18.9...v3.18.10
 [3.18.9]: https://github.com/pironjulien/NexusWindows/compare/v3.18.8...v3.18.9
 [3.18.8]: https://github.com/pironjulien/NexusWindows/compare/v3.18.7...v3.18.8

@@ -89,7 +89,7 @@ retired and no longer updated: an older `npx -y nexus-windows-codex` declaration
 | Tool | Purpose |
 |---|---|
 | `windows(filter)` | Application windows (id, app, title, pid), like the taskbar, plus open dialogs with `dialogOf` (their owner); password managers never listed |
-| `look(window, mode, region, marks)` | One window by id or a unique part of its title or app: UI Automation tree, plus a capture that works on covered windows with `mode="image"` or `"both"`; `region` zooms on an area of the last image (`image`: that image's screenshotId); `marks` draws tree line numbers on the image; selects the window for `act` |
+| `look(window, show, region, marks)` | One window by id or a unique part of its title or app: UI Automation tree, plus a capture that works on covered windows with `show="image"` or `"both"` (`mode` is the older name of `show`); `region` zooms on an area of the last image (`image`: that image's screenshotId); `marks` draws tree line numbers on the image; selects the window for `act` |
 | `act(observation, steps)` | One step, or a procedure of any length, each with its own `expect`, on the observation id returned by `look` (or by the previous `act`); refused once another `look` replaced it; stops at the first step not verified |
 | `launch(app)` | Start an application (name, path, Store app id), a folder, a document or a Settings page (`ms-settings:`) and give the foreground back |
 | `window(action, window)` | `restore`, `minimize`, `maximize`, `bottom`, `move`, `resize`, `front` (with `foreground=true`) or `close`: one close message, read back; a "save?" prompt is reported, never answered |
@@ -97,9 +97,12 @@ retired and no longer updated: an older `npx -y nexus-windows-codex` declaration
 | `clipboard(action, text)` | `read` (default): copied text (security codes masked), copied file paths, whether an image is there; `write`: lends the clipboard to the task, the user's content given back after 61.8 s or with `restore` (never if they copied something meanwhile); content a password manager marked private is never read |
 | `logs(count, errors_only, source, tool, since)` | Debug log: each call's app, engine version, session, cause of a failure, techniques tried and durations, merged with the shared journal's gestures; server state |
 
-Step kinds: `click` (selector, or point and native capture id; `button`, `count`), `setValue`, `typeText`, `key`,
-`select`, `menu`, `secondary`, `scroll`, `drag`, `hover` (one mouse move, no button), `wait`. Each step reports ✓ verified, = already done, ~ unknown (look again,
-never replayed) or ✗ failed or refused.
+Step kinds (the same step schema for Codex, Claude and Antigravity): `click` (`button`, `count`), `double_click`,
+`right_click`, `setValue`, `clear`, `typeText`, `key`, `select`, `check`, `uncheck`, `expand`, `collapse`, `secondary`,
+`menu`, `scroll`, `drag`, `hover` (one mouse move, no button), `focus`, `wait`; an unknown kind is refused with this
+list. The element is a `selector`, a `target` (`[N]` from the look, a visible name, `role:name`) or a point with its
+native capture id. Each step reports ✓ verified, = already done, ~ unknown (look again, never replayed) or ✗ failed
+or refused.
 
 `windows`, `launch` and `window` also return structured content (MCP `outputSchema` and `structuredContent`: the
 window list, the launch or close result) beside the same text, for clients that read data rather than prose.
@@ -158,7 +161,7 @@ its option element.
 
 ### Clean capture with PrintWindow
 
-`look(mode="image")` captures the window with `PrintWindow(PW_RENDERFULLCONTENT)`
+`look(show="image")` captures the window with `PrintWindow(PW_RENDERFULLCONTENT)`
 without bringing it forward, even when covered: per-monitor DPI aware, cropped to the DWM frame, DPI-unaware windows
 drawn at their logical size and scaled. When PrintWindow fails or returns a uniform image (DirectX surfaces, games),
 the helper captures the window itself with Windows.Graphics.Capture (`method: "wgc"`: the window's own DWM surface, no
@@ -172,11 +175,11 @@ quality 82 at the same size, then reduced: never over 3 MB), local files (32 at 
 evidence for the model, and the coordinate frame of a point action that names the image (`screenshotId`), scaled back
 to the screen pixel. `look(region=[x1, y1, x2, y2])` reads an area of the last full image at full resolution, enlarged
 up to 2x for small text; its own `screenshotId` takes points. An image identical to the last one sent for that window
-(same pixels and frame) is not attached again; the reply names the id that takes points, and `mode="image"` always
-attaches it. `look(mode="both", marks="auto"|"all")` reads the tree just before the capture and draws on the image the
+(same pixels and frame) is not attached again; the reply names the id that takes points, and `show="image"` always
+attaches it. `look(show="both", marks="auto"|"all")` reads the tree just before the capture and draws on the image the
 tree line number of each kept element (`auto`: unnamed controls; `all`: every element with a rectangle), at a constant
 size after scaling; no number when the window moved between the two reads, on another window's popup, or when the
-label does not fit whole. Default `none`. Numbers link the image to the tree; `act` still targets a selector or a point.
+label does not fit whole. Default `auto`. Numbers link the image to the tree; `act` still targets an element or a point.
 
 ### Text read by OCR when the tree is too thin
 
@@ -387,7 +390,8 @@ Questions or concerns: open an issue on this repository.
   over to another process), a process of that application born after the request. With `application`, another
   instance of the same application started by something else at the same moment could be taken for it. Files and
   folders need an absolute path; their windows come back as candidates unless the shell returned the process that
-  shows them.
+  shows them. A link (`feedback-hub:`, `mailto:`) names the new window of its handler: its executable, or the Store app
+  id Windows associates with the link.
 - Tool descriptions, tool replies and code comments are in English.
 
 ## Development

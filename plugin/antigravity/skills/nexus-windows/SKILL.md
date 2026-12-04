@@ -25,8 +25,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\get.ps1
 ```
 
 ## Fast loop (two calls are often enough)
-Use the connected tools and their current schemas directly; do not inspect source code or create a second client
-for an ordinary task. The older `action` / `target` / `check` forms remain compatibility aliases, not the modern API.
+Use the connected tools and their schemas directly (the `act` step schema lists every field); do not inspect source
+code or create a second client for an ordinary task. A step is `kind` + its fields + `expect`; the older `do` /
+`action` (for `kind`) and `check` (for `expect`) forms are still accepted, never mixed with the new ones.
 1. If the window is unknown, `windows` lists it and its dialogs (`dialogOf` identifies the owner). Otherwise start
    with `look(window="unique title or process")`. Keep the returned `observation` id and inspect the controls.
    `launch` identifies the opened windows; look at the attributed window before acting.
@@ -34,19 +35,22 @@ for an ordinary task. The older `action` / `target` / `check` forms remain compa
    the next is sent. The returned state carries the next observation id; reuse it directly while it is fresh.
    A look/act replaces the old id; it is valid for one act and expires after 60 seconds. Look again after navigation,
    a dialog/tab change, external input or an unknown result. Never replay an unknown action.
-   - Prefer `selector:{role,automationId}` observed in that look; use the exact `name` if no id is available, and
-     `ancestor` to disambiguate. Indices and image points belong only to their observation.
-   - Modern steps: `kind:"setValue"` + `selector,value`; `typeText` + `focus,text`; `click` + `selector` (also
-     `button:"right"`, `count:2`); `select` + `selector,option`; `secondary` + `selector,action`; `key` + `key`;
-     `menu` + `path`; `scroll`, `drag`, `hover`, `wait`. Use the current schema for their fields.
-   - `typeText` (`type`) puts the text at the end of the field (a verified step says so when the field already held
+   - The element: `target` (`"[N]"` from that look, a visible name `"OK"`, a role-qualified name `"button:OK"`, or
+     `"x,y"` pixels of the last image with its `screenshotId`) or `selector:{role,automationId}` (the exact `name` if
+     no id is available, `ancestor` to disambiguate). Indices and image points belong only to their observation.
+   - `kind`: `click` (also `button:"right"`, `count:2`), `double_click`, `right_click`, `setValue` + `value`, `clear`,
+     `typeText` + `text`, `key` + `key`, `select` + `option`, `check`, `uncheck`, `expand`, `collapse`, `secondary` +
+     `action`, `menu` + `path`, `scroll` + `scrollY`/`scrollX`, `drag` + `from`/`to`, `hover`, `focus`, `wait` (only its
+     `expect`). An unknown kind is refused with this list.
+   - `typeText` puts the text at the end of the field (a verified step says so when the field already held
      text); `replace:true` on that step replaces the whole field, like `setValue` but with real keystrokes (an address
      bar's inline suggestion is tolerated). A `key` without target goes to the focused element; when several report
      focus (Chrome: address bar and page), it goes to the field the batch just set, typed or clicked.
    - A modal dialog listed under its owner window (Chrome's folder picker) is acted on in its own window: its
      elements can be targeted from the owner's look.
-   - Prove each action with `expect:{selector,field:"value"|"name"|"checked"|"selected"|"expanded"|"focused",equals:...}`.
-     `expect:{selector,value:...}` is invalid. `setValue` / `select` infer their exact equality proof. A click must
+   - Prove each action with `expect:{element:"[N]" (or selector),field:"value"|"name"|"checked"|"selected"|"expanded"|"focused",equals:...}`
+     (`includes` for part of a text), `{element,exists:false}` for an element gone, `{text:"Saved"}` for a text that
+     appears (`gone:true`: disappears), `{all:[...]}` for several. `expect:{selector,value:...}` is invalid. `setValue` / `select` infer their exact equality proof. A click must
      prove the effect it causes, never simply that its button still exists. Exact state already satisfied sends no input.
    - Example (ids are placeholders: use the ids actually returned by look):
 
@@ -58,7 +62,8 @@ for an ordinary task. The older `action` / `target` / `check` forms remain compa
      ```
 
    - Input stays in the background by default. `fallback:false` is per step and forbids physical input.
-   - `then="none"` to chain without the state; `then="changes"` (or `look(show="changes")`) returns only what changed
+   - `look(show=...)`: `auto` (default), `elements`, `text`, `image`, `both`, `changes`, `table`, `none` (`mode` is its
+     older name). `then="none"` to chain without the state; `then="changes"` (or `look(show="changes")`) returns only what changed
      since the last list (`+` added, `~` changed, `-` removed; the others keep their `[N]`); `look(show="text")` to
      read a long document; `look(region=[...])` to zoom. An image identical to the last one sent for that window is
      not attached again (`show="image"` always attaches it).
@@ -121,7 +126,7 @@ for an ordinary task. The older `action` / `target` / `check` forms remain compa
 ## Limits
 - Ctrl/Alt shortcuts in WPF and UWP cannot be sent in the background: use the menu or button instead, or ask the user
   and use `foreground=true`.
-- Canvas, games and elements without UI Automation: `look(mode="both")`, then a point with the exact `screenshotId`
+- Canvas, games and elements without UI Automation: `look(show="both")`, then a point with the exact `screenshotId`
   of that native image. Never use coordinates from a different or replaced image.
 - Chromium file pickers can open through UIA in the background: try the observed trigger and prove the dialog opened.
   Find it through `windows` / `dialogOf`, then look at its own HWND. If closing it reports an unknown outcome, inspect

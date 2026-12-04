@@ -123,10 +123,13 @@ declarations; an entry of your own is never changed.
 | `clipboard(action, text)` | `read` (default): copied text (security codes masked), copied file paths, whether an image is there; `write`: lends the clipboard to the task, the user's content given back after 61.8 s or with `restore` (never if they copied something meanwhile); content a password manager marked private is never read |
 | `logs(count, errors_only, source, tool, since)` | Debug log: each call's app, engine version, session, cause of a failure, techniques tried and durations, merged with the shared journal's gestures; server state |
 
-Step actions: `click`, `double_click`, `right_click`, `type`, `set`, `clear`, `key`, `select`, `check`, `uncheck`,
-`toggle`, `expand`, `collapse`, `scroll`, `focus`, `menu`, `wait`, `drag`, `hover`. A target is an `[N]` from the last
-`look`, a visible name (`"OK"`), a role-qualified name (`"button:OK"`, `"edit:Name"`, `"checkbox:Subscribe"`) or an
-`x,y` point in the last image.
+A step is `kind` + its fields + an optional `expect` (the same step schema for Claude, Codex and Antigravity). Kinds:
+`click`, `double_click`, `right_click`, `setValue` (`value`), `clear`, `typeText` (`text`), `key` (`key`), `select`
+(`option`), `check`, `uncheck`, `expand`, `collapse`, `secondary` (`action`), `menu` (`path`), `scroll` (`scrollY`,
+`scrollX`), `drag` (`from`, `to`), `hover`, `focus`, `wait`; an unknown kind is refused with this list. The element is
+`target`: an `[N]` from the last `look`, a visible name (`"OK"`), a role-qualified name (`"button:OK"`,
+`"edit:Name"`, `"checkbox:Subscribe"`) or an `x,y` point in the last image; or `selector` (`automationId`, `role`,
+`name`). The older form (`do` for `kind`, `check` for `expect`) is still accepted, never mixed with this one.
 
 `windows`, `notifications` and `logs` also return structured content (MCP `outputSchema` and `structuredContent`:
 window rows, notifications, log records) beside the same text, for clients that read data rather than prose.
@@ -137,10 +140,9 @@ Typical flow: `look(window="Notepad")`, then one `act` with all the steps, then 
 
 ```text
 act(window="Settings form", steps=[
-  {"do": "set",   "target": "edit:Name", "text": "Ada",
-   "check": {"target": "Name", "value": "Ada"}},
-  {"do": "check", "target": "Subscribe"},
-  {"do": "click", "target": "button:Save", "expect": "Saved"}
+  {"kind": "setValue", "target": "edit:Name", "value": "Ada"},
+  {"kind": "check",    "target": "Subscribe"},
+  {"kind": "click",    "target": "button:Save", "expect": {"text": "Saved"}}
 ], remember="save-form")
 ```
 
@@ -169,22 +171,25 @@ targeted by number or by name (click at its position, recomputed if the window m
 
 Each step is reported as one of:
 
-- `✓` the effect was read back (value, state, window, image). A click or menu choice with no `expect` or `check` is
+- `✓` the effect was read back (value, state, window, image). A click or menu choice with no `expect` is
   also proven on its own, by the clicked element only: its own state read back (checked, expanded, selected), or the
   UI Automation "Invoked" event the application raises when the control receives the click (WPF, Chromium,
   Electron; not WinForms or Win32, whose buttons stay `~`). "Invoked" says the click arrived, not what it produced:
   `expect` checks that. A click the control acknowledged is never sent again by another technique;
-- `=` the state requested by the step's `check` was already true, so nothing was sent;
+- `=` the state requested by the step's `expect` was already true, so nothing was sent;
 - `~` the input was sent but its effect could not be read (never counted as a success);
 - `✗` failure, refusal, or postcondition not met; the batch stops there.
 
 A batch ends with a tally of the four counts.
 
-### Postconditions (`check`)
+### Postconditions (`expect`)
 
-A step may carry `check`: one element and the state it must reach (`value`, `contains`, `checked`, `selected`,
-`expanded`, `focused`, `enabled`, `exists`). Already true before the step: the step is skipped (`=`). True after: `✓`.
-False after: `✗` and the batch stops. A state the element does not publish stays unknown, never false.
+A step may carry `expect`: one element (`element`: `[N]` or a name, or `selector`) and the state it must reach
+(`field`: `value`, `name`, `checked`, `selected`, `expanded`, `focused`, `disabled` or `description`, with `equals`, or
+`includes` for part of a text), `exists: false` for an element gone, `text` for a text the window shows (`gone: true`:
+no longer shows), `title` for the window title, `all` for several. `setValue`, `typeText`, `select`, `check` and
+`uncheck` infer their own. Already true before the step: the step is skipped (`=`). True after: `✓`. False after: `✗`
+and the batch stops. A state the element does not publish stays unknown, never false.
 
 ### Routines
 
@@ -221,7 +226,10 @@ with the file name.
   as `WM_CHAR`, and the deactivation is *posted* so it is processed after them. The page receives trusted `keydown`
   and `input` events. One caveat was measured: an app launched a moment ago may use its launch-time foreground right
   once (about 10 ms, handed back by the guard), so the first simulated activation per process is treated like a brief
-  activation. Apps started with `launch(devtools=true)` are driven through the DevTools protocol instead.
+  activation. Apps started with `launch(devtools=true)` are driven through the DevTools protocol instead. A web page
+  embedded in another application (WebView2, such as the Feedback Hub) has no Chromium window of its own to activate:
+  its text fields are written through UI Automation Value (`setValue`, and `typeText` appended to the current value),
+  read back.
 - **Steam (CEF in an SDL frame)**: recognised as Chromium; `launch(app="Steam")` adds Steam's own
   `-cef-disable-occlusion -cef-force-accessibility` switches so the UI stays readable while covered.
 - **Tk**: no UI Automation; its text is found by the OCR fallback. Clicks are sent with the mouse button marked
@@ -386,7 +394,7 @@ Questions or concerns: open an issue on this repository.
 - Store apps that Windows suspends in the background are resumed (`IPackageDebugSettings.Resume`, no foreground);
   one that Windows still does not render can only be shown by taking the foreground; this is reported.
 - In Chromium, a page that reacts very slowly to each keystroke can exceed the read-back time and is reported as ✗.
-- An effect with nothing readable (a file written by a button, for example) stays `~`; add a `check` that observes it.
+- An effect with nothing readable (a file written by a button, for example) stays `~`; add an `expect` that observes it.
 
 ## Development
 

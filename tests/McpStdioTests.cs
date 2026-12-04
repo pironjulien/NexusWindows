@@ -116,11 +116,19 @@ public class McpStdioTests
             var tools = server.Rpc("tools/list")["result"]!["tools"]!.AsArray().OfType<JsonObject>().ToList();
             var look = tools.Single(t => t["name"].S() == "look")["inputSchema"]!["properties"]!.AsObject();
             var clipboard = tools.Single(t => t["name"].S() == "clipboard")["inputSchema"]!["properties"]!["action"]!["enum"]!.AsArray();
+            // The step form of act and the look presentations (03/12: Claude and Antigravity had an empty step object).
+            var step = tools.Single(t => t["name"].S() == "act")["inputSchema"]!["properties"]!["steps"]!["items"]!;
             return string.Join(",", tools.Select(t => t["name"].S())) + "|" + string.Join(",", new[] { "within", "query", "max_elements", "detail", "show" }.Where(look.ContainsKey))
-                + "|" + string.Join(",", clipboard.Select(a => a.S()));
+                + "|" + string.Join(",", clipboard.Select(a => a.S())) + "|" + step.ToJsonString() + "|" + look["show"]!.ToJsonString();
         }).ToList();
         Assert.All(served, s => Assert.Equal(served[0], s));
-        Assert.Equal("windows,look,act,launch,window,logs,notifications,clipboard|within,query,max_elements,detail,show|read,write,restore", served[0]);
+        Assert.StartsWith("windows,look,act,launch,window,logs,notifications,clipboard|within,query,max_elements,detail,show|read,write,restore|", served[0]);
+        using var claude = new Server(["--mcp", "--agent", "claude"]);
+        var act = claude.Rpc("tools/list")["result"]!["tools"]!.AsArray().OfType<JsonObject>().Single(t => t["name"].S() == "act");
+        var items = act["inputSchema"]!["properties"]!["steps"]!["items"]!;
+        Assert.Equal(McpServer.StepKinds, items["properties"]!["kind"]!["enum"].Strings());
+        foreach (var field in new[] { "target", "selector", "value", "text", "key", "option", "path", "expect", "fallback", "confirm", "accord" })
+            Assert.True(items["properties"]!.AsObject().ContainsKey(field), field);
     }
 
     [Fact]

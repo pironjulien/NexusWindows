@@ -402,7 +402,14 @@ static partial class McpServer
             "document" => ClaudeAssociation(Path.GetExtension(plan.Target), 2),
             _ => null,
         };
-        var associatedAppId = plan.Kind == "document" ? ClaudeAssociation(Path.GetExtension(plan.Target), 21) : null;
+        // A link handled by a Store app (feedback-hub:, ms-photos:) has no executable, only the app's id (03/12: the Feedback
+        // Hub window came in 3 s and was not attributed).
+        var associatedAppId = plan.Kind switch
+        {
+            "document" => ClaudeAssociation(Path.GetExtension(plan.Target), 21),
+            "uri" => ClaudeAssociation(plan.Name, 21, true),
+            _ => null,
+        };
         if (associatedAppId?.Contains('!') != true) associatedAppId = null;
         if (plan.Kind == "document" && !ClaudeHasHandler(Path.GetExtension(plan.Target)))
             throw new ActionRefusedException("No application is associated with " + (Path.GetExtension(plan.Target) is { Length: > 0 } extension ? extension + " files" : "files without an extension") + "; Windows would only ask the user to choose one. Nothing was launched: launch the application that should open it, with the file as argument.");
@@ -463,14 +470,14 @@ static partial class McpServer
                     // A shortcut to an executable shows that executable's windows (05/11: Antigravity by its own shortcut,
                     // "no window could be attributed", and its window left maximized across both screens).
                     "shortcut" => w.App.Equals(plan.AppId, StringComparison.OrdinalIgnoreCase) || plan.Executable != null && ClaudeSameExecutable(w.Pid, plan.Executable),
-                    "uri" => !before.Contains(w.Id) && associatedExecutable != null && ClaudeSameExecutable(w.Pid, associatedExecutable),
+                    "uri" => LinkWindowMatches(!before.Contains(w.Id), w.App, associatedExecutable, associatedAppId, () => ClaudeSameExecutable(w.Pid, associatedExecutable!)),
                     _ => false,
                 }).ToList();
                 var pick = LaunchAttribution(matches, w => !before.Contains(w.Id), w => LaunchPresenceOf((nint)w.Id), clock.Elapsed.TotalSeconds >= 1.5,
                     deadline || clock.Elapsed.TotalSeconds >= Math.Min(timeout, HiddenStorePatience));
                 if (pick is { } chosen && (!plan.Devtools || lease != null && ClaudePortOwner(lease.Process.Id, port!.Value)))
                 {
-                    Select(chosen.Windows, chosen.Fresh ? plan.Kind != "uri" || associatedExecutable != null : plan.Kind is "folder" or "document" or "packaged");
+                    Select(chosen.Windows, chosen.Fresh ? plan.Kind != "uri" || associatedExecutable != null || associatedAppId != null : plan.Kind is "folder" or "document" or "packaged");
                     break;
                 }
                 if (plan.Kind == "executable" && !plan.Devtools && LaunchHandOff(matches.Count, clock.Elapsed.TotalSeconds >= 1.5,
@@ -513,6 +520,11 @@ static partial class McpServer
         }
         finally { ReturnForeground(); }
     }
+    // A window opened by a link: new since the launch, and shown by the link's handler, a classic executable or a Store app
+    // named by its app id (the window's app for ApplicationFrameHost and packaged desktop apps alike).
+    internal static bool LinkWindowMatches(bool fresh, string windowApp, string? associatedExecutable, string? associatedAppId, Func<bool> sameExecutable) =>
+        fresh && (associatedAppId != null && windowApp.Equals(associatedAppId, StringComparison.OrdinalIgnoreCase)
+            || associatedExecutable != null && sameExecutable());
     internal enum LaunchPresence { Shown, HiddenStore, Invisible }
     static LaunchPresence LaunchPresenceOf(nint window) =>
         Win32.IsWindowVisible(window) && !Win32.IsCloaked(window) ? LaunchPresence.Shown
