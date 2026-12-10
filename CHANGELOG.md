@@ -11,6 +11,12 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.18.12] - 2026-12-10
+
+### Security
+- Built with .NET 11.0.1, Microsoft's security update of 2026-12-08: the engine and its launcher, compiled ahead of time with Native AOT, embed the fixed runtime.
+  Nothing changes in how you use it; the update arrives like any other version.
+
 ## [3.18.11] - 2026-12-04
 
 ### Fixed
@@ -1159,7 +1165,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.11...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.12...HEAD
+[3.18.12]: https://github.com/pironjulien/NexusWindows/compare/v3.18.11...v3.18.12
 [3.18.11]: https://github.com/pironjulien/NexusWindows/compare/v3.18.10...v3.18.11
 [3.18.10]: https://github.com/pironjulien/NexusWindows/compare/v3.18.9...v3.18.10
 [3.18.9]: https://github.com/pironjulien/NexusWindows/compare/v3.18.8...v3.18.9
