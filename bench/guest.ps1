@@ -9,6 +9,14 @@ function Write-Phase([string]$Phase) {
 }
 try {
     Write-Phase 'logon'
+    # Smart App Control of the guest (inherited from the host image) judges unsigned or little-known programs by cloud
+    # reputation and blocked Python on one run of 13/12/2026: it is turned off in this disposable guest only, for
+    # the three tools alike, so a run never depends on a reputation verdict. The host is not touched.
+    $policy = 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy'
+    $before = (Get-ItemProperty -LiteralPath $policy -Name VerifiedAndReputablePolicyState -ErrorAction SilentlyContinue).VerifiedAndReputablePolicyState
+    New-ItemProperty -Path $policy -Name VerifiedAndReputablePolicyState -Value 0 -PropertyType DWord -Force | Out-Null
+    & "$env:WINDIR\System32\CiTool.exe" --refresh | Out-Null
+    Write-Phase "smart app control in guest: $before -> 0 (CiTool exit $LASTEXITCODE)"
     $run = Get-Content -Raw (Join-Path $in 'run.json') | ConvertFrom-Json
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $tools = 'C:\Tools'

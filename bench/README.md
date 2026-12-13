@@ -6,14 +6,17 @@ foreground.
 
 | Tool | Version | Started as |
 |---|---|---|
-| [NexusWindows](https://github.com/pironjulien/NexusWindows) | 3.18.13 (`NexusWindows-win-x64.zip`) | `engine\NexusWindows.exe --mcp --agent claude` |
+| [NexusWindows](https://github.com/pironjulien/NexusWindows) | 3.18.16 (`NexusWindows-win-x64.zip`) | `engine\NexusWindows.exe --mcp --agent claude` |
 | [Cua Driver](https://github.com/trycua/cua) (cua-driver-rs) | 0.73.7 (`cua-driver-rs-0.73.7-windows-x86_64-binary.zip`) | `cua-driver.exe mcp` |
 | [Windows-MCP](https://github.com/CursorTouch/Windows-MCP) | 0.9.1 (PyPI, Python 3.14.8, dependencies locked in `windows-mcp.lock`) | `python -I -m windows_mcp serve` |
 
 Exact URLs and SHA-256 of every download are in [`versions.json`](versions.json); `run.ps1` refuses a file that does
 not match. (Windows-MCP's MCP handshake reports the version of FastMCP, 4.2.6, not of the package.)
 
-Latest run: [`results/2026-12-13/summary.md`](results/2026-12-13/summary.md) (raw trials in `results.json`).
+Latest run: [`results/2026-12-13-nexuswindows-3.18.16/summary.md`](results/2026-12-13-nexuswindows-3.18.16/summary.md)
+(raw trials in `results.json`). The first run, with NexusWindows 3.18.13, is kept in
+[`results/2026-12-13-nexuswindows-3.18.13`](results/2026-12-13-nexuswindows-3.18.13/summary.md): its Notepad failure
+and unconfirmed menus led to 3.18.16.
 
 ## Method
 
@@ -41,6 +44,9 @@ Latest run: [`results/2026-12-13/summary.md`](results/2026-12-13/summary.md) (ra
 - **Time and calls**: from the first MCP call of the trial to the last answer, and the number of `tools/call` made.
   Reported as median with the 25th–75th percentile and min–max.
 - **Fair order**: several rounds; the order of the tools rotates every round and task.
+- **Smart App Control off in the guest only**: the sandbox inherits the host's Smart App Control, whose cloud
+  reputation verdict once blocked Python; `guest.ps1` turns it off inside the disposable guest, for the three tools
+  alike. The host is never changed.
 - **Bounded load**: the bench and everything it starts run in a job object capped at half of the processors.
 
 ## Tasks
@@ -83,6 +89,8 @@ Windows 11 24H2 or later with Windows Sandbox enabled, the .NET SDK pinned in `.
 ```powershell
 pwsh bench\run.ps1 -Rounds 5
 ```
+
+`-NexusZip <package.zip>` measures a NexusWindows package built locally (`commun\package.ps1`) before its release.
 
 It downloads and checks the three tools, publishes the bench, starts the sandbox, waits, stops it, and writes
 `bench\results\<date>\` (`results.json` with every trial and the tools' full answers, `summary.md`, each tool's own
