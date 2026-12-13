@@ -92,6 +92,55 @@ public class SystemAppFamiliesTests
     }
 
     [Fact]
+    public void Two_elements_described_identically_keep_distinct_published_indices()
+    {
+        // Programs and Features, 13/12/2026: two list rows a provider describes identically made the look fail with "An
+        // item with the same key has already been added".
+        JsonObject Snapshot() => new()
+        {
+            ["processStartedUtc"] = "2026-12-13T21:00:00Z", ["revision"] = "appwiz",
+            ["elements"] = new JsonArray(
+                new JsonObject { ["index"] = 0, ["role"] = "window", ["name"] = "Programmes", ["runtimeId"] = new JsonArray(1), ["ancestors"] = new JsonArray() },
+                new JsonObject { ["index"] = 1, ["role"] = "text", ["name"] = "", ["runtimeId"] = new JsonArray(), ["ancestors"] = new JsonArray(0) },
+                new JsonObject { ["index"] = 2, ["role"] = "text", ["name"] = "", ["runtimeId"] = new JsonArray(), ["ancestors"] = new JsonArray(0) }),
+        };
+        var state = new McpServer.SessionState("claude");
+        var first = Snapshot();
+        McpServer.PublishNativeIndices(state, first, McpServer.LookMemory(state, 100, first));
+        var ids = first["elements"]!.AsArray().Select(e => e!["index"]!.GetValue<int>()).ToList();
+        Assert.Equal(3, ids.Distinct().Count());
+        // The same window read again keeps the same numbers.
+        var second = Snapshot();
+        McpServer.PublishNativeIndices(state, second, McpServer.LookMemory(state, 100, second));
+        Assert.Equal(ids, second["elements"]!.AsArray().Select(e => e!["index"]!.GetValue<int>()).ToList());
+    }
+
+    [Fact]
+    public void Check_aims_at_the_toggle_beside_a_breadcrumb_of_the_same_name()
+    {
+        // Settings, 13/12/2026: the page's breadcrumb button and its toggle are both « Notifications ».
+        var snapshot = new JsonObject
+        {
+            ["elements"] = new JsonArray(
+                new JsonObject { ["index"] = 47, ["role"] = "button", ["name"] = "Notifications", ["ancestors"] = new JsonArray() },
+                new JsonObject { ["index"] = 54, ["role"] = "button", ["name"] = "Notifications", ["checked"] = true, ["ancestors"] = new JsonArray() }),
+        };
+        Assert.Equal(54, McpServer.ResolveTarget(snapshot, JsonValue.Create("Notifications")!, toggle: true)["index"]!.GetValue<int>());
+        // A plain click stays ambiguous: nothing tells which one is meant.
+        Assert.Throws<ActionRefusedException>(() => McpServer.ResolveTarget(snapshot, JsonValue.Create("Notifications")!));
+    }
+
+    [Fact]
+    public void An_unnamed_control_with_an_identity_is_aimed_at_by_its_role_and_runtime_id()
+    {
+        // regedit's address bar: an edit without name or id, 13/12/2026.
+        var bar = new JsonObject { ["index"] = 14, ["role"] = "edit", ["name"] = "", ["runtimeId"] = new JsonArray(42, 7) };
+        Assert.Equal("{\"role\":\"edit\"}", McpServer.SelectorOf(bar).ToJsonString());
+        // Without a runtime id nothing would tell it apart later: still refused.
+        Assert.Throws<InvalidOperationException>(() => McpServer.SelectorOf(new JsonObject { ["role"] = "pane", ["name"] = "" }));
+    }
+
+    [Fact]
     public void Renumbering_leaves_lines_without_a_known_leading_index_unchanged()
     {
         var map = new Dictionary<int, int> { [3] = 7 };
@@ -100,5 +149,19 @@ public class SystemAppFamiliesTests
         Assert.Equal("", McpServer.RenumberLine("", map));
         Assert.Equal("3", McpServer.RenumberLine("3", map));
         Assert.Equal("button 3 OK", McpServer.RenumberLine("button 3 OK", map));
+    }
+
+    [Fact]
+    public void A_control_panel_applet_host_is_a_hand_over_candidate()
+    {
+        var system = Environment.SystemDirectory;
+        Assert.True(McpServer.WindowsHostApp("process:" + Path.Combine(system, "rundll32.exe")));
+        Assert.True(McpServer.WindowsHostApp("process:" + Path.Combine(system, "MMC.EXE")));
+        Assert.False(McpServer.WindowsHostApp("process:C:\\Temp\\rundll32.exe"));
+        Assert.False(McpServer.WindowsHostApp("process:" + Path.Combine(system, "notepad.exe")));
+        Assert.False(McpServer.WindowsHostApp("Microsoft.WindowsCalculator_8wekyb3d8bbwe!App"));
+        var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        Assert.True(McpServer.ControlPanelHandOff(Path.Combine(Environment.SystemDirectory, "control.exe"), "process:" + Path.Combine(windows, "explorer.exe")));
+        Assert.False(McpServer.ControlPanelHandOff(Path.Combine(Environment.SystemDirectory, "notepad.exe"), "process:" + Path.Combine(windows, "explorer.exe")));
     }
 }

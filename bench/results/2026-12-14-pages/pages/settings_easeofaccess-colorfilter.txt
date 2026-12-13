@@ -1,0 +1,89 @@
+window 131686 "Paramètres" · observation obs-8-fc57edb7
+[1] window "Paramètres" disabled=false focused=false
+[2] window "Paramètres" = "Paramètres" disabled=false focused=false
+[3] menubar "Système" disabled=false focused=false
+[4] menuitem "Système" expanded=false disabled=false focused=false
+[5] button "Réduire Paramètres" disabled=false focused=false
+[6] button "Agrandir Paramètres" disabled=false focused=false
+[7] button "Fermer Paramètres" disabled=false focused=false
+[8] window "Paramètres" disabled=false focused=false
+[10] edit "Zone de recherche, Rechercher un paramètre" = "" disabled=false focused=false
+[11] custom "" disabled=false focused=false
+[12] button "Retour" disabled=true focused=false
+[13] window "" disabled=false focused=false
+[14] button "WDAGUtilityAccount Compte local" disabled=false focused=false
+[15] image "Photo du profil utilisateur" disabled=false focused=false
+[16] text "WDAGUtilityAccount" disabled=false focused=false
+[17] text "Compte local" disabled=false focused=false
+[18] pane "" disabled=false focused=false
+[19] group "" disabled=false focused=false
+[20] listitem "Accueil" selected=false disabled=false focused=false
+[21] image "" disabled=false focused=false
+[22] listitem "Système" selected=false disabled=false focused=false
+[23] image "" disabled=false focused=false
+[24] listitem "Bluetooth et appareils" selected=false disabled=false focused=false
+[25] image "" disabled=false focused=false
+[26] listitem "Réseau et Internet" selected=false disabled=false focused=false
+[27] image "" disabled=false focused=false
+[28] listitem "Personnalisation" selected=false disabled=false focused=false
+[29] image "" disabled=false focused=false
+[30] listitem "Applications" selected=false disabled=false focused=false
+[31] image "" disabled=false focused=false
+[32] listitem "Comptes" selected=false disabled=false focused=false
+[33] image "" disabled=false focused=false
+[34] listitem "Heure et langue" selected=false disabled=false focused=false
+[35] image "" disabled=false focused=false
+[36] listitem "Jeux" selected=false disabled=false focused=false
+[37] image "" disabled=false focused=false
+[38] listitem "Accessibilité" selected=true disabled=false focused=false
+[39] image "" disabled=false focused=false
+[40] listitem "Confidentialité et sécurité" selected=false disabled=false focused=false
+[41] image "" disabled=false focused=false
+[42] pane "" disabled=false focused=false
+[43] group "" disabled=false focused=false
+[44] group "" disabled=false focused=false
+[45] button "Accessibilité" disabled=false focused=false
+[47] button "Filtres de couleur" disabled=false focused=false
+[50] pane "" disabled=false focused=false
+[51] text "Utiliser un filtre de couleur pour rendre les couleurs à l’écran plus visibles et distinctes." disabled=false focused=false
+[52] group "Aperçu du filtre de couleurs" disabled=false focused=false
+[54] list "" disabled=false focused=false
+[55] listitem "Roue de couleurs 9 secteurs" disabled=false focused=true
+[57] listitem "Parapluies colorés" disabled=false focused=false
+[59] listitem "Dégradé arc-en-ciel" disabled=false focused=false
+[60] group "Dégradé arc-en-ciel" disabled=false focused=false
+[61] image "" disabled=false focused=false
+[62] text "Rouge" disabled=false focused=false
+[63] text "Orange" disabled=false focused=false
+[64] text "Jaune" disabled=false focused=false
+[65] text "Vert" disabled=false focused=false
+[66] text "Bleu" disabled=false focused=false
+[67] text "Violet" disabled=false focused=false
+[68] group "Filtres de couleur" disabled=false focused=false
+[70] button "Filtres de couleur" checked=false disabled=false focused=false
+[71] button "Afficher plus de paramètres" expanded=true disabled=false focused=false
+[72] text "Intensité" disabled=false focused=false
+[73] slider "Intensité" = "100" disabled=true focused=false
+[74] text "Amélioration des couleurs" disabled=false focused=false
+[75] slider "Amélioration des couleurs" = "70" disabled=true focused=false
+[76] group "Rétablir les valeurs par défaut de l’intensité et de la couleur" disabled=true focused=false
+[78] button "Réinitialiser" disabled=true focused=false
+[80] radio "Rouge-vert (ne perçoit pas le vert, deutéranopie)" selected=false disabled=true focused=false
+[81] radio "Rouge-vert (faible perception du rouge, protanopie)" selected=false disabled=true focused=false
+[82] radio "Bleu-jaune (tritanopie)" selected=false disabled=true focused=false
+[83] radio "Nuances de gris" selected=true disabled=true focused=false
+[84] radio "Nuances de gris inversées" selected=false disabled=true focused=false
+[85] radio "Inversé" selected=false disabled=true focused=false
+[86] text "Raccourci clavier pour les filtres de couleurs" disabled=false focused=false
+[87] text "Appuyez sur la touche du logo Windows  + Ctrl + C pour activer ou désactiver les filtres de couleur" disabled=false focused=false
+[88] button "Raccourci clavier pour les filtres de couleurs" checked=false disabled=false focused=false
+[89] group "Paramètres associés" disabled=false focused=false
+[91] group "Couleurs" disabled=false focused=false
+[93] text "Mode sombre et clair, couleur d’accentuation, effets de transparence" disabled=false focused=false
+[94] button "Couleurs" disabled=false focused=false
+[95] group "Thèmes" disabled=false focused=false
+[97] text "Image d’arrière-plan, couleur de thème, packs de thème" disabled=false focused=false
+[98] button "Thèmes" disabled=false focused=false
+[99] scrollbar "Vertical" disabled=false focused=false
+[100] pane "" disabled=false focused=false
+87 of 100 element(s) listed; 2 empty container(s) hidden; 11 label(s) repeating their parent hidden; full tree and document text with detail="full".

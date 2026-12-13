@@ -1,0 +1,49 @@
+window 262308 "Historique des fichiers" · observation obs-271-aea7206c
+[1] window "Historique des fichiers" disabled=false focused=false
+[2] pane "" disabled=false focused=false
+[4] toolbar "Boutons de navigation" disabled=false focused=false
+[5] button "Précédent (Alt + Gauche)" disabled=true focused=false
+[6] button "Suivant (Alt + Droite)" disabled=true focused=false
+[7] button "Emplacements récents" disabled=true focused=false
+[9] toolbar "Bandeau supérieur" disabled=false focused=false
+[10] button "Jusqu’à « Système et sécurité » (Alt + Haut)" disabled=false focused=false
+[11] pane "" disabled=false focused=false
+[12] progressbar "Chargement" disabled=false focused=false
+[14] toolbar "Adresse : Panneau de configuration\Système et sécurité\Historique des fichiers" disabled=false focused=false
+[15] splitbutton "Tous les emplacements" disabled=false focused=false
+[16] splitbutton "Panneau de configuration" disabled=false focused=false
+[17] splitbutton "Système et sécurité" disabled=false focused=false
+[18] menuitem "Historique des fichiers" disabled=false focused=false
+[19] toolbar "Bandeau d’adresse" disabled=false focused=false
+[20] button "Emplacements précédents" disabled=false focused=false
+[21] button "Actualiser « Historique des fichiers » (F5)" disabled=false focused=false
+[25] edit "Zone de recherche" = "" disabled=false focused=false
+[26] button "Rechercher" = "" disabled=false focused=false
+[27] pane "Historique des fichiers" disabled=false focused=false
+[29] link "Page d’accueil du panneau de configuration" = "" disabled=false focused=false
+[30] link "Restaurer des fichiers personnels" = "" disabled=false focused=false
+[31] link "Sélectionner un lecteur" = "" disabled=false focused=false
+[32] link "Exclure des dossiers" = "" disabled=false focused=false
+[33] link "Paramètres avancés" = "" disabled=false focused=false
+[34] text "Voir aussi" = "" disabled=false focused=false
+[35] link "Récupération" = "" disabled=false focused=false
+[36] link "Icône" = "" disabled=false focused=false
+[37] link "Sauvegarde d’image système" = "" disabled=false focused=false
+[39] link "Aide" = "" disabled=false focused=false
+[40] text "Conservez un historique de vos fichiers." = "" disabled=false focused=false
+[41] text "L’historique des fichiers enregistre des copies de vos fichiers afin que vous puissiez les récupérer s’ils sont perdus ou endommagés." = "" disabled=false focused=false
+[42] text "Impossible de trouver un disque exploitable. Il est recommandé d’utiliser un lecteur externe pour l’historique des fichiers. Connectez un lecteur et actualisez cette page ou bien utilisez un emplacement réseau." = "" disabled=false focused=false
+[43] link "Sélectionner un emplacement réseau" = "" disabled=false focused=false
+[44] text "L’historique des fichiers est désactivé." = "" disabled=false focused=false
+[45] text "Copier les fichiers à partir de :" = "" disabled=false focused=false
+[46] text "Bibliothèques, Bureau, Contacts et Favoris" = "" disabled=false focused=false
+[47] text "Copier les fichiers vers :" = "" disabled=false focused=false
+[48] text "Aucun lecteur utilisable n’a été trouvé." = "" disabled=false focused=false
+[49] button "Activer" disabled=true focused=false
+[50] titlebar "" = "Historique des fichiers" disabled=false focused=false
+[51] menubar "Système" disabled=false focused=false
+[52] menuitem "Système" expanded=false disabled=false focused=false
+[53] button "Réduire" disabled=false focused=false
+[54] button "Agrandir" disabled=false focused=false
+[55] button "Fermer" disabled=false focused=false
+47 of 55 element(s) listed; 8 empty container(s) hidden; full tree and document text with detail="full".

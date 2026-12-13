@@ -1,0 +1,39 @@
+window 918290 "Propriétés de : Disque local (C:)" · observation obs-440-d88300bc
+[1] window "Propriétés de : Disque local (C:)" disabled=false focused=false
+[2] edit "Nom :" = "" disabled=false focused=false
+[3] text "Type :" disabled=false focused=false
+[4] text "Disque local" disabled=false focused=false
+[5] text "Système de fichiers :" disabled=false focused=false
+[6] text "NTFS" disabled=false focused=false
+[7] button "z" disabled=true focused=false
+[8] text "Espace utilisé :" disabled=false focused=false
+[9] text "3 339 153 408 octets" disabled=false focused=false
+[10] text "3,10 Go" disabled=false focused=false
+[11] button "3,10 Go" disabled=true focused=false
+[12] text "Espace libre :" disabled=false focused=false
+[13] text "82 424 905 728 octets" disabled=false focused=false
+[14] text "76,7 Go" disabled=false focused=false
+[15] text "Capacité :" disabled=false focused=false
+[16] text "85 764 059 136 octets" disabled=false focused=false
+[17] text "79,8 Go" disabled=false focused=false
+[18] button "79,8 Go" disabled=true focused=false
+[19] text "Lecteur C :" disabled=false focused=false
+[20] button "Détails" disabled=false focused=false
+[21] checkbox "Compresser ce lecteur pour augmenter l’espace disponible" checked=false disabled=false focused=false
+[22] checkbox "Autoriser l’indexation du contenu des fichiers de ce lecteur en plus des propriétés de fichier" checked=true disabled=false focused=false
+[23] button "OK" disabled=false focused=false
+[24] button "Annuler" disabled=false focused=false
+[25] button "Appliquer" disabled=true focused=false
+[26] tab "" disabled=false focused=false
+[27] tab "Général" selected=true disabled=false focused=false
+[28] tab "Outils" selected=false disabled=false focused=false
+[29] tab "Matériel" selected=false disabled=false focused=false
+[30] tab "Partage" selected=false disabled=false focused=false
+[31] tab "Sécurité" selected=false disabled=false focused=false
+[32] tab "Versions précédentes" selected=false disabled=false focused=false
+[33] tab "Personnaliser" selected=false disabled=false focused=false
+[34] titlebar "" = "Propriétés de : Disque local (C:)" disabled=false focused=false
+[35] menubar "Système" disabled=false focused=false
+[36] menuitem "Système" expanded=false disabled=false focused=false
+[37] button "Fermer" disabled=false focused=false
+37 of 37 element(s) listed; full tree and document text with detail="full".

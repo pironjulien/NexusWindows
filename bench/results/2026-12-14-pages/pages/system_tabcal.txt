@@ -1,0 +1,8 @@
+window 1966850 "Outil de calibration de la numérisation" · observation obs-429-b763f134
+[1] window "Outil de calibration de la numérisation" disabled=false focused=false
+[2] button "OK" disabled=false focused=false
+[3] image "" disabled=false focused=false
+[4] text "Échec de l’énumération des périphériques de numérisation installés." disabled=false focused=false
+[5] titlebar "" = "Outil de calibration de la numérisation" disabled=false focused=false
+[6] button "Fermer" disabled=false focused=false
+6 of 6 element(s) listed; full tree and document text with detail="full".

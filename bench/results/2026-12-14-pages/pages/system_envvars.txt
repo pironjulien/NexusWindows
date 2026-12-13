@@ -1,0 +1,65 @@
+window 196790 "Variables d’environnement" · observation obs-66-dc0bcdc9
+[1] window "Variables d’environnement" disabled=false focused=false
+[2] thumb "" disabled=false focused=false
+[3] group "Variables utilisateur pour WDAGUtilityAccount" disabled=false focused=false
+[4] list "Variables utilisateur pour WDAGUtilityAccount" disabled=false focused=false
+[5] header "Contrôle d’en-tête" disabled=false focused=false
+[6] headeritem "Variable" disabled=false focused=false
+[7] headeritem "Valeur" disabled=false focused=false
+[8] listitem "Path" selected=true disabled=false focused=false
+[10] text "C:\Users\WDAGUtilityAccount\AppData\Local\Microsoft\WindowsApps;" disabled=false focused=false
+[11] listitem "TEMP" selected=false disabled=false focused=false
+[13] text "C:\Users\WDAGUtilityAccount\AppData\Local\Temp" disabled=false focused=false
+[14] listitem "TMP" selected=false disabled=false focused=false
+[16] text "C:\Users\WDAGUtilityAccount\AppData\Local\Temp" disabled=false focused=false
+[17] button "Nouvelle..." disabled=false focused=false
+[18] button "Modifier..." disabled=false focused=false
+[19] button "Supprimer" disabled=false focused=false
+[20] group "Variables système" disabled=false focused=false
+[21] list "Variables système" disabled=false focused=false
+[22] header "Contrôle d’en-tête" disabled=false focused=false
+[23] headeritem "Variable" disabled=false focused=false
+[24] headeritem "Valeur" disabled=false focused=false
+[25] scrollbar "Vertical" disabled=false focused=false
+[26] button "Ligne vers le haut" disabled=false focused=false
+[27] thumb "Position" disabled=false focused=false
+[28] button "Page suivante" disabled=false focused=false
+[29] button "Ligne vers le bas" disabled=false focused=false
+[30] listitem "ComSpec" selected=true disabled=false focused=false
+[32] text "C:\Windows\system32\cmd.exe" disabled=false focused=false
+[33] listitem "DriverData" selected=false disabled=false focused=false
+[35] text "C:\Windows\System32\Drivers\DriverData" disabled=false focused=false
+[36] listitem "NUMBER_OF_PROCESSORS" selected=false disabled=false focused=false
+[38] text "28" disabled=false focused=false
+[39] listitem "OS" selected=false disabled=false focused=false
+[41] text "Windows_NT" disabled=false focused=false
+[42] listitem "Path" selected=false disabled=false focused=false
+[44] text "C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\" disabled=false focused=false
+[45] listitem "PATHEXT" selected=false disabled=false focused=false
+[47] text ".COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC" disabled=false focused=false
+[48] listitem "PROCESSOR_ARCHITECTURE" selected=false disabled=false focused=false
+[50] text "AMD64" disabled=false focused=false
+[51] listitem "PROCESSOR_IDENTIFIER" selected=false disabled=false focused=false
+[53] text "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel" disabled=false focused=false
+[54] listitem "PROCESSOR_LEVEL" selected=false disabled=false focused=false
+[56] text "6" disabled=false focused=false
+[57] listitem "PROCESSOR_REVISION" selected=false disabled=false focused=false
+[59] text "b701" disabled=false focused=false
+[60] listitem "PSModulePath" selected=false disabled=false focused=false
+[62] text "%ProgramFiles%\WindowsPowerShell\Modules;C:\Windows\system32\WindowsPowerShell\v1.0\Modules" disabled=false focused=false
+[63] listitem "TEMP" selected=false disabled=false focused=false
+[65] text "C:\Windows\TEMP" disabled=false focused=false
+[66] listitem "TMP" selected=false disabled=false focused=false
+[68] text "C:\Windows\TEMP" disabled=false focused=false
+[69] listitem "USERNAME" selected=false disabled=false focused=false
+[71] text "SYSTEM" disabled=false focused=false
+[72] listitem "windir" selected=false disabled=false focused=false
+[74] text "C:\Windows" disabled=false focused=false
+[75] button "Nouvelle..." disabled=false focused=false
+[76] button "Modifier..." disabled=false focused=false
+[77] button "Supprimer" disabled=false focused=false
+[78] button "OK" disabled=false focused=false
+[79] button "Annuler" disabled=false focused=false
+[80] titlebar "" = "Variables d’environnement" disabled=false focused=false
+[81] button "Fermer" disabled=false focused=false
+63 of 81 element(s) listed; 18 label(s) repeating their parent hidden; full tree and document text with detail="full".

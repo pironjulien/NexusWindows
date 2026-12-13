@@ -1,0 +1,69 @@
+window 66152 "Paramètres" · observation obs-2-c3d603bd
+[1] window "Paramètres" disabled=false focused=false
+[2] window "Paramètres" = "Paramètres" disabled=false focused=false
+[3] menubar "Système" disabled=false focused=false
+[4] menuitem "Système" expanded=false disabled=false focused=false
+[5] button "Réduire Paramètres" disabled=false focused=false
+[6] button "Agrandir Paramètres" disabled=false focused=false
+[7] button "Fermer Paramètres" disabled=false focused=false
+[8] window "Paramètres" disabled=false focused=false
+[10] edit "Zone de recherche, Rechercher un paramètre" = "" disabled=false focused=false
+[11] custom "" disabled=false focused=false
+[12] button "Retour" disabled=false focused=false
+[13] window "" disabled=false focused=false
+[14] button "WDAGUtilityAccount Compte local" disabled=false focused=false
+[15] image "Photo du profil utilisateur" disabled=false focused=false
+[16] text "WDAGUtilityAccount" disabled=false focused=false
+[17] text "Compte local" disabled=false focused=false
+[18] pane "" disabled=false focused=false
+[19] group "" disabled=false focused=false
+[20] listitem "Accueil" selected=false disabled=false focused=false
+[21] image "" disabled=false focused=false
+[22] listitem "Système" selected=false disabled=false focused=false
+[23] image "" disabled=false focused=false
+[24] listitem "Bluetooth et appareils" selected=false disabled=false focused=false
+[25] image "" disabled=false focused=false
+[26] listitem "Réseau et Internet" selected=false disabled=false focused=false
+[27] image "" disabled=false focused=false
+[28] listitem "Personnalisation" selected=false disabled=false focused=false
+[29] image "" disabled=false focused=false
+[30] listitem "Applications" selected=false disabled=false focused=false
+[31] image "" disabled=false focused=false
+[32] listitem "Comptes" selected=false disabled=false focused=false
+[33] image "" disabled=false focused=false
+[34] listitem "Heure et langue" selected=false disabled=false focused=false
+[35] image "" disabled=false focused=false
+[36] listitem "Jeux" selected=false disabled=false focused=false
+[37] image "" disabled=false focused=false
+[38] listitem "Accessibilité" selected=true disabled=false focused=false
+[39] image "" disabled=false focused=false
+[40] listitem "Confidentialité et sécurité" selected=false disabled=false focused=false
+[41] image "" disabled=false focused=false
+[42] pane "" disabled=false focused=false
+[43] group "" disabled=false focused=false
+[44] group "" disabled=false focused=false
+[45] button "Accessibilité" disabled=false focused=false
+[47] button "Effets visuels" disabled=false focused=false
+[50] pane "" disabled=false focused=false
+[51] text "Toujours afficher les barres de défilement" disabled=false focused=false
+[52] button "Toujours afficher les barres de défilement" checked=false disabled=false focused=false
+[53] text "Effets de transparence" disabled=false focused=false
+[54] text "Rendre certains arrière-plans de fenêtre légèrement transparents" disabled=false focused=false
+[55] button "Effets de transparence" checked=true disabled=false focused=false
+[56] text "Effets d’animation" disabled=false focused=false
+[57] button "Effets d’animation" checked=false disabled=false focused=false
+[58] text "Ouvrir les applications en mode agrandi" disabled=false focused=false
+[59] text "Agrandir automatiquement les fenêtres des applications lorsqu’elles s’ouvrent" disabled=false focused=false
+[60] button "Ouvrir les applications en mode agrandi" checked=false disabled=false focused=false
+[61] text "Ignorer les notifications après ce délai" disabled=false focused=false
+[62] combobox "Ignorer les notifications après ce délai" = "5 secondes" expanded=false disabled=false focused=false
+[63] listitem "5 secondes" selected=true disabled=false focused=false
+[65] group "Paramètres associés" disabled=false focused=false
+[67] group "Écran" disabled=false focused=false
+[69] text "Moniteurs, luminosité, éclairage nocturne, profil d’écran" disabled=false focused=false
+[70] button "Écran" disabled=false focused=false
+[71] group "Notifications" disabled=false focused=false
+[73] text "Notifications de l’application et du système" disabled=false focused=false
+[74] button "Notifications" disabled=false focused=false
+[75] pane "" disabled=false focused=false
+67 of 75 element(s) listed; 1 empty container(s) hidden; 7 label(s) repeating their parent hidden; full tree and document text with detail="full".

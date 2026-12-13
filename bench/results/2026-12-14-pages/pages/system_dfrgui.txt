@@ -1,0 +1,34 @@
+window 10027474 "Optimiser les lecteurs" · observation obs-380-7ee64c81
+[1] window "Optimiser les lecteurs" disabled=false focused=false
+[2] text "" disabled=false focused=false
+[3] text "" disabled=false focused=false
+[4] text "" disabled=false focused=false
+[5] text "Vous pouvez optimiser vos lecteurs pour permettre à l’ordinateur de fonctionner plus efficacement ou bien analyser ces lecteurs pour rechercher s’ils doivent être optimisés. Seuls les lecteurs connectés et installés sur votre ordinateur sont affichés.
+" disabled=false focused=false
+[6] text "État" disabled=false focused=false
+[7] list "État" disabled=false focused=false
+[8] header "Contrôle d’en-tête" disabled=false focused=false
+[9] headeritem "Lecteur" disabled=false focused=false
+[10] headeritem "Type de média" disabled=false focused=false
+[11] headeritem "Dernière analyse ou optimisation" disabled=false focused=false
+[12] headeritem "État actuel" disabled=false focused=false
+[13] listitem "(C:)" selected=true disabled=false focused=false
+[15] text "Lecteur alloué dynamiquement" disabled=false focused=false
+[16] text "Jamais exécuté" disabled=false focused=false
+[17] text "OK" disabled=false focused=false
+[18] checkbox " Vue Avancé" checked=false disabled=false focused=false
+[19] button "Analyser" disabled=false focused=false
+[20] button "Optimiser" disabled=false focused=false
+[21] text "Optimisation planifiée" disabled=false focused=false
+[22] text "Activé" disabled=false focused=false
+[23] button "Modifier les paramètres" disabled=false focused=false
+[24] text "Les lecteurs sont en cours d’analyse à une fréquence planifiée et optimisée selon les besoins." disabled=false focused=false
+[25] text "Fréquence : toutes les semaines" disabled=false focused=false
+[26] button "Fermer" disabled=false focused=false
+[27] titlebar "" = "Optimiser les lecteurs" disabled=false focused=false
+[28] menubar "Système" disabled=false focused=false
+[29] menuitem "Système" expanded=false disabled=false focused=false
+[30] button "Réduire" disabled=false focused=false
+[31] button "Agrandir" disabled=true focused=false
+[32] button "Fermer" disabled=false focused=false
+31 of 32 element(s) listed; 1 label(s) repeating their parent hidden; full tree and document text with detail="full".

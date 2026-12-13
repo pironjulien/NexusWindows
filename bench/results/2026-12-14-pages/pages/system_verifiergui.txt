@@ -1,0 +1,35 @@
+window 3343286 "Gestionnaire du vérificateur de pilotes" · observation obs-431-14f922d1
+[1] window "Gestionnaire du vérificateur de pilotes" disabled=false focused=false
+[2] radio "Créer des paramètres standard" selected=true disabled=false focused=false
+[3] radio "Créer des paramètres personnalisés (pour les développeurs)" selected=false disabled=false focused=false
+[4] radio "Supprimer les paramètres existants" selected=false disabled=false focused=false
+[5] radio "Afficher les paramètres existants" selected=false disabled=false focused=false
+[6] radio "Afficher des informations sur les pilotes actuellement vérifiés" selected=false disabled=false focused=false
+[7] text "Cliquez sur Suivant pour créer des paramètres standard.
+
+On vous demandera ensuite de sélectionner les pilotes à vérifier." disabled=false focused=false
+[8] group "Sélectionner une tâche" disabled=false focused=false
+[9] tab "" disabled=true focused=false
+[10] spinner "" disabled=false focused=false
+[11] button "Plus" disabled=false focused=false
+[12] button "Moins" disabled=false focused=false
+[13] tab "Gestionnaire du vérificateur de pilotes" selected=true disabled=false focused=false
+[14] tab "Gestionnaire du vérificateur de pilotes" selected=false disabled=false focused=false
+[15] tab "Gestionnaire du vérificateur de pilotes" selected=false disabled=false focused=false
+[16] tab "Gestionnaire du vérificateur de pilotes" selected=false disabled=false focused=false
+[17] tab "Gestionnaire du vérificateur de pilotes" selected=false disabled=false focused=false
+[18] tab "Gestionnaire du vérificateur de pilotes" selected=false disabled=false focused=false
+[19] tab "Gestionnaire du vérificateur de pilotes" selected=false disabled=false focused=false
+[20] tab "Gestionnaire du vérificateur de pilotes" selected=false disabled=false focused=false
+[21] tab "Gestionnaire du vérificateur de pilotes" selected=false disabled=false focused=false
+[22] tab "Gestionnaire du vérificateur de pilotes" selected=false disabled=false focused=false
+[23] tab "Gestionnaire du vérificateur de pilotes" selected=false disabled=false focused=false
+[24] text "" disabled=false focused=false
+[25] button "< Précédent" disabled=true focused=false
+[26] button "Suivant >" disabled=false focused=false
+[27] button "Annuler" disabled=false focused=false
+[28] titlebar "" = "Gestionnaire du vérificateur de pilotes" disabled=false focused=false
+[29] menubar "Système" disabled=false focused=false
+[30] menuitem "Système" expanded=false disabled=false focused=false
+[31] button "Fermer" disabled=false focused=false
+31 of 31 element(s) listed; full tree and document text with detail="full".

@@ -97,12 +97,14 @@ static partial class McpServer
         if (Bool(args, "submit")) throw new ActionRefusedException("Use a separate observed Enter step so its exact submission can be guarded");
         args["steps"] = new JsonArray(step); return args;
     }
-    static JsonObject SelectorOf(JsonObject element)
+    internal static JsonObject SelectorOf(JsonObject element)
     {
         var selector = new JsonObject { ["role"] = Str(element, "role") };
         if (Str(element, "automationId").Length > 0) selector["automationId"] = Str(element, "automationId");
         if (Str(element, "name").Length > 0) selector["name"] = Str(element, "name");
-        if (selector.Count == 1) throw new InvalidOperationException("This element has no stable semantic selector: use its current image point");
+        // An unnamed control (regedit's address bar, pages campaign of 13/12/2026) is still aimed at by its number: its
+        // runtime id goes with the request and the engine finds it by that id, then checks its role and ancestry.
+        if (selector.Count == 1 && !(element["runtimeId"] is JsonArray { Count: > 0 })) throw new InvalidOperationException("This element has no stable semantic selector: use its current image point");
         return selector;
     }
     static bool HasStableSelector(JsonObject element) => Str(element, "automationId").Length > 0 || Str(element, "name").Length > 0;
@@ -194,7 +196,7 @@ static partial class McpServer
             throw new ActionRefusedException("The element shown at that index was replaced or moved to another context; no input sent");
         return matches[0];
     }
-    static JsonObject ResolveTarget(JsonObject snapshot, JsonNode target)
+    internal static JsonObject ResolveTarget(JsonObject snapshot, JsonNode target, bool toggle = false)
     {
         if (target is JsonObject selector) return UniqueNative(snapshot, selector);
         var name = target.ToString();
@@ -209,6 +211,9 @@ static partial class McpServer
         // hidden hover button): the visible one is the one the user sees and means.
         var shown = exact.Where(e => (e["flags"] as JsonArray)?.Any(f => f?.ToString() == "offscreen") != true).ToList();
         if (exact.Count > 1 && shown.Count == 1) return shown[0];
+        // check/uncheck: a Settings toggle is named like its page's breadcrumb button (pages campaign of 13/12/2026:
+        // « Filtres de couleur », « Notifications »); only one of them has a checked state, and that one is meant.
+        if (exact.Count > 1 && toggle && exact.Where(e => e["checked"] != null).ToList() is { Count: 1 } toggles) return toggles[0];
         if (exact.Count > 1) throw new ActionRefusedException($"Ambiguous target \"{name}\": {string.Join(", ", exact.Select(e => $"#{e["index"]} {e["role"]}" + (Str(e, "context").Length > 0 ? $" ({Str(e, "context")})" : "")))}");
         // « Supprimer (Google Docs hors connexion) »: a repeated control named with its row, as the look shows it.
         if (exact.Count == 0 && Regex.Match(name, @"^(.+?) \((.+)\)$") is { Success: true } row)
@@ -273,7 +278,7 @@ static partial class McpServer
         {
             try
             {
-                target = ResolveTarget(snapshot, step["target"]!);
+                target = ResolveTarget(snapshot, step["target"]!, action is "check" or "uncheck");
                 if (Bool(target, "ocr")) { step["ocrTarget"] = target.DeepClone(); }
                 else if (kind is "scroll" or "hover" && !HasStableSelector(target))
                 {

@@ -1,0 +1,30 @@
+window 2950054 "lusrmgr - [Utilisateurs et groupes locaux (local)]" · observation obs-348-8c228b55
+[1] window "lusrmgr - [Utilisateurs et groupes locaux (local)]" disabled=false focused=false
+[2] pane "Espace de travail" disabled=false focused=false
+[3] window "Utilisateurs et groupes locaux (local)" disabled=false focused=false
+[4] pane "Console Embedded Window" disabled=false focused=false
+[5] pane "" disabled=false focused=false
+[6] pane "ActionsPaneView" disabled=false focused=false
+[7] button "Utilisateurs et groupes locaux (local)" = "" disabled=false focused=false
+[8] menu "Autres actions" = "" disabled=false focused=false
+[9] tree "Console Embedded Scope" disabled=false focused=false
+[10] scrollbar "Horizontal" disabled=false focused=false
+[11] button "Colonne vers la gauche" disabled=false focused=false
+[12] thumb "Position" disabled=false focused=false
+[13] button "Page vers la droite" disabled=false focused=false
+[14] button "Colonne vers la droite" disabled=false focused=false
+[15] treeitem "Utilisateurs et groupes locaux (local)" = "Utilisateurs et groupes locaux (local)" selected=true expanded=true disabled=false focused=false
+[16] treeitem "Utilisateurs" = "Utilisateurs" selected=false disabled=false focused=false
+[17] treeitem "Groupes" = "Groupes" selected=false disabled=false focused=false
+[18] list "Console Embedded Window Results" disabled=false focused=false
+[19] header "Console Embedded Results Header" disabled=false focused=false
+[20] headeritem "Nom" disabled=false focused=false
+[21] listitem "Utilisateurs" selected=false disabled=false focused=false
+[22] edit "Utilisateurs" disabled=false focused=false
+[23] listitem "Groupes" selected=false disabled=false focused=false
+[24] edit "Groupes" disabled=false focused=false
+[25] statusbar "" disabled=false focused=false
+[26] text "" disabled=false focused=false
+[27] pane "" disabled=false focused=false
+[28] titlebar "" = "lusrmgr - [Utilisateurs et groupes locaux (local)]" disabled=false focused=false
+28 of 28 element(s) listed; full tree and document text with detail="full".

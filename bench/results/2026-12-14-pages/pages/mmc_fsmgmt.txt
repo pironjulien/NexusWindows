@@ -1,0 +1,23 @@
+window 2031944 "Dossiers partagés" · observation obs-344-129d11f4
+[1] window "Dossiers partagés" disabled=false focused=false
+[2] pane "Espace de travail" disabled=false focused=false
+[3] window "Dossiers partagés (local)" disabled=false focused=false
+[4] pane "Console Embedded Window" disabled=false focused=false
+[5] tree "Console Embedded Scope" disabled=false focused=false
+[6] treeitem "Dossiers partagés (local)" = "Dossiers partagés (local)" selected=true expanded=true disabled=false focused=false
+[7] treeitem "Partages" = "Partages" selected=false disabled=false focused=false
+[8] treeitem "Sessions" = "Sessions" selected=false disabled=false focused=false
+[9] treeitem "Fichiers ouverts" = "Fichiers ouverts" selected=false disabled=false focused=false
+[10] list "Console Embedded Window Results" disabled=false focused=false
+[11] header "Console Embedded Results Header" disabled=false focused=false
+[12] headeritem "Nom" disabled=false focused=false
+[13] listitem "Partages" selected=false disabled=false focused=false
+[14] edit "Partages" disabled=false focused=false
+[15] listitem "Sessions" selected=false disabled=false focused=false
+[16] edit "Sessions" disabled=false focused=false
+[17] listitem "Fichiers ouverts" selected=false disabled=false focused=false
+[18] edit "Fichiers ouverts" disabled=false focused=false
+[19] statusbar "" disabled=false focused=false
+[20] pane "" disabled=false focused=false
+[21] titlebar "" = "Dossiers partagés" disabled=false focused=false
+21 of 21 element(s) listed; full tree and document text with detail="full".

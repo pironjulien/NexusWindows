@@ -1,0 +1,83 @@
+window 656140 "Réseau : Explorateur de fichiers" · observation obs-436-01f1f3ee
+[1] window "Réseau : Explorateur de fichiers" disabled=false focused=false
+[2] pane "" disabled=false focused=false
+[3] pane "Réseau" disabled=false focused=false
+[5] button "Cet ordinateur n’est pas connecté à un réseau. Cliquez pour établir une connexion…" = "" disabled=false focused=false
+[6] button "Fermer" = "" disabled=false focused=false
+[7] statusbar "Barre d’état" = "" disabled=false focused=false
+[8] group "Champ de propriété" = "" disabled=false focused=false
+[9] text "0 élément(s)" = "" disabled=false focused=false
+[10] group "Modes d’affichage" = "" disabled=false focused=false
+[11] radio "Détails" = "" selected=false disabled=false focused=false
+[12] radio "Grandes icônes" = "" selected=false disabled=false focused=false
+[13] pane "Hôte de contrôle" disabled=false focused=false
+[14] tree "Volet de navigation" disabled=false focused=false
+[15] scrollbar "Vertical" disabled=false focused=false
+[16] button "Ligne vers le haut" disabled=false focused=false
+[17] thumb "Position" disabled=false focused=false
+[18] button "Page suivante" disabled=false focused=false
+[19] button "Ligne vers le bas" disabled=false focused=false
+[20] treeitem "Bureau" = "Bureau" selected=false expanded=true disabled=false focused=false
+[21] treeitem "Accueil" = "Accueil" selected=false disabled=false focused=false
+[22] treeitem "Galerie" = "Galerie" selected=false disabled=false focused=false
+[23] treeitem "Début de l’accès rapide – Bureau (épinglé)" = "Début de l’accès rapide – Bureau (épinglé)" selected=false disabled=false focused=false
+[24] treeitem "Téléchargements (épinglé)" = "Téléchargements (épinglé)" selected=false disabled=false focused=false
+[25] treeitem "Documents (épinglé)" = "Documents (épinglé)" selected=false disabled=false focused=false
+[26] treeitem "Images (épinglé)" = "Images (épinglé)" selected=false disabled=false focused=false
+[27] treeitem "Musique (épinglé)" = "Musique (épinglé)" selected=false disabled=false focused=false
+[28] treeitem "Fin de l’accès rapide – Vidéos (épinglé)" = "Fin de l’accès rapide – Vidéos (épinglé)" selected=false disabled=false focused=false
+[29] treeitem "Ce PC" = "Ce PC" selected=false expanded=false disabled=false focused=false
+[30] treeitem "Réseau" = "Réseau" selected=true expanded=false disabled=false focused=false
+[31] pane "Affichage Dossier Bureau" disabled=false focused=false
+[32] list "Vue d’éléments" = "" disabled=false focused=false
+[33] text "Ce dossier est vide." = "" disabled=false focused=true
+[35] pane "" disabled=false focused=true
+[36] tab "" disabled=false focused=false
+[37] list "" disabled=false focused=false
+[38] tab "Réseau" selected=true disabled=false focused=false
+[39] image "" disabled=false focused=false
+[41] button "Fermer l’onglet" disabled=false focused=false
+[42] button "Ajouter un nouvel onglet" disabled=false focused=false
+[43] appbar "" checked=false expanded=false disabled=false focused=false
+[44] button "Précédent" disabled=true focused=false
+[45] button "Suivant" disabled=true focused=false
+[46] button "Jusqu’à « Bureau » (Alt + Haut)" disabled=false focused=false
+[47] button "Actualiser « Réseau » (F5)" disabled=false focused=false
+[48] group "" disabled=false focused=false
+[49] edit "Barre d’adresses" = "" disabled=false focused=false
+[50] splitbutton "Réseau" expanded=false disabled=false focused=false
+[51] image "" disabled=false focused=false
+[52] group "" disabled=false focused=false
+[53] splitbutton "Réseau" expanded=false disabled=false focused=false
+[55] group "" disabled=false focused=false
+[56] edit " Rechercher dans : Réseau" = "" disabled=false focused=false
+[58] appbar "" checked=false expanded=false disabled=false focused=false
+[59] button "Nouveau" expanded=false disabled=true focused=false
+[60] image "" disabled=false focused=false
+[61] button "Couper" disabled=true focused=false
+[62] image "" disabled=false focused=false
+[63] button "Copier" disabled=true focused=false
+[64] image "" disabled=false focused=false
+[65] button "Coller" disabled=true focused=false
+[66] image "" disabled=false focused=false
+[67] button "Renommer" disabled=true focused=false
+[68] image "" disabled=false focused=false
+[69] button "Partager" disabled=true focused=false
+[70] image "" disabled=false focused=false
+[71] button "Supprimer" disabled=true focused=false
+[72] image "" disabled=false focused=false
+[73] button "Trier" expanded=false disabled=false focused=false
+[74] image "" disabled=false focused=false
+[75] button "Afficher" expanded=false disabled=false focused=false
+[76] image "" disabled=false focused=false
+[77] button "Autres options" disabled=false focused=false
+[78] appbar "" checked=false expanded=false disabled=false focused=false
+[79] button "Détails" disabled=false focused=false
+[80] image "" disabled=false focused=false
+[81] titlebar "" = "Réseau : Explorateur de fichiers" disabled=false focused=false
+[82] menubar "Système" disabled=false focused=false
+[83] menuitem "Système" expanded=false disabled=false focused=false
+[84] button "Réduire" disabled=false focused=false
+[85] button "Agrandir" disabled=false focused=false
+[86] button "Fermer" disabled=false focused=false
+81 of 86 element(s) listed; 2 empty container(s) hidden; 3 label(s) repeating their parent hidden; full tree and document text with detail="full".

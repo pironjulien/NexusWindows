@@ -1,0 +1,32 @@
+window 2949848 "Propriétés de : Souris" · observation obs-314-2646337d
+[1] window "Propriétés de : Souris" disabled=false focused=false
+[2] group "Configuration des boutons" disabled=false focused=false
+[3] checkbox "Inverser le bouton principal et secondaire" checked=false disabled=false focused=false
+[4] pane "" disabled=false focused=false
+[5] text "Activez cette case à cocher pour permuter le bouton droit de la souris avec le bouton gauche pour les fonctions principales telles que la sélection et le glisser-déplacer." disabled=false focused=false
+[6] group "Vitesse du double-clic" disabled=false focused=false
+[7] text "Lente" disabled=false focused=false
+[8] text "Rapide" disabled=false focused=false
+[9] text "Vitesse :" disabled=false focused=false
+[10] slider "Vitesse :" disabled=false focused=false
+[11] button "Page vers la gauche" disabled=false focused=false
+[12] thumb "Position" disabled=false focused=false
+[13] button "Page vers la droite" disabled=false focused=false
+[14] text "Double-cliquez sur le dossier pour tester votre paramètre. Si le dossier ne s’ouvre pas, sélectionnez une valeur plus faible." disabled=false focused=false
+[15] image "Double-cliquez sur le dossier pour tester votre paramètre. Si le dossier ne s’ouvre pas, sélectionnez une valeur plus faible." disabled=false focused=false
+[16] group "Verrouillage du clic" disabled=false focused=false
+[17] checkbox "Activer le verrouillage du clic" checked=false disabled=false focused=false
+[18] text "Vous permet de sélectionner ou de déplacer un élément sans maintenir le bouton de la souris enfoncé. Pour activer ce mode, appuyez rapidement sur le bouton de la souris. Pour le désactiver, cliquez à nouveau sur le bouton de la souris." disabled=false focused=false
+[19] button "Paramètres..." disabled=true focused=false
+[20] button "OK" disabled=false focused=false
+[21] button "Annuler" disabled=false focused=false
+[22] button "Appliquer" disabled=true focused=false
+[23] tab "" disabled=false focused=false
+[24] tab "Boutons" selected=true disabled=false focused=false
+[25] tab "Pointeurs" selected=false disabled=false focused=false
+[26] tab "Options du pointeur" selected=false disabled=false focused=false
+[27] titlebar "" = "Propriétés de : Souris" disabled=false focused=false
+[28] menubar "Système" disabled=false focused=false
+[29] menuitem "Système" expanded=false disabled=false focused=false
+[30] button "Fermer" disabled=false focused=false
+30 of 30 element(s) listed; full tree and document text with detail="full".

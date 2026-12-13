@@ -1,0 +1,94 @@
+window 11534486 "Corbeille : Explorateur de fichiers" · observation obs-435-78e3d939
+[1] window "Corbeille : Explorateur de fichiers" disabled=false focused=false
+[2] pane "" disabled=false focused=false
+[3] pane "Corbeille" disabled=false focused=false
+[5] statusbar "Barre d’état" = "" disabled=false focused=false
+[6] group "Champ de propriété" = "" disabled=false focused=false
+[7] text "0 élément(s)" = "" disabled=false focused=false
+[8] group "Modes d’affichage" = "" disabled=false focused=false
+[9] radio "Détails" = "" selected=true disabled=false focused=false
+[10] radio "Grandes icônes" = "" selected=false disabled=false focused=false
+[11] pane "Hôte de contrôle" disabled=false focused=false
+[12] tree "Volet de navigation" disabled=false focused=false
+[13] treeitem "Bureau" = "Bureau" selected=false expanded=true disabled=false focused=false
+[14] treeitem "Accueil" = "Accueil" selected=true disabled=false focused=false
+[15] treeitem "Galerie" = "Galerie" selected=false disabled=false focused=false
+[16] treeitem "Début de l’accès rapide – Bureau (épinglé)" = "Début de l’accès rapide – Bureau (épinglé)" selected=false disabled=false focused=false
+[17] treeitem "Téléchargements (épinglé)" = "Téléchargements (épinglé)" selected=false disabled=false focused=false
+[18] treeitem "Documents (épinglé)" = "Documents (épinglé)" selected=false disabled=false focused=false
+[19] treeitem "Images (épinglé)" = "Images (épinglé)" selected=false disabled=false focused=false
+[20] treeitem "Musique (épinglé)" = "Musique (épinglé)" selected=false disabled=false focused=false
+[21] treeitem "Fin de l’accès rapide – Vidéos (épinglé)" = "Fin de l’accès rapide – Vidéos (épinglé)" selected=false disabled=false focused=false
+[22] treeitem "Ce PC" = "Ce PC" selected=false expanded=false disabled=false focused=false
+[23] treeitem "Réseau" = "Réseau" selected=false expanded=false disabled=false focused=false
+[24] pane "Affichage Dossier Bureau" disabled=false focused=false
+[25] list "Vue d’éléments" = "" disabled=false focused=false
+[26] scrollbar "Horizontale" disabled=false focused=false
+[27] button "Colonne vers la gauche" disabled=false focused=false
+[28] thumb "Position" disabled=false focused=false
+[29] button "Page vers la droite" disabled=false focused=false
+[30] button "Colonne vers la droite" disabled=false focused=false
+[31] header "En-tête" = "" disabled=false focused=false
+[32] splitbutton "Nom" = "" expanded=false disabled=false focused=false
+[33] button "Filtrer liste déroulante" = "" disabled=false focused=false
+[34] splitbutton "Emplacement d’origine" = "" expanded=false disabled=false focused=false
+[35] button "Filtrer liste déroulante" = "" disabled=false focused=false
+[36] splitbutton "Date de suppression" = "" expanded=false disabled=false focused=false
+[37] button "Filtrer liste déroulante" = "" disabled=false focused=false
+[38] splitbutton "Taille" = "" expanded=false disabled=false focused=false
+[39] button "Filtrer liste déroulante" = "" disabled=false focused=false
+[40] splitbutton "Type d’élément" = "" expanded=false disabled=false focused=false
+[41] button "Filtrer liste déroulante" = "" disabled=false focused=false
+[42] splitbutton "Modifié le" = "" expanded=false disabled=false focused=false
+[43] button "Filtrer liste déroulante" = "" disabled=false focused=false
+[44] text "Ce dossier est vide." = "" disabled=false focused=true
+[46] pane "" disabled=false focused=true
+[47] tab "" disabled=false focused=false
+[48] list "" disabled=false focused=false
+[49] tab "Corbeille" selected=true disabled=false focused=false
+[50] image "" disabled=false focused=false
+[52] button "Fermer l’onglet" disabled=false focused=false
+[53] button "Ajouter un nouvel onglet" disabled=false focused=false
+[54] appbar "" checked=false expanded=false disabled=false focused=false
+[55] button "Précédent" disabled=true focused=false
+[56] button "Suivant" disabled=true focused=false
+[57] button "Jusqu’à « Bureau » (Alt + Haut)" disabled=false focused=false
+[58] button "Actualiser « Corbeille » (F5)" disabled=false focused=false
+[59] group "" disabled=false focused=false
+[60] edit "Barre d’adresses" = "" disabled=false focused=false
+[61] splitbutton "Corbeille" expanded=false disabled=false focused=false
+[62] image "" disabled=false focused=false
+[63] group "" disabled=false focused=false
+[64] splitbutton "Corbeille" expanded=false disabled=false focused=false
+[66] group "" disabled=false focused=false
+[67] edit " Rechercher dans : Corbeille" = "" disabled=false focused=false
+[69] appbar "" checked=false expanded=false disabled=false focused=false
+[70] button "Nouveau" expanded=false disabled=true focused=false
+[71] image "" disabled=false focused=false
+[72] button "Couper" disabled=true focused=false
+[73] image "" disabled=false focused=false
+[74] button "Copier" disabled=true focused=false
+[75] image "" disabled=false focused=false
+[76] button "Coller" disabled=true focused=false
+[77] image "" disabled=false focused=false
+[78] button "Renommer" disabled=true focused=false
+[79] image "" disabled=false focused=false
+[80] button "Partager" disabled=true focused=false
+[81] image "" disabled=false focused=false
+[82] button "Supprimer" disabled=true focused=false
+[83] image "" disabled=false focused=false
+[84] button "Trier" expanded=false disabled=false focused=false
+[85] image "" disabled=false focused=false
+[86] button "Afficher" expanded=false disabled=false focused=false
+[87] image "" disabled=false focused=false
+[88] button "Autres options" disabled=false focused=false
+[89] appbar "" checked=false expanded=false disabled=false focused=false
+[90] button "Détails" disabled=false focused=false
+[91] image "" disabled=false focused=false
+[92] titlebar "" = "Corbeille : Explorateur de fichiers" disabled=false focused=false
+[93] menubar "Système" disabled=false focused=false
+[94] menuitem "Système" expanded=false disabled=false focused=false
+[95] button "Réduire" disabled=false focused=false
+[96] button "Agrandir" disabled=false focused=false
+[97] button "Fermer" disabled=false focused=false
+92 of 97 element(s) listed; 2 empty container(s) hidden; 3 label(s) repeating their parent hidden; full tree and document text with detail="full".

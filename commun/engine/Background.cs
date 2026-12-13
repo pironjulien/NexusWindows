@@ -48,7 +48,9 @@ static partial class Program
         var after = Win32.Probe();
         var targetPid = Win32.ProcessOf(window);
         var taken = takenUnderToken ?? (after.Foreground != before.Foreground && after.Foreground != 0 && Win32.ProcessOf(after.Foreground) == targetPid);
-        if (mode != "foreground" && op == "click" && ChromiumInput.IsChromium(window)) WatchOpenedDialog(window, before.Foreground, before.LastInput);
+        // Also a Win32 button whose dialog activates itself a moment after the click (a property sheet's Apply, pages
+        // campaign of 13/12/2026: the dialog came in front about 0.1 s after the command had returned).
+        if (mode != "foreground" && op == "click" && (ChromiumInput.IsChromium(window) || outcome.Mechanism is CommandHandled or "BN_CLICKED")) WatchOpenedDialog(window, before.Foreground, before.LastInput);
         return new ProgramRunActionJson(
             ok: true, technique: outcome.Technique, mechanism: outcome.Mechanism, effect: outcome.Effect,
             foregroundTaken: taken, foregroundReturned: giveBack,
@@ -370,7 +372,19 @@ static partial class Program
         var owner = Win32.GetParent(button);
         if (owner == 0) throw new InvalidOperationException("Control without parent; outcome unknown");
         InputStarted = true;
+        var before = Win32.Probe();
         var handled = Win32.SendCommand(owner, Win32.GetDlgCtrlID(button) & 0xFFFF, button);
+        // A dialog that activates itself while handling the click (a property sheet's Apply, pages campaign of 13/12/2026):
+        // the command is synchronous, so its activation has happened when SendMessage returns. The user's window is given
+        // back at once, under the shared token, unless the user touched the keyboard or mouse meanwhile.
+        var root = Win32.GetAncestor(button, 2);
+        var now = Win32.GetForegroundWindow();
+        if (now != before.Foreground && now != 0 && before.Foreground != 0 && Win32.ProcessOf(now) == Win32.ProcessOf(root) && Win32.ProcessOf(before.Foreground) != Win32.ProcessOf(root))
+        {
+            using var token = ForegroundToken.Acquire("give back after a button click");
+            ChromiumInput.LastTaken = true;
+            ChromiumInput.LastGiveBack = ForegroundReturn.GiveBack(before.Foreground, root, before.LastInput);
+        }
         return new(Messages, handled ? CommandHandled : "BN_CLICKED", handled ? "applied" : "sent");
     }
     internal const string CommandHandled = "WM_COMMAND handled";

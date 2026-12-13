@@ -1,0 +1,119 @@
+window 1114464 "Paramètres" · observation obs-60-5e40177c
+[1] window "Paramètres" disabled=false focused=false
+[2] window "Paramètres" = "Paramètres" disabled=false focused=false
+[3] menubar "Système" disabled=false focused=false
+[4] menuitem "Système" expanded=false disabled=false focused=false
+[5] button "Réduire Paramètres" disabled=false focused=false
+[6] button "Agrandir Paramètres" disabled=false focused=false
+[7] button "Fermer Paramètres" disabled=false focused=false
+[8] window "Paramètres" disabled=false focused=false
+[10] edit "Zone de recherche, Rechercher un paramètre" = "" disabled=false focused=false
+[11] custom "" disabled=false focused=false
+[12] button "Retour" disabled=true focused=false
+[13] window "" disabled=false focused=false
+[14] button "WDAGUtilityAccount Compte local" disabled=false focused=false
+[15] image "Photo du profil utilisateur" disabled=false focused=false
+[16] text "WDAGUtilityAccount" disabled=false focused=false
+[17] text "Compte local" disabled=false focused=false
+[18] pane "" disabled=false focused=false
+[19] group "" disabled=false focused=false
+[20] listitem "Accueil" selected=false disabled=false focused=false
+[21] image "" disabled=false focused=false
+[22] listitem "Système" selected=false disabled=false focused=false
+[23] image "" disabled=false focused=false
+[24] listitem "Bluetooth et appareils" selected=false disabled=false focused=false
+[25] image "" disabled=false focused=false
+[26] listitem "Réseau et Internet" selected=false disabled=false focused=false
+[27] image "" disabled=false focused=false
+[28] listitem "Personnalisation" selected=false disabled=false focused=false
+[29] image "" disabled=false focused=false
+[30] listitem "Applications" selected=false disabled=false focused=false
+[31] image "" disabled=false focused=false
+[32] listitem "Comptes" selected=false disabled=false focused=false
+[33] image "" disabled=false focused=false
+[34] listitem "Heure et langue" selected=false disabled=false focused=false
+[35] image "" disabled=false focused=false
+[36] listitem "Jeux" selected=false disabled=false focused=false
+[37] image "" disabled=false focused=false
+[38] listitem "Accessibilité" selected=true disabled=false focused=false
+[39] image "" disabled=false focused=false
+[40] listitem "Confidentialité et sécurité" selected=false disabled=false focused=false
+[41] image "" disabled=false focused=false
+[42] pane "" disabled=false focused=false
+[43] group "" disabled=false focused=false
+[44] group "" disabled=false focused=false
+[45] button "Accessibilité" disabled=false focused=false
+[47] button "Loupe" disabled=false focused=false
+[50] pane "" disabled=false focused=false
+[51] group "Loupe" disabled=false focused=false
+[53] text "Appuyez sur la touche du logo Windows  + le signe Plus pour activer la Loupe, puis appuyez sur la touche du logo Windows  + Échap pour la désactiver" disabled=false focused=false
+[54] button "Loupe" checked=false disabled=false focused=true
+[55] button "Afficher plus de paramètres" expanded=false disabled=false focused=false
+[56] group "Niveau de zoom, Appuyez sur la touche Windows + Plus (+) / Moins (-) pour effectuer un zoom, ou Ctrl + Alt + molette de la souris, 1 affichage détecté" disabled=false focused=false
+[57] text "Niveau de zoom" disabled=false focused=false
+[58] text "Appuyez sur la touche Windows + Plus (+) / Moins (-) pour effectuer un zoom, ou Ctrl + Alt + molette de la souris" disabled=false focused=false
+[59] text "1 affichage détecté" disabled=false focused=false
+[60] button "Afficher plus de paramètres" expanded=true disabled=false focused=false
+[61] list "" disabled=false focused=false
+[62] listitem "Afficher 1 : (Autre display) 2030 × 1102" selected=false disabled=false focused=false
+[63] button "Réduire" disabled=false focused=false
+[64] text "100%" disabled=false focused=false
+[65] button "Agrandir" disabled=false focused=false
+[66] text "Incrément de zoom" disabled=false focused=false
+[67] combobox "Incrément de zoom" = "100 % (valeur par défaut)" expanded=false disabled=false focused=false
+[68] listitem "100 % (valeur par défaut)" selected=true disabled=false focused=false
+[69] text "Raccourci clavier pour la Loupe" disabled=false focused=false
+[70] text "Appuyez sur la touche du logo Windows  + le signe Plus pour activer la Loupe" disabled=false focused=false
+[71] button "Raccourci clavier pour la Loupe" checked=true disabled=false focused=false
+[72] group "Affichage" disabled=false focused=false
+[74] combobox "Affichage" = "Plein écran (Ctrl + Alt + F)" expanded=false disabled=false focused=false
+[75] listitem "Plein écran (Ctrl + Alt + F)" selected=true disabled=false focused=false
+[76] button "Affichage" disabled=false focused=false
+[77] group "En savoir plus sur la Loupe" disabled=false focused=false
+[79] button "En savoir plus sur la Loupe" disabled=false focused=false
+[80] group "Plusieurs contrôles d’affichage" disabled=false focused=false
+[82] text "Zoomer chaque écran indépendamment" disabled=false focused=false
+[83] text "Agrandir un affichage sans modifier le zoom des autres" disabled=false focused=false
+[84] button "Zoomer chaque écran indépendamment" checked=true disabled=false focused=false
+[85] group "Raccourci de la vue de verrouillage" disabled=false focused=false
+[87] text "Appuyez pour verrouiller l’affichage actuel sur un écran jusqu’à ce qu’il soit déverrouillé" disabled=false focused=false
+[88] combobox "Raccourci de la vue de verrouillage" = "Ctrl + Win + K" expanded=false disabled=false focused=false
+[89] listitem "Ctrl + Win + K" selected=true disabled=false focused=false
+[90] group "Apparence" disabled=false focused=false
+[92] text "Inverser les couleurs" disabled=false focused=false
+[93] text "Appuyez sur Ctrl + Alt + I pour inverser les couleurs" disabled=false focused=false
+[94] button "Inverser les couleurs" checked=false disabled=false focused=false
+[95] text "Lisser le bord des images et le texte" disabled=false focused=false
+[96] button "Lisser le bord des images et le texte" checked=true disabled=false focused=false
+[97] group "Thème contrasté" disabled=false focused=false
+[99] text "Appliquez des thèmes de couleurs à faible éblouissement lorsque vous utilisez la loupe pour améliorer le confort oculaire, tout en conservant les couleurs naturelles des photos et des vidéos." disabled=false focused=false
+[100] button "Thème contrasté" checked=false disabled=false focused=false
+[101] button "Afficher plus de paramètres" expanded=false disabled=false focused=false
+[102] text "Afficher les barres tactiles lors de l’utilisation d’un appareil à écran tactile" disabled=false focused=false
+[103] button "Afficher les barres tactiles lors de l’utilisation d’un appareil à écran tactile" checked=false disabled=false focused=false
+[104] group "Lecture en cours" disabled=false focused=false
+[106] group "SystemSettings_Accessibility_Magnifier_ModifierKey_Description2" disabled=false focused=false
+[107] group "Raccourci de lecture" disabled=false focused=false
+[109] combobox "Raccourci de lecture" = "Ctrl + Alt" expanded=false disabled=false focused=false
+[110] listitem "Ctrl + Alt" selected=true disabled=false focused=false
+[111] button "Afficher plus de paramètres" expanded=true disabled=false focused=false
+[112] text "Démarrer, suspendre et reprendre la lecture : Raccourci de lecture + Entrée
+Arrêter la lecture : N’importe quelle touche
+Lire à partir du pointeur de la souris : Raccourci de lecture + Clic gauche sur la souris
+Lire la phrase précédente : Raccourci de lecture + H
+Lire la phrase suivante : Raccourci de lecture + K" disabled=false focused=false
+[113] group "Choisir une voix" disabled=false focused=false
+[115] combobox "Choisir une voix" = "Microsoft Hortense - French (France)" expanded=false disabled=false focused=false
+[116] listitem "Microsoft Hortense - French (France)" selected=true disabled=false focused=false
+[117] button "Afficher plus de paramètres" expanded=false disabled=false focused=false
+[118] group "Ajouter des voix" disabled=false focused=false
+[120] button "Ajouter" disabled=false focused=false
+[121] group "Paramètres associés" disabled=false focused=false
+[123] group "Taille du texte" disabled=false focused=false
+[125] button "Taille du texte" disabled=false focused=false
+[126] group "Écran" disabled=false focused=false
+[128] text "Moniteurs, luminosité, éclairage nocturne, profil d’écran" disabled=false focused=false
+[129] button "Écran" disabled=false focused=false
+[130] scrollbar "Vertical" disabled=false focused=false
+[131] pane "" disabled=false focused=false
+113 of 131 element(s) listed; 1 empty container(s) hidden; 17 label(s) repeating their parent hidden; full tree and document text with detail="full".

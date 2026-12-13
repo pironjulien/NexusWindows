@@ -1,0 +1,8 @@
+window 14746136 "Étalonnage des couleurs de l’écran" · observation obs-427-f22d1979
+[1] window "Étalonnage des couleurs de l’écran" disabled=false focused=false
+[2] button "OK" disabled=false focused=false
+[3] image "" disabled=false focused=false
+[4] text "L’étalonnage des couleurs de l’écran ne peut pas être utilisé via une connexion Bureau à distance." disabled=false focused=false
+[5] titlebar "" = "Étalonnage des couleurs de l’écran" disabled=false focused=false
+[6] button "Fermer" disabled=false focused=false
+6 of 6 element(s) listed; full tree and document text with detail="full".

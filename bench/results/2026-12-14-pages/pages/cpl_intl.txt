@@ -1,0 +1,152 @@
+window 3539586 "Région" · observation obs-310-b4991bd7
+[1] window "Région" disabled=false focused=false
+[2] text "Format : Français (France)" disabled=false focused=false
+[3] combobox "Format : Français (France)" = "Faire correspondre à la langue d’affichage de Windows (recommandé)" expanded=false disabled=false focused=false
+[4] list "Format : Français (France)" disabled=false focused=false
+[5] listitem "Faire correspondre à la langue d’affichage de Windows (recommandé)" selected=true disabled=false focused=false
+[6] listitem "Afar (Djibouti)" selected=false disabled=false focused=false
+[7] listitem "Afar (Érythrée)" selected=false disabled=false focused=false
+[8] listitem "Afar (Éthiopie)" selected=false disabled=false focused=false
+[9] listitem "Afrikaans (Afrique du Sud)" selected=false disabled=false focused=false
+[10] listitem "Afrikaans (Namibie)" selected=false disabled=false focused=false
+[11] listitem "Aghem (Cameroun)" selected=false disabled=false focused=false
+[12] listitem "Akan (Ghana)" selected=false disabled=false focused=false
+[13] listitem "Albanais (Albanie)" selected=false disabled=false focused=false
+[14] listitem "albanais (Kosovo)" selected=false disabled=false focused=false
+[15] listitem "Albanais (Macédoine du Nord)" selected=false disabled=false focused=false
+[16] listitem "Alémanique (Liechtenstein)" selected=false disabled=false focused=false
+[17] listitem "Alémanique (Suisse)" selected=false disabled=false focused=false
+[18] listitem "Allemand (Allemagne)" selected=false disabled=false focused=false
+[19] listitem "Allemand (Autriche)" selected=false disabled=false focused=false
+[20] listitem "Allemand (Belgique)" selected=false disabled=false focused=false
+[21] listitem "Allemand (Italie)" selected=false disabled=false focused=false
+[22] listitem "Allemand (Liechtenstein)" selected=false disabled=false focused=false
+[23] listitem "Allemand (Luxembourg)" selected=false disabled=false focused=false
+[24] listitem "Allemand (Suisse)" selected=false disabled=false focused=false
+[25] listitem "Alsacien (France)" selected=false disabled=false focused=false
+[26] listitem "Amazighe de l'Atlas central (arabe, Maroc)" selected=false disabled=false focused=false
+[27] listitem "Amharique (Éthiopie)" selected=false disabled=false focused=false
+[28] listitem "Anglais (Afrique du Sud)" selected=false disabled=false focused=false
+[29] listitem "Anglais (Allemagne)" selected=false disabled=false focused=false
+[30] listitem "Anglais (Anguilla)" selected=false disabled=false focused=false
+[31] listitem "Anglais (Antigua-et-Barbuda)" selected=false disabled=false focused=false
+[32] listitem "Anglais (Australie)" selected=false disabled=false focused=false
+[33] listitem "Anglais (Autriche)" selected=false disabled=false focused=false
+[34] listitem "Anglais (Bahamas)" selected=false disabled=false focused=false
+[35] listitem "Anglais (Barbade)" selected=false disabled=false focused=false
+[36] listitem "Anglais (Belgique)" selected=false disabled=false focused=false
+[37] listitem "Anglais (Belize)" selected=false disabled=false focused=false
+[38] listitem "Anglais (Bermudes)" selected=false disabled=false focused=false
+[39] listitem "Anglais (Botswana)" selected=false disabled=false focused=false
+[40] listitem "Anglais (Burundi)" selected=false disabled=false focused=false
+[41] listitem "Anglais (Cameroun)" selected=false disabled=false focused=false
+[42] listitem "Anglais (Canada)" selected=false disabled=false focused=false
+[43] listitem "Anglais (Caraïbes)" selected=false disabled=false focused=false
+[44] listitem "Anglais (Chypre)" selected=false disabled=false focused=false
+[45] listitem "Anglais (Danemark)" selected=false disabled=false focused=false
+[46] listitem "Anglais (Dominique)" selected=false disabled=false focused=false
+[47] listitem "Anglais (Émirats Arabes Unis)" selected=false disabled=false focused=false
+[48] listitem "Anglais (Érythrée)" selected=false disabled=false focused=false
+[49] listitem "Anglais (Eswatini)" selected=false disabled=false focused=false
+[50] listitem "Anglais (États-Unis)" selected=false disabled=false focused=false
+[51] listitem "Anglais (Europe)" selected=false disabled=false focused=false
+[52] listitem "Anglais (Fiji)" selected=false disabled=false focused=false
+[53] listitem "Anglais (Finlande)" selected=false disabled=false focused=false
+[54] listitem "Anglais (Gambie)" selected=false disabled=false focused=false
+[55] listitem "Anglais (Ghana)" selected=false disabled=false focused=false
+[56] listitem "Anglais (Gibraltar)" selected=false disabled=false focused=false
+[57] listitem "Anglais (Grenade)" selected=false disabled=false focused=false
+[58] listitem "Anglais (Guam)" selected=false disabled=false focused=false
+[59] listitem "Anglais (Guernesey)" selected=false disabled=false focused=false
+[60] listitem "Anglais (Guyane)" selected=false disabled=false focused=false
+[61] listitem "Anglais (Hong Kong (R.A.S.))" selected=false disabled=false focused=false
+[62] listitem "Anglais (Île de Man)" selected=false disabled=false focused=false
+[63] listitem "Anglais (Île de Norfolk)" selected=false disabled=false focused=false
+[64] listitem "Anglais (Île Maurice)" selected=false disabled=false focused=false
+[65] listitem "Anglais (Îles Cayman)" selected=false disabled=false focused=false
+[66] listitem "Anglais (Îles Christmas)" selected=false disabled=false focused=false
+[67] listitem "Anglais (îles Cocos ou Keeling)" selected=false disabled=false focused=false
+[68] listitem "Anglais (Îles Cook)" selected=false disabled=false focused=false
+[69] listitem "Anglais (Îles Marianne du Nord)" selected=false disabled=false focused=false
+[70] listitem "Anglais (Îles Marshall)" selected=false disabled=false focused=false
+[71] listitem "Anglais (Îles mineures éloignées des États-Unis)" selected=false disabled=false focused=false
+[72] listitem "Anglais (Îles Pitcairn)" selected=false disabled=false focused=false
+[73] listitem "Anglais (Îles Salomon)" selected=false disabled=false focused=false
+[74] listitem "Anglais (îles Turks et Caicos)" selected=false disabled=false focused=false
+[75] listitem "Anglais (Îles Vierges américaines)" selected=false disabled=false focused=false
+[76] listitem "Anglais (Îles Vierges britanniques)" selected=false disabled=false focused=false
+[77] listitem "Anglais (Inde)" selected=false disabled=false focused=false
+[78] listitem "Anglais (Indonésie)" selected=false disabled=false focused=false
+[79] listitem "Anglais (International)" selected=false disabled=false focused=false
+[80] listitem "Anglais (Irlande)" selected=false disabled=false focused=false
+[81] listitem "Anglais (Israël)" selected=false disabled=false focused=false
+[82] listitem "Anglais (Jamaïque)" selected=false disabled=false focused=false
+[83] listitem "Anglais (Jersey)" selected=false disabled=false focused=false
+[84] listitem "Anglais (Kenya)" selected=false disabled=false focused=false
+[85] listitem "Anglais (Kiribati)" selected=false disabled=false focused=false
+[86] listitem "Anglais (Lesotho)" selected=false disabled=false focused=false
+[87] listitem "Anglais (Liberia)" selected=false disabled=false focused=false
+[88] listitem "Anglais (Macao (R.A.S.))" selected=false disabled=false focused=false
+[89] listitem "Anglais (Madagascar)" selected=false disabled=false focused=false
+[90] listitem "Anglais (Malaisie)" selected=false disabled=false focused=false
+[91] listitem "Anglais (Malawi)" selected=false disabled=false focused=false
+[92] listitem "Anglais (Maldives)" selected=false disabled=false focused=false
+[93] listitem "Anglais (Malte)" selected=false disabled=false focused=false
+[94] listitem "Anglais (Micronésie)" selected=false disabled=false focused=false
+[95] listitem "Anglais (Montserrat)" selected=false disabled=false focused=false
+[96] listitem "Anglais (Namibie)" selected=false disabled=false focused=false
+[97] listitem "Anglais (Nauru)" selected=false disabled=false focused=false
+[98] listitem "Anglais (Nigeria)" selected=false disabled=false focused=false
+[99] listitem "Anglais (Niue)" selected=false disabled=false focused=false
+[100] listitem "Anglais (Nouvelle-Zélande)" selected=false disabled=false focused=false
+[101] listitem "Anglais (Ouganda)" selected=false disabled=false focused=false
+[102] listitem "Anglais (Pakistan)" selected=false disabled=false focused=false
+[103] listitem "Anglais (Palau)" selected=false disabled=false focused=false
+[104] listitem "Anglais (Papouasie-Nouvelle-Guinée)" selected=false disabled=false focused=false
+[105] listitem "Anglais (Pays-Bas)" selected=false disabled=false focused=false
+[106] listitem "Anglais (Philippines)" selected=false disabled=false focused=false
+[107] listitem "Anglais (Puerto Rico)" selected=false disabled=false focused=false
+[108] listitem "Anglais (Royaume-Uni)" selected=false disabled=false focused=false
+[109] listitem "Anglais (Rwanda)" selected=false disabled=false focused=false
+[110] listitem "Anglais (Saint-Christophe-et-Niévès)" selected=false disabled=false focused=false
+[111] listitem "Anglais (Sainte-Hélène, Ascension, Tristan da Cunha)" selected=false disabled=false focused=false
+[112] listitem "Anglais (Sainte-Lucie)" selected=false disabled=false focused=false
+[113] listitem "Anglais (Saint-Vincent-et-les Grenadines)" selected=false disabled=false focused=false
+[114] listitem "Anglais (Samoa)" selected=false disabled=false focused=false
+[115] listitem "Anglais (Samoa américaines)" selected=false disabled=false focused=false
+[116] listitem "Anglais (Seychelles)" selected=false disabled=false focused=false
+[117] listitem "Anglais (Sierra Leone)" selected=false disabled=false focused=false
+[118] listitem "Anglais (Singapour)" selected=false disabled=false focused=false
+[119] listitem "Anglais (Sint Maarten)" selected=false disabled=false focused=false
+[120] listitem "Anglais (Slovénie)" selected=false disabled=false focused=false
+[121] listitem "Anglais (Soudan)" selected=false disabled=false focused=false
+[122] listitem "Anglais (Soudan du Sud)" selected=false disabled=false focused=false
+[123] listitem "Anglais (Suède)" selected=false disabled=false focused=false
+[124] listitem "Anglais (Suisse)" selected=false disabled=false focused=false
+[125] listitem "Anglais (Tanzanie)" selected=false disabled=false focused=false
+[126] listitem "Anglais (Territoires britanniques de l'Océan Indien)" selected=false disabled=false focused=false
+[127] listitem "Anglais (Tokelau)" selected=false disabled=false focused=false
+[128] listitem "Anglais (Tonga)" selected=false disabled=false focused=false
+[129] listitem "Anglais (Trinité-et-Tobago)" selected=false disabled=false focused=false
+[130] listitem "Anglais (Tuvalu)" selected=false disabled=false focused=false
+[131] listitem "Anglais (Vanuatu)" selected=false disabled=false focused=false
+[132] listitem "Anglais (Zambie)" selected=false disabled=false focused=false
+[133] listitem "Anglais (Zimbabwe)" selected=false disabled=false focused=false
+[134] listitem "Arabe (Algérie)" selected=false disabled=false focused=false
+[135] listitem "Arabe (Arabie saoudite)" selected=false disabled=false focused=false
+[136] listitem "Arabe (Autorité palestinienne)" selected=false disabled=false focused=false
+[137] listitem "Arabe (Bahreïn)" selected=false disabled=false focused=false
+[138] listitem "Arabe (Comores)" selected=false disabled=false focused=false
+[139] listitem "Arabe (Djibouti)" selected=false disabled=false focused=false
+[140] listitem "Arabe (Égypte)" selected=false disabled=false focused=false
+[141] listitem "arabe (Émirats arabes unis)" selected=false disabled=false focused=false
+[142] listitem "Arabe (Érythrée)" selected=false disabled=false focused=false
+[143] listitem "Arabe (International)" selected=false disabled=false focused=false
+[144] listitem "Arabe (Irak)" selected=false disabled=false focused=false
+[145] listitem "Arabe (Israël)" selected=false disabled=false focused=false
+[146] listitem "Arabe (Jordanie)" selected=false disabled=false focused=false
+[147] listitem "Arabe (Koweït)" selected=false disabled=false focused=false
+[148] listitem "Arabe (Liban)" selected=false disabled=false focused=false
+[149] listitem "Arabe (Libye)" selected=false disabled=false focused=false
+[150] listitem "Arabe (Maroc)" selected=false disabled=false focused=false
+150 of 670 element(s) listed; 520 more: narrow with query, within or max_elements; regions (look within=N): [642] combobox "Premier jour de la semaine :" (8); full tree and document text with detail="full".

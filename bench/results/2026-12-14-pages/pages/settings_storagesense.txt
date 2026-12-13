@@ -1,0 +1,73 @@
+window 4325728 "Paramètres" · observation obs-158-84f96348
+[1] window "Paramètres" disabled=false focused=false
+[2] window "Paramètres" = "Paramètres" disabled=false focused=false
+[3] menubar "Système" disabled=false focused=false
+[4] menuitem "Système" expanded=false disabled=false focused=false
+[5] button "Réduire Paramètres" disabled=false focused=false
+[6] button "Agrandir Paramètres" disabled=false focused=false
+[7] button "Fermer Paramètres" disabled=false focused=false
+[8] window "Paramètres" disabled=false focused=false
+[10] edit "Zone de recherche, Rechercher un paramètre" = "" disabled=false focused=false
+[11] custom "" disabled=false focused=false
+[12] button "Retour" disabled=true focused=false
+[13] window "" disabled=false focused=false
+[14] button "WDAGUtilityAccount Compte local" disabled=false focused=false
+[15] image "Photo du profil utilisateur" disabled=false focused=false
+[16] text "WDAGUtilityAccount" disabled=false focused=false
+[17] text "Compte local" disabled=false focused=false
+[18] pane "" disabled=false focused=false
+[19] group "" disabled=false focused=false
+[20] listitem "Accueil" selected=false disabled=false focused=false
+[21] image "" disabled=false focused=false
+[22] listitem "Système" selected=true disabled=false focused=false
+[23] image "" disabled=false focused=false
+[24] listitem "Bluetooth et appareils" selected=false disabled=false focused=false
+[25] image "" disabled=false focused=false
+[26] listitem "Réseau et Internet" selected=false disabled=false focused=false
+[27] image "" disabled=false focused=false
+[28] listitem "Personnalisation" selected=false disabled=false focused=false
+[29] image "" disabled=false focused=false
+[30] listitem "Applications" selected=false disabled=false focused=false
+[31] image "" disabled=false focused=false
+[32] listitem "Comptes" selected=false disabled=false focused=false
+[33] image "" disabled=false focused=false
+[34] listitem "Heure et langue" selected=false disabled=false focused=false
+[35] image "" disabled=false focused=false
+[36] listitem "Jeux" selected=false disabled=false focused=false
+[37] image "" disabled=false focused=false
+[38] listitem "Accessibilité" selected=false disabled=false focused=false
+[39] image "" disabled=false focused=false
+[40] listitem "Confidentialité et sécurité" selected=false disabled=false focused=false
+[41] image "" disabled=false focused=false
+[42] pane "" disabled=false focused=false
+[43] group "" disabled=false focused=false
+[44] group "" disabled=false focused=false
+[45] button "Système" disabled=false focused=false
+[47] button "Stockage" disabled=false focused=false
+[50] pane "" disabled=false focused=false
+[51] text "‎Disque local (C:) - 79,8 Go" disabled=false focused=false
+[52] progressbar "3.71272 pour cent d’espace disque utilisé" disabled=false focused=false
+[53] text "2,96 Go utilisé(s)" disabled=false focused=false
+[54] text "76,9 Go libre(s)" disabled=false focused=false
+[55] list "" disabled=false focused=false
+[56] group "Fichiers temporaires, 0 octet(s) sur 2,96 Go. utilisé(s)" disabled=false focused=false
+[57] button "Fichiers temporaires, 0 octet(s) sur 2,96 Go. utilisé(s)" disabled=false focused=true
+[58] progressbar "Occupé(e) " disabled=false focused=false
+[59] image "" disabled=false focused=false
+[60] progressbar "Fichiers temporaires" disabled=false focused=false
+[61] link "Afficher plus de catégories" disabled=false focused=false
+[62] group "Gestion du stockage" disabled=false focused=false
+[64] group "Assistant Stockage" disabled=false focused=false
+[66] text "Libérez automatiquement de l’espace, supprimez des fichiers temporaires, gérez le contenu cloud disponible localement." disabled=false focused=false
+[67] button "Assistant Stockage" checked=true disabled=false focused=false
+[68] button "Assistant Stockage" disabled=false focused=false
+[69] group "Recommandations de nettoyage" disabled=true focused=false
+[71] progressbar "Occupé(e) " disabled=true focused=false
+[72] image "" disabled=false focused=false
+[73] text "Rechercher des éléments à nettoyer" disabled=false focused=false
+[74] button "Recommandations de nettoyage" disabled=true focused=false
+[75] group "Paramètres de stockage avancés" disabled=false focused=false
+[77] text "Options de sauvegarde, espaces de stockage, autres disques et volumes" disabled=false focused=false
+[78] button "Afficher plus de paramètres" expanded=false disabled=false focused=false
+[79] pane "" disabled=false focused=false
+71 of 79 element(s) listed; 1 empty container(s) hidden; 7 label(s) repeating their parent hidden; full tree and document text with detail="full".

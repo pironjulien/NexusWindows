@@ -1,0 +1,144 @@
+window 1311072 "Paramètres" · observation obs-66-cab15a53
+[1] window "Paramètres" disabled=false focused=false
+[2] window "Paramètres" = "Paramètres" disabled=false focused=false
+[3] menubar "Système" disabled=false focused=false
+[4] menuitem "Système" expanded=false disabled=false focused=false
+[5] button "Réduire Paramètres" disabled=false focused=false
+[6] button "Agrandir Paramètres" disabled=false focused=false
+[7] button "Fermer Paramètres" disabled=false focused=false
+[8] window "Paramètres" disabled=false focused=false
+[10] edit "Zone de recherche, Rechercher un paramètre" = "" disabled=false focused=false
+[11] custom "" disabled=false focused=false
+[12] button "Retour" disabled=true focused=false
+[13] window "" disabled=false focused=false
+[14] button "WDAGUtilityAccount Compte local" disabled=false focused=false
+[15] image "Photo du profil utilisateur" disabled=false focused=false
+[16] text "WDAGUtilityAccount" disabled=false focused=false
+[17] text "Compte local" disabled=false focused=false
+[18] pane "" disabled=false focused=false
+[19] group "" disabled=false focused=false
+[20] listitem "Accueil" selected=false disabled=false focused=false
+[21] image "" disabled=false focused=false
+[22] listitem "Système" selected=false disabled=false focused=false
+[23] image "" disabled=false focused=false
+[24] listitem "Bluetooth et appareils" selected=false disabled=false focused=false
+[25] image "" disabled=false focused=false
+[26] listitem "Réseau et Internet" selected=false disabled=false focused=false
+[27] image "" disabled=false focused=false
+[28] listitem "Personnalisation" selected=false disabled=false focused=false
+[29] image "" disabled=false focused=false
+[30] listitem "Applications" selected=false disabled=false focused=false
+[31] image "" disabled=false focused=false
+[32] listitem "Comptes" selected=false disabled=false focused=false
+[33] image "" disabled=false focused=false
+[34] listitem "Heure et langue" selected=false disabled=false focused=false
+[35] image "" disabled=false focused=false
+[36] listitem "Jeux" selected=false disabled=false focused=false
+[37] image "" disabled=false focused=false
+[38] listitem "Accessibilité" selected=true disabled=false focused=false
+[39] image "" disabled=false focused=false
+[40] listitem "Confidentialité et sécurité" selected=false disabled=false focused=false
+[41] image "" disabled=false focused=false
+[42] pane "" disabled=false focused=false
+[43] group "" disabled=false focused=false
+[44] group "" disabled=false focused=false
+[45] button "Accessibilité" disabled=false focused=false
+[47] button "Narrateur" disabled=false focused=false
+[50] pane "" disabled=false focused=false
+[51] text "Le Narrateur est un lecteur d’écran qui décrit ce qui se trouve à l’écran." disabled=false focused=false
+[52] group "Utiliser le Narrateur" disabled=false focused=false
+[54] group "Narrateur" disabled=false focused=false
+[56] button "Narrateur" checked=false disabled=false focused=true
+[57] button "Afficher plus de paramètres" expanded=false disabled=false focused=false
+[58] group "Raccourci clavier pour le Narrateur" disabled=false focused=false
+[60] text "Appuyez sur la touche du logo Windows  + Ctrl + Entrée pour activer et désactiver le Narrateur" disabled=false focused=false
+[61] button "Raccourci clavier pour le Narrateur" checked=true disabled=false focused=false
+[62] group "Accueil du Narrateur" disabled=false focused=false
+[64] text "Obtenir de l’aide, accéder aux paramètres et découvrir les nouvelles fonctionnalités du Narrateur" disabled=false focused=false
+[65] button "Afficher plus de paramètres" expanded=false disabled=false focused=false
+[66] group "Nouveautés du Narrateur" disabled=false focused=false
+[68] button "Nouveautés du Narrateur" disabled=false focused=false
+[69] group "Guide complet du Narrateur" disabled=false focused=false
+[71] button "Guide complet du Narrateur" disabled=false focused=false
+[72] group "Voix du Narrateur" disabled=false focused=false
+[74] group "Choisir une voix" disabled=false focused=false
+[76] combobox "Choisir une voix" = "Microsoft Hortense - French (France)" expanded=false disabled=false focused=false
+[77] listitem "Microsoft Hortense - French (France)" selected=true disabled=false focused=false
+[78] button "Afficher plus de paramètres" expanded=false disabled=false focused=false
+[79] group "Ajouter des voix" disabled=false focused=false
+[81] button "Ajouter" disabled=false focused=false
+[82] text "Baisser le volume des autres applications lorsque le Narrateur parle" disabled=false focused=false
+[83] button "Baisser le volume des autres applications lorsque le Narrateur parle" checked=true disabled=false focused=false
+[84] text "Périphérique de sortie audio du Narrateur" disabled=false focused=false
+[85] combobox "Périphérique de sortie audio du Narrateur" = "Périphérique audio par défaut" expanded=false disabled=false focused=false
+[86] listitem "Périphérique audio par défaut" selected=true disabled=false focused=false
+[87] group "Verbosité" disabled=false focused=false
+[89] group "Niveau de détail" disabled=false focused=false
+[90] group "Niveau de détail" disabled=false focused=false
+[92] text "Appuyez sur Narrateur + V pour modifier la verbosité" disabled=false focused=false
+[93] combobox "Niveau de détail" = "3 - Tous les détails des contrôles" expanded=false disabled=false focused=false
+[94] listitem "3 - Tous les détails des contrôles" selected=true disabled=false focused=false
+[95] button "Afficher plus de paramètres" expanded=false disabled=false focused=false
+[96] group "Niveau de contexte pour les boutons et les contrôles" disabled=false focused=false
+[97] group "Niveau de contexte pour les boutons et les contrôles" disabled=false focused=false
+[99] combobox "Niveau de contexte pour les boutons et les contrôles" = "3 - Type et nom de contexte immédiat" expanded=false disabled=false focused=false
+[100] listitem "3 - Type et nom de contexte immédiat" selected=true disabled=false focused=false
+[101] button "Afficher plus de paramètres" expanded=false disabled=false focused=false
+[102] group "Faire en sorte que le Narrateur annonce quand je tape" disabled=false focused=false
+[104] button "Afficher plus de paramètres" expanded=false disabled=false focused=false
+[105] group "Souris et clavier" disabled=false focused=false
+[107] group "Touche du Narrateur" disabled=false focused=false
+[108] group "Touche du Narrateur" disabled=false focused=false
+[110] combobox "Touche du Narrateur" = "Verr. maj ou insertion" expanded=false disabled=false focused=false
+[111] listitem "Verr. maj ou insertion" selected=true disabled=false focused=false
+[112] button "Afficher plus de paramètres" expanded=false disabled=false focused=false
+[113] text "Sur les claviers tactiles, activer les touches lorsque je lève le doigt" disabled=false focused=false
+[114] button "Sur les claviers tactiles, activer les touches lorsque je lève le doigt" checked=false disabled=false focused=false
+[115] group "Lire et interagir avec l’écran à l’aide de la souris" disabled=false focused=false
+[117] button "Lire et interagir avec l’écran à l’aide de la souris" checked=false disabled=false focused=false
+[118] group "Disposition du clavier" disabled=false focused=false
+[119] group "Disposition du clavier" disabled=false focused=false
+[121] combobox "Disposition du clavier" = "Standard" expanded=false disabled=false focused=false
+[122] listitem "Standard" selected=true disabled=false focused=false
+[123] button "Afficher plus de paramètres" expanded=false disabled=false focused=false
+[124] group "Curseur du Narrateur" disabled=false focused=false
+[126] text "Afficher le curseur du Narrateur" disabled=false focused=false
+[127] text "Le curseur du Narrateur se trouve à l'endroit où le Narrateur est axé sur votre écran." disabled=false focused=false
+[128] button "Afficher le curseur du Narrateur" checked=true disabled=false focused=false
+[129] text "Déplacer mon curseur texte avec le curseur du Narrateur à mesure que le Narrateur lit le texte" disabled=false focused=false
+[130] button "Déplacer mon curseur texte avec le curseur du Narrateur à mesure que le Narrateur lit le texte" checked=false disabled=false focused=false
+[131] text "Synchroniser le curseur du Narrateur et le focus système" disabled=false focused=false
+[132] button "Synchroniser le curseur du Narrateur et le focus système" checked=true disabled=false focused=false
+[133] group "Mode de navigation" disabled=false focused=false
+[135] text "Le mode normal est recommandé." disabled=false focused=false
+[136] combobox "Mode de navigation" = "Normal" expanded=false disabled=false focused=false
+[137] listitem "Normal" selected=true disabled=false focused=false
+[138] group "Maths" disabled=false focused=false
+[140] group "Lecture de contenu mathématique" disabled=false focused=false
+[142] text "Configurez la façon dont le Narrateur lit le contenu mathématique" disabled=false focused=false
+[143] button "Lecture de contenu mathématique" disabled=false focused=false
+[144] group "Braille" disabled=false focused=false
+[146] group "Configurer les afficheurs braille" disabled=false focused=false
+[148] text "Activer le braille, les affichages et les pilotes, l’entrée et la sortie braille" disabled=false focused=false
+[149] button "Configurer les afficheurs braille" disabled=false focused=false
+[150] group "Fonctionnalités expérimentales" disabled=false focused=false
+[152] group "Activer les extensions Narrateur" disabled=false focused=false
+[154] text "Les extensions personnalisent l'expérience du Narrateur dans certaines applications" disabled=false focused=false
+[155] button "Activer les extensions Narrateur" checked=true disabled=false focused=false
+[156] button "Afficher plus de paramètres" expanded=false disabled=false focused=false
+[157] group "Gérer des données et des services" disabled=false focused=false
+[159] text "Synchroniser mes paramètres du Narrateur sur cet appareil" disabled=false focused=false
+[160] text "Toute personne qui se connecte à ce PC peut utiliser et modifier ces paramètres (recommandé pour les utilisateurs d’affichage braille de série)" disabled=false focused=false
+[161] button "Synchroniser les paramètres" disabled=false focused=false
+[162] text "Obtenir des descriptions d’images, des titres de pages et des liens populaires" disabled=false focused=false
+[163] text "Appuyez sur Narrateur + Ctrl + D pour obtenir une description d’image ou un titre de page ; appuyez deux fois sur Narrateur + S pour obtenir une liste de liens populaires" disabled=false focused=false
+[164] button "Obtenir des descriptions d’images, des titres de pages et des liens populaires" checked=true disabled=false focused=false
+[165] text "Envoyer automatiquement les données de diagnostic et de performances" disabled=false focused=false
+[166] text "Redémarrez le Narrateur après avoir activé cette option. Appuyez sur Narrateur + Alt + F pour envoyer des commentaires" disabled=false focused=false
+[167] button "Envoyer automatiquement les données de diagnostic et de performances" checked=false disabled=false focused=false
+[168] group "Déclaration de confidentialité" disabled=false focused=false
+[170] text "Comprendre comment Microsoft utilise vos données Narrateur et à quelles fins" disabled=false focused=false
+[171] button "Déclaration de confidentialité" disabled=false focused=false
+[172] scrollbar "Vertical" disabled=false focused=false
+[173] pane "" disabled=false focused=false
+142 of 173 element(s) listed; 1 empty container(s) hidden; 30 label(s) repeating their parent hidden; full tree and document text with detail="full".

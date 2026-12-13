@@ -72,11 +72,14 @@ internal sealed class BenchAdapterException(string message) : Exception(message)
 
 /// <summary>NexusWindows: look at the window (covered or minimized, never brought forward), then one act with every
 /// step of the task, each proved by the engine before the next (✓ verified, = already done, ~ unknown, ✗ failed).</summary>
-internal sealed class NexusWindowsTool(string executable) : BenchTool
+internal sealed class NexusWindowsTool(string executable, bool medium = false) : BenchTool
 {
-    public override string Name => "NexusWindows";
+    // medium: the engine started below the apps' integrity level (elevated suite: the apps stand for elevated windows).
+    public override string Name => medium ? "NexusWindows (medium)" : "NexusWindows";
 
-    public override async Task StartAsync() => client = await McpClient.StartAsync(executable, ["--mcp", "--agent", "claude"]);
+    public override async Task StartAsync() => client = medium
+        ? await McpClient.StartMediumAsync(executable, ["--mcp", "--agent", "claude"])
+        : await McpClient.StartAsync(executable, ["--mcp", "--agent", "claude"]);
 
     protected override async Task<string> RunCoreAsync(BenchTask task, Target target)
     {

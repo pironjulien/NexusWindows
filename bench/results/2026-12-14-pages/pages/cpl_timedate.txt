@@ -1,0 +1,26 @@
+window 3474030 "Date et heure" · observation obs-325-606d7169
+[1] window "Date et heure" disabled=false focused=false
+[25] pane "22:59:55" disabled=false focused=false
+[3] text "Date :" disabled=false focused=false
+[4] edit "Date :" = "‎dimanche ‎13 ‎décembre ‎2026" disabled=false focused=false
+[5] text "Heure :" disabled=false focused=false
+[6] edit "Heure :" = "22:59:55" disabled=false focused=false
+[7] button "Changer la date et l’heure..." disabled=false focused=false
+[8] image "" disabled=false focused=false
+[9] text "Fuseau horaire" disabled=false focused=false
+[10] edit "Fuseau horaire" = "(UTC+01:00) Bruxelles, Copenhague, Madrid, Paris" disabled=false focused=false
+[11] button "Changer de fuseau horaire..." disabled=false focused=false
+[12] text "Le passage à l'heure d'été aura lieu le ‎dimanche ‎28 ‎mars ‎2027 à 02:00. L'horloge est configurée pour avancer d'une heure à cette date." disabled=false focused=false
+[13] checkbox "M’avertir lorsque l’horloge est modifiée" checked=true disabled=false focused=false
+[14] button "OK" disabled=false focused=false
+[15] button "Annuler" disabled=false focused=false
+[16] button "Appliquer" disabled=true focused=false
+[17] tab "" disabled=false focused=false
+[18] tab "Date et heure" selected=true disabled=false focused=false
+[19] tab "Horloges supplémentaires" selected=false disabled=false focused=false
+[20] tab "Temps Internet" selected=false disabled=false focused=false
+[21] titlebar "" = "Date et heure" disabled=false focused=false
+[22] menubar "Système" disabled=false focused=false
+[23] menuitem "Système" expanded=false disabled=false focused=false
+[24] button "Fermer" disabled=false focused=false
+24 of 24 element(s) listed; full tree and document text with detail="full".

@@ -1,0 +1,23 @@
+window 1311566 "Assistance à distance Windows" · observation obs-421-ab702a9e
+[1] window "Assistance à distance Windows" disabled=false focused=false
+[2] button "Précédent" = "" disabled=true focused=false
+[3] image "" = "" disabled=false focused=false
+[4] text "Assistance à distance Windows" = "" disabled=false focused=false
+[5] text "Voulez-vous demander ou proposer une assistance ?" = "" disabled=false focused=false
+[6] pane "Assistance à distance Windows" disabled=false focused=false
+[7] text "L’Assistance à distance Windows connecte deux ordinateurs de façon à ce qu’une personne puisse aider à résoudre les problèmes de l’ordinateur de l’autre personne." disabled=false focused=false
+[8] button "Inviter une personne de confiance à vous aider" disabled=false focused=false
+[9] button "Aider quelqu’un qui vous a invité" disabled=false focused=false
+[10] pane "Déclaration de confidentialité" disabled=false focused=false
+[11] link "Déclaration de confidentialité" = "http://go.microsoft.com/fwlink/?LinkId=506737" disabled=false focused=false
+[12] scrollbar "Vertical" disabled=false focused=false
+[13] button "Ligne vers le haut" disabled=false focused=false
+[14] thumb "Position" disabled=false focused=false
+[15] button "Page suivante" disabled=false focused=false
+[16] button "Ligne vers le bas" disabled=false focused=false
+[17] button "Annuler" disabled=false focused=false
+[18] titlebar "" = "Assistance à distance Windows" disabled=false focused=false
+[19] menubar "Système" disabled=false focused=false
+[20] menuitem "Système" expanded=false disabled=false focused=false
+[21] button "Fermer" disabled=false focused=false
+21 of 21 element(s) listed; full tree and document text with detail="full".

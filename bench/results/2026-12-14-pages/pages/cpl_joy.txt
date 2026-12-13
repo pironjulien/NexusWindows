@@ -1,0 +1,17 @@
+window 1901260 "Contrôleurs de jeu" · observation obs-312-bd038bd5
+[1] window "Contrôleurs de jeu" disabled=false focused=false
+[2] text "Ces paramètres vous aident à configurer les contrôleurs de jeu installés sur votre ordinateur." disabled=false focused=false
+[3] image "Ces paramètres vous aident à configurer les contrôleurs de jeu installés sur votre ordinateur." disabled=false focused=false
+[4] group "Contrôleurs de jeu installés" disabled=false focused=false
+[5] list "Contrôleurs de jeu installés" disabled=false focused=false
+[6] header "Contrôle d’en-tête" disabled=false focused=false
+[7] headeritem "Contrôleur" disabled=false focused=false
+[8] headeritem "État" disabled=false focused=false
+[9] button "Propriétés" disabled=true focused=false
+[10] button "Avancé..." disabled=false focused=false
+[11] button "OK" disabled=false focused=false
+[12] titlebar "" = "Contrôleurs de jeu" disabled=false focused=false
+[13] menubar "Système" disabled=false focused=false
+[14] menuitem "Système" expanded=false disabled=false focused=false
+[15] button "Fermer" disabled=false focused=false
+15 of 15 element(s) listed; full tree and document text with detail="full".

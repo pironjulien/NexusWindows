@@ -1,0 +1,35 @@
+window 1114992 "Options de performances" · observation obs-392-e22caa98
+[1] window "Options de performances" disabled=false focused=false
+[2] text "Sélectionnez les paramètres que vous voulez utiliser pour l’apparence et les performances de Windows sur cet ordinateur." disabled=false focused=false
+[3] radio "Laisser Windows choisir la meilleure configuration" selected=true disabled=false focused=false
+[4] radio "Ajuster afin d’obtenir la meilleure apparence" selected=false disabled=false focused=false
+[5] radio "Ajuster afin d’obtenir les meilleures performances" selected=false disabled=false focused=false
+[6] radio "Paramètres personnalisés :" selected=false disabled=false focused=false
+[7] tree "" disabled=false focused=false
+[8] treeitem "Activer Peek" checked=true selected=true disabled=false focused=false
+[9] treeitem "Afficher des miniatures au lieu d’icônes" checked=true selected=true disabled=false focused=false
+[10] treeitem "Afficher des ombres sous le pointeur de la souris" checked=false selected=false disabled=false focused=false
+[11] treeitem "Afficher le contenu des fenêtres pendant leur déplacement" checked=true selected=true disabled=false focused=false
+[12] treeitem "Afficher le rectangle de sélection de façon translucide" checked=true selected=true disabled=false focused=false
+[13] treeitem "Afficher les listes modifiables" checked=true selected=true disabled=false focused=false
+[14] treeitem "Afficher une ombre sous les fenêtres" checked=true selected=true disabled=false focused=false
+[15] treeitem "Animations dans la barre des tâches" checked=true selected=true disabled=false focused=false
+[16] treeitem "Animer les contrôles et les éléments à l’intérieur des fenêtres" checked=true selected=true disabled=false focused=false
+[17] treeitem "Animer les fenêtres lors de leur réduction et de leur agrandissement" checked=true selected=true disabled=false focused=false
+[18] treeitem "Enregistrer les miniatures de la barre des tâches" checked=false selected=false disabled=false focused=false
+[19] treeitem "Faire défiler régulièrement la zone de liste" checked=true selected=true disabled=false focused=false
+[20] treeitem "Faire disparaître les éléments du menu suite à un clic" checked=true selected=true disabled=false focused=false
+[21] treeitem "Faire disparaître ou apparaître les infobulles" checked=true selected=true disabled=false focused=false
+[22] treeitem "Faire disparaître ou apparaître les menus" checked=true selected=true disabled=false focused=false
+[23] treeitem "Lisser les polices écran" checked=true selected=true disabled=false focused=false
+[24] treeitem "Utiliser des ombres pour le nom des icônes sur le Bureau" checked=true selected=true disabled=false focused=false
+[25] button "OK" disabled=false focused=false
+[26] button "Annuler" disabled=false focused=false
+[27] button "Appliquer" disabled=true focused=false
+[28] tab "" disabled=false focused=false
+[29] tab "Effets visuels" selected=true disabled=false focused=false
+[30] tab "Avancé" selected=false disabled=false focused=false
+[31] tab "Prévention de l'exécution des données" selected=false disabled=false focused=false
+[32] titlebar "" = "Options de performances" disabled=false focused=false
+[33] button "Fermer" disabled=false focused=false
+33 of 33 element(s) listed; full tree and document text with detail="full".

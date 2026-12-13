@@ -1,0 +1,125 @@
+window 14811156 "Enregistrer sous" · observation obs-444-c259b9bb
+[1] window "Enregistrer sous" disabled=false focused=false
+[3] toolbar "Module de commande" = "" disabled=false focused=false
+[4] button "&Aide" = "" disabled=false focused=false
+[5] splitbutton "Détails" = "" disabled=false focused=false
+[6] button "Afficher le curseur" = "" disabled=false focused=false
+[7] button "Organiser" = "" disabled=false focused=false
+[8] button "Nouveau dossier" = "" disabled=false focused=false
+[9] pane "Hôte de contrôle" disabled=false focused=false
+[10] tree "Volet de navigation" disabled=false focused=false
+[11] scrollbar "Vertical" disabled=false focused=false
+[12] button "Ligne vers le haut" disabled=false focused=false
+[13] button "Page précédente" disabled=false focused=false
+[14] thumb "Position" disabled=false focused=false
+[15] button "Page suivante" disabled=false focused=false
+[16] button "Ligne vers le bas" disabled=false focused=false
+[17] treeitem "Bureau" = "Bureau" selected=false expanded=true disabled=false focused=false
+[18] treeitem "Accueil" = "Accueil" selected=false expanded=false disabled=false focused=false
+[19] treeitem "Galerie" = "Galerie" selected=false expanded=false disabled=false focused=false
+[20] treeitem "Début de l’accès rapide – Bureau (épinglé)" = "Début de l’accès rapide – Bureau (épinglé)" selected=false expanded=false disabled=false focused=false
+[21] treeitem "Téléchargements (épinglé)" = "Téléchargements (épinglé)" selected=false expanded=false disabled=false focused=false
+[22] treeitem "Documents (épinglé)" = "Documents (épinglé)" selected=false expanded=false disabled=false focused=false
+[23] treeitem "Images (épinglé)" = "Images (épinglé)" selected=false disabled=false focused=false
+[24] treeitem "Musique (épinglé)" = "Musique (épinglé)" selected=false disabled=false focused=false
+[25] treeitem "Fin de l’accès rapide – Vidéos (épinglé)" = "Fin de l’accès rapide – Vidéos (épinglé)" selected=false disabled=false focused=false
+[26] treeitem "Ce PC" = "Ce PC" selected=true expanded=false disabled=false focused=false
+[27] treeitem "Réseau" = "Réseau" selected=false expanded=false disabled=false focused=false
+[28] pane "Affichage Dossier Bureau" disabled=false focused=false
+[29] list "Vue d’éléments" = "" disabled=false focused=false
+[30] scrollbar "Horizontale" disabled=false focused=false
+[31] button "Colonne vers la gauche" disabled=false focused=false
+[32] thumb "Position" disabled=false focused=false
+[33] button "Page vers la droite" disabled=false focused=false
+[34] button "Colonne vers la droite" disabled=false focused=false
+[35] scrollbar "Verticale" disabled=false focused=false
+[36] button "Ligne vers le haut" disabled=false focused=false
+[37] thumb "Position" disabled=false focused=false
+[38] button "Page suivante" disabled=false focused=false
+[39] button "Ligne vers le bas" disabled=false focused=false
+[40] header "En-tête" = "" disabled=false focused=false
+[41] splitbutton "Nom" = "" expanded=false disabled=false focused=false
+[42] button "Filtrer liste déroulante" = "" disabled=false focused=false
+[43] splitbutton "Modifié le" = "" expanded=false disabled=false focused=false
+[44] button "Filtrer liste déroulante" = "" disabled=false focused=false
+[45] splitbutton "Type" = "" expanded=false disabled=false focused=false
+[46] button "Filtrer liste déroulante" = "" disabled=false focused=false
+[47] splitbutton "Taille" = "" expanded=false disabled=false focused=false
+[48] button "Filtrer liste déroulante" = "" disabled=false focused=false
+[49] listitem "0409" = "0409" selected=false disabled=false focused=false
+[50] edit "Nom" = "0409" disabled=false focused=false
+[51] edit "Modifié le" = "‎12/‎12/‎2026 ‏‎15:55" disabled=false focused=false
+[52] edit "Type" = "Dossier de fichiers" disabled=false focused=false
+[53] edit "Taille" = "" disabled=false focused=false
+[54] listitem "AccountHealthAssets" = "AccountHealthAssets" selected=false disabled=false focused=false
+[55] edit "Nom" = "AccountHealthAssets" disabled=false focused=false
+[56] edit "Modifié le" = "‎12/‎12/‎2026 ‏‎15:55" disabled=false focused=false
+[57] edit "Type" = "Dossier de fichiers" disabled=false focused=false
+[58] edit "Taille" = "" disabled=false focused=false
+[59] listitem "AdvancedInstallers" = "AdvancedInstallers" selected=false disabled=false focused=false
+[60] edit "Nom" = "AdvancedInstallers" disabled=false focused=false
+[61] edit "Modifié le" = "‎12/‎12/‎2026 ‏‎15:55" disabled=false focused=false
+[62] edit "Type" = "Dossier de fichiers" disabled=false focused=false
+[63] edit "Taille" = "" disabled=false focused=false
+[64] listitem "af-ZA" = "af-ZA" selected=false disabled=false focused=false
+[65] edit "Nom" = "af-ZA" disabled=false focused=false
+[66] edit "Modifié le" = "‎12/‎12/‎2026 ‏‎15:55" disabled=false focused=false
+[67] edit "Type" = "Dossier de fichiers" disabled=false focused=false
+[68] edit "Taille" = "" disabled=false focused=false
+[69] listitem "am-ET" = "am-ET" selected=false disabled=false focused=false
+[70] edit "Nom" = "am-ET" disabled=false focused=false
+[71] edit "Modifié le" = "‎12/‎12/‎2026 ‏‎15:55" disabled=false focused=false
+[72] edit "Type" = "Dossier de fichiers" disabled=false focused=false
+[73] edit "Taille" = "" disabled=false focused=false
+[74] listitem "AppLocker" = "AppLocker" selected=false disabled=false focused=false
+[75] edit "Nom" = "AppLocker" disabled=false focused=false
+[76] edit "Modifié le" = "‎12/‎12/‎2026 ‏‎17:47" disabled=false focused=false
+[77] edit "Type" = "Dossier de fichiers" disabled=false focused=false
+[78] edit "Taille" = "" disabled=false focused=false
+[79] text "Nom du fichier :" = "" disabled=false focused=false
+[80] combobox "Nom du fichier :" = "*.txt" expanded=false disabled=false focused=false
+[81] edit "Nom du fichier :" = "*.txt" disabled=false focused=false
+[82] button "Ouvrir" disabled=false focused=false
+[83] text "Type :" = "" disabled=false focused=false
+[84] combobox "Type :" = "Fichiers texte (*.txt)" expanded=false disabled=false focused=false
+[85] text "" = "Fichiers texte (*.txt)" disabled=false focused=false
+[86] button "Ouvrir" disabled=false focused=false
+[87] tree "Enregistrer les champs" = "" disabled=false focused=false
+[88] tree "Contrôles de l’application" = "" disabled=false focused=false
+[89] toolbar "" disabled=false focused=false
+[90] button "Masquer les dossiers" disabled=false focused=false
+[91] text "Encodage :" disabled=false focused=false
+[92] combobox "Encodage :" = "UTF-8" expanded=false disabled=false focused=false
+[93] list "Encodage :" disabled=false focused=false
+[94] listitem "ANSI" selected=false disabled=false focused=false
+[95] listitem "UTF-16 LE" selected=false disabled=false focused=false
+[96] listitem "UTF-16 BE" selected=false disabled=false focused=false
+[97] listitem "UTF-8" selected=true disabled=false focused=false
+[98] listitem "UTF-8 avec nomenclature" selected=false disabled=false focused=false
+[99] button "Enregistrer" disabled=false focused=false
+[100] button "Annuler" disabled=false focused=false
+[101] thumb "" disabled=false focused=false
+[102] pane "" disabled=false focused=false
+[104] toolbar "Boutons de navigation" disabled=false focused=false
+[105] button "Précédent (Alt + Gauche)" disabled=true focused=false
+[106] button "Suivant (Alt + Droite)" disabled=true focused=false
+[107] button "Emplacements récents" disabled=true focused=false
+[109] toolbar "Bandeau supérieur" disabled=false focused=false
+[110] button "Jusqu’à « Windows » (Alt + Haut)" disabled=false focused=false
+[111] pane "" disabled=false focused=false
+[112] progressbar "Chargement" disabled=false focused=false
+[114] toolbar "Adresse : C:\Windows\System32" disabled=false focused=false
+[115] splitbutton "Tous les emplacements" disabled=false focused=false
+[116] splitbutton "Disque local (C:)" disabled=false focused=false
+[117] splitbutton "‎Windows" disabled=false focused=false
+[118] splitbutton "‎System32" disabled=false focused=false
+[119] toolbar "Bandeau d’adresse" disabled=false focused=false
+[120] button "Emplacements précédents" disabled=false focused=false
+[121] button "Actualiser « System32 » (F5)" disabled=false focused=false
+[125] edit "Zone de recherche" = "" disabled=false focused=false
+[126] button "Rechercher" = "" disabled=false focused=false
+[127] titlebar "" = "Enregistrer sous" disabled=false focused=false
+[128] menubar "Système" disabled=false focused=false
+[129] menuitem "Système" expanded=false disabled=false focused=false
+[130] button "Fermer" disabled=false focused=false
+123 of 130 element(s) listed; 7 empty container(s) hidden; full tree and document text with detail="full".

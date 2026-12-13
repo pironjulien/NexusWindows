@@ -1,0 +1,32 @@
+window 787200 "Propriétés de : Windows" · observation obs-439-0bc17c9c
+[1] window "Propriétés de : Windows" disabled=false focused=false
+[2] edit "Nom du dossier :" = "Windows" disabled=true focused=false
+[3] text "Type :" disabled=false focused=false
+[4] edit "Type :" = "Dossier de fichiers" disabled=false focused=false
+[5] text "Emplacement :" disabled=false focused=false
+[6] edit "Emplacement :" = "C:\" disabled=false focused=false
+[7] text "Taille :" disabled=false focused=false
+[8] edit "Taille :" = "610 Mo (640 077 812 octets)" disabled=false focused=false
+[9] text "Taille sur le disque :" disabled=false focused=false
+[10] edit "Taille sur le disque :" = "613 Mo (643 411 968 octets)" disabled=false focused=false
+[11] text "Contenu :" disabled=false focused=false
+[12] edit "Contenu :" = "1 512 Fichiers, 286 Dossiers" disabled=false focused=false
+[13] text "Créé le :" disabled=false focused=false
+[14] edit "Créé le :" = "‎samedi ‎12 ‎décembre ‎2026, ‏‎15:53:15" disabled=false focused=false
+[15] text "Attributs :" disabled=false focused=false
+[16] checkbox "Lecture seule (s’applique uniquement aux fichiers du dossier)" disabled=false focused=false
+[17] checkbox "Caché" checked=false disabled=false focused=false
+[18] button "Avancé..." disabled=false focused=false
+[19] button "OK" disabled=false focused=false
+[20] button "Annuler" disabled=false focused=false
+[21] button "Appliquer" disabled=true focused=false
+[22] tab "" disabled=false focused=false
+[23] tab "Général" selected=true disabled=false focused=false
+[24] tab "Partage" selected=false disabled=false focused=false
+[25] tab "Sécurité" selected=false disabled=false focused=false
+[26] tab "Versions précédentes" selected=false disabled=false focused=false
+[27] titlebar "" = "Propriétés de : Windows" disabled=false focused=false
+[28] menubar "Système" disabled=false focused=false
+[29] menuitem "Système" expanded=false disabled=false focused=false
+[30] button "Fermer" disabled=false focused=false
+30 of 30 element(s) listed; full tree and document text with detail="full".

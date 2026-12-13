@@ -1,0 +1,59 @@
+window 3670720 "Gestion de module de plateforme sécurisée sur l’ordinateur local" · observation obs-360-b3343b65
+[1] window "Gestion de module de plateforme sécurisée sur l’ordinateur local" disabled=false focused=false
+[2] pane "Espace de travail" disabled=false focused=false
+[3] window "TPM Management on Local Computer" disabled=false focused=false
+[4] pane "Console Embedded Window" disabled=false focused=false
+[5] pane "" disabled=false focused=false
+[57] pane "" disabled=false focused=false
+[58] pane "Informations. Compatible TPM cannot be found. Compatible Trusted Platform Module (TPM) cannot be found on this computer. Verify that this computer has a 1.2 TPM or later and it is turned on in the BIOS. " disabled=false focused=false
+[59] text "Titre" = "Compatible TPM cannot be found" disabled=false focused=false
+[60] text "Corps" = "Compatible Trusted Platform Module (TPM) cannot be found on this computer. Verify that this computer has a 1.2 TPM or later and it is turned on in the BIOS." disabled=false focused=false
+[61] image "Icône" disabled=false focused=false
+[8] pane "" disabled=false focused=false
+[9] pane "ActionsPaneView" disabled=false focused=false
+[62] button "TPM Management on Local Computer" = "" disabled=false focused=false
+[63] menu "Affichage" = "" disabled=false focused=false
+[64] button "Nouvelle fenêtre" = "" disabled=false focused=false
+[65] button "Actualiser" = "" disabled=false focused=false
+[66] button "Aide" = "" disabled=false focused=false
+[17] tree "Console Embedded Scope" disabled=false focused=false
+[18] scrollbar "Horizontal" disabled=false focused=false
+[19] button "Colonne vers la gauche" disabled=false focused=false
+[20] thumb "Position" disabled=false focused=false
+[21] button "Page vers la droite" disabled=false focused=false
+[22] button "Colonne vers la droite" disabled=false focused=false
+[23] treeitem "TPM Management on Local Computer" = "TPM Management on Local Computer" selected=true disabled=false focused=false
+[24] image "TPM Management on Local Computer " disabled=false focused=false
+[25] list "Console Embedded Window Results" disabled=false focused=false
+[26] header "Console Embedded Results Header" disabled=false focused=false
+[27] statusbar "" disabled=false focused=false
+[28] text "" disabled=false focused=false
+[29] text "" disabled=false focused=false
+[30] text "" disabled=false focused=false
+[31] text "" disabled=false focused=false
+[32] pane "" disabled=false focused=false
+[33] pane "" disabled=false focused=false
+[34] toolbar "" disabled=false focused=false
+[35] button "Précédent" disabled=false focused=false
+[36] button "Transférer" disabled=true focused=false
+[37] button "Affiche/masque l’arborescence de la console" disabled=false focused=false
+[38] button "Aide" disabled=false focused=false
+[39] button "Afficher/Masquer le volet des actions" disabled=false focused=false
+[40] menubar "" disabled=false focused=false
+[41] menuitem "System" disabled=false focused=false
+[42] menuitem "Fichier" disabled=false focused=false
+[43] menuitem "Action" disabled=false focused=false
+[44] menuitem "Affichage" disabled=false focused=false
+[45] menuitem "Fenêtre" disabled=false focused=false
+[46] menuitem "?" disabled=false focused=false
+[47] pane "" disabled=false focused=false
+[48] button "Réduire" disabled=false focused=false
+[49] button "Restaurer" disabled=false focused=false
+[50] button "Fermer" disabled=false focused=false
+[51] titlebar "" = "Gestion de module de plateforme sécurisée sur l’ordinateur local" disabled=false focused=false
+[52] menubar "Système" disabled=false focused=false
+[53] menuitem "Système" expanded=false disabled=false focused=false
+[54] button "Réduire" disabled=false focused=false
+[55] button "Agrandir" disabled=false focused=false
+[56] button "Fermer" disabled=false focused=false
+57 of 57 element(s) listed; full tree and document text with detail="full".

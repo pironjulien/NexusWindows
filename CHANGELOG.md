@@ -11,6 +11,44 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.19.0] - 2026-12-13
+
+Measured by three new suites of the sandbox bench ([`bench/`](bench/README.md)): elevated windows, a campaign over
+every Windows page, and a synthetic pen probe.
+
+### Added
+- Elevated windows (regedit, an administrator MMC console, an elevated Task Manager): when the target window runs
+  above the engine's integrity level, its requests go to an elevated helper of NexusWindows itself, started on demand
+  through NexusFree (elevation without a UAC prompt) with the account's own elevated token, in the user's session,
+  child of the engine, ended with it or after 10 minutes without a request. Both ends check each other (process ids,
+  executable, account) before the first request; nothing is installed or weakened in Windows. Without NexusFree the
+  step is refused before anything is sent and says why; a SYSTEM process's window is never driven. Bench: 5/5 tasks
+  on elevated windows from a medium-integrity engine, none before (`Access denied`), mouse, keyboard and foreground
+  untouched.
+- Standard hand-off: a step with no background route is refused before any input with `handOff.ask`, one fixed
+  sentence in the Windows display language ("Je n'y arrive pas sans la souris : tu me laisses le PC 10 secondes ?
+  ..."), and `next` says to repeat the step with `foreground:true` only after the user's yes (the engine then waits
+  for their hands to be off, acts under the shared foreground token and gives the foreground back).
+- [Windows pages map](docs/windows-pages.md) (and [JSON](docs/windows-pages.json)): every Settings page, Control
+  Panel applet, MMC console, system tool, Explorer and properties dialog and common dialog, what NexusWindows does on
+  it (measured) and the equivalent command an agent can use with its own tools.
+
+### Fixed
+- Windows of an elevated process were refused with `Access denied` before any route was tried: the application id
+  is now read with the least process access (`PROCESS_QUERY_LIMITED_INFORMATION`).
+- A captioned dialog whose owner window is hidden (rundll32's Environment Variables, a Control Panel applet) is
+  listed and can be looked at by its id; it was skipped (`No window matches`).
+- `launch` of a Control Panel applet (`control.exe /name ...`, a `.cpl`, `rundll32`) or of a Control Panel page shown
+  by Explorer returns its window as a candidate in about 3 s instead of none after 16.7 s.
+- `check` / `uncheck` by name aims at the one control with a checked state when another control has the same name (a
+  Settings toggle and its page's breadcrumb button, « Notifications »); it was refused as ambiguous.
+- A Win32 button whose dialog activates itself while handling the click (a property sheet's Apply) gives the user's
+  window back at once, under the shared foreground token; the dialog kept the foreground.
+- An unnamed control (regedit's address bar) can be aimed at by its number from the look: it is found again by its
+  runtime id, role and ancestry; it was refused (`no stable semantic selector`).
+- `look` no longer fails with `An item with the same key has already been added` on a window whose provider describes
+  two elements identically (Programs and Features): each keeps its own number, stable from one look to the next.
+
 ## [3.18.16] - 2026-12-13
 
 Found by the new comparison bench ([`bench/`](bench/README.md)), which runs NexusWindows, Cua Driver and Windows-MCP
@@ -1231,7 +1269,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.16...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.19.0...HEAD
+[3.19.0]: https://github.com/pironjulien/NexusWindows/compare/v3.18.16...v3.19.0
 [3.18.16]: https://github.com/pironjulien/NexusWindows/compare/v3.18.15...v3.18.16
 [3.18.15]: https://github.com/pironjulien/NexusWindows/compare/v3.18.14...v3.18.15
 [3.18.14]: https://github.com/pironjulien/NexusWindows/compare/v3.18.13...v3.18.14

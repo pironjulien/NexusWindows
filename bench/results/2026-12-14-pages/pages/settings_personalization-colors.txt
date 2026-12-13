@@ -1,0 +1,136 @@
+window 6291808 "Paramètres" · observation obs-218-7ad6dd36
+[1] window "Paramètres" disabled=false focused=false
+[2] window "Paramètres" = "Paramètres" disabled=false focused=false
+[3] menubar "Système" disabled=false focused=false
+[4] menuitem "Système" expanded=false disabled=false focused=false
+[5] button "Réduire Paramètres" disabled=false focused=false
+[6] button "Agrandir Paramètres" disabled=false focused=false
+[7] button "Fermer Paramètres" disabled=false focused=false
+[8] window "Paramètres" disabled=false focused=false
+[10] edit "Zone de recherche, Rechercher un paramètre" = "" disabled=false focused=false
+[11] custom "" disabled=false focused=false
+[12] button "Retour" disabled=true focused=false
+[13] window "" disabled=false focused=false
+[14] button "WDAGUtilityAccount Compte local" disabled=false focused=false
+[15] image "Photo du profil utilisateur" disabled=false focused=false
+[16] text "WDAGUtilityAccount" disabled=false focused=false
+[17] text "Compte local" disabled=false focused=false
+[18] pane "" disabled=false focused=false
+[19] group "" disabled=false focused=false
+[20] listitem "Accueil" selected=false disabled=false focused=false
+[21] image "" disabled=false focused=false
+[22] listitem "Système" selected=false disabled=false focused=false
+[23] image "" disabled=false focused=false
+[24] listitem "Bluetooth et appareils" selected=false disabled=false focused=false
+[25] image "" disabled=false focused=false
+[26] listitem "Réseau et Internet" selected=false disabled=false focused=false
+[27] image "" disabled=false focused=false
+[28] listitem "Personnalisation" selected=true disabled=false focused=false
+[29] image "" disabled=false focused=false
+[30] listitem "Applications" selected=false disabled=false focused=false
+[31] image "" disabled=false focused=false
+[32] listitem "Comptes" selected=false disabled=false focused=false
+[33] image "" disabled=false focused=false
+[34] listitem "Heure et langue" selected=false disabled=false focused=false
+[35] image "" disabled=false focused=false
+[36] listitem "Jeux" selected=false disabled=false focused=false
+[37] image "" disabled=false focused=false
+[38] listitem "Accessibilité" selected=false disabled=false focused=false
+[39] image "" disabled=false focused=false
+[40] listitem "Confidentialité et sécurité" selected=false disabled=false focused=false
+[41] image "" disabled=false focused=false
+[42] pane "" disabled=false focused=false
+[43] group "" disabled=false focused=false
+[44] group "" disabled=false focused=false
+[45] button "Personnalisation" disabled=false focused=false
+[47] button "Couleurs" disabled=false focused=false
+[50] pane "" disabled=false focused=false
+[51] statusbar "" disabled=false focused=false
+[52] text "Icône d’information" disabled=false focused=false
+[53] text "" disabled=false focused=false
+[54] text "Vous devez activer Windows pour pouvoir personnaliser votre PC." disabled=false focused=false
+[55] link "Vous devez activer Windows pour pouvoir personnaliser votre PC., Activer maintenant" disabled=false focused=true
+[56] image "Aperçu du Bureau" disabled=false focused=false
+[57] group "Choisir votre mode" disabled=true focused=false
+[59] text "Modifier les couleurs qui apparaissent dans Windows et vos applications" disabled=false focused=false
+[60] combobox "Choisir votre mode" = "Clair" expanded=false disabled=true focused=false
+[61] listitem "Clair" selected=true disabled=false focused=false
+[62] text "Effets de transparence" disabled=false focused=false
+[63] text "Les fenêtres et les surfaces semblent translucides" disabled=false focused=false
+[64] button "Effets de transparence" checked=true disabled=true focused=false
+[65] group "Couleur d'accentuation" disabled=true focused=false
+[67] combobox "Couleur d'accentuation" = "Manuel" expanded=false disabled=true focused=false
+[68] listitem "Manuel" selected=true disabled=false focused=false
+[69] button "Afficher plus de paramètres" expanded=true disabled=true focused=false
+[70] text "Couleurs récentes" disabled=false focused=false
+[71] list "Couleurs récentes" disabled=true focused=false
+[72] listitem "Vert" selected=false disabled=true focused=false
+[73] listitem "Orage" selected=false disabled=true focused=false
+[74] listitem "Rouge" selected=false disabled=true focused=false
+[75] listitem "Rose clair" selected=false disabled=true focused=false
+[76] text "Couleurs Windows" disabled=false focused=false
+[77] list "Couleurs Windows" disabled=true focused=false
+[78] listitem "Or jaune" selected=false disabled=true focused=false
+[79] listitem "Or" selected=false disabled=true focused=false
+[80] listitem "Orange clair" selected=false disabled=true focused=false
+[81] listitem "Orange foncé" selected=false disabled=true focused=false
+[82] listitem "Rouille" selected=false disabled=true focused=false
+[83] listitem "Rouille pâle" selected=false disabled=true focused=false
+[84] listitem "Rouge brique" selected=false disabled=true focused=false
+[85] listitem "Rouge modéré" selected=false disabled=true focused=false
+[86] listitem "Rouge pâle" selected=false disabled=true focused=false
+[87] listitem "Rouge" selected=false disabled=true focused=false
+[88] listitem "Rose clair" selected=false disabled=true focused=false
+[89] listitem "Rose" selected=false disabled=true focused=false
+[90] listitem "Prune clair" selected=false disabled=true focused=false
+[91] listitem "Prune" selected=false disabled=true focused=false
+[92] listitem "Orchidée clair" selected=false disabled=true focused=false
+[93] listitem "Orchidée" selected=false disabled=true focused=false
+[94] listitem "Bleu" selected=false disabled=true focused=false
+[95] listitem "Bleu marine" selected=false disabled=true focused=false
+[96] listitem "Ombre pourpre" selected=false disabled=true focused=false
+[97] listitem "Ombre pourpre foncée" selected=false disabled=true focused=false
+[98] listitem "Pastel iris" selected=false disabled=true focused=false
+[99] listitem "Iris printanier" selected=false disabled=true focused=false
+[100] listitem "Rouge violet clair" selected=false disabled=true focused=false
+[101] listitem "Rouge violet" selected=false disabled=true focused=false
+[102] listitem "Bleu froid clair" selected=false disabled=true focused=false
+[103] listitem "Bleu froid" selected=false disabled=true focused=false
+[104] listitem "Vert" selected=false disabled=true focused=false
+[105] listitem "Bleu-vert" selected=false disabled=true focused=false
+[106] listitem "Menthe clair" selected=false disabled=true focused=false
+[107] listitem "Menthe foncé" selected=false disabled=true focused=false
+[108] listitem "Vert pelouse" selected=false disabled=true focused=false
+[109] listitem "Vert sport" selected=false disabled=true focused=false
+[110] listitem "Gris" selected=false disabled=true focused=false
+[111] listitem "Gris marron" selected=false disabled=true focused=false
+[112] listitem "Bleu acier" selected=false disabled=true focused=false
+[113] listitem "Bleu métallique" selected=false disabled=true focused=false
+[114] listitem "Mousse pâle" selected=false disabled=true focused=false
+[115] listitem "Mousse" selected=false disabled=true focused=false
+[116] listitem "Vert prairie" selected=false disabled=true focused=false
+[117] listitem "Vert" selected=false disabled=true focused=false
+[118] listitem "Couche nuageuse" selected=false disabled=true focused=false
+[119] listitem "Orage" selected=false disabled=true focused=false
+[120] listitem "Gris bleu" selected=false disabled=true focused=false
+[121] listitem "Gris foncé" selected=false disabled=true focused=false
+[122] listitem "Vert bouteille" selected=false disabled=true focused=false
+[123] listitem "Vert sauge" selected=false disabled=true focused=false
+[124] listitem "Camouflage désert" selected=false disabled=true focused=false
+[125] listitem "Camouflage" selected=false disabled=true focused=false
+[126] text "Couleurs personnalisées" disabled=false focused=false
+[127] button "Afficher les couleurs" disabled=true focused=false
+[128] text "Afficher la couleur d’accentuation sur l’écran de démarrage et la barre des tâches" disabled=false focused=false
+[129] statusbar "" disabled=true focused=false
+[130] text "" disabled=false focused=false
+[131] text "Ce paramètre est disponible uniquement en mode sombre Windows." disabled=false focused=false
+[132] button "Afficher la couleur d’accentuation sur l’écran de démarrage et la barre des tâches" checked=false disabled=true focused=false
+[133] text "Afficher la couleur d’accentuation sur les barres de titre et les bordures de fenêtres" disabled=false focused=false
+[134] button "Afficher la couleur d’accentuation sur les barres de titre et les bordures de fenêtres" checked=false disabled=true focused=false
+[135] group "Paramètres associés" disabled=false focused=false
+[137] group "Thèmes contrastés" disabled=true focused=false
+[139] text "Thèmes de couleur pour la malvoyance, sensibilité à la lumière" disabled=false focused=false
+[140] button "Thèmes contrastés" disabled=true focused=false
+[141] scrollbar "Vertical" disabled=false focused=false
+[142] pane "" disabled=false focused=false
+134 of 142 element(s) listed; 1 empty container(s) hidden; 7 label(s) repeating their parent hidden; full tree and document text with detail="full".

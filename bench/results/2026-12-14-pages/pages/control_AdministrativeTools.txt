@@ -1,0 +1,142 @@
+window 10093084 "Outils Windows" · observation obs-257-b6913815
+[1] window "Outils Windows" disabled=false focused=false
+[2] pane "" disabled=false focused=false
+[4] toolbar "Boutons de navigation" disabled=false focused=false
+[5] button "Précédent (Alt + Gauche)" disabled=true focused=false
+[6] button "Suivant (Alt + Droite)" disabled=true focused=false
+[7] button "Emplacements récents" disabled=true focused=false
+[9] toolbar "Bandeau supérieur" disabled=false focused=false
+[10] button "Jusqu’à « Système et sécurité » (Alt + Haut)" disabled=false focused=false
+[11] pane "" disabled=false focused=false
+[12] progressbar "Chargement" disabled=false focused=false
+[14] toolbar "Adresse : Panneau de configuration\Système et sécurité\Outils Windows" disabled=false focused=false
+[15] splitbutton "Tous les emplacements" disabled=false focused=false
+[16] splitbutton "Panneau de configuration" disabled=false focused=false
+[17] splitbutton "Système et sécurité" disabled=false focused=false
+[18] menuitem "Outils Windows" disabled=false focused=false
+[19] toolbar "Bandeau d’adresse" disabled=false focused=false
+[20] button "Emplacements précédents" disabled=false focused=false
+[21] button "Actualiser « Outils Windows » (F5)" disabled=false focused=false
+[25] edit "Zone de recherche" = "" disabled=false focused=false
+[26] button "Rechercher" = "" disabled=false focused=false
+[27] pane "Outils Windows" disabled=false focused=false
+[29] toolbar "Module de commande" = "" disabled=false focused=false
+[30] button "&Aide" = "" disabled=false focused=false
+[31] checkbox "Volet de visualisation" = "" checked=false disabled=false focused=false
+[32] splitbutton "Mosaïques" = "" disabled=false focused=false
+[33] button "Afficher le curseur" = "" disabled=false focused=false
+[34] button "Organiser" = "" disabled=false focused=false
+[35] statusbar "Barre d’état" = "" disabled=false focused=false
+[36] group "Champ de propriété" = "" disabled=false focused=false
+[37] text "27 élément(s)" = "" disabled=false focused=false
+[38] group "Modes d’affichage" = "" disabled=false focused=false
+[39] radio "Détails" = "" selected=false disabled=false focused=false
+[40] radio "Grandes icônes" = "" selected=false disabled=false focused=false
+[41] pane "Hôte de contrôle" disabled=false focused=false
+[42] tree "Volet de navigation" disabled=false focused=false
+[43] treeitem "Bureau" = "Bureau" selected=false expanded=true disabled=false focused=false
+[44] treeitem "Accueil" = "Accueil" selected=true disabled=false focused=false
+[45] treeitem "Galerie" = "Galerie" selected=false disabled=false focused=false
+[46] treeitem "Début de l’accès rapide – Bureau (épinglé)" = "Début de l’accès rapide – Bureau (épinglé)" selected=false disabled=false focused=false
+[47] treeitem "Téléchargements (épinglé)" = "Téléchargements (épinglé)" selected=false disabled=false focused=false
+[48] treeitem "Documents (épinglé)" = "Documents (épinglé)" selected=false disabled=false focused=false
+[49] treeitem "Images (épinglé)" = "Images (épinglé)" selected=false disabled=false focused=false
+[50] treeitem "Musique (épinglé)" = "Musique (épinglé)" selected=false disabled=false focused=false
+[51] treeitem "Fin de l’accès rapide – Vidéos (épinglé)" = "Fin de l’accès rapide – Vidéos (épinglé)" selected=false disabled=false focused=false
+[52] treeitem "Ce PC" = "Ce PC" selected=false expanded=false disabled=false focused=false
+[53] treeitem "Réseau" = "Réseau" selected=false expanded=false disabled=false focused=false
+[54] pane "Affichage Dossier Bureau" disabled=false focused=false
+[55] list "Vue d’éléments" = "" disabled=false focused=false
+[56] scrollbar "Verticale" disabled=false focused=false
+[57] button "Ligne vers le haut" disabled=false focused=false
+[58] thumb "Position" disabled=false focused=false
+[59] button "Page suivante" disabled=false focused=false
+[60] button "Ligne vers le bas" disabled=false focused=false
+[61] listitem "Analyseur de performances" = "Analyseur de performances" selected=false disabled=false focused=true
+[62] edit "Statut" = "" disabled=false focused=false
+[63] edit "Nom" = "Analyseur de performances" disabled=false focused=false
+[64] listitem "Configuration du système" = "Configuration du système" selected=false disabled=false focused=false
+[65] edit "Statut" = "" disabled=false focused=false
+[66] edit "Nom" = "Configuration du système" disabled=false focused=false
+[67] listitem "Connexion Bureau à distance" = "Connexion Bureau à distance" selected=false disabled=false focused=false
+[68] edit "Statut" = "" disabled=false focused=false
+[69] edit "Nom" = "Connexion Bureau à distance" disabled=false focused=false
+[70] listitem "Diagnostic de mémoire Windows" = "Diagnostic de mémoire Windows" selected=false disabled=false focused=false
+[71] edit "Statut" = "" disabled=false focused=false
+[72] edit "Nom" = "Diagnostic de mémoire Windows" disabled=false focused=false
+[73] listitem "Défragmenter et optimiser les lecteurs" = "Défragmenter et optimiser les lecteurs" selected=false disabled=false focused=false
+[74] edit "Statut" = "" disabled=false focused=false
+[75] edit "Nom" = "Défragmenter et optimiser les lecteurs" disabled=false focused=false
+[76] listitem "Exécuter" = "Exécuter" selected=false disabled=false focused=false
+[77] edit "Statut" = "" disabled=false focused=false
+[78] edit "Nom" = "Exécuter" disabled=false focused=false
+[79] listitem "Gestion de l’ordinateur" = "Gestion de l’ordinateur" selected=false disabled=false focused=false
+[80] edit "Statut" = "" disabled=false focused=false
+[81] edit "Nom" = "Gestion de l’ordinateur" disabled=false focused=false
+[82] listitem "Gestionnaire des tâches" = "Gestionnaire des tâches" selected=false disabled=false focused=false
+[83] edit "Statut" = "" disabled=false focused=false
+[84] edit "Nom" = "Gestionnaire des tâches" disabled=false focused=false
+[85] listitem "Informations système" = "Informations système" selected=false disabled=false focused=false
+[86] edit "Statut" = "" disabled=false focused=false
+[87] edit "Nom" = "Informations système" disabled=false focused=false
+[88] listitem "Initiateur iSCSI" = "Initiateur iSCSI" selected=false disabled=false focused=false
+[89] edit "Statut" = "" disabled=false focused=false
+[90] edit "Nom" = "Initiateur iSCSI" disabled=false focused=false
+[91] listitem "Invite de commandes" = "Invite de commandes" selected=false disabled=false focused=false
+[92] edit "Statut" = "" disabled=false focused=false
+[93] edit "Nom" = "Invite de commandes" disabled=false focused=false
+[94] listitem "Lecteur de récupération" = "Lecteur de récupération" selected=false disabled=false focused=false
+[95] edit "Statut" = "" disabled=false focused=false
+[96] edit "Nom" = "Lecteur de récupération" disabled=false focused=false
+[97] listitem "Moniteur de ressources" = "Moniteur de ressources" selected=false disabled=false focused=false
+[98] edit "Statut" = "" disabled=false focused=false
+[99] edit "Nom" = "Moniteur de ressources" disabled=false focused=false
+[100] listitem "Nettoyage de disque" = "Nettoyage de disque" selected=false disabled=false focused=false
+[101] edit "Statut" = "" disabled=false focused=false
+[102] edit "Nom" = "Nettoyage de disque" disabled=false focused=false
+[103] listitem "Observateur d’événements" = "Observateur d’événements" selected=false disabled=false focused=false
+[104] edit "Statut" = "" disabled=false focused=false
+[105] edit "Nom" = "Observateur d’événements" disabled=false focused=false
+[106] listitem "Panneau de configuration" = "Panneau de configuration" selected=false disabled=false focused=false
+[107] edit "Statut" = "" disabled=false focused=false
+[108] edit "Nom" = "Panneau de configuration" disabled=false focused=false
+[109] listitem "Pare-feu Windows Defender avec fonctions avancées de sécurité" = "Pare-feu Windows Defender avec fonctions avancées de sécurité" selected=false disabled=false focused=false
+[110] edit "Statut" = "" disabled=false focused=false
+[111] edit "Nom" = "Pare-feu Windows Defender avec fonctions avancées de sécurité" disabled=false focused=false
+[112] listitem "Planificateur de tâches" = "Planificateur de tâches" selected=false disabled=false focused=false
+[113] edit "Statut" = "" disabled=false focused=false
+[114] edit "Nom" = "Planificateur de tâches" disabled=false focused=false
+[115] listitem "Services" = "Services" selected=false disabled=false focused=false
+[116] edit "Statut" = "" disabled=false focused=false
+[117] edit "Nom" = "Services" disabled=false focused=false
+[118] listitem "Services de composants" = "Services de composants" selected=false disabled=false focused=false
+[119] edit "Statut" = "" disabled=false focused=false
+[120] edit "Nom" = "Services de composants" disabled=false focused=false
+[121] listitem "Sources de données ODBC (32 bits)" = "Sources de données ODBC (32 bits)" selected=false disabled=false focused=false
+[122] edit "Statut" = "" disabled=false focused=false
+[123] edit "Nom" = "Sources de données ODBC (32 bits)" disabled=false focused=false
+[124] listitem "Sources de données ODBC (64 bits)" = "Sources de données ODBC (64 bits)" selected=false disabled=false focused=false
+[125] edit "Statut" = "" disabled=false focused=false
+[126] edit "Nom" = "Sources de données ODBC (64 bits)" disabled=false focused=false
+[127] listitem "Stratégie de sécurité locale" = "Stratégie de sécurité locale" selected=false disabled=false focused=false
+[128] edit "Statut" = "" disabled=false focused=false
+[129] edit "Nom" = "Stratégie de sécurité locale" disabled=false focused=false
+[130] listitem "Table des caractères" = "Table des caractères" selected=false disabled=false focused=false
+[131] edit "Statut" = "" disabled=false focused=false
+[132] edit "Nom" = "Table des caractères" disabled=false focused=false
+[133] listitem "Windows PowerShell 5.1" = "Windows PowerShell 5.1" selected=false disabled=false focused=false
+[134] edit "Statut" = "" disabled=false focused=false
+[135] edit "Nom" = "Windows PowerShell 5.1" disabled=false focused=false
+[136] listitem "Windows PowerShell 5.1 (x86)" = "Windows PowerShell 5.1 (x86)" selected=false disabled=false focused=false
+[137] edit "Statut" = "" disabled=false focused=false
+[138] edit "Nom" = "Windows PowerShell 5.1 (x86)" disabled=false focused=false
+[139] listitem "Éditeur du Registre" = "Éditeur du Registre" selected=false disabled=false focused=false
+[140] edit "Statut" = "" disabled=false focused=false
+[141] edit "Nom" = "Éditeur du Registre" disabled=false focused=false
+[142] titlebar "" = "Outils Windows" disabled=false focused=false
+[143] menubar "Système" disabled=false focused=false
+[144] menuitem "Système" expanded=false disabled=false focused=false
+[145] button "Réduire" disabled=false focused=false
+[146] button "Agrandir" disabled=false focused=false
+[147] button "Fermer" disabled=false focused=false
+140 of 147 element(s) listed; 7 empty container(s) hidden; full tree and document text with detail="full".

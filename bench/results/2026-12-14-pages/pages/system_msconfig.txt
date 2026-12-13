@@ -1,0 +1,26 @@
+window 525158 "Configuration du système" · observation obs-370-1f1e3d8d
+[1] window "Configuration du système" disabled=false focused=false
+[2] group "Sélection du mode de démarrage" disabled=false focused=false
+[3] radio "Démarrage normal" selected=true disabled=false focused=false
+[4] radio "Démarrage en mode diagnostic" selected=false disabled=false focused=false
+[5] radio "Démarrage sélectif" selected=false disabled=false focused=false
+[6] checkbox "Charger les services système" checked=true disabled=true focused=false
+[7] checkbox "Charger les éléments de démarrage" checked=true disabled=true focused=false
+[8] checkbox "Utiliser la configuration de démarrage d’origine" checked=true disabled=true focused=false
+[9] text "Charger tous les pilotes de périphériques et tous les services" disabled=false focused=false
+[10] text "Charger seulement les pilotes de périphérique et les services de base" disabled=false focused=false
+[11] button "OK" disabled=false focused=false
+[12] button "Annuler" disabled=false focused=false
+[13] button "Appliquer" disabled=true focused=false
+[14] button "Aide" disabled=false focused=false
+[15] tab "" disabled=false focused=false
+[16] tab "Général" selected=true disabled=false focused=false
+[17] tab "Démarrer" selected=false disabled=false focused=false
+[18] tab "Services" selected=false disabled=false focused=false
+[19] tab "Démarrage" selected=false disabled=false focused=false
+[20] tab "Outils" selected=false disabled=false focused=false
+[21] titlebar "" = "Configuration du système" disabled=false focused=false
+[22] menubar "Système" disabled=false focused=false
+[23] menuitem "Système" expanded=false disabled=false focused=false
+[24] button "Fermer" disabled=false focused=false
+24 of 24 element(s) listed; full tree and document text with detail="full".

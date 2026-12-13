@@ -1,0 +1,87 @@
+window 6357344 "Paramètres" · observation obs-220-7b9fa059
+[1] window "Paramètres" disabled=false focused=false
+[2] window "Paramètres" = "Paramètres" disabled=false focused=false
+[3] menubar "Système" disabled=false focused=false
+[4] menuitem "Système" expanded=false disabled=false focused=false
+[5] button "Réduire Paramètres" disabled=false focused=false
+[6] button "Agrandir Paramètres" disabled=false focused=false
+[7] button "Fermer Paramètres" disabled=false focused=false
+[8] window "Paramètres" disabled=false focused=false
+[10] edit "Zone de recherche, Rechercher un paramètre" = "" disabled=false focused=false
+[11] custom "" disabled=false focused=false
+[12] button "Retour" disabled=true focused=false
+[13] window "" disabled=false focused=false
+[14] button "WDAGUtilityAccount Compte local" disabled=false focused=false
+[15] image "Photo du profil utilisateur" disabled=false focused=false
+[16] text "WDAGUtilityAccount" disabled=false focused=false
+[17] text "Compte local" disabled=false focused=false
+[18] pane "" disabled=false focused=false
+[19] group "" disabled=false focused=false
+[20] listitem "Accueil" selected=false disabled=false focused=false
+[21] image "" disabled=false focused=false
+[22] listitem "Système" selected=false disabled=false focused=false
+[23] image "" disabled=false focused=false
+[24] listitem "Bluetooth et appareils" selected=false disabled=false focused=false
+[25] image "" disabled=false focused=false
+[26] listitem "Réseau et Internet" selected=false disabled=false focused=false
+[27] image "" disabled=false focused=false
+[28] listitem "Personnalisation" selected=true disabled=false focused=false
+[29] image "" disabled=false focused=false
+[30] listitem "Applications" selected=false disabled=false focused=false
+[31] image "" disabled=false focused=false
+[32] listitem "Comptes" selected=false disabled=false focused=false
+[33] image "" disabled=false focused=false
+[34] listitem "Heure et langue" selected=false disabled=false focused=false
+[35] image "" disabled=false focused=false
+[36] listitem "Jeux" selected=false disabled=false focused=false
+[37] image "" disabled=false focused=false
+[38] listitem "Accessibilité" selected=false disabled=false focused=false
+[39] image "" disabled=false focused=false
+[40] listitem "Confidentialité et sécurité" selected=false disabled=false focused=false
+[41] image "" disabled=false focused=false
+[42] pane "" disabled=false focused=false
+[43] group "" disabled=false focused=false
+[44] group "" disabled=false focused=false
+[45] button "Personnalisation" disabled=false focused=false
+[47] button "Écran de verrouillage" disabled=false focused=false
+[50] pane "" disabled=false focused=false
+[51] text "Aperçu de l’écran de verrouillage" disabled=false focused=false
+[52] statusbar "" disabled=false focused=false
+[53] text "Icône d’information" disabled=false focused=false
+[54] text "" disabled=false focused=false
+[55] text "Vous devez activer Windows pour pouvoir personnaliser votre PC." disabled=false focused=false
+[56] link "Vous devez activer Windows pour pouvoir personnaliser votre PC., Activer maintenant" disabled=false focused=true
+[57] group "Personnaliser votre écran de verrouillage" disabled=true focused=false
+[59] combobox "Personnaliser votre écran de verrouillage" = "Image" expanded=false disabled=true focused=false
+[60] listitem "Image" selected=true disabled=false focused=false
+[61] button "Afficher plus de paramètres" expanded=true disabled=true focused=false
+[62] text "Images récentes" disabled=false focused=false
+[63] list "" disabled=true focused=false
+[64] listitem "Couleurs" selected=false disabled=true focused=false
+[65] group "Couleurs" disabled=false focused=false
+[66] listitem "1" selected=false disabled=true focused=false
+[67] group "1" disabled=false focused=false
+[68] listitem "2" selected=false disabled=true focused=false
+[69] group "2" disabled=false focused=false
+[70] listitem "3" selected=false disabled=true focused=false
+[71] group "3" disabled=false focused=false
+[72] listitem "4" selected=false disabled=true focused=false
+[73] group "4" disabled=false focused=false
+[74] group "Choisir une photo" disabled=true focused=false
+[76] button "Parcourir les photos" disabled=true focused=false
+[77] text "Afficher l’image d’arrière-plan de l’écran de verrouillage sur l’écran de connexion" disabled=false focused=false
+[78] button "Afficher l’image d’arrière-plan de l’écran de verrouillage sur l’écran de connexion" checked=true disabled=true focused=false
+[79] group "Widgets" disabled=false focused=false
+[81] text "Gérer les widgets sur votre écran de verrouillage" disabled=false focused=false
+[82] button "Widgets" checked=false disabled=true focused=false
+[83] button "Afficher plus de paramètres" expanded=true disabled=false focused=false
+[84] text "Télécharger et installer les composants système requis" disabled=false focused=false
+[85] button "Installer" disabled=false focused=false
+[86] group "Paramètres associés" disabled=false focused=false
+[88] group "Délai d’expiration de l’écran" disabled=true focused=false
+[90] button "Délai d’expiration de l’écran" disabled=true focused=false
+[91] group "Écran de veille" disabled=true focused=false
+[93] button "Écran de veille" disabled=true focused=false
+[94] scrollbar "Vertical" disabled=false focused=false
+[95] pane "" disabled=false focused=false
+85 of 95 element(s) listed; 1 empty container(s) hidden; 9 label(s) repeating their parent hidden; full tree and document text with detail="full".

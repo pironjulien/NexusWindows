@@ -1,0 +1,28 @@
+window 2032506 "Propriétés système" · observation obs-396-6d04b31c
+[1] window "Propriétés système" disabled=false focused=false
+[2] group "Assistance à distance" disabled=false focused=false
+[3] checkbox "Autoriser les connexions d’assistance à distance vers cet ordinateur" checked=true disabled=false focused=false
+[4] pane "Que se passe-t-il lorsque j’active l’Assistance à distance ?" disabled=false focused=false
+[5] link "Que se passe-t-il lorsque j’active l’Assistance à distance ?" disabled=false focused=false
+[6] button "Options avancées..." disabled=false focused=false
+[7] group "Bureau à distance" disabled=false focused=false
+[8] text "Choisissez une option, puis spécifiez qui peut se connecter." disabled=false focused=false
+[9] radio "Ne pas autoriser les connexions à distance à cet ordinateur" selected=false disabled=false focused=false
+[10] radio "Autoriser les connexions à distance à cet ordinateur" selected=true disabled=false focused=false
+[11] image "" disabled=false focused=false
+[12] text "Cet ordinateur prend en charge plusieurs écouteurs RDP. Utilisez le service Infrastructure de gestion Windows (WMI) ou la stratégie de groupe pour définir l’authentification des utilisateurs." disabled=false focused=false
+[13] pane "Comment choisir ?" disabled=false focused=false
+[14] link "Comment choisir ?" disabled=false focused=false
+[15] button "Sélectionnez des utilisateurs..." disabled=false focused=false
+[16] button "OK" disabled=false focused=false
+[17] button "Annuler" disabled=false focused=false
+[18] button "Appliquer" disabled=true focused=false
+[19] tab "" disabled=false focused=false
+[20] tab "Nom de l'ordinateur" selected=false disabled=false focused=false
+[21] tab "Matériel" selected=false disabled=false focused=false
+[22] tab "Paramètres système avancés" selected=false disabled=false focused=false
+[23] tab "Protection du système" selected=false disabled=false focused=false
+[24] tab "Utilisation à distance" selected=true disabled=false focused=false
+[25] titlebar "" = "Propriétés système" disabled=false focused=false
+[26] button "Fermer" disabled=false focused=false
+26 of 26 element(s) listed; full tree and document text with detail="full".

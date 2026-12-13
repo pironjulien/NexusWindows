@@ -1,0 +1,35 @@
+window 9896288 "Propriétés de : Internet" · observation obs-308-62fce26e
+[1] window "Propriétés de : Internet" disabled=false focused=false
+[2] text "Modifier la présentation des pages Web dans les onglets." disabled=false focused=false
+[3] button "Onglets" disabled=false focused=false
+[4] image "" disabled=false focused=false
+[5] text "Supprimer les fichiers temporaires, l’historique, les cookies, les mots de passe enregistrés et les données de formulaires Web." disabled=false focused=false
+[6] button "Supprimer..." disabled=false focused=false
+[7] button "Paramètres" disabled=false focused=false
+[8] button "Couleurs" disabled=false focused=false
+[9] button "Langues" disabled=false focused=false
+[10] button "Polices" disabled=false focused=false
+[11] button "Accessibilité" disabled=false focused=false
+[12] text "Historique de navigation" disabled=false focused=false
+[13] image "Historique de navigation" disabled=false focused=false
+[14] text "Onglets" disabled=false focused=false
+[15] image "Onglets" disabled=false focused=false
+[16] text "Apparence" disabled=false focused=false
+[17] image "Apparence" disabled=false focused=false
+[18] button "OK" disabled=false focused=false
+[19] button "Annuler" disabled=false focused=false
+[20] button "Appliquer" disabled=true focused=false
+[21] tab "" disabled=false focused=false
+[22] tab "Général" selected=true disabled=false focused=false
+[23] tab "Sécurité" selected=false disabled=false focused=false
+[24] tab "Confidentialité" selected=false disabled=false focused=false
+[25] tab "Contenu" selected=false disabled=false focused=false
+[26] tab "Connexions" selected=false disabled=false focused=false
+[27] tab "Programmes" selected=false disabled=false focused=false
+[28] tab "Avancé" selected=false disabled=false focused=false
+[29] titlebar "" = "Propriétés de : Internet" disabled=false focused=false
+[30] menubar "Système" disabled=false focused=false
+[31] menuitem "Système" expanded=false disabled=false focused=false
+[32] button "Aide contextuelle" disabled=false focused=false
+[33] button "Fermer" disabled=false focused=false
+33 of 33 element(s) listed; full tree and document text with detail="full".

@@ -130,7 +130,7 @@ static partial class McpServer
         {
             using var process = Process.GetProcessById((int)identity.Pid);
             if (!process.ProcessName.Equals(plan.Process, StringComparison.OrdinalIgnoreCase)) return null;
-            var path = process.MainModule?.FileName; if (path == null) return null;
+            var path = Program.ImagePath(process.Id); if (path == null) return null;
             var app = Program.AppId(process);
             if (!OfficialShellIdentity(plan, path, app, Environment.GetFolderPath(Environment.SpecialFolder.Windows))) return null;
             if (!NativeInteraction.SameIdentity(identity, NativeInteraction.ReadIdentity(hwnd))) throw new ActionRefusedException("Shell identity changed while reading; nothing else sent");

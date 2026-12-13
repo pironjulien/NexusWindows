@@ -1,0 +1,86 @@
+window 6553952 "Paramètres" · observation obs-226-320dae1b
+[1] window "Paramètres" disabled=false focused=false
+[2] window "Paramètres" = "Paramètres" disabled=false focused=false
+[3] menubar "Système" disabled=false focused=false
+[4] menuitem "Système" expanded=false disabled=false focused=false
+[5] button "Réduire Paramètres" disabled=false focused=false
+[6] button "Agrandir Paramètres" disabled=false focused=false
+[7] button "Fermer Paramètres" disabled=false focused=false
+[8] window "Paramètres" disabled=false focused=false
+[10] edit "Zone de recherche, Rechercher un paramètre" = "" disabled=false focused=false
+[11] custom "" disabled=false focused=false
+[12] button "Retour" disabled=true focused=false
+[13] window "" disabled=false focused=false
+[14] button "WDAGUtilityAccount Compte local" disabled=false focused=false
+[15] image "Photo du profil utilisateur" disabled=false focused=false
+[16] text "WDAGUtilityAccount" disabled=false focused=false
+[17] text "Compte local" disabled=false focused=false
+[18] pane "" disabled=false focused=false
+[19] group "" disabled=false focused=false
+[20] listitem "Accueil" selected=false disabled=false focused=false
+[21] image "" disabled=false focused=false
+[22] listitem "Système" selected=false disabled=false focused=false
+[23] image "" disabled=false focused=false
+[24] listitem "Bluetooth et appareils" selected=false disabled=false focused=false
+[25] image "" disabled=false focused=false
+[26] listitem "Réseau et Internet" selected=false disabled=false focused=false
+[27] image "" disabled=false focused=false
+[28] listitem "Personnalisation" selected=true disabled=false focused=false
+[29] image "" disabled=false focused=false
+[30] listitem "Applications" selected=false disabled=false focused=false
+[31] image "" disabled=false focused=false
+[32] listitem "Comptes" selected=false disabled=false focused=false
+[33] image "" disabled=false focused=false
+[34] listitem "Heure et langue" selected=false disabled=false focused=false
+[35] image "" disabled=false focused=false
+[36] listitem "Jeux" selected=false disabled=false focused=false
+[37] image "" disabled=false focused=false
+[38] listitem "Accessibilité" selected=false disabled=false focused=false
+[39] image "" disabled=false focused=false
+[40] listitem "Confidentialité et sécurité" selected=false disabled=false focused=false
+[41] image "" disabled=false focused=false
+[42] pane "" disabled=false focused=false
+[43] group "" disabled=false focused=false
+[44] group "" disabled=false focused=false
+[45] button "Personnalisation" disabled=false focused=false
+[47] button "Démarrer" disabled=false focused=false
+[50] pane "" disabled=false focused=false
+[51] statusbar "" disabled=false focused=false
+[52] text "Icône d’information" disabled=false focused=false
+[53] text "" disabled=false focused=false
+[54] text "Vous devez activer Windows pour pouvoir personnaliser votre PC." disabled=false focused=false
+[55] link "Vous devez activer Windows pour pouvoir personnaliser votre PC., Activer maintenant" disabled=false focused=true
+[56] group "Options de disposition" disabled=false focused=false
+[58] text "Épinglée(s)" disabled=false focused=false
+[59] text "Applications que vous avez épinglées au menu Démarrer et que vous pouvez personnaliser" disabled=false focused=false
+[60] button "Épinglée(s)" checked=true disabled=false focused=false
+[61] group "Récent(s)" disabled=false focused=false
+[63] text "Applications récemment ajoutées et fichiers utilisés" disabled=false focused=false
+[64] button "Récent(s)" checked=true disabled=false focused=false
+[65] button "Afficher plus de paramètres" expanded=true disabled=false focused=false
+[66] checkbox "Afficher les applications récemment ajoutées" checked=true disabled=false focused=false
+[67] checkbox "Afficher les fichiers récents et suggérés" checked=true disabled=false focused=false
+[68] checkbox "Afficher les conseils et recommandations relatives aux applications" checked=true disabled=false focused=false
+[69] group "Tout" disabled=false focused=false
+[71] text "Afficher toutes les applications installées et les composants système dans l’écran de démarrage" disabled=false focused=false
+[72] button "Tout" checked=true disabled=false focused=false
+[73] button "Afficher plus de paramètres" expanded=false disabled=false focused=false
+[74] text "Taille de menu Démarrer" disabled=false focused=false
+[75] combobox "Taille de menu Démarrer" = "Automatique (par défaut)" expanded=false disabled=false focused=false
+[76] listitem "Automatique (par défaut)" selected=true disabled=false focused=false
+[77] group "Autre" disabled=false focused=false
+[79] list "" disabled=false focused=false
+[80] group "Dossiers" disabled=false focused=false
+[82] text "Ces dossiers apparaissent dans Démarrer en regard du bouton Marche/Arrêt" disabled=false focused=false
+[83] button "Dossiers" disabled=false focused=false
+[84] text "Afficher les notifications liées au compte" disabled=false focused=false
+[85] text "Quand cette option est désactivée, les notifications requises sont toujours affichées" disabled=false focused=false
+[86] button "Afficher les notifications liées au compte" checked=true disabled=false focused=false
+[87] text "Afficher les éléments récents dans les listes de raccourcis et l’Explorateur de fichiers" disabled=false focused=false
+[88] text "Lorsque cette option est désactivée, les fichiers récents ne s’affichent plus dans le menu Démarrer" disabled=false focused=false
+[89] button "Afficher les éléments récents dans les listes de raccourcis et l’Explorateur de fichiers" checked=true disabled=false focused=false
+[90] text "Masquer votre nom et votre photo de profil sur l’écran d’accueil" disabled=false focused=false
+[91] button "Masquer votre nom et votre photo de profil sur l’écran d’accueil" checked=false disabled=false focused=false
+[92] scrollbar "Vertical" disabled=false focused=false
+[93] pane "" disabled=false focused=false
+84 of 93 element(s) listed; 1 empty container(s) hidden; 8 label(s) repeating their parent hidden; full tree and document text with detail="full".

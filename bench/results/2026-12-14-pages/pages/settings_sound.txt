@@ -1,0 +1,108 @@
+window 3866976 "Paramètres" · observation obs-144-42cd8011
+[1] window "Paramètres" disabled=false focused=false
+[2] window "Paramètres" = "Paramètres" disabled=false focused=false
+[3] menubar "Système" disabled=false focused=false
+[4] menuitem "Système" expanded=false disabled=false focused=false
+[5] button "Réduire Paramètres" disabled=false focused=false
+[6] button "Agrandir Paramètres" disabled=false focused=false
+[7] button "Fermer Paramètres" disabled=false focused=false
+[8] window "Paramètres" disabled=false focused=false
+[10] edit "Zone de recherche, Rechercher un paramètre" = "" disabled=false focused=false
+[11] custom "" disabled=false focused=false
+[12] button "Retour" disabled=true focused=false
+[13] window "" disabled=false focused=false
+[14] button "WDAGUtilityAccount Compte local" disabled=false focused=false
+[15] image "Photo du profil utilisateur" disabled=false focused=false
+[16] text "WDAGUtilityAccount" disabled=false focused=false
+[17] text "Compte local" disabled=false focused=false
+[18] pane "" disabled=false focused=false
+[19] group "" disabled=false focused=false
+[20] listitem "Accueil" selected=false disabled=false focused=false
+[21] image "" disabled=false focused=false
+[22] listitem "Système" selected=true disabled=false focused=false
+[23] image "" disabled=false focused=false
+[24] listitem "Bluetooth et appareils" selected=false disabled=false focused=false
+[25] image "" disabled=false focused=false
+[26] listitem "Réseau et Internet" selected=false disabled=false focused=false
+[27] image "" disabled=false focused=false
+[28] listitem "Personnalisation" selected=false disabled=false focused=false
+[29] image "" disabled=false focused=false
+[30] listitem "Applications" selected=false disabled=false focused=false
+[31] image "" disabled=false focused=false
+[32] listitem "Comptes" selected=false disabled=false focused=false
+[33] image "" disabled=false focused=false
+[34] listitem "Heure et langue" selected=false disabled=false focused=false
+[35] image "" disabled=false focused=false
+[36] listitem "Jeux" selected=false disabled=false focused=false
+[37] image "" disabled=false focused=false
+[38] listitem "Accessibilité" selected=false disabled=false focused=false
+[39] image "" disabled=false focused=false
+[40] listitem "Confidentialité et sécurité" selected=false disabled=false focused=false
+[41] image "" disabled=false focused=false
+[42] pane "" disabled=false focused=false
+[43] group "" disabled=false focused=false
+[44] group "" disabled=false focused=false
+[45] button "Système" disabled=false focused=false
+[47] button "Son" disabled=false focused=false
+[50] pane "" disabled=false focused=false
+[51] statusbar "" disabled=false focused=false
+[52] text "Icône d’information" disabled=false focused=false
+[53] text "" disabled=false focused=false
+[54] text "Vous devez activer Windows pour pouvoir personnaliser votre PC." disabled=false focused=false
+[55] link "Vous devez activer Windows pour pouvoir personnaliser votre PC., Activer maintenant" disabled=false focused=true
+[56] group "Sortie" disabled=false focused=false
+[58] group "Choisissez l’emplacement de lecture du son. Sortie audio de l’ordinateur distant sélectionné. Les applications peuvent avoir leurs propres paramètres." disabled=true focused=false
+[59] group "Choisissez l’emplacement de lecture du son. Sortie audio de l’ordinateur distant sélectionné. Les applications peuvent avoir leurs propres paramètres." disabled=true focused=false
+[60] text "Choisissez l’emplacement de lecture de la musique" disabled=false focused=false
+[61] text "Les applications peuvent avoir leurs propres paramètres" disabled=false focused=false
+[62] text "Sortie audio de l’ordinateur distant" disabled=false focused=false
+[63] button "Afficher plus de paramètres" expanded=true disabled=true focused=false
+[64] list "" disabled=true focused=false
+[65] group "Sortie audio de l’ordinateur distant" disabled=true focused=false
+[66] button "Sortie audio de l’ordinateur distant" disabled=true focused=false
+[69] text "Appareil par défaut" disabled=false focused=false
+[70] group "Jumeler un nouveau périphérique de sortie" disabled=true focused=false
+[72] button "Ajouter un appareil" disabled=true focused=false
+[73] group "Volume" disabled=true focused=false
+[75] button "Désactiver le volume" disabled=true focused=false
+[76] text "100" disabled=false focused=false
+[77] slider "Ajuster le volume de sortie" disabled=true focused=false
+[78] text "Audio mono" disabled=false focused=false
+[79] text "Combinez les canaux audio gauche et droit en un seul." disabled=false focused=false
+[80] button "Audio mono" checked=false disabled=true focused=false
+[81] group "Entrée" disabled=false focused=false
+[83] group "Choisissez un appareil pour parler ou enregistrer. Les applications peuvent avoir leurs propres paramètres." disabled=true focused=false
+[84] group "Choisissez un appareil pour parler ou enregistrer. Les applications peuvent avoir leurs propres paramètres." disabled=true focused=false
+[85] text "Choisir un périphérique pour parler ou enregistrer" disabled=false focused=false
+[86] text "Des applications peuvent avoir leurs propres paramètres" disabled=false focused=false
+[87] text "Aucun périphérique d’entrée n'a été trouvé" disabled=false focused=false
+[88] button "Afficher plus de paramètres" expanded=true disabled=true focused=false
+[89] list "" disabled=true focused=false
+[90] group "Coupler un nouveau périphérique d’entrée" disabled=true focused=false
+[92] button "Ajouter un appareil" disabled=true focused=false
+[93] group "Volume" disabled=true focused=false
+[95] button "Désactiver le microphone" disabled=true focused=false
+[96] text "0" disabled=false focused=false
+[97] slider "Ajuster le volume d’entrée" disabled=true focused=false
+[98] group "Avancé" disabled=false focused=false
+[100] group "Résoudre les problèmes de son courants" disabled=false focused=false
+[102] list "" disabled=false focused=false
+[103] listitem "Périphériques de sortie" selected=false disabled=false focused=false
+[104] link "Périphériques de sortie" disabled=false focused=false
+[106] listitem "Périphériques d’entrée" selected=false disabled=false focused=false
+[107] link "Périphériques d’entrée" disabled=false focused=false
+[109] group "Tous les périphériques audio" disabled=false focused=false
+[111] text "Activer ou désactiver des périphériques, résoudre les problèmes et autres options" disabled=false focused=false
+[112] button "Tous les périphériques audio" disabled=false focused=false
+[113] group "Mélangeur de volume" disabled=false focused=false
+[115] text "Mélange de volumes de l’application, périphériques d’entrée et de sortie d’application" disabled=false focused=false
+[116] button "Mélangeur de volume" disabled=false focused=false
+[117] group "Autres paramètres audio" disabled=false focused=false
+[119] button "Autres paramètres audio" disabled=false focused=false
+[120] group "Paramètres associés" disabled=false focused=false
+[122] group "Position des indicateurs à l’écran" disabled=false focused=false
+[124] text "Le volume, la luminosité et d’autres contrôles apparaîtront à cet emplacement" disabled=false focused=false
+[125] button "Position des indicateurs à l’écran" disabled=false focused=false
+[126] scrollbar "Vertical" disabled=false focused=false
+[127] pane "" disabled=false focused=false
+106 of 127 element(s) listed; 1 empty container(s) hidden; 20 label(s) repeating their parent hidden; full tree and document text with detail="full".

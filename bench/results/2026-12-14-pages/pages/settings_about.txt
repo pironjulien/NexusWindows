@@ -1,0 +1,128 @@
+window 66152 "Paramètres" · observation obs-2-677a0e6d
+[1] window "Paramètres" disabled=false focused=false
+[2] window "Paramètres" = "Paramètres" disabled=false focused=false
+[3] menubar "Système" disabled=false focused=false
+[4] menuitem "Système" expanded=false disabled=false focused=false
+[5] button "Réduire Paramètres" disabled=false focused=false
+[6] button "Agrandir Paramètres" disabled=false focused=false
+[7] button "Fermer Paramètres" disabled=false focused=false
+[8] window "Paramètres" disabled=false focused=false
+[10] edit "Zone de recherche, Rechercher un paramètre" = "" disabled=false focused=false
+[11] custom "" disabled=false focused=false
+[12] button "Retour" disabled=false focused=false
+[13] window "" disabled=false focused=false
+[14] button "WDAGUtilityAccount Compte local" disabled=false focused=false
+[15] image "Photo du profil utilisateur" disabled=false focused=false
+[16] text "WDAGUtilityAccount" disabled=false focused=false
+[17] text "Compte local" disabled=false focused=false
+[18] pane "" disabled=false focused=false
+[19] group "" disabled=false focused=false
+[20] listitem "Accueil" selected=false disabled=false focused=false
+[21] image "" disabled=false focused=false
+[22] listitem "Système" selected=true disabled=false focused=false
+[23] image "" disabled=false focused=false
+[24] listitem "Bluetooth et appareils" selected=false disabled=false focused=false
+[25] image "" disabled=false focused=false
+[26] listitem "Réseau et Internet" selected=false disabled=false focused=false
+[27] image "" disabled=false focused=false
+[28] listitem "Personnalisation" selected=false disabled=false focused=false
+[29] image "" disabled=false focused=false
+[30] listitem "Applications" selected=false disabled=false focused=false
+[31] image "" disabled=false focused=false
+[32] listitem "Comptes" selected=false disabled=false focused=false
+[33] image "" disabled=false focused=false
+[34] listitem "Heure et langue" selected=false disabled=false focused=false
+[35] image "" disabled=false focused=false
+[36] listitem "Jeux" selected=false disabled=false focused=false
+[37] image "" disabled=false focused=false
+[38] listitem "Accessibilité" selected=false disabled=false focused=false
+[39] image "" disabled=false focused=false
+[40] listitem "Confidentialité et sécurité" selected=false disabled=false focused=false
+[41] image "" disabled=false focused=false
+[42] pane "" disabled=false focused=false
+[43] group "" disabled=false focused=false
+[44] group "" disabled=false focused=false
+[45] button "Système" disabled=false focused=false
+[47] button "Informations système" disabled=false focused=false
+[50] pane "" disabled=false focused=false
+[51] list "" disabled=false focused=false
+[52] listitem "Processeur Intel(R) Core(TM) i7-14700K" disabled=false focused=false
+[53] text "Processeur" disabled=false focused=false
+[54] text "Intel(R) Core(TM) i7-14700K" disabled=false focused=false
+[55] text "3.42 GHz" disabled=false focused=false
+[56] listitem "Mémoire RAM installée 8,00 Go" disabled=false focused=false
+[57] text "Mémoire RAM installée" disabled=false focused=false
+[58] text "8,00 Go" disabled=false focused=false
+[59] text "" disabled=false focused=false
+[60] listitem "Carte graphique 16 GB" disabled=false focused=false
+[61] text "Carte graphique" disabled=false focused=false
+[62] text "16 GB" disabled=false focused=false
+[63] text "Plusieurs GPU installés" disabled=false focused=false
+[64] listitem "Stockage 0 GB" disabled=false focused=false
+[65] text "Stockage" disabled=false focused=false
+[66] text "0 GB" disabled=false focused=false
+[67] text "0 GB sur 0 GB utilisé" disabled=false focused=false
+[68] group "ef3d1b6f-604e-4007-a7e1-7c2cce268efb" disabled=false focused=false
+[70] text "Virtual Machine" disabled=false focused=false
+[71] button "Renommer ce PC" disabled=false focused=false
+[72] group "Informations sur l’appareil" disabled=false focused=false
+[74] button "Copier" disabled=false focused=false
+[75] button "Afficher plus de paramètres" expanded=true disabled=false focused=false
+[76] text "Nom de l'appareil" disabled=false focused=false
+[77] text "ef3d1b6f-604e-4007-a7e1-7c2cce268efb" disabled=false focused=false
+[78] text "Processeur" disabled=false focused=false
+[79] text "Intel(R) Core(TM) i7-14700K (3.42 GHz)" disabled=false focused=false
+[80] text "Mémoire RAM installée" disabled=false focused=false
+[81] text "8,00 Go" disabled=false focused=false
+[82] text "Carte graphique" disabled=false focused=false
+[83] text "NVIDIA GeForce RTX 4080 SUPER (16 Go)
+Intel(R) UHD Graphics 770 (128 Mo)" disabled=false focused=false
+[84] text "Stockage" disabled=false focused=false
+[85] text "0 GB sur 0 GB utilisé" disabled=false focused=false
+[86] text "ID de périphérique" disabled=false focused=false
+[87] text "87a260a0-b197-442e-bcc0-de44404c064b" disabled=false focused=false
+[88] text "ID de produit" disabled=false focused=false
+[89] text "00328-90000-00000-AAOEM" disabled=false focused=false
+[90] text "Type du système" disabled=false focused=false
+[91] text "Système d’exploitation 64 bits, processeur x64" disabled=false focused=false
+[92] text "Stylet et fonction tactile" disabled=false focused=false
+[93] text "La fonctionnalité d’entrée tactile ou avec un stylet n’est pas disponible sur cet écran" disabled=false focused=false
+[94] group "Liens connexes" disabled=false focused=false
+[96] link "Domaine ou groupe de travail" disabled=false focused=false
+[98] link "Protection du système" disabled=false focused=false
+[100] link "Paramètres avancés du système" disabled=false focused=false
+[102] group "Informations sur Windows" disabled=false focused=false
+[104] button "Copier" disabled=false focused=false
+[105] button "Afficher plus de paramètres" expanded=true disabled=false focused=false
+[106] text "Édition" disabled=false focused=false
+[107] text "Windows 11 Entreprise" disabled=false focused=false
+[108] text "Version" disabled=false focused=false
+[109] text "24H2" disabled=false focused=false
+[110] text "Installé le" disabled=false focused=false
+[111] text "‎12/‎12/‎2026" disabled=false focused=false
+[112] text "Build du système d’exploitation" disabled=false focused=false
+[113] text "26100.10253" disabled=false focused=false
+[114] text "Pack de fonctionnalités" disabled=false focused=false
+[115] text "Pack d’expérience de fonctionnalités Windows 1000.26100.506.0" disabled=false focused=false
+[116] link "Contrat de services Microsoft" disabled=false focused=false
+[118] link "Termes du contrat de licence logiciel Microsoft" disabled=false focused=false
+[120] group "CE" disabled=false focused=false
+[122] group "Liens apparentés" disabled=false focused=false
+[124] group "Clé de produit et activation" disabled=false focused=false
+[126] text "Mettre à niveau votre édition de Windows ou modifier la clé de produit (Product Key)" disabled=false focused=false
+[127] button "Clé de produit et activation" disabled=false focused=false
+[128] group "Bureau à distance" disabled=false focused=false
+[130] text "Contrôlez cet appareil à partir d’un autre." disabled=false focused=false
+[131] button "Bureau à distance" disabled=false focused=false
+[132] group "Gestionnaire de périphériques" disabled=false focused=false
+[134] text "Imprimante et autres pilotes, propriétés matérielles" disabled=false focused=false
+[135] button "Gestionnaire de périphériques" disabled=false focused=false
+[136] group "BitLocker" disabled=false focused=false
+[138] text "Chiffrement de l’appareil pour vous aider à protéger vos données" disabled=false focused=false
+[139] button "BitLocker" disabled=false focused=false
+[140] group "Stockage" disabled=false focused=false
+[142] text "Afficher l'espace de stockage, nettoyer les fichiers temporaires" disabled=false focused=false
+[143] button "Stockage" disabled=false focused=false
+[144] scrollbar "Vertical" disabled=false focused=false
+[145] pane "" disabled=false focused=false
+125 of 145 element(s) listed; 1 empty container(s) hidden; 19 label(s) repeating their parent hidden; full tree and document text with detail="full".

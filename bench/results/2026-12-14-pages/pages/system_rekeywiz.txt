@@ -1,0 +1,18 @@
+window 1573692 "Système de fichiers EFS (Encrypting File System)" · observation obs-415-31badbaf
+[1] window "Système de fichiers EFS (Encrypting File System)" disabled=false focused=false
+[2] button "Précédent" = "" disabled=true focused=false
+[3] image "" = "" disabled=false focused=false
+[4] text "Système de fichiers EFS (Encrypting File System)" = "" disabled=false focused=false
+[5] text "Gérer vos certificats de chiffrement de fichiers" = "" disabled=false focused=false
+[6] pane "" disabled=false focused=false
+[7] text "Le système de fichiers EFS vous permet de stocker des informations sur votre disque dur dans un format chiffré, et de choisir les utilisateurs qui peuvent y accéder. Le chiffrement protège vos fichiers des regards indiscrets.
+
+Pour accéder à vos fichiers chiffrés, vous devez disposer d’un certificat de chiffrement et d’une clé de déchiffrement sur votre PC ou sur une carte à puce. Utilisez cet outil pour mettre à jour vos fichiers chiffrés pour qu’ils utilisent un autre certificat et une autre clé.
+" disabled=false focused=false
+[8] button "Suivant" disabled=false focused=false
+[9] button "Annuler" disabled=false focused=false
+[10] titlebar "" = "Système de fichiers EFS (Encrypting File System)" disabled=false focused=false
+[11] menubar "Système" disabled=false focused=false
+[12] menuitem "Système" expanded=false disabled=false focused=false
+[13] button "Fermer" disabled=false focused=false
+13 of 13 element(s) listed; full tree and document text with detail="full".

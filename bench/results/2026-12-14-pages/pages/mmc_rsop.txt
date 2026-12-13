@@ -1,0 +1,32 @@
+window 2687896 "Le jeu de stratégies résultant est en cours de traitement..." · observation obs-352-fe96bbb4
+[1] window "Le jeu de stratégies résultant est en cours de traitement..." disabled=true focused=false
+[28] window "Erreur de stratégie de groupe" disabled=false focused=false
+[29] image "" disabled=false focused=false
+[30] text "Impossible de générer les données du jeu de stratégie résultant. En mode journalisation, les causes probables sont les suivantes : une stratégie de groupe n’ayant jamais été traitée pour l’ordinateur ou l’utilisateur, la journalisation du jeu de stratégie résultant n’a pas été activée, ou les données sont endommagées. En mode planification, vérifiez que le contrôleur de domaine sélectionné prend en charge le jeu de stratégie résultant." disabled=false focused=false
+[31] group "Détails :" disabled=false focused=false
+[32] text "(Aucun)" disabled=false focused=false
+[33] button "Fermer" disabled=false focused=false
+[34] titlebar "" = "Erreur de stratégie de groupe" disabled=false focused=false
+[35] button "Fermer" disabled=false focused=false
+[2] text "Cette console MMC contient le composant logiciel enfichable RSoP défini ci-dessous." disabled=false focused=false
+[3] image "Cette console MMC contient le composant logiciel enfichable RSoP défini ci-dessous." disabled=false focused=false
+[4] text "À partir de Microsoft Windows Vista Service Pack 1 (SP1), le rapport du jeu de stratégies résultant pour l’ordinateur (RSoP) ne montre pas tous les paramètres de stratégie de groupe Microsoft. Si vous voulez afficher le jeu complet des paramètres de stratégie de groupe Microsoft appliqués pour un ordinateur ou un utilisateur, utilisez l’outil de ligne de commande gpresult." disabled=false focused=false
+[5] text "Veuillez patienter pendant le traitement." disabled=false focused=false
+[6] list "Veuillez patienter pendant le traitement." disabled=false focused=false
+[7] header "Contrôle d’en-tête" disabled=false focused=false
+[8] headeritem "Sélection" disabled=false focused=false
+[9] headeritem "Paramètres" disabled=false focused=false
+[10] listitem "Mode" selected=false disabled=true focused=false
+[12] text "Enregistrement" disabled=true focused=false
+[13] listitem "Nom d’utilisateur" selected=false disabled=true focused=false
+[15] text "EF3D1B6F-604E-4\WDAGUtilityAccount" disabled=true focused=false
+[16] listitem "Afficher les paramètres de stratégie de l’utilisateur" selected=false disabled=true focused=false
+[18] text "Oui" disabled=true focused=false
+[19] listitem "Nom de l’ordinateur" selected=false disabled=true focused=false
+[21] text "EF3D1B6F-604E-4" disabled=true focused=false
+[22] listitem "Afficher les paramètres de stratégie de l’ordinateur" selected=false disabled=true focused=false
+[24] text "Oui" disabled=true focused=false
+[25] text "État d’avancement :" disabled=false focused=false
+[26] progressbar "État d’avancement :" disabled=false focused=false
+[27] titlebar "" = "Le jeu de stratégies résultant est en cours de traitement..." disabled=false focused=false
+30 of 35 element(s) listed; 5 label(s) repeating their parent hidden; full tree and document text with detail="full".

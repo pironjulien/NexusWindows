@@ -1,0 +1,31 @@
+window 1180476 "Administrateur de source de données ODBC (64 bits)" · observation obs-405-33d9b352
+[1] window "Administrateur de source de données ODBC (64 bits)" disabled=false focused=false
+[2] text "Sources de données utilisateur :" disabled=false focused=false
+[3] list "Sources de données utilisateur :" disabled=false focused=false
+[4] header "Contrôle d’en-tête" disabled=false focused=false
+[5] headeritem "Nom" disabled=false focused=false
+[6] headeritem "Plate-forme" disabled=false focused=false
+[7] headeritem "Pilote" disabled=false focused=false
+[8] button "Ajouter..." disabled=false focused=false
+[9] button "Supprimer" disabled=true focused=false
+[10] button "Configurer..." disabled=true focused=false
+[11] group "" disabled=false focused=false
+[12] image "" disabled=false focused=false
+[13] text "Une source de données ODBC utilisateur stocke des informations sur la démarche à suivre pour se connecter au fournisseur de données indiqué. Une source de données utilisateur est visible seulement par vous et ne peut être utilisée que sur l'ordinateur actuel." disabled=false focused=false
+[14] button "OK" disabled=false focused=false
+[15] button "Annuler" disabled=false focused=false
+[16] button "Appliquer" disabled=true focused=false
+[17] button "Aide" disabled=false focused=false
+[18] tab "" disabled=false focused=false
+[19] tab "Sources de données utilisateur" selected=true disabled=false focused=false
+[20] tab "Sources de données système" selected=false disabled=false focused=false
+[21] tab "Sources de données fichier" selected=false disabled=false focused=false
+[22] tab "Pilotes ODBC " selected=false disabled=false focused=false
+[23] tab "Traçage" selected=false disabled=false focused=false
+[24] tab "Connection Pooling" selected=false disabled=false focused=false
+[25] tab "À propos" selected=false disabled=false focused=false
+[26] titlebar "" = "Administrateur de source de données ODBC (64 bits)" disabled=false focused=false
+[27] menubar "Système" disabled=false focused=false
+[28] menuitem "Système" expanded=false disabled=false focused=false
+[29] button "Fermer" disabled=false focused=false
+29 of 29 element(s) listed; full tree and document text with detail="full".

@@ -38,10 +38,17 @@ static partial class McpServer
     internal static void PublishNativeIndices(SessionState state, JsonObject snapshot, NativeLookMemory memory)
     {
         var translated = new Dictionary<int, int>();
+        var used = new HashSet<int>();
         foreach (var element in Elements(snapshot).OfType<JsonObject>())
         {
             var key = NodeKey(snapshot, element);
+            // Two elements a provider describes identically (Programs and Features, 13/12/2026: "An item with the same
+            // key has already been added. Key: 51") keep distinct numbers: the next one of the same description is its
+            // own key, stable from one look to the next.
+            for (var occurrence = 2; memory.Ids.TryGetValue(key, out var taken) && used.Contains(taken); occurrence++)
+                key = NodeKey(snapshot, element) + "#" + occurrence;
             if (!memory.Ids.TryGetValue(key, out var id)) memory.Ids[key] = id = ++memory.Next;
+            used.Add(id);
             translated[(int)Number(element, "index")] = id;
         }
         foreach (var element in Elements(snapshot).OfType<JsonObject>())

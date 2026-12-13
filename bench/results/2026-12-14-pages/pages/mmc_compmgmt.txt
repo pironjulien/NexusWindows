@@ -1,0 +1,40 @@
+window 12779682 "Gestion de l'ordinateur" · observation obs-336-fcd051dc
+[1] window "Gestion de l'ordinateur" disabled=false focused=false
+[2] pane "Espace de travail" disabled=false focused=false
+[3] window "Gestion de l’ordinateur (local)" disabled=false focused=false
+[4] pane "Console Embedded Window" disabled=false focused=false
+[5] pane "" disabled=false focused=false
+[6] pane "ActionsPaneView" disabled=false focused=false
+[7] button "Gestion de l’ordinateur (local)" = "" disabled=false focused=false
+[8] menu "Autres actions" = "" disabled=false focused=false
+[9] tree "Console Embedded Scope" disabled=false focused=false
+[10] scrollbar "Horizontal" disabled=false focused=false
+[11] button "Colonne vers la gauche" disabled=false focused=false
+[12] thumb "Position" disabled=false focused=false
+[13] button "Page vers la droite" disabled=false focused=false
+[14] button "Colonne vers la droite" disabled=false focused=false
+[15] treeitem "Gestion de l’ordinateur (local)" = "Gestion de l’ordinateur (local)" selected=true expanded=true disabled=false focused=false
+[16] treeitem "Outils système" = "Outils système" selected=false expanded=true disabled=false focused=false
+[17] treeitem "Task Scheduler" = "Task Scheduler" selected=false expanded=false disabled=false focused=false
+[18] treeitem "Event Viewer" = "Event Viewer" selected=false expanded=false disabled=false focused=false
+[19] treeitem "Dossiers partagés" = "Dossiers partagés" selected=false expanded=false disabled=false focused=false
+[20] treeitem "Utilisateurs et groupes locaux" = "Utilisateurs et groupes locaux" selected=false expanded=false disabled=false focused=false
+[21] treeitem "Performance" = "Performance" selected=false expanded=false disabled=false focused=false
+[22] treeitem "Gestionnaire de périphériques" = "Gestionnaire de périphériques" selected=false disabled=false focused=false
+[23] treeitem "Stockage" = "Stockage" selected=false expanded=true disabled=false focused=false
+[24] treeitem "Gestion des disques" = "Gestion des disques" selected=false disabled=false focused=false
+[25] treeitem "Services et applications" = "Services et applications" selected=false expanded=false disabled=false focused=false
+[26] list "Console Embedded Window Results" disabled=false focused=false
+[27] header "Console Embedded Results Header" disabled=false focused=false
+[28] headeritem "Nom" disabled=false focused=false
+[29] listitem "Outils système" selected=false disabled=false focused=false
+[30] edit "Outils système" disabled=false focused=false
+[31] listitem "Stockage" selected=false disabled=false focused=false
+[32] edit "Stockage" disabled=false focused=false
+[33] listitem "Services et applications" selected=false disabled=false focused=false
+[34] edit "Services et applications" disabled=false focused=false
+[35] statusbar "" disabled=false focused=false
+[36] text "" disabled=false focused=false
+[37] pane "" disabled=false focused=false
+[38] titlebar "" = "Gestion de l'ordinateur" disabled=false focused=false
+38 of 38 element(s) listed; full tree and document text with detail="full".

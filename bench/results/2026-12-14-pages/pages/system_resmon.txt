@@ -1,0 +1,152 @@
+window 721766 "Moniteur de ressources" · observation obs-373-c7b1e224
+[1] window "Moniteur de ressources" disabled=false focused=false
+[2] pane "RPM_Window" disabled=false focused=false
+[3] window "" = "" disabled=false focused=false
+[4] tab "Contrôle des tabulations" disabled=false focused=false
+[5] tab "Vue d’ensemble" selected=true disabled=false focused=false
+[6] tab "Processeur" selected=false disabled=false focused=false
+[7] tab "Mémoire" selected=false disabled=false focused=false
+[8] tab "Disque" selected=false disabled=false focused=false
+[9] tab "Réseau" selected=false disabled=false focused=false
+[10] scrollbar "Vertical" disabled=true focused=false
+[11] button "Ligne vers le haut" disabled=true focused=false
+[12] button "Ligne vers le bas" disabled=true focused=false
+[13] group "Processeur" = "" expanded=true disabled=false focused=false
+[14] text "Processeur" = "" disabled=false focused=false
+[15] text "Utilisation du processeur 0%" = "" disabled=false focused=false
+[16] text "100% de la fréquence maximale" = "" disabled=false focused=false
+[17] button "Réduire le tableau" = "" disabled=false focused=false
+[18] datagrid "Processeur" disabled=false focused=false
+[19] header "Contrôle d’en-tête" disabled=false focused=false
+[20] headeritem "Processus. Press enter to sort.. Press spacebar to check all elements." disabled=false focused=false
+[21] headeritem "PID. Press enter to sort." disabled=false focused=false
+[22] headeritem "Description. Press enter to sort." disabled=false focused=false
+[23] headeritem "Statut. Croissant" disabled=false focused=false
+[24] headeritem "Threads. Press enter to sort." disabled=false focused=false
+[25] headeritem "Processeur. Press enter to sort." disabled=false focused=false
+[26] headeritem "UC moyenne. Press enter to sort." disabled=false focused=false
+[27] scrollbar "Vertical" disabled=false focused=false
+[28] button "Ligne vers le haut" disabled=false focused=false
+[29] thumb "Position" disabled=false focused=false
+[30] button "Page suivante" disabled=false focused=false
+[31] button "Ligne vers le bas" disabled=false focused=false
+[32] listitem "Secure System" checked=false selected=false disabled=false focused=false
+[34] text "384" disabled=false focused=false
+[35] text "" disabled=false focused=false
+[36] text "Suspendu" disabled=false focused=false
+[37] text "-" disabled=false focused=false
+[38] text "0" disabled=false focused=false
+[39] text "0.00" disabled=false focused=false
+[40] listitem "NexusWindows.exe" checked=false selected=false disabled=false focused=false
+[42] text "8600" disabled=false focused=false
+[43] text "NexusWindows" disabled=false focused=false
+[44] text "En cours d’exécution" disabled=false focused=false
+[45] text "13" disabled=false focused=false
+[46] text "0" disabled=false focused=false
+[47] text "0.20" disabled=false focused=false
+[48] listitem "perfmon.exe" checked=false selected=false disabled=false focused=false
+[50] text "8988" disabled=false focused=false
+[51] text "Moniteur de ressources et de performances" disabled=false focused=false
+[52] text "En cours d’exécution" disabled=false focused=false
+[53] text "21" disabled=false focused=false
+[54] text "0" disabled=false focused=false
+[55] text "0.06" disabled=false focused=false
+[56] listitem "System" checked=false selected=false disabled=false focused=false
+[58] text "4" disabled=false focused=false
+[59] text "NT Kernel & System" disabled=false focused=false
+[60] text "En cours d’exécution" disabled=false focused=false
+[61] text "392" disabled=false focused=false
+[62] text "0" disabled=false focused=false
+[63] text "0.02" disabled=false focused=false
+[64] listitem "Interruptions système" checked=false selected=false disabled=false focused=false
+[66] text "-" disabled=false focused=false
+[67] text "Appels de procédure différés et routines du service d’interruption" disabled=false focused=false
+[68] text "En cours d’exécution" disabled=false focused=false
+[69] text "-" disabled=false focused=false
+[70] text "0" disabled=false focused=false
+[71] text "0.01" disabled=false focused=false
+[72] listitem "svchost.exe (TerminalService)" checked=false selected=false disabled=false focused=false
+[74] text "3092" disabled=false focused=false
+[75] text "Processus hôte pour les services Windows" disabled=false focused=false
+[76] text "En cours d’exécution" disabled=false focused=false
+[77] text "74" disabled=false focused=false
+[78] text "0" disabled=false focused=false
+[79] text "0.01" disabled=false focused=false
+[80] listitem "NexusCompare.exe" checked=false selected=false disabled=false focused=false
+[82] text "7964" disabled=false focused=false
+[83] text "NexusCompare" disabled=false focused=false
+[84] text "En cours d’exécution" disabled=false focused=false
+[85] text "21" disabled=false focused=false
+[86] text "0" disabled=false focused=false
+[87] text "0.01" disabled=false focused=false
+[88] listitem "dwm.exe" checked=false selected=false disabled=false focused=false
+[90] text "4364" disabled=false focused=false
+[91] text "Gestionnaire de fenêtres du Bureau" disabled=false focused=false
+[92] text "En cours d’exécution" disabled=false focused=false
+[93] text "18" disabled=false focused=false
+[94] text "0" disabled=false focused=false
+[95] text "0.01" disabled=false focused=false
+[96] listitem "NexusWindows.exe" checked=false selected=false disabled=false focused=false
+[98] text "8680" disabled=false focused=false
+[99] text "NexusWindows" disabled=false focused=false
+[100] text "En cours d’exécution" disabled=false focused=false
+[101] text "6" disabled=false focused=false
+[102] text "0" disabled=false focused=false
+[103] text "0.00" disabled=false focused=false
+[104] listitem "svchost.exe (utcsvc -p)" checked=false selected=false disabled=false focused=false
+[106] text "3248" disabled=false focused=false
+[107] text "Processus hôte pour les services Windows" disabled=false focused=false
+[108] text "En cours d’exécution" disabled=false focused=false
+[109] text "12" disabled=false focused=false
+[110] text "0" disabled=false focused=false
+[111] text "0.00" disabled=false focused=false
+[112] listitem "powershell.exe" checked=false selected=false disabled=false focused=false
+[114] text "6584" disabled=false focused=false
+[115] text "Windows PowerShell 5.1" disabled=false focused=false
+[116] text "En cours d’exécution" disabled=false focused=false
+[117] text "30" disabled=false focused=false
+[118] text "0" disabled=false focused=false
+[119] text "0.00" disabled=false focused=false
+[120] listitem "services.exe" checked=false selected=false disabled=false focused=false
+[122] text "1456" disabled=false focused=false
+[123] text "" disabled=false focused=false
+[124] text "En cours d’exécution" disabled=false focused=false
+[125] text "9" disabled=false focused=false
+[126] text "0" disabled=false focused=false
+[127] text "0.00" disabled=false focused=false
+[128] listitem "svchost.exe (LocalServiceNoNetworkFirewall -p)" checked=false selected=false disabled=false focused=false
+[130] text "2312" disabled=false focused=false
+[131] text "Processus hôte pour les services Windows" disabled=false focused=false
+[132] text "En cours d’exécution" disabled=false focused=false
+[133] text "16" disabled=false focused=false
+[134] text "0" disabled=false focused=false
+[135] text "0.00" disabled=false focused=false
+[136] listitem "svchost.exe (LocalServiceNetworkRestricted -p)" checked=false selected=false disabled=false focused=false
+[138] text "1572" disabled=false focused=false
+[139] text "Processus hôte pour les services Windows" disabled=false focused=false
+[140] text "En cours d’exécution" disabled=false focused=false
+[141] text "13" disabled=false focused=false
+[142] text "0" disabled=false focused=false
+[143] text "0.00" disabled=false focused=false
+[144] listitem "Registry" checked=false selected=false disabled=false focused=false
+[146] text "424" disabled=false focused=false
+[147] text "" disabled=false focused=false
+[148] text "En cours d’exécution" disabled=false focused=false
+[149] text "4" disabled=false focused=false
+[150] text "0" disabled=false focused=false
+[151] text "0.00" disabled=false focused=false
+[152] listitem "smss.exe" checked=false selected=false disabled=false focused=false
+[154] text "1228" disabled=false focused=false
+[155] text "" disabled=false focused=false
+[156] text "En cours d’exécution" disabled=false focused=false
+[157] text "2" disabled=false focused=false
+[158] text "0" disabled=false focused=false
+[159] text "0.00" disabled=false focused=false
+[160] listitem "csrss.exe" checked=false selected=false disabled=false focused=false
+[162] text "1328" disabled=false focused=false
+[163] text "" disabled=false focused=false
+[164] text "En cours d’exécution" disabled=false focused=false
+[165] text "12" disabled=false focused=false
+[166] text "0" disabled=false focused=false
+[167] text "0.00" disabled=false focused=false
+150 of 2150 element(s) listed; 248 label(s) repeating their parent hidden; 1752 more: narrow with query, within or max_elements; regions (look within=N): [13] group "Processeur" (843), [18] datagrid "Processeur" (837), [857] group "Disque" (407), [862] datagrid "Disque" (401), [863] header "Contrôle d’en-tête" (8), [877] listitem "Registry" (8), [886] listitem "System" (8), [895] listitem "System" (8), [904] listitem "System" (8), [1265] group "Réseau" (13), [1279] group "Mémoire" (835), [1284] datagrid "Mémoire" (829); full tree and document text with detail="full".

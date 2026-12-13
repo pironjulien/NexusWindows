@@ -1,0 +1,77 @@
+window 2163040 "Paramètres" · observation obs-92-64a59209
+[1] window "Paramètres" disabled=false focused=false
+[2] window "Paramètres" = "Paramètres" disabled=false focused=false
+[3] menubar "Système" disabled=false focused=false
+[4] menuitem "Système" expanded=false disabled=false focused=false
+[5] button "Réduire Paramètres" disabled=false focused=false
+[6] button "Agrandir Paramètres" disabled=false focused=false
+[7] button "Fermer Paramètres" disabled=false focused=false
+[8] window "Paramètres" disabled=false focused=false
+[10] edit "Zone de recherche, Rechercher un paramètre" = "" disabled=false focused=false
+[11] custom "" disabled=false focused=false
+[12] button "Retour" disabled=true focused=false
+[13] window "" disabled=false focused=false
+[14] button "WDAGUtilityAccount Compte local" disabled=false focused=false
+[15] image "Photo du profil utilisateur" disabled=false focused=false
+[16] text "WDAGUtilityAccount" disabled=false focused=false
+[17] text "Compte local" disabled=false focused=false
+[18] pane "" disabled=false focused=false
+[19] group "" disabled=false focused=false
+[20] listitem "Accueil" selected=false disabled=false focused=false
+[21] image "" disabled=false focused=false
+[22] listitem "Système" selected=false disabled=false focused=false
+[23] image "" disabled=false focused=false
+[24] listitem "Bluetooth et appareils" selected=false disabled=false focused=false
+[25] image "" disabled=false focused=false
+[26] listitem "Réseau et Internet" selected=false disabled=false focused=false
+[27] image "" disabled=false focused=false
+[28] listitem "Personnalisation" selected=false disabled=false focused=false
+[29] image "" disabled=false focused=false
+[30] listitem "Applications" selected=false disabled=false focused=false
+[31] image "" disabled=false focused=false
+[32] listitem "Comptes" selected=false disabled=false focused=false
+[33] image "" disabled=false focused=false
+[34] listitem "Heure et langue" selected=false disabled=false focused=false
+[35] image "" disabled=false focused=false
+[36] listitem "Jeux" selected=false disabled=false focused=false
+[37] image "" disabled=false focused=false
+[38] listitem "Accessibilité" selected=false disabled=false focused=false
+[39] image "" disabled=false focused=false
+[40] listitem "Confidentialité et sécurité" selected=true disabled=false focused=false
+[41] image "" disabled=false focused=false
+[42] pane "" disabled=false focused=false
+[43] group "" disabled=false focused=false
+[44] group "" disabled=false focused=false
+[45] button "Confidentialité et sécurité" disabled=false focused=false
+[47] button "Caméra" disabled=false focused=false
+[50] pane "" disabled=false focused=false
+[51] text "Les paramètres de cette page ne vous empêchent pas de vous connecter avec votre caméra à l’aide de la reconnaissance faciale (Windows Hello). Certaines applications de bureau peuvent ne pas apparaître sur cette page ou être affectées par ces paramètres.  En savoir plus sur la caméra" disabled=false focused=false
+[52] link "En savoir plus sur la caméra" disabled=false focused=true
+[53] group "Accès à la caméra" disabled=false focused=false
+[55] text "Toute personne qui utilise cet appareil peut choisir si ses applications ont accès à la caméra lorsque cette option est activée" disabled=false focused=false
+[56] button "Accès à la caméra" checked=true disabled=false focused=false
+[57] group "Permettre aux applications d'accéder à votre caméra" disabled=false focused=false
+[59] text "Choisir les applications qui peuvent accéder à votre caméra" disabled=false focused=false
+[60] button "Permettre aux applications d'accéder à votre caméra" checked=true disabled=false focused=false
+[61] button "Afficher plus de paramètres" expanded=true disabled=false focused=false
+[62] list "" disabled=false focused=false
+[63] text "Autoriser les applications de bureau à accéder à votre caméra" disabled=false focused=false
+[64] text "Les applications de bureau qui ont déjà accédé à votre caméra sont répertoriées ici" disabled=false focused=false
+[65] button "Autoriser les applications de bureau à accéder à votre caméra" checked=true disabled=false focused=false
+[66] group "Activité récente. 0 demandes." disabled=false focused=false
+[67] text "Activité récente" disabled=false focused=false
+[68] text "Passez en revue l’accès à la caméra au cours des 7 derniers jours. Les données d’accès les plus récentes sont également capturées dans d’autres sections de cette page" disabled=false focused=false
+[69] text "0 demandes" disabled=false focused=false
+[70] button "Afficher plus de paramètres" expanded=false disabled=false focused=false
+[71] group "Paramètres associés" disabled=false focused=false
+[73] group "Paramètres de la caméra" disabled=false focused=false
+[75] button "Paramètres de la caméra" disabled=false focused=false
+[76] group "Options de connexion et reconnaissance faciale" disabled=false focused=false
+[78] button "Options de connexion et reconnaissance faciale" disabled=false focused=false
+[79] group "Ressources de confidentialité" disabled=false focused=false
+[81] link "À propos de ces paramètres et de votre confidentialité" disabled=false focused=false
+[83] link "Tableau de bord de confidentialité" disabled=false focused=false
+[85] link "Déclaration de confidentialité" disabled=false focused=false
+[87] scrollbar "Vertical" disabled=false focused=false
+[88] pane "" disabled=false focused=false
+75 of 88 element(s) listed; 1 empty container(s) hidden; 12 label(s) repeating their parent hidden; full tree and document text with detail="full".

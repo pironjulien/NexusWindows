@@ -1,0 +1,28 @@
+window 2294292 "Propriétés système" · observation obs-319-231b373b
+[1] window "Propriétés système" disabled=false focused=false
+[2] text "Description de l'ordinateur :" disabled=false focused=false
+[3] edit "Description de l'ordinateur :" = "" disabled=false focused=false
+[4] text "Par exemple : "L'ordinateur du salon" ou "L'ordinateur d'Antoine"." disabled=false focused=false
+[5] text "Nom complet de l'ordinateur :" disabled=false focused=false
+[6] edit "Nom complet de l'ordinateur :" = "ef3d1b6f-604e-4007-a7e1-7c2cce268efb" disabled=false focused=false
+[7] text "Groupe de travail :" disabled=false focused=false
+[8] edit "Groupe de travail :" = "WORKGROUP" disabled=false focused=false
+[9] text "Pour utiliser un Assistant et vous joindre à un domaine ou un groupe de travail, cliquez sur Identité sur le réseau." disabled=false focused=false
+[10] button "Identité sur le réseau..." disabled=false focused=false
+[11] text "Pour renommer cet ordinateur ou changer de domaine ou de groupe de travail, cliquez sur Modifier." disabled=false focused=false
+[12] button "Modifier..." disabled=false focused=false
+[13] text "" disabled=false focused=false
+[14] image "" disabled=false focused=false
+[15] text "Windows utilise les informations suivantes pour identifier votre ordinateur sur le réseau." disabled=false focused=false
+[16] button "OK" disabled=false focused=false
+[17] button "Annuler" disabled=false focused=false
+[18] button "Appliquer" disabled=true focused=false
+[19] tab "" disabled=false focused=false
+[20] tab "Nom de l'ordinateur" selected=true disabled=false focused=false
+[21] tab "Matériel" selected=false disabled=false focused=false
+[22] tab "Paramètres système avancés" selected=false disabled=false focused=false
+[23] tab "Protection du système" selected=false disabled=false focused=false
+[24] tab "Utilisation à distance" selected=false disabled=false focused=false
+[25] titlebar "" = "Propriétés système" disabled=false focused=false
+[26] button "Fermer" disabled=false focused=false
+26 of 26 element(s) listed; full tree and document text with detail="full".

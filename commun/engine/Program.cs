@@ -72,6 +72,9 @@ static partial class Program
         if (args.Length == 2 && args[0] == "--stop-guard") return EmergencyStop.Guard(args[1]);
         // Process of the UI Automation patterns (see Background.cs).
         if (args.SequenceEqual(new[] { "--com-worker" })) return ComWorker.Run();
+        // Elevated windows (Elevated.cs): the SYSTEM launcher NexusFree runs, and the elevated helper it starts.
+        if (args.Length == 5 && args[0] == "--elevated-launch") return Elevated.Launch(args);
+        if (args.Length == 4 && args[0] == "--elevated-worker") return Elevated.Worker(args);
         if (args.Length == 2 && args[0] == "--steam-startup-info") return Steam.WriteStartupInfo(args[1]); // bench child without a GUI
         if (args.Length == 1 && args[0] == "--migrate-routines") return McpServer.MigrateRoutines();
         // Declaration to the MCP clients (Registration.cs): installers and get.ps1, never a session.
@@ -841,6 +844,9 @@ static partial class Program
             var ex = Win32.GetWindowLongW(hwnd, GWL_EXSTYLE);
             var owner = Win32.GetWindow(hwnd, Win32.GW_OWNER);
             var dialog = (ex & WS_EX_APPWINDOW) == 0 && owner != 0;
+            // A captioned dialog whose owner is hidden is the program's own window (rundll32's Environment Variables, a
+            // Control Panel applet): listed as a main window, never skipped (pages campaign, 13/12/2026).
+            if (dialog && !Win32.IsWindowVisible(owner) && Win32.IsWindowVisible(hwnd) && (Win32.GetWindowLongW(hwnd, -16) & 0x00C00000) == 0x00C00000) dialog = false;
             if (!hiddenApplication && (ex & WS_EX_APPWINDOW) == 0 && ((ex & WS_EX_TOOLWINDOW) != 0 || (dialog && !(dialogs && Win32.IsWindowVisible(owner))))) return true;
             var cls = Win32.ClassName(hwnd);
             var title = Win32.Title(hwnd);
@@ -1169,11 +1175,21 @@ static partial class Program
     static string Clean(string value) => value.Replace('\r', ' ').Replace('\n', ' ');
     internal static string AppId(Process process)
     {
-        uint length = 0;
-        if (GetApplicationUserModelId(process.Handle, ref length, null) == 122 && length > 0)
+        // The least access that answers (PROCESS_QUERY_LIMITED_INFORMATION): Process.Handle asks for every right, which
+        // Windows refuses for an elevated process, and every window of an administrator tool failed with "Access denied".
+        var handle = OpenProcess(0x1000, false, process.Id);
+        if (handle != 0)
         {
-            var id = new char[length];
-            if (GetApplicationUserModelId(process.Handle, ref length, id) == 0) return Win32.Terminated(id);
+            try
+            {
+                uint length = 0;
+                if (GetApplicationUserModelId(handle, ref length, null) == 122 && length > 0)
+                {
+                    var id = new char[length];
+                    if (GetApplicationUserModelId(handle, ref length, id) == 0) return Win32.Terminated(id);
+                }
+            }
+            finally { CloseHandle(handle); }
         }
         return "process:" + (ImagePath(process.Id) ?? throw new InvalidOperationException("Process path unavailable"));
     }
@@ -1185,7 +1201,7 @@ static partial class Program
     [LibraryImport("kernel32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool QueryFullProcessImageNameW(nint process, uint flags, [Out] char[] name, ref uint size);
-    static string? ImagePath(int pid)
+    internal static string? ImagePath(int pid)
     {
         var handle = OpenProcess(0x1000 /* PROCESS_QUERY_LIMITED_INFORMATION */, false, pid);
         if (handle == 0) return null;

@@ -267,6 +267,26 @@ click-through, never activated, absent from the taskbar and excluded from screen
 (shadow, coin) from `commun/engine/logo.png` decoded by GDI+, with no added dependency. `NEXUS_WINDOWS_INDICATOR=0`
 turns it off.
 
+### Elevated windows
+
+Windows keeps a program that is not elevated from driving a window that runs as administrator (regedit, an
+administrator console, an elevated Task Manager): User Interface Privilege Isolation refuses its messages, input and
+UI Automation patterns. When [NexusFree](https://github.com/pironjulien/NexusFree) is installed, the engine starts an
+elevated helper of its own the first time such a window is driven (about 2 s), and sends that window's requests to it;
+every other window stays with the engine. The helper runs with the account's own elevated token in the user's session,
+as a child of the engine; both check each other (process ids, executable, account) before the first request; it ends
+with the engine or after 10 minutes without a request. Nothing is installed or loosened in Windows (no UIAccess
+signing, no service, no policy). Without NexusFree the step is refused before anything is sent, with the reason; a
+window of a SYSTEM process is never driven.
+
+### Hand-off, last resort
+
+A step with no background route is refused before any input, and the answer carries `handOff.ask`: one fixed
+sentence, in the Windows display language, for the AI to relay word for word ("I can't do this without the mouse: can
+you leave me the PC for 10 seconds? ..."; in French « Je n'y arrive pas sans la souris : tu me laisses le PC 10
+secondes ? ... »). Only after the user's yes does the AI repeat the step with `foreground=true`; the engine then waits
+for the user's hands to be off, acts under the shared foreground token and gives the foreground back.
+
 ## Working alongside other agents
 
 The Codex profile runs next to the Claude and Antigravity profiles of the same engine and the other Nexus desktop
@@ -393,6 +413,9 @@ Questions or concerns: open an issue on this repository.
   shows them. A link (`feedback-hub:`, `mailto:`) names the new window of its handler: its executable, or the Store app
   id Windows associates with the link.
 - Tool descriptions, tool replies and code comments are in English.
+- Every Windows page (Settings, Control Panel, MMC consoles, system tools, Explorer and properties dialogs, common
+  dialogs) is mapped in [docs/windows-pages.md](../docs/windows-pages.md): what works in the background, what needs
+  elevation, and the equivalent command when the agent has a shell.
 
 ## Development
 

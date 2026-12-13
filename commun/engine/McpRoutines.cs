@@ -437,7 +437,7 @@ static partial class McpServer
         if (args["params"] is JsonObject p) foreach (var kv in p) result[kv.Key] = kv.Value is JsonValue v && v.TryGetValue<string>(out var s) ? s : throw new InvalidOperationException("Routine parameter must be text");
         return result;
     }
-    static JsonObject BatchResponse(SessionState state, JsonArray results, int total, int next, string status, string? continuation, string? applicationNote = null)
+    internal static JsonObject BatchResponse(SessionState state, JsonArray results, int total, int next, string status, string? continuation, string? applicationNote = null)
     {
         var completed = results.OfType<JsonObject>().Count(r => Bool(r, "success"));
         var data = new JsonObject { ["status"] = status, ["success"] = status == "success", ["paused"] = status == "paused", ["steps"] = results.DeepClone(),
@@ -446,6 +446,13 @@ static partial class McpServer
             ["next"] = status == "success" ? "✓ done (move on)" : status == "paused" ? "Fresh look, then continue with this token and current authorizations" : "Look again; no step will be replayed automatically" };
         if (continuation != null) data["continuation"] = continuation;
         if (applicationNote != null) data["applicationChanged"] = applicationNote;
+        // Last resort, said the same way every time (HandOff.cs): only when a step was refused before any input because
+        // it has no background route here.
+        if (status != "success" && results.OfType<JsonObject>().Any(r => Bool(r, "needsForeground") && Str(r, "status") == "refused"))
+        {
+            data["handOff"] = HandOff.Node();
+            data["next"] = "Ask the user, word for word: «" + HandOff.Ask() + "» " + HandOff.Then;
+        }
         return NativeResponse(data);
     }
     // The four counts the README promises at the end of a batch (✓ read back, = already true, ~ unknown, ✗ failed or refused).

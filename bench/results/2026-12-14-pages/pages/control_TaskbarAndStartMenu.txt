@@ -1,0 +1,126 @@
+window 8913270 "Paramètres" · observation obs-296-cbe513af
+[1] window "Paramètres" disabled=false focused=false
+[2] window "Paramètres" = "Paramètres" disabled=false focused=false
+[3] menubar "Système" disabled=false focused=false
+[4] menuitem "Système" expanded=false disabled=false focused=false
+[5] button "Réduire Paramètres" disabled=false focused=false
+[6] button "Agrandir Paramètres" disabled=false focused=false
+[7] button "Fermer Paramètres" disabled=false focused=false
+[8] window "Paramètres" disabled=false focused=false
+[10] edit "Zone de recherche, Rechercher un paramètre" = "" disabled=false focused=false
+[11] custom "" disabled=false focused=false
+[12] button "Retour" disabled=true focused=false
+[13] window "" disabled=false focused=false
+[14] button "WDAGUtilityAccount Compte local" disabled=false focused=false
+[15] image "Photo du profil utilisateur" disabled=false focused=false
+[16] text "WDAGUtilityAccount" disabled=false focused=false
+[17] text "Compte local" disabled=false focused=false
+[18] pane "" disabled=false focused=false
+[19] group "" disabled=false focused=false
+[20] listitem "Accueil" selected=false disabled=false focused=false
+[21] image "" disabled=false focused=false
+[22] listitem "Système" selected=false disabled=false focused=false
+[23] image "" disabled=false focused=false
+[24] listitem "Bluetooth et appareils" selected=false disabled=false focused=false
+[25] image "" disabled=false focused=false
+[26] listitem "Réseau et Internet" selected=false disabled=false focused=false
+[27] image "" disabled=false focused=false
+[28] listitem "Personnalisation" selected=true disabled=false focused=false
+[29] image "" disabled=false focused=false
+[30] listitem "Applications" selected=false disabled=false focused=false
+[31] image "" disabled=false focused=false
+[32] listitem "Comptes" selected=false disabled=false focused=false
+[33] image "" disabled=false focused=false
+[34] listitem "Heure et langue" selected=false disabled=false focused=false
+[35] image "" disabled=false focused=false
+[36] listitem "Jeux" selected=false disabled=false focused=false
+[37] image "" disabled=false focused=false
+[38] listitem "Accessibilité" selected=false disabled=false focused=false
+[39] image "" disabled=false focused=false
+[40] listitem "Confidentialité et sécurité" selected=false disabled=false focused=false
+[41] image "" disabled=false focused=false
+[42] pane "" disabled=false focused=false
+[43] group "" disabled=false focused=false
+[44] group "" disabled=false focused=false
+[45] button "Personnalisation" disabled=false focused=false
+[47] button "Barre des tâches" disabled=false focused=false
+[50] pane "" disabled=false focused=false
+[51] statusbar "" disabled=false focused=false
+[52] text "Icône d’information" disabled=false focused=false
+[53] text "" disabled=false focused=false
+[54] text "Vous devez activer Windows pour pouvoir personnaliser votre PC." disabled=false focused=false
+[55] link "Vous devez activer Windows pour pouvoir personnaliser votre PC., Activer maintenant" disabled=false focused=true
+[56] group "Éléments de la barre des tâches" disabled=false focused=false
+[58] text "Afficher ou masquer les boutons qui apparaissent dans la barre des tâches" disabled=false focused=false
+[59] button "Afficher plus de paramètres" expanded=true disabled=false focused=false
+[60] group "Rechercher" disabled=false focused=false
+[62] combobox "Rechercher" = "Zone de recherche" expanded=false disabled=false focused=false
+[63] listitem "Zone de recherche" selected=true disabled=false focused=false
+[64] group "Vue Tâches" disabled=false focused=false
+[66] button "Vue Tâches" checked=true disabled=false focused=false
+[67] group "Reprendre" disabled=false focused=false
+[69] text "Afficher l’application avec une notification badge lorsque la reprise est disponible" disabled=false focused=false
+[70] button "Reprendre" checked=true disabled=false focused=false
+[71] group "Icônes de la barre d’état système" disabled=false focused=false
+[73] text "Choisir les icônes qui peuvent apparaître dans la barre d’état système" disabled=false focused=false
+[74] button "Afficher plus de paramètres" expanded=true disabled=false focused=false
+[75] combobox "" = "Jamais" expanded=false disabled=false focused=false
+[76] listitem "Jamais" selected=true disabled=false focused=false
+[77] group "Menu stylet" disabled=false focused=false
+[79] text "Afficher l’icône du menu du stylet quand celui-ci est en cours d’utilisation" disabled=false focused=false
+[80] button "Menu stylet" checked=false disabled=false focused=false
+[81] group "Clavier tactile" disabled=false focused=false
+[83] text "Icône Afficher le clavier tactile" disabled=false focused=false
+[84] combobox "Clavier tactile" = "Quand aucun clavier n’est attaché" expanded=false disabled=false focused=false
+[85] listitem "Quand aucun clavier n’est attaché" selected=true disabled=false focused=false
+[86] group "Autres icônes de barre d’état système" disabled=false focused=false
+[88] text "Afficher ou masquer des icônes de barre d’état système supplémentaires" disabled=false focused=false
+[89] button "Afficher plus de paramètres" expanded=false disabled=false focused=false
+[90] group "Comportements de la barre des tâches" disabled=false focused=false
+[92] text "Alignement de la barre des tâches, badges, masquage automatique, et affichages multiples" disabled=false focused=false
+[93] button "Afficher plus de paramètres" expanded=true disabled=false focused=false
+[94] text "Position de la barre des tâches" disabled=false focused=false
+[95] text "Choisissez l’emplacement de la barre des tâches sur votre écran" disabled=false focused=false
+[96] list "Position de la barre des tâches" disabled=false focused=false
+[97] listitem "Bas" selected=true disabled=false focused=false
+[99] listitem "Haut" selected=false disabled=false focused=false
+[101] listitem "Gauche" selected=false disabled=false focused=false
+[103] listitem "Droite" selected=false disabled=false focused=false
+[105] text "Alignement des icônes de la barre des tâches" disabled=false focused=false
+[106] text "Choisissez comment vos icônes sont positionnées sur la barre des tâches." disabled=false focused=false
+[107] combobox "Alignement des icônes de la barre des tâches" = "Centre" expanded=false disabled=false focused=false
+[108] listitem "Centre" selected=true disabled=false focused=false
+[109] text "Taille de la barre des tâches" disabled=false focused=false
+[110] combobox "Taille de la barre des tâches" = "Par défaut" expanded=false disabled=false focused=false
+[111] listitem "Par défaut" selected=true disabled=false focused=false
+[112] checkbox "Masquer automatiquement la barre des tâches" checked=false disabled=false focused=false
+[113] statusbar "" disabled=false focused=false
+[114] text "" disabled=false focused=false
+[115] text "Ce paramètre n’est disponible que lorsque la barre des tâches est en bas." disabled=false focused=false
+[116] checkbox "Afficher les badges sur les applications de la barre des tâches" checked=true disabled=false focused=false
+[117] checkbox "Afficher le flash sur les applications de la barre des tâches" checked=true disabled=false focused=false
+[118] checkbox "Afficher ma barre des tâches sur tous les affichages" checked=false disabled=true focused=false
+[119] text "En cas d’utilisation de plusieurs affichages, afficher les applications de ma barre des tâches" disabled=false focused=false
+[120] combobox "En cas d’utilisation de plusieurs affichages, afficher les applications de ma barre des tâches" = "Toutes les barres des tâches" expanded=false disabled=true focused=false
+[121] listitem "Toutes les barres des tâches" selected=true disabled=false focused=false
+[122] checkbox "Partager toutes les fenêtres depuis ma barre des tâches" checked=true disabled=false focused=false
+[123] checkbox "Sélectionnez le coin éloigné de la barre des tâches pour afficher le bureau" checked=true disabled=false focused=false
+[124] text "Combiner les boutons de la barre des tâches et masquer les étiquettes" disabled=false focused=false
+[125] combobox "Combiner les boutons de la barre des tâches et masquer les étiquettes" = "Toujours" expanded=false disabled=false focused=false
+[126] listitem "Toujours" selected=true disabled=false focused=false
+[127] text "Combiner les boutons de la barre des tâches et masquer les étiquettes des autres barres des tâches" disabled=false focused=false
+[128] combobox "Combiner les boutons de la barre des tâches et masquer les étiquettes des autres barres des tâches" = "Toujours" expanded=false disabled=true focused=false
+[129] listitem "Toujours" selected=true disabled=false focused=false
+[130] text "Afficher des icônes d’application plus petites" disabled=false focused=false
+[131] combobox "Afficher des icônes d’application plus petites" = "Lorsque la barre des tâches est pleine" expanded=false disabled=false focused=false
+[132] listitem "Lorsque la barre des tâches est pleine" selected=true disabled=false focused=false
+[133] group "Paramètres associés" disabled=false focused=false
+[135] group "Date et heure" disabled=false focused=false
+[137] text "Fuseaux horaires, paramètres automatiques de l’horloge et affichage du calendrier" disabled=false focused=false
+[138] button "Date et heure" disabled=false focused=false
+[139] group "Notifications" disabled=false focused=false
+[141] text "Alertes provenant d’applications et du système, ne pas déranger" disabled=false focused=false
+[142] button "Notifications" disabled=false focused=false
+[143] scrollbar "Vertical" disabled=false focused=false
+[144] pane "" disabled=false focused=false
+124 of 144 element(s) listed; 1 empty container(s) hidden; 19 label(s) repeating their parent hidden; full tree and document text with detail="full".

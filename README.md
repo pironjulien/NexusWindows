@@ -59,13 +59,25 @@ measure the mouse, keyboard and foreground ([method and raw data](bench/README.m
 
 | | Real effect | Mouse taken | Keys injected | Foreground taken | Median time |
 |---|---|---|---|---|---|
-| NexusWindows 3.18.16 | 60/60 | 0 | 0 | 0 | 428 ms |
-| Cua Driver 0.73.7 | 50/60 | 0 | 10 | 25 | 538 ms |
-| Windows-MCP 0.9.1 | 57/60 | 57 | 15 | 59 | 883 ms |
+| NexusWindows 3.19.0 | 60/60 | 0 | 0 | 0 | 432 ms |
+| Cua Driver 0.73.7 | 50/60 | 0 | 12 | 25 | 561 ms |
+| Windows-MCP 0.9.1 | 56/60 | 57 | 15 | 59 | 1032 ms |
 
 NexusWindows is the only one that never touched the mouse, keyboard or foreground. Cua Driver is faster on a WPF
-check box, list and menu (306–465 ms vs 425–514 ms); Windows-MCP completes most tasks by taking the real mouse and the
+check box, list and menu (313–466 ms vs 431–498 ms); Windows-MCP completes most tasks by taking the real mouse and the
 foreground.
+
+The same bench also measures what the comparison does not ([results](bench/results/)):
+
+- **Elevated windows**: the same tasks with NexusWindows below the apps' integrity level (an administrator tool on a PC
+  with UAC): 0/24 with 3.18.16 (`Access denied`), 36/36 with 3.19.0 through its elevated helper (NexusFree installed),
+  419 ms median, mouse, keyboard and foreground untouched.
+- **Every Windows page**: 252 Settings pages, Control Panel applets, MMC consoles, system tools, Explorer and
+  properties dialogs and common dialogs, opened, read and, for 14 of them, a setting changed, checked in the registry
+  or file and put back: the [Windows pages map](docs/windows-pages.md).
+- **Synthetic pen** (`InjectSyntheticPointerInput`, the technique behind Cua Driver's WPF double and right clicks):
+  9/10 gestures arrived, but every one moved the real cursor (673 px), hid it and took the foreground:
+  not used.
 
 ## 🚀 Quick start
 

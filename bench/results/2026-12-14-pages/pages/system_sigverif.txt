@@ -1,0 +1,14 @@
+window 8913052 "Vérification des signatures de fichiers" · observation obs-407-8dfd4c7f
+[1] window "Vérification des signatures de fichiers" disabled=false focused=false
+[2] text "Pour préserver l’intégrité de votre système, les fichiers critiques ont été signés numériquement afin que les modifications éventuelles de ces fichiers soient rapidement détectées." disabled=false focused=false
+[3] button "Démarrer" disabled=false focused=false
+[4] button "Fermer" disabled=false focused=false
+[5] button "Avancé" disabled=false focused=false
+[6] text "Cliquez sur Avancé pour personnaliser les options de vérification.
+Cliquez sur Démarrer pour rechercher les fichiers système n’ayant pas de signature numérique." disabled=false focused=false
+[7] image "" disabled=false focused=false
+[8] titlebar "" = "Vérification des signatures de fichiers" disabled=false focused=false
+[9] menubar "Système" disabled=false focused=false
+[10] menuitem "Système" expanded=false disabled=false focused=false
+[11] button "Fermer" disabled=false focused=false
+11 of 11 element(s) listed; full tree and document text with detail="full".

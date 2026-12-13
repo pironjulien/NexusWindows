@@ -1,0 +1,39 @@
+window 9699994 "Propriétés de : Clavier" · observation obs-279-7e86fb2a
+[1] window "Propriétés de : Clavier" disabled=false focused=false
+[2] group "Répétition des caractères" disabled=false focused=false
+[3] image "Répétition des caractères" disabled=false focused=false
+[4] text "Long" disabled=false focused=false
+[5] text "Court" disabled=false focused=false
+[6] text "Délai avant répétition :" disabled=false focused=false
+[7] slider "Délai avant répétition :" disabled=false focused=false
+[8] button "Page vers la gauche" disabled=false focused=false
+[9] thumb "Position" disabled=false focused=false
+[10] button "Page vers la droite" disabled=false focused=false
+[11] image "" disabled=false focused=false
+[12] text "Lente" disabled=false focused=false
+[13] text "Rapide" disabled=false focused=false
+[14] text "Fréquence de répétition :" disabled=false focused=false
+[15] slider "Fréquence de répétition :" disabled=false focused=false
+[16] button "Page vers la gauche" disabled=false focused=false
+[17] thumb "Position" disabled=false focused=false
+[18] text "Cliquez ici et maintenez une touche enfoncée pour tester la fréquence de répétition :" disabled=false focused=false
+[19] edit "Cliquez ici et maintenez une touche enfoncée pour tester la fréquence de répétition :" = "" disabled=false focused=false
+[20] text "Aucune" disabled=false focused=false
+[21] text "Rapide" disabled=false focused=false
+[22] text "Rapide" disabled=false focused=false
+[23] image "" disabled=false focused=false
+[24] group "Fréquence de clignotement du curseur" disabled=false focused=false
+[25] slider "Fréquence de clignotement du curseur" disabled=false focused=false
+[26] button "Page vers la gauche" disabled=false focused=false
+[27] thumb "Position" disabled=false focused=false
+[28] button "Page vers la droite" disabled=false focused=false
+[29] button "OK" disabled=false focused=false
+[30] button "Annuler" disabled=false focused=false
+[31] button "Appliquer" disabled=true focused=false
+[32] tab "" disabled=false focused=false
+[33] tab "Vitesse" selected=true disabled=false focused=false
+[34] titlebar "" = "Propriétés de : Clavier" disabled=false focused=false
+[35] menubar "Système" disabled=false focused=false
+[36] menuitem "Système" expanded=false disabled=false focused=false
+[37] button "Fermer" disabled=false focused=false
+37 of 37 element(s) listed; full tree and document text with detail="full".

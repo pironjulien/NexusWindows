@@ -1,0 +1,27 @@
+window 852848 "Comptes d’utilisateurs" · observation obs-386-f94106b4
+[1] window "Comptes d’utilisateurs" disabled=false focused=false
+[2] text "Utilisez la liste ci-dessous pour accorder ou refuser aux utilisateurs l’accès à votre ordinateur, et pour modifier les mots de passe et d’autres paramètres." disabled=false focused=false
+[3] text "Utilisateurs de cet ordinateur :" disabled=false focused=false
+[4] list "Utilisateurs de cet ordinateur :" disabled=true focused=false
+[5] header "Contrôle d’en-tête" disabled=false focused=false
+[6] headeritem "Nom d’utilisateur" disabled=false focused=false
+[7] headeritem "Groupe" disabled=false focused=false
+[8] listitem "WDAGUtilityAccount" selected=true disabled=true focused=false
+[10] text "Utilisateurs; Utilisateurs du Bureau à distance; Administrateurs" disabled=true focused=false
+[11] button "Ajouter..." disabled=true focused=false
+[12] button "Supprimer" disabled=true focused=false
+[13] button "Propriétés" disabled=true focused=false
+[14] group "Mot de passe de WDAGUtilityAccount" disabled=false focused=false
+[15] image "Mot de passe de WDAGUtilityAccount" disabled=false focused=false
+[16] text "Pour modifier votre mot de passe, appuyez sur les touches Ctrl-Alt-Suppr et sélectionnez Modifier le mot de passe." disabled=false focused=false
+[17] button "Réinitialiser le mot de passe..." disabled=true focused=false
+[18] image "" disabled=false focused=false
+[19] button "OK" disabled=false focused=false
+[20] button "Annuler" disabled=false focused=false
+[21] button "Appliquer" disabled=true focused=false
+[22] tab "" disabled=false focused=false
+[23] tab "Utilisateurs" selected=true disabled=false focused=false
+[24] tab "Options avancées" selected=false disabled=false focused=false
+[25] titlebar "" = "Comptes d’utilisateurs" disabled=false focused=false
+[26] button "Fermer" disabled=false focused=false
+25 of 26 element(s) listed; 1 label(s) repeating their parent hidden; full tree and document text with detail="full".

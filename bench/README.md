@@ -6,17 +6,18 @@ foreground.
 
 | Tool | Version | Started as |
 |---|---|---|
-| [NexusWindows](https://github.com/pironjulien/NexusWindows) | 3.18.16 (`NexusWindows-win-x64.zip`) | `engine\NexusWindows.exe --mcp --agent claude` |
+| [NexusWindows](https://github.com/pironjulien/NexusWindows) | 3.19.0 (`NexusWindows-win-x64.zip`, built locally from the release commit; its SHA-256 is in `local-nexuswindows.json`) | `engine\NexusWindows.exe --mcp --agent claude` |
 | [Cua Driver](https://github.com/trycua/cua) (cua-driver-rs) | 0.73.7 (`cua-driver-rs-0.73.7-windows-x86_64-binary.zip`) | `cua-driver.exe mcp` |
 | [Windows-MCP](https://github.com/CursorTouch/Windows-MCP) | 0.9.1 (PyPI, Python 3.14.8, dependencies locked in `windows-mcp.lock`) | `python -I -m windows_mcp serve` |
 
 Exact URLs and SHA-256 of every download are in [`versions.json`](versions.json); `run.ps1` refuses a file that does
 not match. (Windows-MCP's MCP handshake reports the version of FastMCP, 4.2.6, not of the package.)
 
-Latest run: [`results/2026-12-13-nexuswindows-3.18.16/summary.md`](results/2026-12-13-nexuswindows-3.18.16/summary.md)
-(raw trials in `results.json`). The first run, with NexusWindows 3.18.13, is kept in
-[`results/2026-12-13-nexuswindows-3.18.13`](results/2026-12-13-nexuswindows-3.18.13/summary.md): its Notepad failure
-and unconfirmed menus led to 3.18.16.
+Latest run: [`results/2026-12-14-nexuswindows-3.19.0/summary.md`](results/2026-12-14-nexuswindows-3.19.0/summary.md)
+(raw trials in `results.json`). Earlier runs are kept: [3.18.16](results/2026-12-13-nexuswindows-3.18.16/summary.md),
+and the first one, [3.18.13](results/2026-12-13-nexuswindows-3.18.13/summary.md), whose Notepad failure and
+unconfirmed menus led to 3.18.16. Other suites (below): [elevated windows](results/2026-12-14-elevated/) (before with
+3.18.16, after with 3.19.0), [Windows pages](results/2026-12-14-pages/) and the [pen probe](results/2026-12-14-pen/pen.json).
 
 ## Method
 
@@ -81,6 +82,20 @@ the sandbox image has Calculator.
   each control period), which only makes it faster.
 
 No tool is allowed its shell, PowerShell, registry or file tools: the bench compares desktop control.
+
+## Other suites
+
+`run.ps1 -Suite <name>` runs the same sandbox, scene and observer on other questions (results in
+`results/<date>-<suite>/`):
+
+| Suite | Question | Judge |
+|---|---|---|
+| `elevated` | Can NexusWindows drive windows above its own integrity level (an administrator tool on a PC with UAC)? | The same tasks and judges as the comparison, with the engine started at **medium** integrity while every app of the guest runs elevated (Windows Sandbox signs its user in with UAC off), and NexusFree installed in the guest as a person would install it |
+| `pages` | What does NexusWindows do on every Windows page? | [`pages.json`](pages.json): each page opened (`launch`, or the bench when only a gesture opens it), read (`look`), and for the pages with a representative setting, changed with `act`, checked by the registry value or file attribute it writes, then put back with `act`. The hosting program's manifest says whether it runs elevated on a PC with UAC. `-Medium` runs the engine at medium integrity (the elevated route) |
+| `pen` | Does a synthetic pen tap (`InjectSyntheticPointerInput`, `POINTER_FEEDBACK_NONE`, no `AttachThreadInput`) give a WPF window a double click or a context menu without touching the cursor, foreground or screen? | The WPF lab's own events (double click, context menu, how the input arrived); the observer; the cursor's visibility sampled every 5 ms |
+
+`NexusCompare pages-report <pages.json> pages.json ..\docs [<medium pages.json>]` writes the
+[Windows pages map](../docs/windows-pages.md) from a pages run.
 
 ## Run it
 

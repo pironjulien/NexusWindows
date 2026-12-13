@@ -1,0 +1,70 @@
+window 2949840 "Pare-feu Windows Defender" · observation obs-304-28441f8e
+[1] window "Pare-feu Windows Defender" disabled=false focused=false
+[2] pane "" disabled=false focused=false
+[4] toolbar "Boutons de navigation" disabled=false focused=false
+[5] button "Précédent (Alt + Gauche)" disabled=true focused=false
+[6] button "Suivant (Alt + Droite)" disabled=true focused=false
+[7] button "Emplacements récents" disabled=true focused=false
+[9] toolbar "Bandeau supérieur" disabled=false focused=false
+[10] button "Jusqu’à « Système et sécurité » (Alt + Haut)" disabled=false focused=false
+[11] pane "" disabled=false focused=false
+[12] progressbar "Chargement" disabled=false focused=false
+[14] toolbar "Adresse : Panneau de configuration\Système et sécurité\Pare-feu Windows Defender" disabled=false focused=false
+[15] splitbutton "Tous les emplacements" disabled=false focused=false
+[16] splitbutton "Panneau de configuration" disabled=false focused=false
+[17] splitbutton "Système et sécurité" disabled=false focused=false
+[18] menuitem "Pare-feu Windows Defender" disabled=false focused=false
+[19] toolbar "Bandeau d’adresse" disabled=false focused=false
+[20] button "Emplacements précédents" disabled=false focused=false
+[21] button "Actualiser « Pare-feu Windows Defender » (F5)" disabled=false focused=false
+[25] edit "Zone de recherche" = "" disabled=false focused=false
+[26] button "Rechercher" = "" disabled=false focused=false
+[27] pane "Pare-feu Windows Defender" disabled=false focused=false
+[29] link "Page d’accueil du panneau de configuration" = "" disabled=false focused=false
+[30] link "Autoriser une application ou une fonctionnalité via le Pare-feu Windows Defender" = "" disabled=false focused=false
+[31] link "Icône" = "" disabled=false focused=false
+[32] link "Modifier les paramètres de notification" = "" disabled=false focused=false
+[33] link "Icône" = "" disabled=false focused=false
+[34] link "Activer ou désactiver le Pare-feu Windows Defender" = "" disabled=false focused=false
+[35] link "Icône" = "" disabled=false focused=false
+[36] link "Paramètres par défaut" = "" disabled=false focused=false
+[37] link "Icône" = "" disabled=false focused=false
+[38] link "Paramètres avancés" = "" disabled=false focused=false
+[39] link "Dépanner mon réseau" = "" disabled=false focused=false
+[40] text "Voir aussi" = "" disabled=false focused=false
+[41] link "Sécurité et maintenance" = "" disabled=false focused=false
+[42] link "Centre Réseau et partage" = "" disabled=false focused=false
+[44] window "" = "" disabled=false focused=false
+[45] text "Protégez votre ordinateur avec le Pare-feu Windows Defender" = "" disabled=false focused=false
+[46] text "Le Pare-feu Windows Defender a pour but d’empêcher les pirates ou les logiciels malveillants d’accéder à votre ordinateur via Internet ou via un réseau." = "" disabled=false focused=false
+[47] image "Les paramètres recommandés sont utilisés." = "" disabled=false focused=false
+[48] text "Réseaux privés" = "" disabled=false focused=false
+[49] edit "Non connecté" = "" disabled=false focused=false
+[50] text "Réseaux à domicile ou sur un lieu de travail, où vous faites confiance aux personnes et aux périphériques présents sur le réseau" = "" disabled=false focused=false
+[51] text "État du Pare-feu Windows Defender :" = "" disabled=false focused=false
+[52] text "Activé" = "" disabled=false focused=false
+[53] text "Connexions entrantes :" = "" disabled=false focused=false
+[54] text "Bloquer toutes les connexions aux applications ne figurant pas dans la liste des applications autorisées" = "" disabled=false focused=false
+[55] text "Réseaux privés actifs :" = "" disabled=false focused=false
+[56] text "Aucun" = "" disabled=false focused=false
+[57] text "État de notification :" = "" disabled=false focused=false
+[58] text "M’avertir lorsque le Pare-feu Windows Defender bloque une nouvelle application" = "" disabled=false focused=false
+[59] image "Les paramètres recommandés sont utilisés." = "" disabled=false focused=false
+[60] text "Réseaux publics ou invités" = "" disabled=false focused=false
+[61] edit "Connecté" = "" disabled=false focused=false
+[62] text "Réseaux dans des lieux publics, tels qu'un aéroport ou un cybercafé" = "" disabled=false focused=false
+[63] text "État du Pare-feu Windows Defender :" = "" disabled=false focused=false
+[64] text "Activé" = "" disabled=false focused=false
+[65] text "Connexions entrantes :" = "" disabled=false focused=false
+[66] text "Bloquer toutes les connexions aux applications ne figurant pas dans la liste des applications autorisées" = "" disabled=false focused=false
+[67] text "Réseaux publics actifs :" = "" disabled=false focused=false
+[68] text "Aucun" = "" disabled=false focused=false
+[69] text "État de notification :" = "" disabled=false focused=false
+[70] text "M’avertir lorsque le Pare-feu Windows Defender bloque une nouvelle application" = "" disabled=false focused=false
+[71] titlebar "" = "Pare-feu Windows Defender" disabled=false focused=false
+[72] menubar "Système" disabled=false focused=false
+[73] menuitem "Système" expanded=false disabled=false focused=false
+[74] button "Réduire" disabled=false focused=false
+[75] button "Agrandir" disabled=false focused=false
+[76] button "Fermer" disabled=false focused=false
+68 of 76 element(s) listed; 8 empty container(s) hidden; full tree and document text with detail="full".

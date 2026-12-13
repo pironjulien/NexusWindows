@@ -1,0 +1,97 @@
+window 6160736 "Paramètres" · observation obs-214-c4012979
+[1] window "Paramètres" disabled=false focused=false
+[2] window "Paramètres" = "Paramètres" disabled=false focused=false
+[3] menubar "Système" disabled=false focused=false
+[4] menuitem "Système" expanded=false disabled=false focused=false
+[5] button "Réduire Paramètres" disabled=false focused=false
+[6] button "Agrandir Paramètres" disabled=false focused=false
+[7] button "Fermer Paramètres" disabled=false focused=false
+[8] window "Paramètres" disabled=false focused=false
+[10] edit "Zone de recherche, Rechercher un paramètre" = "" disabled=false focused=true
+[11] custom "" disabled=false focused=false
+[12] button "Retour" disabled=true focused=false
+[13] window "" disabled=false focused=false
+[14] button "WDAGUtilityAccount Compte local" disabled=false focused=false
+[15] image "Photo du profil utilisateur" disabled=false focused=false
+[16] text "WDAGUtilityAccount" disabled=false focused=false
+[17] text "Compte local" disabled=false focused=false
+[18] pane "" disabled=false focused=false
+[19] group "" disabled=false focused=false
+[20] listitem "Accueil" selected=false disabled=false focused=false
+[21] image "" disabled=false focused=false
+[22] listitem "Système" selected=false disabled=false focused=false
+[23] image "" disabled=false focused=false
+[24] listitem "Bluetooth et appareils" selected=false disabled=false focused=false
+[25] image "" disabled=false focused=false
+[26] listitem "Réseau et Internet" selected=false disabled=false focused=false
+[27] image "" disabled=false focused=false
+[28] listitem "Personnalisation" selected=true disabled=false focused=false
+[29] image "" disabled=false focused=false
+[30] listitem "Applications" selected=false disabled=false focused=false
+[31] image "" disabled=false focused=false
+[32] listitem "Comptes" selected=false disabled=false focused=false
+[33] image "" disabled=false focused=false
+[34] listitem "Heure et langue" selected=false disabled=false focused=false
+[35] image "" disabled=false focused=false
+[36] listitem "Jeux" selected=false disabled=false focused=false
+[37] image "" disabled=false focused=false
+[38] listitem "Accessibilité" selected=false disabled=false focused=false
+[39] image "" disabled=false focused=false
+[40] listitem "Confidentialité et sécurité" selected=false disabled=false focused=false
+[41] image "" disabled=false focused=false
+[42] pane "" disabled=false focused=false
+[43] group "" disabled=false focused=false
+[44] group "" disabled=false focused=false
+[45] button "Personnalisation" disabled=false focused=false
+[48] image "Aperçu du Bureau" disabled=false focused=false
+[49] text "Sélectionner un thème à appliquer" disabled=false focused=false
+[50] list "Sélectionner un thème à appliquer" disabled=true focused=false
+[51] listitem "Windows (clair), 1 images, sons" selected=false disabled=true focused=false
+[52] group "Windows (clair), 1 images, sons" disabled=true focused=false
+[53] listitem "Windows (sombre), 1 images, sons" selected=false disabled=true focused=false
+[54] group "Windows (sombre), 1 images, sons" disabled=true focused=false
+[55] listitem "Windows à la une, images dynamiques" selected=false disabled=true focused=false
+[56] group "Windows à la une, images dynamiques" disabled=true focused=false
+[57] image "Icône Windows à la une" disabled=false focused=false
+[58] listitem "Éclat, 4 images, sons" selected=false disabled=true focused=false
+[59] group "Éclat, 4 images, sons" disabled=true focused=false
+[60] listitem "Mouvement capturé, 4 images, sons" selected=false disabled=true focused=false
+[61] group "Mouvement capturé, 4 images, sons" disabled=true focused=false
+[62] listitem "Lever de soleil, 4 images, sons" selected=false disabled=true focused=false
+[63] group "Lever de soleil, 4 images, sons" disabled=true focused=false
+[64] statusbar "" disabled=false focused=false
+[65] text "Icône d’information" disabled=false focused=false
+[66] text "" disabled=false focused=false
+[67] text "Vous devez activer Windows pour pouvoir personnaliser votre PC." disabled=false focused=false
+[68] link "Vous devez activer Windows pour pouvoir personnaliser votre PC., Activer maintenant" disabled=false focused=false
+[69] list "" disabled=false focused=false
+[70] listitem "Arrière-plan" disabled=false focused=false
+[71] group "Arrière-plan" disabled=false focused=false
+[73] text "Image d’arrière-plan, couleur et diaporama" disabled=false focused=false
+[74] listitem "Couleurs" disabled=false focused=false
+[75] group "Couleurs" disabled=false focused=false
+[77] text "Couleur d’accentuation, effets de transparence et thème de couleur" disabled=false focused=false
+[78] listitem "Thèmes" disabled=false focused=false
+[79] group "Thèmes" disabled=false focused=false
+[81] text "Installer, créer, gérer" disabled=false focused=false
+[82] listitem "Éclairage dynamique" disabled=false focused=false
+[83] group "Éclairage dynamique" disabled=false focused=false
+[85] text "Appareils connectés, effets, paramètres de l’application" disabled=false focused=false
+[86] listitem "Écran de verrouillage" disabled=false focused=false
+[87] group "Écran de verrouillage" disabled=false focused=false
+[89] text "Images, applications et animations de l’écran de verrouillage" disabled=false focused=false
+[90] listitem "Saisie de texte" disabled=false focused=false
+[91] group "Saisie de texte" disabled=false focused=false
+[93] text "Clavier tactile, saisie vocale, emoji, etc., éditeur de méthode d’entrée" disabled=false focused=false
+[94] listitem "Démarrer" disabled=false focused=false
+[95] group "Démarrer" disabled=false focused=false
+[97] text "Applications et éléments récents, Dossiers" disabled=false focused=false
+[98] listitem "Barre des tâches" disabled=false focused=false
+[99] group "Barre des tâches" disabled=false focused=false
+[101] text "Comportements de la barre des tâches, épingles du système" disabled=false focused=false
+[102] listitem "Polices" disabled=false focused=false
+[103] group "Polices" disabled=false focused=false
+[105] text "Installer, gérer" disabled=false focused=false
+[106] scrollbar "Vertical" disabled=false focused=false
+[107] pane "" disabled=false focused=false
+95 of 107 element(s) listed; 1 empty container(s) hidden; 11 label(s) repeating their parent hidden; full tree and document text with detail="full".

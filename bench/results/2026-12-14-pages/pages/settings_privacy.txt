@@ -1,0 +1,118 @@
+window 1769824 "Paramètres" · observation obs-80-f61e071e
+[1] window "Paramètres" disabled=false focused=false
+[2] window "Paramètres" = "Paramètres" disabled=false focused=false
+[3] menubar "Système" disabled=false focused=false
+[4] menuitem "Système" expanded=false disabled=false focused=false
+[5] button "Réduire Paramètres" disabled=false focused=false
+[6] button "Agrandir Paramètres" disabled=false focused=false
+[7] button "Fermer Paramètres" disabled=false focused=false
+[8] window "Paramètres" disabled=false focused=false
+[10] edit "Zone de recherche, Rechercher un paramètre" = "" disabled=false focused=true
+[11] custom "" disabled=false focused=false
+[12] button "Retour" disabled=true focused=false
+[13] window "" disabled=false focused=false
+[14] button "WDAGUtilityAccount Compte local" disabled=false focused=false
+[15] image "Photo du profil utilisateur" disabled=false focused=false
+[16] text "WDAGUtilityAccount" disabled=false focused=false
+[17] text "Compte local" disabled=false focused=false
+[18] pane "" disabled=false focused=false
+[19] group "" disabled=false focused=false
+[20] listitem "Accueil" selected=false disabled=false focused=false
+[21] image "" disabled=false focused=false
+[22] listitem "Système" selected=false disabled=false focused=false
+[23] image "" disabled=false focused=false
+[24] listitem "Bluetooth et appareils" selected=false disabled=false focused=false
+[25] image "" disabled=false focused=false
+[26] listitem "Réseau et Internet" selected=false disabled=false focused=false
+[27] image "" disabled=false focused=false
+[28] listitem "Personnalisation" selected=false disabled=false focused=false
+[29] image "" disabled=false focused=false
+[30] listitem "Applications" selected=false disabled=false focused=false
+[31] image "" disabled=false focused=false
+[32] listitem "Comptes" selected=false disabled=false focused=false
+[33] image "" disabled=false focused=false
+[34] listitem "Heure et langue" selected=false disabled=false focused=false
+[35] image "" disabled=false focused=false
+[36] listitem "Jeux" selected=false disabled=false focused=false
+[37] image "" disabled=false focused=false
+[38] listitem "Accessibilité" selected=false disabled=false focused=false
+[39] image "" disabled=false focused=false
+[40] listitem "Confidentialité et sécurité" selected=true disabled=false focused=false
+[41] image "" disabled=false focused=false
+[42] pane "" disabled=false focused=false
+[43] group "" disabled=false focused=false
+[44] group "" disabled=false focused=false
+[45] button "Confidentialité et sécurité" disabled=false focused=false
+[48] list "" disabled=false focused=false
+[49] group "Sécurité" disabled=false focused=false
+[51] listitem "Sécurité Windows" disabled=false focused=false
+[52] group "Sécurité Windows" disabled=false focused=false
+[54] text "Antivirus, navigateur, pare-feu et protection réseau pour votre périphérique" disabled=false focused=false
+[55] listitem "Localiser mon appareil" disabled=false focused=false
+[56] group "Localiser mon appareil" disabled=false focused=false
+[58] text "Suivez votre appareil si vous pensez l’avoir perdu" disabled=false focused=false
+[59] group "Autorisations de Windows" disabled=false focused=false
+[61] listitem "Recommandations et offres" disabled=false focused=false
+[62] group "Recommandations et offres" disabled=false focused=false
+[64] text "ID de publicité, offres personnalisées, contenu local, lancements d’applications, suggestions de paramètres, outils de productivité" disabled=false focused=false
+[65] listitem "Entrée manuscrite et personnalisation de la saisie" disabled=false focused=false
+[66] group "Entrée manuscrite et personnalisation de la saisie" disabled=false focused=false
+[68] text "Dictionnaire personnalisé, mots dans votre dictionnaire" disabled=false focused=false
+[69] listitem "Diagnostics et commentaires" disabled=false focused=false
+[70] group "Diagnostics et commentaires" disabled=false focused=false
+[72] text "Données de diagnostic, entrée manuscrite et saisie de données, fréquence des commentaires" disabled=false focused=false
+[73] listitem "Rechercher" disabled=false focused=false
+[74] group "Rechercher" disabled=false focused=false
+[76] text "Historique de recherche, applications de recherche, recherche de contenu cloud, indexation de la recherche" disabled=false focused=false
+[77] group "Autorisations Windows" disabled=false focused=false
+[79] listitem "Voix" disabled=false focused=false
+[80] group "Voix" disabled=false focused=false
+[82] text "Reconnaissance vocale en ligne pour la dictée et d’autres interactions basées sur la voix " disabled=false focused=false
+[83] group "Autorisations des applications" disabled=false focused=false
+[85] listitem "Caméra" disabled=false focused=false
+[86] group "Caméra" disabled=false focused=false
+[88] listitem "Microphone" disabled=false focused=false
+[89] group "Microphone" disabled=false focused=false
+[91] listitem "Notifications" disabled=false focused=false
+[92] group "Notifications" disabled=false focused=false
+[94] listitem "Informations sur le compte" disabled=false focused=false
+[95] group "Informations sur le compte" disabled=false focused=false
+[97] listitem "Contacts" disabled=false focused=false
+[98] group "Contacts" disabled=false focused=false
+[103] listitem "Calendrier" disabled=false focused=false
+[104] group "Calendrier" disabled=false focused=false
+[106] listitem "E-mail" disabled=false focused=false
+[107] group "E-mail" disabled=false focused=false
+[109] listitem "Tâches" disabled=false focused=false
+[110] group "Tâches" disabled=false focused=false
+[112] listitem "Diagnostics de l’application" disabled=false focused=false
+[113] group "Diagnostics de l’application" disabled=false focused=false
+[115] listitem "Documents" disabled=false focused=false
+[116] group "Documents" disabled=false focused=false
+[118] listitem "Images" disabled=false focused=false
+[119] group "Images" disabled=false focused=false
+[121] listitem "Vidéos" disabled=false focused=false
+[122] group "Vidéos" disabled=false focused=false
+[124] listitem "Système de fichiers" disabled=false focused=false
+[125] group "Système de fichiers" disabled=false focused=false
+[127] group "Autorisations de l’application" disabled=false focused=false
+[129] listitem "Activation vocale" disabled=false focused=false
+[130] group "Activation vocale" disabled=false focused=false
+[132] listitem "Bibliothèque musicale" disabled=false focused=false
+[133] group "Bibliothèque musicale" disabled=false focused=false
+[135] listitem "Bordures de capture d’écran" disabled=false focused=false
+[136] group "Bordures de capture d’écran" disabled=false focused=false
+[138] listitem "Captures d’écran et enregistrement d’écran" disabled=false focused=false
+[139] group "Captures d’écran et enregistrement d’écran" disabled=false focused=false
+[141] listitem "Accès au texte de premier plan" disabled=false focused=false
+[142] group "Accès au texte de premier plan" disabled=false focused=false
+[144] group "Autorisations pour les applications" disabled=false focused=false
+[146] listitem "Dossier de téléchargements" disabled=false focused=false
+[147] group "Dossier de téléchargements" disabled=false focused=false
+[149] listitem "Génération de texte et d’image" disabled=false focused=false
+[150] group "Génération de texte et d’image" disabled=false focused=false
+[152] listitem "Clés d’accès" disabled=false focused=false
+[153] group "Clés d’accès" disabled=false focused=false
+[101] scrollbar "Vertical" disabled=false focused=false
+[102] pane "" disabled=false focused=false
+116 of 153 element(s) listed; 1 empty container(s) hidden; 36 label(s) repeating their parent hidden; full tree and document text with detail="full".

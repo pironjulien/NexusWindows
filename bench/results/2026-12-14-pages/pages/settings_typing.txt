@@ -1,0 +1,77 @@
+window 327828 "Paramètres" · observation obs-38-ec1f4633
+[1] window "Paramètres" disabled=false focused=false
+[2] window "Paramètres" = "Paramètres" disabled=false focused=false
+[3] menubar "Système" disabled=false focused=false
+[4] menuitem "Système" expanded=false disabled=false focused=false
+[5] button "Réduire Paramètres" disabled=false focused=false
+[6] button "Agrandir Paramètres" disabled=false focused=false
+[7] button "Fermer Paramètres" disabled=false focused=false
+[8] window "Paramètres" disabled=false focused=false
+[10] edit "Zone de recherche, Rechercher un paramètre" = "" disabled=false focused=false
+[11] custom "" disabled=false focused=false
+[12] button "Retour" disabled=true focused=false
+[13] window "" disabled=false focused=false
+[14] button "WDAGUtilityAccount Compte local" disabled=false focused=false
+[15] image "Photo du profil utilisateur" disabled=false focused=false
+[16] text "WDAGUtilityAccount" disabled=false focused=false
+[17] text "Compte local" disabled=false focused=false
+[18] pane "" disabled=false focused=false
+[19] group "" disabled=false focused=false
+[20] listitem "Accueil" selected=false disabled=false focused=false
+[21] image "" disabled=false focused=false
+[22] listitem "Système" selected=false disabled=false focused=false
+[23] image "" disabled=false focused=false
+[24] listitem "Bluetooth et appareils" selected=false disabled=false focused=false
+[25] image "" disabled=false focused=false
+[26] listitem "Réseau et Internet" selected=false disabled=false focused=false
+[27] image "" disabled=false focused=false
+[28] listitem "Personnalisation" selected=false disabled=false focused=false
+[29] image "" disabled=false focused=false
+[30] listitem "Applications" selected=false disabled=false focused=false
+[31] image "" disabled=false focused=false
+[32] listitem "Comptes" selected=false disabled=false focused=false
+[33] image "" disabled=false focused=false
+[34] listitem "Heure et langue" selected=true disabled=false focused=false
+[35] image "" disabled=false focused=false
+[36] listitem "Jeux" selected=false disabled=false focused=false
+[37] image "" disabled=false focused=false
+[38] listitem "Accessibilité" selected=false disabled=false focused=false
+[39] image "" disabled=false focused=false
+[40] listitem "Confidentialité et sécurité" selected=false disabled=false focused=false
+[41] image "" disabled=false focused=false
+[42] pane "" disabled=false focused=false
+[43] group "" disabled=false focused=false
+[44] group "" disabled=false focused=false
+[45] button "Heure et langue" disabled=false focused=false
+[47] button "Saisie" disabled=false focused=false
+[50] pane "" disabled=false focused=false
+[51] group "Clavier tactile" disabled=false focused=false
+[53] button "Afficher plus de paramètres" expanded=false disabled=false focused=true
+[54] text "Afficher les suggestions de texte lors de la frappe sur le clavier physique" disabled=false focused=false
+[55] text "Non disponible dans certaines langues" disabled=false focused=false
+[56] button "Afficher les suggestions de texte lors de la frappe sur le clavier physique" checked=false disabled=false focused=false
+[57] text "Suggestions de texte multilingue" disabled=false focused=false
+[58] text "Afficher des suggestions de texte en fonction de mes préférences linguistiques" disabled=false focused=false
+[59] button "Suggestions de texte multilingue" checked=false disabled=false focused=false
+[60] text "Corriger automatiquement les fautes d’orthographe" disabled=false focused=false
+[61] button "Corriger automatiquement les fautes d’orthographe" checked=true disabled=false focused=false
+[62] text "Mettre en surbrillance les mots mal orthographiés" disabled=false focused=false
+[63] button "Mettre en surbrillance les mots mal orthographiés" checked=true disabled=false focused=false
+[64] group "Informations sur la saisie" disabled=false focused=false
+[66] text "Afficher l’historique de vos frappes et corrections" disabled=false focused=false
+[67] button "Informations sur la saisie" disabled=false focused=false
+[68] group "Paramètres avancés de clavier" disabled=false focused=false
+[70] button "Paramètres avancés de clavier" disabled=false focused=false
+[71] group "Paramètres associés" disabled=false focused=false
+[73] group "Langue et région" disabled=false focused=false
+[75] text "Langue du périphérique d'affichage Windows, langues préférées, formats régionaux" disabled=false focused=false
+[76] button "Langue et région" disabled=false focused=false
+[77] group "Entrée manuscrite et personnalisation de la saisie" disabled=false focused=false
+[79] text "Dictionnaire personnalisé" disabled=false focused=false
+[80] button "Entrée manuscrite et personnalisation de la saisie" disabled=false focused=false
+[81] group "Curseur de texte" disabled=false focused=false
+[83] text "Couleur, taille, épaisseur" disabled=false focused=false
+[84] button "Curseur de texte" disabled=false focused=false
+[85] scrollbar "Vertical" disabled=false focused=false
+[86] pane "" disabled=false focused=false
+75 of 86 element(s) listed; 1 empty container(s) hidden; 10 label(s) repeating their parent hidden; full tree and document text with detail="full".

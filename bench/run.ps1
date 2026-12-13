@@ -7,13 +7,23 @@ param(
     [string]$Tools = 'nexuswindows,cua,windows-mcp',
     [string]$Tasks = '',
     [string]$Stage = (Join-Path $HOME '.nexus\build\nexuswindows-compare'),
-    [string]$Results = (Join-Path $PSScriptRoot ('results\' + (Get-Date -Format 'yyyy-MM-dd'))),
+    [string]$Results = '',
     [ValidateRange(5, 600)][int]$TimeoutMinutes = 180,
     # A NexusWindows package built locally (commun/package.ps1), to measure a change before its release; its SHA-256
     # is recorded in the results instead of being checked against versions.json.
-    [string]$NexusZip = ''
+    [string]$NexusZip = '',
+    # compare (the three tools on the tasks), elevated (NexusWindows at medium integrity against the apps, elevated in
+    # the guest, with NexusFree installed there), pages (the Windows pages campaign of pages.json), pen (the pen probe).
+    [ValidateSet('compare', 'elevated', 'pages', 'pen')][string]$Suite = 'compare',
+    # pages: only these page ids (prefixes) or categories, comma-separated.
+    [string]$Only = '',
+    # pages: NexusWindows at medium integrity too (the elevated route on administrator tools).
+    [switch]$Medium
 )
+if ($Suite -eq 'elevated') { $Tools = 'nexuswindows-medium' }
+if ($Suite -in 'pages', 'pen') { $Tools = if ($Medium) { 'nexuswindows-medium' } else { 'nexuswindows' } }
 $ErrorActionPreference = 'Stop'
+if (-not $Results) { $Results = Join-Path $PSScriptRoot ('results\' + (Get-Date -Format 'yyyy-MM-dd') + $(if ($Suite -ne 'compare') { "-$Suite" })) }
 $versions = Get-Content -Raw (Join-Path $PSScriptRoot 'versions.json') | ConvertFrom-Json
 $wsb = (Get-Command wsb.exe -ErrorAction SilentlyContinue).Source
 if (-not $wsb) { throw 'Windows Sandbox (wsb.exe) is not available: enable the "Windows Sandbox" optional feature.' }
@@ -63,7 +73,16 @@ if (Test-Path "$env:SystemRoot\System32\notepad.exe") {
         Copy-Item $_.FullName "$apps\notepad\$($_.Directory.Name)"
     }
 }
-@{ Rounds = $Rounds; Tools = $Tools; Tasks = $Tasks; Python = $python } | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $in 'run.json')
+Copy-Item (Join-Path $PSScriptRoot 'pages.json') $in -Force
+# The elevated route needs NexusFree in the guest: this PC's installed release of it, installed there by guest.ps1.
+$free = Join-Path $in 'nexusfree'
+if (Test-Path $free) { Remove-Item -Recurse -Force $free }
+if ($Tools -like '*medium*') {
+    $release = Get-ChildItem (Join-Path $HOME '.nexus\nexus-free\releases') -Directory | Sort-Object { [version]$_.Name } | Select-Object -Last 1
+    if (-not $release) { throw 'The elevated route needs NexusFree installed on this PC (its release is lent to the guest).' }
+    Copy-Item -Recurse $release.FullName $free
+}
+@{ Rounds = $Rounds; Tools = $Tools; Tasks = $Tasks; Python = $python; Suite = $Suite; Only = $Only } | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $in 'run.json')
 
 # 2. A fresh sandbox: no network, no clipboard sharing, read-only inputs, one writable output folder.
 $out = Join-Path $Stage ('out-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
@@ -154,8 +173,12 @@ try {
 
 # 3. Results next to this script: raw trials, summary, the tools' own tool lists, and the exact versions used.
 New-Item -ItemType Directory -Force $Results | Out-Null
-Copy-Item (Join-Path $out 'run\results.json'), (Join-Path $out 'run\summary.md') $Results -Force
+foreach ($file in 'results.json', 'summary.md', "$Suite.json", 'pages.jsonl', 'progress.log') {
+    if (Test-Path (Join-Path $out "run\$file")) { Copy-Item (Join-Path $out "run\$file") $Results -Force }
+}
+if (Test-Path (Join-Path $out 'run\pages')) { Copy-Item -Recurse (Join-Path $out 'run\pages') $Results -Force }
 Get-ChildItem (Join-Path $out 'run') -Filter 'tools-*.json' | Copy-Item -Destination $Results -Force
+Get-ChildItem (Join-Path $out 'run') -Filter 'logs-*.txt' | Copy-Item -Destination $Results -Force
 Copy-Item (Join-Path $PSScriptRoot 'versions.json') $Results -Force
 if ($localNexus) { @{ NexusWindowsLocalPackageSha256 = $localNexus } | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $Results 'local-nexuswindows.json') }
 @{ ForegroundSamples = $samples; SandboxWindowInFront = $sandboxInFront } | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $Results 'host.json')

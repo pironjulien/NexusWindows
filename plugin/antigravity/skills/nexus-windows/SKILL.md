@@ -131,8 +131,15 @@ code or create a second client for an ordinary task. A step is `kind` + its fiel
 - Chromium file pickers can open through UIA in the background: try the observed trigger and prove the dialog opened.
   Find it through `windows` / `dialogOf`, then look at its own HWND. If closing it reports an unknown outcome, inspect
   the owner and upload result; never replay Open. See the tested [MCP cookbook](https://github.com/pironjulien/NexusWindows/blob/main/commun/mcp-cookbook.md).
-- `act(..., foreground=true)` (real mouse and keyboard, window kept in front for the batch) only with the user's
-  agreement: ask first ("I need your mouse for a few seconds to ...").
+- Hand-off, last resort: when a step has no background route, `act` refuses it before sending anything and returns
+  `handOff.ask`, one fixed sentence in the Windows display language ("I can't do this without the mouse: can you leave
+  me the PC for 10 seconds? ..."). Relay it word for word; only after the user's yes, repeat the refused steps with
+  `foreground=true` (the engine waits for their hands to be off, uses the real mouse and keyboard under the shared
+  foreground token, then gives the foreground back). Without a yes, stop.
+- Elevated windows (regedit, an administrator console, an elevated Task Manager): Windows keeps a non-elevated app
+  from driving them. With NexusFree installed, the engine drives them through an elevated helper of its own, started
+  on demand, with the same tools; without it, the step is refused and says so (never a hand-off: real input is
+  blocked too). Windows of SYSTEM processes are never driven.
 - Debugging: `logs(count=20, errors_only=true)`: each failed call says its app, engine version, session and cause;
   journal gestures come with it (`source` all, calls or journal; `tool`, `since` to narrow).
 

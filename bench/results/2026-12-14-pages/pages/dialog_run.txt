@@ -1,0 +1,16 @@
+window 3670902 "Exécuter" · observation obs-442-fd5d2470
+[1] window "Exécuter" disabled=false focused=false
+[2] text "Entrez le nom d’un programme, dossier, document ou ressource Internet, et Windows l’ouvrira pour vous." disabled=false focused=false
+[3] text "Ouvrir :" disabled=false focused=false
+[4] combobox "Ouvrir :" = "" expanded=false disabled=false focused=false
+[5] edit "Ouvrir :" = "" disabled=false focused=false
+[6] list "Ouvrir :" disabled=false focused=false
+[7] text "Cette tâche sera créée avec les autorisations d’administrateur." disabled=false focused=false
+[8] button "OK" disabled=true focused=false
+[9] button "Annuler" disabled=false focused=false
+[10] button "Parcourir..." disabled=false focused=false
+[11] titlebar "" = "Exécuter" disabled=false focused=false
+[12] menubar "Système" disabled=false focused=false
+[13] menuitem "Système" expanded=false disabled=false focused=false
+[14] button "Fermer" disabled=false focused=false
+14 of 14 element(s) listed; full tree and document text with detail="full".

@@ -1,0 +1,152 @@
+window 2163628 "Observateur d'événements" · observation obs-342-955bd1f6
+[1] window "Observateur d'événements" disabled=false focused=false
+[2] pane "Espace de travail" disabled=false focused=false
+[3] window "Event Viewer (Local)" disabled=false focused=false
+[4] pane "Console Embedded Window" disabled=false focused=false
+[5] pane "" disabled=false focused=false
+[6] pane "" disabled=false focused=false
+[7] pane "" disabled=false focused=false
+[55] pane "" disabled=false focused=false
+[56] pane "" disabled=false focused=false
+[57] pane "Reading data, please wait..." disabled=false focused=false
+[58] pane "" disabled=false focused=false
+[59] pane "" disabled=false focused=false
+[60] text "Reading data, please wait..." disabled=false focused=false
+[61] text "Overview and Summary" disabled=false focused=false
+[62] pane "Reading data, please wait..." disabled=false focused=false
+[63] pane "" disabled=false focused=false
+[64] pane "" disabled=false focused=false
+[65] pane "" disabled=false focused=false
+[66] pane "" disabled=false focused=false
+[67] text "To view events that have occurred on your computer, select the appropriate source, log or custom view node in the console tree. The Administrative Events custom view contains all the administrative events, regardless of source. An aggregate view of all the logs is shown below." disabled=false focused=false
+[68] scrollbar "Vertical" disabled=false focused=false
+[69] button "Ligne vers le haut" disabled=false focused=false
+[70] thumb "Position" disabled=false focused=false
+[71] button "Page suivante" disabled=false focused=false
+[72] button "Ligne vers le bas" disabled=false focused=false
+[73] pane "" disabled=false focused=false
+[74] button "Overview" disabled=false focused=false
+[75] text "Overview" disabled=false focused=false
+[76] pane "" disabled=false focused=false
+[77] pane "" disabled=false focused=false
+[78] text "Reading 'Microsoft-AppV-Client/Admin' log ..." disabled=false focused=false
+[79] scrollbar "Horizontal" disabled=false focused=false
+[80] button "Colonne vers la gauche" disabled=false focused=false
+[81] thumb "Position" disabled=false focused=false
+[82] button "Page vers la droite" disabled=false focused=false
+[83] button "Colonne vers la droite" disabled=false focused=false
+[84] pane "" disabled=false focused=false
+[85] button "Summary of Administrative Events" disabled=false focused=false
+[86] text "Summary of Administrative Events" disabled=false focused=false
+[87] pane "" disabled=false focused=false
+[88] pane "" disabled=false focused=false
+[89] list "" disabled=false focused=false
+[90] header "Contrôle d’en-tête" disabled=false focused=false
+[91] headeritem "Name" disabled=false focused=false
+[92] headeritem "Description" disabled=false focused=false
+[93] headeritem "Modified" disabled=false focused=false
+[94] headeritem "Created" disabled=false focused=false
+[95] scrollbar "Horizontal" disabled=false focused=false
+[96] button "Colonne vers la gauche" disabled=false focused=false
+[97] thumb "Position" disabled=false focused=false
+[98] button "Page vers la droite" disabled=false focused=false
+[99] button "Colonne vers la droite" disabled=false focused=false
+[100] pane "" disabled=false focused=false
+[101] button "Recently Viewed Nodes" disabled=false focused=false
+[102] text "Recently Viewed Nodes" disabled=false focused=false
+[103] pane "" disabled=false focused=false
+[104] pane "" disabled=false focused=false
+[105] list "" disabled=false focused=false
+[106] header "Contrôle d’en-tête" disabled=false focused=false
+[107] headeritem "Log Name" disabled=false focused=false
+[108] headeritem "Size (Current/Maximum)" disabled=false focused=false
+[109] headeritem "Modified" disabled=false focused=false
+[110] headeritem "Enabled" disabled=false focused=false
+[111] headeritem "Retention Policy" disabled=false focused=false
+[112] scrollbar "Vertical" disabled=false focused=false
+[113] button "Ligne vers le haut" disabled=false focused=false
+[114] thumb "Position" disabled=false focused=false
+[115] button "Page suivante" disabled=false focused=false
+[116] button "Ligne vers le bas" disabled=false focused=false
+[117] scrollbar "Horizontal" disabled=false focused=false
+[118] button "Colonne vers la gauche" disabled=false focused=false
+[119] thumb "Position" disabled=false focused=false
+[120] button "Page vers la droite" disabled=false focused=false
+[121] button "Colonne vers la droite" disabled=false focused=false
+[122] thumb "" disabled=true focused=false
+[123] listitem "Windows PowerShell" selected=false disabled=false focused=false
+[125] text "68 KB/15 MB" disabled=false focused=false
+[126] text "13/12/2026 22:33:12" disabled=false focused=false
+[127] text "Enabled" disabled=false focused=false
+[128] text "Overwrite events as necessary (oldest events first)" disabled=false focused=false
+[129] listitem "Système" selected=false disabled=false focused=false
+[131] text "1,07 MB/20 MB" disabled=false focused=false
+[132] text "13/12/2026 22:50:42" disabled=false focused=false
+[133] text "Enabled" disabled=false focused=false
+[134] text "Overwrite events as necessary (oldest events first)" disabled=false focused=false
+[135] listitem "Sécurité" selected=false disabled=false focused=false
+[137] text "1,07 MB/20 MB" disabled=false focused=false
+[138] text "13/12/2026 22:57:51" disabled=false focused=false
+[139] text "Enabled" disabled=false focused=false
+[140] text "Overwrite events as necessary (oldest events first)" disabled=false focused=false
+[141] listitem "Service de gestion de clés" selected=false disabled=false focused=false
+[143] text "68 KB/20 MB" disabled=false focused=false
+[144] text "12/12/2026 17:47:15" disabled=false focused=false
+[145] text "Enabled" disabled=false focused=false
+[146] text "Overwrite events as necessary (oldest events first)" disabled=false focused=false
+[147] listitem "Internet Explorer" selected=false disabled=false focused=false
+[149] text "68 KB/1,00 MB" disabled=false focused=false
+[150] text "12/12/2026 17:47:15" disabled=false focused=false
+[151] text "Enabled" disabled=false focused=false
+[152] text "Overwrite events as necessary (oldest events first)" disabled=false focused=false
+[153] listitem "Événements matériels" selected=false disabled=false focused=false
+[155] text "68 KB/20 MB" disabled=false focused=false
+[156] text "12/12/2026 17:47:15" disabled=false focused=false
+[157] text "Enabled" disabled=false focused=false
+[158] text "Overwrite events as necessary (oldest events first)" disabled=false focused=false
+[159] listitem "Application" selected=false disabled=false focused=false
+[161] text "1,07 MB/20 MB" disabled=false focused=false
+[162] text "13/12/2026 22:58:39" disabled=false focused=false
+[163] text "Enabled" disabled=false focused=false
+[164] text "Overwrite events as necessary (oldest events first)" disabled=false focused=false
+[165] listitem "Microsoft-Windows-Vpn Plugin Platform/OperationalVerbose" selected=false disabled=false focused=false
+[167] text "0 Bytes/1,00 MB" disabled=false focused=false
+[168] text "" disabled=false focused=false
+[169] text "Disabled" disabled=false focused=false
+[170] text "Overwrite events as necessary (oldest events first)" disabled=false focused=false
+[171] listitem "Microsoft-Windows-Vpn Plugin Platform/Operational" selected=false disabled=false focused=false
+[173] text "0 Bytes/1,00 MB" disabled=false focused=false
+[174] text "" disabled=false focused=false
+[175] text "Disabled" disabled=false focused=false
+[176] text "Overwrite events as necessary (oldest events first)" disabled=false focused=false
+[177] listitem "Synced-Passkey-Provider/Operatonal" selected=false disabled=false focused=false
+[179] text "68 KB/5 MB" disabled=false focused=false
+[180] text "12/12/2026 17:47:15" disabled=false focused=false
+[181] text "Enabled" disabled=false focused=false
+[182] text "Overwrite events as necessary (oldest events first)" disabled=false focused=false
+[183] listitem "Microsoft-Windows-Mobile-Broadband-Experience-SmsApi/SMSApi" selected=false disabled=false focused=false
+[185] text "68 KB/1,00 MB" disabled=false focused=false
+[186] text "13/12/2026 23:01:38" disabled=false focused=false
+[187] text "Enabled" disabled=false focused=false
+[188] text "Overwrite events as necessary (oldest events first)" disabled=false focused=false
+[189] listitem "Installation" selected=false disabled=false focused=false
+[191] text "68 KB/1,00 MB" disabled=false focused=false
+[192] text "12/12/2026 17:47:15" disabled=false focused=false
+[193] text "Enabled" disabled=false focused=false
+[194] text "Overwrite events as necessary (oldest events first)" disabled=false focused=false
+[195] listitem "Plugin-Passkey-Providers/Operational" selected=false disabled=false focused=false
+[197] text "68 KB/5 MB" disabled=false focused=false
+[198] text "12/12/2026 17:47:15" disabled=false focused=false
+[199] text "Enabled" disabled=false focused=false
+[200] text "Overwrite events as necessary (oldest events first)" disabled=false focused=false
+[201] listitem "Microsoft-Windows-Windows Firewall With Advanced Security/Isolation réseau opérationnelle" selected=false disabled=false focused=false
+[203] text "0 Bytes/1,00 MB" disabled=false focused=false
+[204] text "" disabled=false focused=false
+[205] text "Disabled" disabled=false focused=false
+[206] text "Overwrite events as necessary (oldest events first)" disabled=false focused=false
+[207] listitem "Microsoft-Windows-WiFiNetworkManager/Suivi WiFiConnSvc" selected=false disabled=false focused=false
+[209] text "68 KB/1,00 MB" disabled=false focused=false
+[210] text "13/12/2026 23:01:38" disabled=false focused=false
+[211] text "Enabled" disabled=false focused=false
+[212] text "Overwrite events as necessary (oldest events first)" disabled=false focused=false
+150 of 3066 element(s) listed; 490 label(s) repeating their parent hidden; 2426 more: narrow with query, within or max_elements; regions (look within=N): [63] pane "HideDetailControl" (12), [64] pane "detailPanel" (8), [76] pane "HideDetailControl" (10), [87] pane "HideDetailControl" (15), [88] pane "detailPanel" (11), [89] list "983976" (10), [8] pane "12796" (9), [9] pane "ActionsPaneView" (8), [17] tree "Console Embedded Scope" (10), [36] pane "13341" (12), [37] pane "4096" (11); full tree and document text with detail="full".

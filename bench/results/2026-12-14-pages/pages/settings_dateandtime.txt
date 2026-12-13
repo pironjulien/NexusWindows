@@ -1,0 +1,90 @@
+window 328032 "Paramètres" · observation obs-36-b7adce13
+[1] window "Paramètres" disabled=false focused=false
+[2] window "Paramètres" = "Paramètres" disabled=false focused=false
+[3] menubar "Système" disabled=false focused=false
+[4] menuitem "Système" expanded=false disabled=false focused=false
+[5] button "Réduire Paramètres" disabled=false focused=false
+[6] button "Agrandir Paramètres" disabled=false focused=false
+[7] button "Fermer Paramètres" disabled=false focused=false
+[8] window "Paramètres" disabled=false focused=false
+[10] edit "Zone de recherche, Rechercher un paramètre" = "" disabled=false focused=false
+[11] custom "" disabled=false focused=false
+[12] button "Retour" disabled=true focused=false
+[13] window "" disabled=false focused=false
+[14] button "WDAGUtilityAccount Compte local" disabled=false focused=false
+[15] image "Photo du profil utilisateur" disabled=false focused=false
+[16] text "WDAGUtilityAccount" disabled=false focused=false
+[17] text "Compte local" disabled=false focused=false
+[18] pane "" disabled=false focused=false
+[19] group "" disabled=false focused=false
+[20] listitem "Accueil" selected=false disabled=false focused=false
+[21] image "" disabled=false focused=false
+[22] listitem "Système" selected=false disabled=false focused=false
+[23] image "" disabled=false focused=false
+[24] listitem "Bluetooth et appareils" selected=false disabled=false focused=false
+[25] image "" disabled=false focused=false
+[26] listitem "Réseau et Internet" selected=false disabled=false focused=false
+[27] image "" disabled=false focused=false
+[28] listitem "Personnalisation" selected=false disabled=false focused=false
+[29] image "" disabled=false focused=false
+[30] listitem "Applications" selected=false disabled=false focused=false
+[31] image "" disabled=false focused=false
+[32] listitem "Comptes" selected=false disabled=false focused=false
+[33] image "" disabled=false focused=false
+[34] listitem "Heure et langue" selected=true disabled=false focused=false
+[35] image "" disabled=false focused=false
+[36] listitem "Jeux" selected=false disabled=false focused=false
+[37] image "" disabled=false focused=false
+[38] listitem "Accessibilité" selected=false disabled=false focused=false
+[39] image "" disabled=false focused=false
+[40] listitem "Confidentialité et sécurité" selected=false disabled=false focused=false
+[41] image "" disabled=false focused=false
+[42] pane "" disabled=false focused=false
+[43] group "" disabled=false focused=false
+[44] group "" disabled=false focused=false
+[45] button "Heure et langue" disabled=false focused=false
+[47] button "Date et heure" disabled=false focused=false
+[50] pane "" disabled=false focused=false
+[51] text "22:33" disabled=false focused=false
+[52] text "‎dimanche ‎13 ‎décembre ‎2026" disabled=false focused=false
+[53] group "Fuseau horaire" disabled=false focused=false
+[55] text "(UTC+01:00) Bruxelles, Copenhague, Madrid, Paris" disabled=false focused=false
+[56] button "Région" disabled=false focused=true
+[58] text "Monde" disabled=false focused=false
+[59] statusbar "" disabled=false focused=false
+[60] text "" disabled=false focused=false
+[61] text "Activez l’autorisation d’emplacement pour les paramètres afin d’améliorer la précision du fuseau horaire." disabled=false focused=false
+[62] link "Paramètres de localisation" disabled=false focused=false
+[64] group "Définir le fuseau horaire automatiquement" disabled=false focused=false
+[66] button "Définir le fuseau horaire automatiquement" checked=false disabled=true focused=false
+[67] button "Afficher plus de paramètres" expanded=true disabled=false focused=false
+[68] text "Fuseau horaire" disabled=false focused=false
+[69] combobox "Fuseau horaire" = "(UTC+01:00) Bruxelles, Copenhague, Madrid, Paris" expanded=false disabled=false focused=false
+[70] listitem "(UTC+01:00) Bruxelles, Copenhague, Madrid, Paris" selected=true disabled=false focused=false
+[71] text "Passer automatiquement à l’heure d’été" disabled=false focused=false
+[72] button "Passer automatiquement à l’heure d’été" checked=true disabled=false focused=false
+[73] group "Définir l’heure automatiquement" disabled=false focused=false
+[75] button "Définir l’heure automatiquement" checked=true disabled=false focused=false
+[76] group "Afficher l’heure et la date dans la barre d’état système" disabled=false focused=false
+[78] text "Désactivez cette option pour masquer vos informations sur l’heure et sur la date de la barre des tâches" disabled=false focused=false
+[79] button "Afficher l’heure et la date dans la barre d’état système" checked=true disabled=false focused=false
+[80] button "Afficher plus de paramètres" expanded=false disabled=false focused=false
+[81] group "Modifier le format de la date et de l’heure" disabled=false focused=false
+[83] button "Modifier le format de la date et de l’heure" disabled=false focused=false
+[84] text "Afficher l’heure dans le Centre de notifications" disabled=false focused=false
+[85] button "Afficher l’heure dans le Centre de notifications" checked=false disabled=false focused=false
+[86] group "Paramètres supplémentaires" disabled=false focused=false
+[88] group "Synchroniser maintenant" disabled=false focused=false
+[90] text "Dernière synchronisation de l’heure réussie : ‎12/‎12/‎2026 17:47:48" disabled=false focused=false
+[91] button "Synchroniser maintenant" disabled=true focused=false
+[92] button "Afficher plus de paramètres" expanded=false disabled=false focused=false
+[93] text "Afficher des calendriers supplémentaires dans la barre des tâches" disabled=false focused=false
+[94] combobox "Afficher des calendriers supplémentaires dans la barre des tâches" = "Ne pas afficher de calendriers supplémentaires" expanded=false disabled=false focused=false
+[95] listitem "Ne pas afficher de calendriers supplémentaires" selected=true disabled=false focused=false
+[96] group "Liens connexes" disabled=false focused=false
+[98] group "Langue et région" disabled=false focused=false
+[100] text "Windows et certaines applications mettent en forme les dates et les heures en fonction de votre région." disabled=false focused=false
+[101] button "Langue et région" disabled=false focused=false
+[102] scrollbar "Vertical" disabled=false focused=false
+[103] pane "" disabled=false focused=false
+88 of 103 element(s) listed; 1 empty container(s) hidden; 14 label(s) repeating their parent hidden; full tree and document text with detail="full".

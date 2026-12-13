@@ -1,0 +1,11 @@
+window 2621604 "Stylet et fonction tactile" · observation obs-321-831697be
+[1] window "Stylet et fonction tactile" disabled=false focused=false
+[2] button "OK" disabled=false focused=false
+[3] image "" disabled=false focused=false
+[4] text "Les propriétés du Tablet PC et du stylet sont indisponibles.
+Contactez le fabricant de votre Tablet PC pour obtenir de l'assistance. (erreur =15299)." disabled=false focused=false
+[5] titlebar "" = "Stylet et fonction tactile" disabled=false focused=false
+[6] menubar "Système" disabled=false focused=false
+[7] menuitem "Système" expanded=false disabled=false focused=false
+[8] button "Fermer" disabled=false focused=false
+8 of 8 element(s) listed; full tree and document text with detail="full".

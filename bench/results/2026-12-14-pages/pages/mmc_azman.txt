@@ -1,0 +1,55 @@
+window 10551650 "Gestionnaire d'autorisations" · observation obs-328-bf19481b
+[1] window "Gestionnaire d'autorisations" disabled=false focused=false
+[2] pane "Espace de travail" disabled=false focused=false
+[3] window "Gestionnaire d'autorisations" disabled=false focused=false
+[4] pane "Console Embedded Window" disabled=false focused=false
+[5] pane "" disabled=false focused=false
+[6] pane "" disabled=false focused=false
+[7] pane "Erreur. Aucun magasin d’autorisations sélectionné. Le composant logiciel enfichable Gestionnaire d’autorisations vous permet de définir des autorisations basées sur des rôles pour les applications sur lesquelles il est activé. Pour utiliser le Gestionnaire d’autorisations, vous devez d’abord créer un magasin d’autorisations (si vous êtes un développeur d’applications) ou ouvrir un magasin d’autorisations existant (si vous êtes un administrateur).
+
+Pour ouvrir un magasin d’autorisations existant, cliquez sur Ouvrir un magasin d’autorisations dans le menu Action. Pour créer un magasin d’autorisations, cliquez sur Nouveau magasin d’autorisations dans le menu Action en mode développeur.
+
+Pour plus d’informations, appuyez sur F1. " disabled=false focused=false
+[8] text "Titre" = "Aucun magasin d’autorisations sélectionné" disabled=false focused=false
+[9] text "Corps" = "Le composant logiciel enfichable Gestionnaire d’autorisations vous permet de définir des autorisations basées sur des rôles pour les applications sur lesquelles il est activé. Pour utiliser le Gestionnaire d’autorisations, vous devez d’abord créer un magasin d’autorisations (si vous êtes un développeur d’applications) ou ouvrir un magasin d’autorisations existant (si vous êtes un administrateur).
+
+Pour ouvrir un magasin d’autorisations existant, cliquez sur Ouvrir un magasin d’autorisations dans le menu Action. Pour créer un magasin d’autorisations, cliquez sur Nouveau magasin d’autorisations dans le menu Action en mode développeur.
+
+Pour plus d’informations, appuyez sur F1." disabled=false focused=false
+[10] image "Icône" disabled=false focused=false
+[11] tree "Console Embedded Scope" disabled=false focused=false
+[12] treeitem "Gestionnaire d'autorisations" = "Gestionnaire d'autorisations" selected=true disabled=false focused=false
+[13] list "Console Embedded Window Results" disabled=false focused=false
+[14] header "Console Embedded Results Header" disabled=false focused=false
+[15] statusbar "" disabled=false focused=false
+[16] text "" disabled=false focused=false
+[17] text "" disabled=false focused=false
+[18] text "" disabled=false focused=false
+[19] text "" disabled=false focused=false
+[20] pane "" disabled=false focused=false
+[21] pane "" disabled=false focused=false
+[22] toolbar "" disabled=false focused=false
+[23] button "Précédent" disabled=true focused=false
+[24] button "Transférer" disabled=true focused=false
+[25] button "Affiche/masque l’arborescence de la console" disabled=false focused=false
+[26] button "Actualiser" disabled=false focused=false
+[27] button "Aide" disabled=false focused=false
+[28] button "Afficher/Masquer le volet des actions" disabled=false focused=false
+[29] menubar "" disabled=false focused=false
+[30] menuitem "System" disabled=false focused=false
+[31] menuitem "Fichier" disabled=false focused=false
+[32] menuitem "Action" disabled=false focused=false
+[33] menuitem "Affichage" disabled=false focused=false
+[34] menuitem "Fenêtre" disabled=false focused=false
+[35] menuitem "?" disabled=false focused=false
+[36] pane "" disabled=false focused=false
+[37] button "Réduire" disabled=false focused=false
+[38] button "Restaurer" disabled=false focused=false
+[39] button "Fermer" disabled=false focused=false
+[40] titlebar "" = "Gestionnaire d'autorisations" disabled=false focused=false
+[41] menubar "Système" disabled=false focused=false
+[42] menuitem "Système" expanded=false disabled=false focused=false
+[43] button "Réduire" disabled=false focused=false
+[44] button "Agrandir" disabled=false focused=false
+[45] button "Fermer" disabled=false focused=false
+45 of 45 element(s) listed; full tree and document text with detail="full".

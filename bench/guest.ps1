@@ -25,7 +25,15 @@ try {
     Copy-Item -Recurse (Join-Path $in 'compare') "$tools\Compare"
     Write-Phase 'tools extracted'
 
+    # The elevated suite: NexusFree, installed for this account as a person would (its SYSTEM task included).
+    if (Test-Path (Join-Path $in 'nexusfree\NexusFree.exe')) {
+        & (Join-Path $in 'nexusfree\NexusFree.exe') --install --apply 2>&1 | Out-File -Encoding utf8 (Join-Path $out 'nexusfree.log')
+        Write-Phase "nexusfree install exit $LASTEXITCODE"
+        & "$env:USERPROFILE\.nexus\nexus-free\NexusFree.exe" --status 2>&1 | Out-File -Append -Encoding utf8 (Join-Path $out 'nexusfree.log')
+    }
+    if ($run.Tools -notlike '*windows-mcp*') { $skipPython = $true }
     # Windows-MCP: Python 3.14 and its locked dependencies, installed offline with their hashes checked.
+    if (-not $skipPython) {
     $python = Get-ChildItem (Join-Path $in 'python') -Directory | Where-Object Name -like "cpython-$($run.Python)-*" | Select-Object -First 1
     & (Join-Path $python.FullName 'python.exe') -m venv "$tools\WindowsMcp"
     if ($LASTEXITCODE) { throw 'venv failed' }
@@ -36,6 +44,7 @@ try {
     New-Item -ItemType Directory -Force "$env:USERPROFILE\.windows-mcp" | Out-Null
     Set-Content -Encoding utf8 "$env:USERPROFILE\.windows-mcp\config.toml" "[control]`nconsent_countdown_seconds = 0`n"
     Write-Phase 'windows-mcp installed'
+    }
 
     # Lent app (run.ps1): the host's Notepad. Calculator is measured only if the sandbox image has it.
     if (Test-Path (Join-Path $in 'apps\notepad\notepad.exe')) { Copy-Item -Recurse (Join-Path $in 'apps\notepad') "$tools\Notepad" }
@@ -47,6 +56,9 @@ try {
         '--notepad', "$tools\Notepad\notepad.exe", '--calculator', $calculator,
         '--tools', $run.Tools)
     if ($run.Tasks) { $arguments += @('--tasks', $run.Tasks) }
+    if ($run.Suite -and $run.Suite -ne 'elevated') { $arguments += @('--suite', $run.Suite) }
+    if ($run.Suite -eq 'pages') { $arguments += @('--catalog', (Join-Path $in 'pages.json')) }
+    if ($run.Only) { $arguments += @('--only', $run.Only) }
     Write-Phase ('bench: ' + ($arguments -join ' '))
     $bench = Start-Process -FilePath "$tools\Compare\NexusCompare.exe" -ArgumentList $arguments -PassThru -Wait
     Write-Phase "bench exit $($bench.ExitCode)"

@@ -65,6 +65,7 @@ internal sealed class Scene : IDisposable
     public NativePoint Park { get; }
     public List<string> Unavailable { get; } = [];
     public int LabRestarts { get; private set; }
+    public (nint Hwnd, string Log, uint Pid) Lab(string kind) => (labs[kind].Hwnd, labs[kind].Log, (uint)labs[kind].Process.Id);
 
     readonly string notepadExe;
 

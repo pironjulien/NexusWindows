@@ -1,0 +1,74 @@
+window 3998048 "Paramètres" · observation obs-148-0998adeb
+[1] window "Paramètres" disabled=false focused=false
+[2] window "Hôte contextuel" disabled=false focused=false
+[3] window "Fenêtre contextuelle" disabled=false focused=false
+[4] tooltip "100" disabled=false focused=false
+[6] window "Paramètres" = "Paramètres" disabled=false focused=false
+[7] menubar "Système" disabled=false focused=false
+[8] menuitem "Système" expanded=false disabled=false focused=false
+[9] button "Réduire Paramètres" disabled=false focused=false
+[10] button "Agrandir Paramètres" disabled=false focused=false
+[11] button "Fermer Paramètres" disabled=false focused=false
+[12] window "Paramètres" disabled=false focused=false
+[14] edit "Zone de recherche, Rechercher un paramètre" = "" disabled=false focused=false
+[15] custom "" disabled=false focused=false
+[16] button "Retour" disabled=false focused=false
+[17] window "" disabled=false focused=false
+[18] button "WDAGUtilityAccount Compte local" disabled=false focused=false
+[19] image "Photo du profil utilisateur" disabled=false focused=false
+[20] text "WDAGUtilityAccount" disabled=false focused=false
+[21] text "Compte local" disabled=false focused=false
+[22] pane "" disabled=false focused=false
+[23] group "" disabled=false focused=false
+[24] listitem "Accueil" selected=false disabled=false focused=false
+[25] image "" disabled=false focused=false
+[26] listitem "Système" selected=true disabled=false focused=false
+[27] image "" disabled=false focused=false
+[28] listitem "Bluetooth et appareils" selected=false disabled=false focused=false
+[29] image "" disabled=false focused=false
+[30] listitem "Réseau et Internet" selected=false disabled=false focused=false
+[31] image "" disabled=false focused=false
+[32] listitem "Personnalisation" selected=false disabled=false focused=false
+[33] image "" disabled=false focused=false
+[34] listitem "Applications" selected=false disabled=false focused=false
+[35] image "" disabled=false focused=false
+[36] listitem "Comptes" selected=false disabled=false focused=false
+[37] image "" disabled=false focused=false
+[38] listitem "Heure et langue" selected=false disabled=false focused=false
+[39] image "" disabled=false focused=false
+[40] listitem "Jeux" selected=false disabled=false focused=false
+[41] image "" disabled=false focused=false
+[42] listitem "Accessibilité" selected=false disabled=false focused=false
+[43] image "" disabled=false focused=false
+[44] listitem "Confidentialité et sécurité" selected=false disabled=false focused=false
+[45] image "" disabled=false focused=false
+[46] pane "" disabled=false focused=false
+[47] group "" disabled=false focused=false
+[48] group "" disabled=false focused=false
+[49] button "Système" disabled=false focused=false
+[51] button "Son" disabled=false focused=false
+[53] button "Mélangeur de volume" disabled=false focused=false
+[55] group "" disabled=false focused=false
+[56] pane "" disabled=false focused=false
+[57] group "Système" disabled=false focused=false
+[59] group "Volume" disabled=false focused=false
+[61] button "Désactiver le volume" disabled=false focused=false
+[62] text "100" disabled=false focused=false
+[63] slider "Ajuster le volume de sortie" disabled=false focused=true
+[64] group "Périphérique de sortie" disabled=false focused=false
+[66] combobox "Périphérique de sortie" = "Sortie audio de l’ordinateur distant" expanded=false disabled=false focused=false
+[67] listitem "Sortie audio de l’ordinateur distant" selected=true disabled=false focused=false
+[68] group "Périphérique d’entrée" disabled=false focused=false
+[70] combobox "Périphérique d’entrée" = "Aucun périphérique d’entrée n'a été trouvé" expanded=false disabled=false focused=false
+[71] listitem "Aucun périphérique d’entrée n'a été trouvé" selected=true disabled=false focused=false
+[72] group "Applications" disabled=false focused=false
+[74] list "" disabled=false focused=false
+[75] button "Sons système" expanded=false disabled=false focused=false
+[76] group "Sons système" disabled=false focused=false
+[78] button "Désactiver le son de l'application" disabled=false focused=false
+[79] text "100" disabled=false focused=false
+[80] slider "Ajuster le volume de sortie" disabled=false focused=false
+[81] group "Réinitialiser les périphériques audio et les volumes de toutes les applications aux valeurs par défaut recommandées" disabled=false focused=false
+[83] button "Réinitialiser" disabled=false focused=false
+[84] pane "" disabled=false focused=false
+72 of 84 element(s) listed; 12 label(s) repeating their parent hidden; full tree and document text with detail="full".

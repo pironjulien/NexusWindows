@@ -1,0 +1,65 @@
+window 4391264 "Paramètres" · observation obs-160-74ce4ef7
+[1] window "Paramètres" disabled=false focused=false
+[2] window "Paramètres" = "Paramètres" disabled=false focused=false
+[3] menubar "Système" disabled=false focused=false
+[4] menuitem "Système" expanded=false disabled=false focused=false
+[5] button "Réduire Paramètres" disabled=false focused=false
+[6] button "Agrandir Paramètres" disabled=false focused=false
+[7] button "Fermer Paramètres" disabled=false focused=false
+[8] window "Paramètres" disabled=false focused=false
+[10] edit "Zone de recherche, Rechercher un paramètre" = "" disabled=false focused=false
+[11] custom "" disabled=false focused=false
+[12] button "Retour" disabled=false focused=false
+[13] window "" disabled=false focused=false
+[14] button "WDAGUtilityAccount Compte local" disabled=false focused=false
+[15] image "Photo du profil utilisateur" disabled=false focused=false
+[16] text "WDAGUtilityAccount" disabled=false focused=false
+[17] text "Compte local" disabled=false focused=false
+[18] pane "" disabled=false focused=false
+[19] group "" disabled=false focused=false
+[20] listitem "Accueil" selected=false disabled=false focused=false
+[21] image "" disabled=false focused=false
+[22] listitem "Système" selected=true disabled=false focused=false
+[23] image "" disabled=false focused=false
+[24] listitem "Bluetooth et appareils" selected=false disabled=false focused=false
+[25] image "" disabled=false focused=false
+[26] listitem "Réseau et Internet" selected=false disabled=false focused=false
+[27] image "" disabled=false focused=false
+[28] listitem "Personnalisation" selected=false disabled=false focused=false
+[29] image "" disabled=false focused=false
+[30] listitem "Applications" selected=false disabled=false focused=false
+[31] image "" disabled=false focused=false
+[32] listitem "Comptes" selected=false disabled=false focused=false
+[33] image "" disabled=false focused=false
+[34] listitem "Heure et langue" selected=false disabled=false focused=false
+[35] image "" disabled=false focused=false
+[36] listitem "Jeux" selected=false disabled=false focused=false
+[37] image "" disabled=false focused=false
+[38] listitem "Accessibilité" selected=false disabled=false focused=false
+[39] image "" disabled=false focused=false
+[40] listitem "Confidentialité et sécurité" selected=false disabled=false focused=false
+[41] image "" disabled=false focused=false
+[42] pane "" disabled=false focused=false
+[43] group "" disabled=false focused=false
+[44] group "" disabled=false focused=false
+[45] button "Système" disabled=false focused=false
+[47] button "Stockage" disabled=false focused=false
+[49] button "Assistant Stockage" disabled=false focused=false
+[51] group "" disabled=false focused=false
+[52] pane "" disabled=false focused=false
+[53] group "Nettoyage des fichiers temporaires" disabled=false focused=false
+[55] checkbox "Maintenir le bon fonctionnement de Windows en nettoyant automatiquement les fichiers système et d’applications temporaires" checked=true disabled=false focused=true
+[56] group "Nettoyage automatique du contenu utilisateur" disabled=false focused=false
+[58] button "L'assistant Stockage s'exécute lorsque vous arrivez à court d'espace sur votre disque. Nous avons nettoyé suffisamment d'espace pour garantir un fonctionnement optimal de votre système. Nous avons nettoyé 0 octet(s) d’espace disque au cours du mois écoulé." checked=true disabled=false focused=false
+[59] text "L'assistant Stockage s'exécute lorsque vous arrivez à court d'espace sur votre disque. Nous avons nettoyé suffisamment d'espace pour garantir un fonctionnement optimal de votre système. Nous avons nettoyé 0 octet(s) d’espace disque au cours du mois écoulé." disabled=false focused=false
+[60] text "Configurer les planifications de nettoyage" disabled=false focused=false
+[61] combobox "Exécuter l'Assistant Stockage" = "Pendant la faible quantité d’espace disque disponible (par défaut)" expanded=false disabled=false focused=false
+[62] listitem "Pendant la faible quantité d’espace disque disponible (par défaut)" selected=true disabled=false focused=false
+[63] combobox "Supprimer les fichiers de la Corbeille s'ils s'y trouvent depuis plus de :" = "30 jours (par défaut)" expanded=false disabled=false focused=false
+[64] listitem "30 jours (par défaut)" selected=true disabled=false focused=false
+[65] combobox "Supprimer les fichiers du dossier Téléchargements s'ils n'ont pas été ouverts depuis plus de :" = "Jamais (par défaut)" expanded=false disabled=false focused=false
+[66] listitem "Jamais (par défaut)" selected=true disabled=false focused=false
+[67] button "Exécuter l’Assistant Stockage maintenant" disabled=false focused=false
+[68] scrollbar "Vertical" disabled=false focused=false
+[69] pane "" disabled=false focused=false
+63 of 69 element(s) listed; 6 label(s) repeating their parent hidden; full tree and document text with detail="full".

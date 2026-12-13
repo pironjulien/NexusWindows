@@ -1,0 +1,10 @@
+window 983830 "Bloc-notes" · observation obs-446-18a4b96c
+[1] window "Bloc-notes" disabled=false focused=false
+[2] text "Voulez-vous enregistrer les modifications de  Sans titre ?" = "" disabled=false focused=false
+[3] text "" = "" disabled=false focused=false
+[4] button "Enregistrer" disabled=false focused=false
+[5] button "Ne pas enregistrer" disabled=false focused=false
+[6] button "Annuler" disabled=false focused=false
+[7] titlebar "" = "Bloc-notes" disabled=false focused=false
+[8] button "Fermer" disabled=false focused=false
+8 of 8 element(s) listed; full tree and document text with detail="full".

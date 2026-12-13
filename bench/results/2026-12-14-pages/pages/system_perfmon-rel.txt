@@ -1,0 +1,68 @@
+window 1508214 "Moniteur de fiabilité" · observation obs-374-7a0e8ed7
+[1] window "Moniteur de fiabilité" disabled=false focused=false
+[2] pane "" disabled=false focused=false
+[4] toolbar "Boutons de navigation" disabled=false focused=false
+[5] button "Précédent (Alt + Gauche)" disabled=true focused=false
+[6] button "Suivant (Alt + Droite)" disabled=true focused=false
+[7] button "Emplacements récents" disabled=true focused=false
+[9] toolbar "Bandeau supérieur" disabled=false focused=false
+[10] button "Jusqu’à « Sécurité et maintenance » (Alt + Haut)" disabled=false focused=false
+[11] pane "" disabled=false focused=false
+[12] progressbar "Chargement" disabled=false focused=false
+[14] toolbar "Adresse : Panneau de configuration\Système et sécurité\Sécurité et maintenance\Moniteur de fiabilité" disabled=false focused=false
+[15] splitbutton "Tous les emplacements" disabled=false focused=false
+[16] splitbutton "Panneau de configuration" disabled=false focused=false
+[17] splitbutton "Système et sécurité" disabled=false focused=false
+[18] splitbutton "Sécurité et maintenance" disabled=false focused=false
+[19] menuitem "Moniteur de fiabilité" disabled=false focused=false
+[20] toolbar "Bandeau d’adresse" disabled=false focused=false
+[21] button "Emplacements précédents" disabled=false focused=false
+[22] button "Actualiser « Moniteur de fiabilité » (F5)" disabled=false focused=false
+[26] edit "Zone de recherche" = "" disabled=false focused=false
+[27] button "Rechercher" = "" disabled=false focused=false
+[28] pane "Moniteur de fiabilité" disabled=false focused=false
+[31] scrollbar "Vertical" disabled=false focused=false
+[32] button "Ligne vers le haut" disabled=false focused=false
+[33] thumb "Position" disabled=false focused=false
+[34] button "Page suivante" disabled=false focused=false
+[35] button "Ligne vers le bas" disabled=false focused=false
+[36] text "Examiner l’historique de fiabilité et des problèmes de votre ordinateur" = "" disabled=false focused=false
+[37] text "L’indice de stabilité indique la stabilité globale de votre système sur une échelle de 1 à 10. En sélectionnant une période spécifique, vous pouvez examiner les problèmes particuliers d’ordre matériel ou logiciel qui affectent votre système." = "" disabled=false focused=false
+[38] text "Afficher par : " = "" disabled=false focused=false
+[39] link "AfficherParJours" = "" disabled=false focused=false
+[40] text " | " = "" disabled=false focused=false
+[41] link "AfficherParSemaines" = "" disabled=false focused=false
+[42] text "Dernière mise à jour : " = "" disabled=false focused=false
+[43] text "‎13/‎12/‎2026 22:00" = "" disabled=false focused=false
+[44] link "ScrollLeft" = "" disabled=true focused=false
+[45] image "Graph" = "La période sélectionnée est : ‎13/‎12/‎2026. Les valeurs d’index de fiabilité pour ‎13/‎12/‎2026 : valeur de début : 10.00, valeur de fin : 8.41, valeur minimale : 8.41, valeur maximale : 10.00 une ou plusieurs erreurs d’application sont survenues  aucune erreur Windows n’est survenue  aucune erreur diverse n’est survenue  aucun avertissement n’est survenu  aucun événement d’informations n’est survenu 
+" disabled=false focused=false
+[46] link "ScrollRight" = "" disabled=true focused=false
+[47] text "Informations" = "" disabled=false focused=false
+[48] text "Avertissements" = "" disabled=false focused=false
+[49] text "Échecs divers" = "" disabled=false focused=false
+[50] text "Échecs Windows" = "" disabled=false focused=false
+[51] text "Échecs des applications" = "" disabled=false focused=false
+[52] text "Détails de fiabilité pour : " = "" disabled=false focused=false
+[53] text "‎13/‎12/‎2026" = "" disabled=false focused=false
+[54] list "Reliability listview" disabled=false focused=false
+[55] header "Contrôle d’en-tête" disabled=false focused=false
+[56] headeritem "Source" disabled=false focused=false
+[57] headeritem "Résumé" disabled=false focused=false
+[58] headeritem "Date" disabled=false focused=false
+[59] headeritem "Action" disabled=false focused=false
+[60] group "Événements critiques" expanded=true disabled=false focused=false
+[61] listitem "Settings" selected=false disabled=false focused=false
+[63] text "Fonctionnement arrêté" disabled=false focused=false
+[64] text "‎13/‎12/‎2026 22:57" disabled=false focused=false
+[65] text "Afficher les détails techniques" disabled=false focused=false
+[66] link "LienExportation" = "" disabled=false focused=false
+[67] link "Afficher tous les rapports de problèmes" = "" disabled=false focused=false
+[68] button "OK" disabled=false focused=false
+[69] titlebar "" = "Moniteur de fiabilité" disabled=false focused=false
+[70] menubar "Système" disabled=false focused=false
+[71] menuitem "Système" expanded=false disabled=false focused=false
+[72] button "Réduire" disabled=false focused=false
+[73] button "Agrandir" disabled=false focused=false
+[74] button "Fermer" disabled=false focused=false
+65 of 74 element(s) listed; 8 empty container(s) hidden; 1 label(s) repeating their parent hidden; full tree and document text with detail="full".

@@ -171,6 +171,26 @@ Tool descriptions, server instructions, tool and parameter names and tool replie
   emergency stop (Ctrl+Alt+Shift+Esc, `%USERPROFILE%\.nexus\stop`), the same file protocols as
   [NexusWindows for Claude](https://github.com/pironjulien/NexusWindows/tree/main/claude#working-alongside-other-agents).
 
+### Elevated windows
+
+Windows keeps a program that is not elevated from driving a window that runs as administrator (regedit, an
+administrator console, an elevated Task Manager): User Interface Privilege Isolation refuses its messages, input and
+UI Automation patterns. When [NexusFree](https://github.com/pironjulien/NexusFree) is installed, the engine starts an
+elevated helper of its own the first time such a window is driven (about 2 s), and sends that window's requests to it;
+every other window stays with the engine. The helper runs with the account's own elevated token in the user's session,
+as a child of the engine; both check each other (process ids, executable, account) before the first request; it ends
+with the engine or after 10 minutes without a request. Nothing is installed or loosened in Windows (no UIAccess
+signing, no service, no policy). Without NexusFree the step is refused before anything is sent, with the reason; a
+window of a SYSTEM process is never driven.
+
+### Hand-off, last resort
+
+A step with no background route is refused before any input, and the answer carries `handOff.ask`: one fixed
+sentence, in the Windows display language, for the AI to relay word for word ("I can't do this without the mouse: can
+you leave me the PC for 10 seconds? ..."; in French « Je n'y arrive pas sans la souris : tu me laisses le PC 10
+secondes ? ... »). Only after the user's yes does the AI repeat the step with `foreground=true`; the engine then waits
+for the user's hands to be off, acts under the shared foreground token and gives the foreground back.
+
 ## Measurements
 
 The current figures are in [the 9 November 2026 benchmark](https://github.com/pironjulien/NexusWindows/blob/main/docs/benchmarks/2026-11-09-cua-driver/README.md):
@@ -229,6 +249,9 @@ Questions or concerns: open an issue on this repository.
   (Chromium routes it to the window on top), or on a PARTLY visible Tk window (an entirely covered one is moved off
   screen for the wheel, then put back, since 3.4.0); a click at a point of a covered Electron page that has gone
   `hidden`.
+- Every Windows page (Settings, Control Panel, MMC consoles, system tools, Explorer and properties dialogs, common
+  dialogs) is mapped in [docs/windows-pages.md](../docs/windows-pages.md): what works in the background, what needs
+  elevation, and the equivalent command when the agent has a shell.
 
 ## Development
 

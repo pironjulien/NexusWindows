@@ -1,0 +1,8 @@
+window 2163578 "Microsoft iSCSI" · observation obs-404-d983ab89
+[1] window "Microsoft iSCSI" disabled=false focused=false
+[2] button "Oui" disabled=false focused=false
+[3] button "Non" disabled=false focused=false
+[4] text "Le service Microsoft iSCSI n’est pas en cours d’exécution. Ce service est nécessaire au bon fonctionnement de la technologie iSCSI. Pour démarrer le service maintenant et le configurer pour qu’il s’exécute automatiquement à chaque redémarrage de l’ordinateur, cliquez sur le bouton Oui." disabled=false focused=false
+[5] titlebar "" = "Microsoft iSCSI" disabled=false focused=false
+[6] button "Fermer" disabled=true focused=false
+6 of 6 element(s) listed; full tree and document text with detail="full".

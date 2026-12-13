@@ -1,0 +1,60 @@
+window 1966432 "Paramètres" · observation obs-86-a0fee71d
+[1] window "Paramètres" disabled=false focused=false
+[2] window "Paramètres" = "Paramètres" disabled=false focused=false
+[3] menubar "Système" disabled=false focused=false
+[4] menuitem "Système" expanded=false disabled=false focused=false
+[5] button "Réduire Paramètres" disabled=false focused=false
+[6] button "Agrandir Paramètres" disabled=false focused=false
+[7] button "Fermer Paramètres" disabled=false focused=false
+[8] window "Paramètres" disabled=false focused=false
+[10] edit "Zone de recherche, Rechercher un paramètre" = "" disabled=false focused=false
+[11] custom "" disabled=false focused=false
+[12] button "Retour" disabled=true focused=false
+[13] window "" disabled=false focused=false
+[14] button "WDAGUtilityAccount Compte local" disabled=false focused=false
+[15] image "Photo du profil utilisateur" disabled=false focused=false
+[16] text "WDAGUtilityAccount" disabled=false focused=false
+[17] text "Compte local" disabled=false focused=false
+[18] pane "" disabled=false focused=false
+[19] group "" disabled=false focused=false
+[20] listitem "Accueil" selected=false disabled=false focused=false
+[21] image "" disabled=false focused=false
+[22] listitem "Système" selected=false disabled=false focused=false
+[23] image "" disabled=false focused=false
+[24] listitem "Bluetooth et appareils" selected=false disabled=false focused=false
+[25] image "" disabled=false focused=false
+[26] listitem "Réseau et Internet" selected=false disabled=false focused=false
+[27] image "" disabled=false focused=false
+[28] listitem "Personnalisation" selected=false disabled=false focused=false
+[29] image "" disabled=false focused=false
+[30] listitem "Applications" selected=false disabled=false focused=false
+[31] image "" disabled=false focused=false
+[32] listitem "Comptes" selected=false disabled=false focused=false
+[33] image "" disabled=false focused=false
+[34] listitem "Heure et langue" selected=false disabled=false focused=false
+[35] image "" disabled=false focused=false
+[36] listitem "Jeux" selected=false disabled=false focused=false
+[37] image "" disabled=false focused=false
+[38] listitem "Accessibilité" selected=false disabled=false focused=false
+[39] image "" disabled=false focused=false
+[40] listitem "Confidentialité et sécurité" selected=true disabled=false focused=false
+[41] image "" disabled=false focused=false
+[42] pane "" disabled=false focused=false
+[43] group "" disabled=false focused=false
+[44] group "" disabled=false focused=false
+[45] button "Plus" disabled=false focused=false
+[46] button "Confidentialité et sécurité" disabled=false focused=false
+[48] button "Entrée manuscrite et personnalisation de la saisie" disabled=false focused=false
+[51] pane "" disabled=false focused=false
+[52] text "Obtenez de meilleures suggestions en créant un dictionnaire personnalisé à l’aide de vos informations de saisie et d’écriture manuscrite. Si vous désactivez ce paramètre, votre dictionnaire sera effacé et vos suggestions ne seront pas personnalisées." disabled=false focused=false
+[53] text "Dictionnaire personnalisé d’entrée manuscrite et de saisie" disabled=false focused=false
+[54] text "Utiliser mon historique de saisie et mes modèles d’écriture manuscrite pour créer un dictionnaire personnalisé" disabled=false focused=false
+[55] button "Dictionnaire personnalisé d’entrée manuscrite et de saisie" checked=true disabled=false focused=true
+[56] group "Dictionnaire personnalisé" disabled=false focused=false
+[58] button "Dictionnaire personnalisé" disabled=false focused=false
+[59] group "Ressources de confidentialité" disabled=false focused=false
+[61] link "À propos de ces paramètres et de votre confidentialité" disabled=false focused=false
+[63] link "Tableau de bord de confidentialité" disabled=false focused=false
+[65] link "Déclaration de confidentialité" disabled=false focused=false
+[67] pane "" disabled=false focused=false
+58 of 67 element(s) listed; 1 empty container(s) hidden; 8 label(s) repeating their parent hidden; full tree and document text with detail="full".

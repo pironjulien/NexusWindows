@@ -1,0 +1,33 @@
+window 655744 "Options de l'Explorateur de fichiers" · observation obs-78-c4e649bd
+[1] window "Options de l'Explorateur de fichiers" disabled=false focused=false
+[2] text "Ouvrir l’Explorateur de fichiers dans :" disabled=false focused=false
+[3] combobox "Ouvrir l’Explorateur de fichiers dans :" = "Accueil" expanded=false disabled=false focused=false
+[4] list "Ouvrir l’Explorateur de fichiers dans :" disabled=false focused=false
+[5] listitem "Accueil" selected=true disabled=false focused=false
+[6] listitem "Ce PC" selected=false disabled=false focused=false
+[7] group "Parcourir les dossiers" disabled=false focused=false
+[8] radio "Ouvrir tous les dossiers dans la même fenêtre" selected=true disabled=false focused=false
+[9] radio "Ouvrir chaque dossier dans une fenêtre distincte" selected=false disabled=false focused=false
+[10] group "Cliquer sur les éléments de la manière suivante" disabled=false focused=false
+[11] radio "Ouvrir les éléments par un simple clic (sélection par pointage)" selected=false disabled=false focused=false
+[12] radio "Ouvrir les éléments par un double-clic (sélection par simple clic)" selected=true disabled=false focused=false
+[13] radio "Souligner les titres d’icônes comme dans mon navigateur" selected=false disabled=true focused=false
+[14] radio "Ne souligner les titres d’icônes que si le pointeur est sur eux" selected=true disabled=true focused=false
+[15] group "Confidentialité" disabled=false focused=false
+[16] checkbox "Afficher les fichiers récemment utilisés" checked=true disabled=false focused=false
+[17] checkbox "Afficher les dossiers fréquemment utilisés" checked=true disabled=false focused=false
+[18] checkbox "Afficher la section recommended" checked=false disabled=false focused=false
+[19] checkbox "Inclure les insights basés sur les comptes, les fichiers récents, favoris et recommandés" checked=true disabled=false focused=false
+[20] text "Effacer l’historique de l’Explorateur de fichiers" disabled=false focused=false
+[21] button "Effacer" disabled=false focused=false
+[22] button "Paramètres par défaut" disabled=false focused=false
+[23] button "OK" disabled=false focused=false
+[24] button "Annuler" disabled=false focused=false
+[25] button "Appliquer" disabled=true focused=false
+[26] tab "" disabled=false focused=false
+[27] tab "Général" selected=true disabled=false focused=false
+[28] tab "Affichage" selected=false disabled=false focused=false
+[29] tab "Rechercher" selected=false disabled=false focused=false
+[30] titlebar "" = "Options de l'Explorateur de fichiers" disabled=false focused=false
+[31] button "Fermer" disabled=false focused=false
+31 of 31 element(s) listed; full tree and document text with detail="full".

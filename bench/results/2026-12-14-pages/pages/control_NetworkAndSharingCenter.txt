@@ -1,0 +1,46 @@
+window 6160576 "Centre Réseau et partage" · observation obs-282-a1caa070
+[1] window "Centre Réseau et partage" disabled=false focused=false
+[2] pane "" disabled=false focused=false
+[4] toolbar "Boutons de navigation" disabled=false focused=false
+[5] button "Précédent (Alt + Gauche)" disabled=true focused=false
+[6] button "Suivant (Alt + Droite)" disabled=true focused=false
+[7] button "Emplacements récents" disabled=true focused=false
+[9] toolbar "Bandeau supérieur" disabled=false focused=false
+[10] button "Jusqu’à « Réseau et Internet » (Alt + Haut)" disabled=false focused=false
+[11] pane "" disabled=false focused=false
+[12] progressbar "Chargement" disabled=false focused=false
+[14] toolbar "Adresse : Panneau de configuration\Réseau et Internet\Centre Réseau et partage" disabled=false focused=false
+[15] splitbutton "Tous les emplacements" disabled=false focused=false
+[16] splitbutton "Panneau de configuration" disabled=false focused=false
+[17] splitbutton "Réseau et Internet" disabled=false focused=false
+[18] menuitem "Centre Réseau et partage" disabled=false focused=false
+[19] toolbar "Bandeau d’adresse" disabled=false focused=false
+[20] button "Emplacements précédents" disabled=false focused=false
+[21] button "Actualiser « Centre Réseau et partage » (F5)" disabled=false focused=false
+[25] edit "Zone de recherche" = "" disabled=false focused=false
+[26] button "Rechercher" = "" disabled=false focused=false
+[27] pane "Centre Réseau et partage" disabled=false focused=false
+[29] link "Page d’accueil du panneau de configuration" = "" disabled=false focused=false
+[30] link "Modifier les paramètres de la carte" = "" disabled=false focused=false
+[31] link "Modifier les paramètres de partage avancés" = "" disabled=false focused=false
+[32] text "Voir aussi" = "" disabled=false focused=false
+[33] link "Options Internet" = "" disabled=false focused=false
+[34] link "Pare-feu Windows Defender" = "" disabled=false focused=false
+[36] text "Afficher les informations de base de votre réseau et configurer des connexions" = "" disabled=false focused=false
+[37] text "" = "" disabled=false focused=false
+[38] text "Afficher vos réseaux actifs" = "" disabled=false focused=false
+[39] text "Vous n’êtes actuellement connecté à aucun réseau." = "" disabled=false focused=false
+[40] text "Modifier vos paramètres réseau" = "" disabled=false focused=false
+[41] image "" = "" disabled=false focused=false
+[42] link "Configurer une nouvelle connexion ou un nouveau réseau" = "" disabled=false focused=false
+[43] text "Configurez une connexion haut débit, d’accès à distance ou VPN, ou configurez un routeur ou un point d’accès." = "" disabled=false focused=false
+[44] image "" = "" disabled=false focused=false
+[45] link "Résoudre les problèmes" = "" disabled=false focused=false
+[46] text "Diagnostiquez et réparez les problèmes de réseau ou accédez à des informations de dépannage." = "" disabled=false focused=false
+[47] titlebar "" = "Centre Réseau et partage" disabled=false focused=false
+[48] menubar "Système" disabled=false focused=false
+[49] menuitem "Système" expanded=false disabled=false focused=false
+[50] button "Réduire" disabled=false focused=false
+[51] button "Agrandir" disabled=false focused=false
+[52] button "Fermer" disabled=false focused=false
+44 of 52 element(s) listed; 8 empty container(s) hidden; full tree and document text with detail="full".

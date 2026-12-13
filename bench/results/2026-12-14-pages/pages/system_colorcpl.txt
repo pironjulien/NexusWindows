@@ -1,0 +1,31 @@
+window 1114974 "Gestion des couleurs" · observation obs-400-34c601bc
+[1] window "Gestion des couleurs" disabled=false focused=false
+[2] text "Périphérique :" disabled=false focused=false
+[3] image "Périphérique :" disabled=false focused=false
+[4] combobox "Device selection" = "Écran : 1. Generic Monitor - Microsoft Remote Display Adapter" expanded=false disabled=false focused=false
+[5] list "Device selection" disabled=false focused=false
+[6] listitem "Écran : 1. Generic Monitor - Microsoft Remote Display Adapter" selected=true disabled=false focused=false
+[7] checkbox "Utiliser mes paramètres pour ce périphérique" checked=false disabled=false focused=false
+[8] button "Identifier les moniteurs" disabled=false focused=false
+[9] text "Profils associés à ce périphérique :" disabled=false focused=false
+[10] list "Profils associés à ce périphérique :" disabled=false focused=false
+[11] header "Contrôle d’en-tête" disabled=false focused=false
+[12] headeritem "Nom" disabled=false focused=false
+[13] headeritem "Nom du fichier" disabled=false focused=false
+[14] button "Ajouter..." disabled=true focused=false
+[15] button "Supprimer" disabled=true focused=false
+[16] button "Définir en tant que profil par défaut" disabled=true focused=false
+[17] image "" disabled=false focused=false
+[18] pane "Présentation des paramètres de gestion des couleurs" disabled=false focused=false
+[19] link "Présentation des paramètres de gestion des couleurs" disabled=false focused=false
+[20] button "Profils" disabled=true focused=false
+[21] button "Fermer" disabled=false focused=false
+[22] tab "" disabled=false focused=false
+[23] tab "Périphériques" selected=true disabled=false focused=false
+[24] tab "Tous les profils" selected=false disabled=false focused=false
+[25] tab "Avancé" selected=false disabled=false focused=false
+[26] titlebar "" = "Gestion des couleurs" disabled=false focused=false
+[27] menubar "Système" disabled=false focused=false
+[28] menuitem "Système" expanded=false disabled=false focused=false
+[29] button "Fermer" disabled=false focused=false
+29 of 29 element(s) listed; full tree and document text with detail="full".

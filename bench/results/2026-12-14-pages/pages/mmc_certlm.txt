@@ -1,0 +1,96 @@
+window 7078092 "certlm - [Certificats - Ordinateur local]" · observation obs-330-3bfc982b
+[1] window "certlm - [Certificats - Ordinateur local]" disabled=false focused=false
+[2] pane "Espace de travail" disabled=false focused=false
+[3] window "Certificats - Ordinateur local" disabled=false focused=false
+[4] pane "Console Embedded Window" disabled=false focused=false
+[5] tree "Console Embedded Scope" disabled=false focused=false
+[6] scrollbar "Vertical" disabled=false focused=false
+[7] button "Ligne vers le haut" disabled=false focused=false
+[8] thumb "Position" disabled=false focused=false
+[9] button "Page suivante" disabled=false focused=false
+[10] button "Ligne vers le bas" disabled=false focused=false
+[11] scrollbar "Horizontal" disabled=false focused=false
+[12] button "Colonne vers la gauche" disabled=false focused=false
+[13] thumb "Position" disabled=false focused=false
+[14] button "Page vers la droite" disabled=false focused=false
+[15] button "Colonne vers la droite" disabled=false focused=false
+[16] thumb "" disabled=true focused=false
+[17] treeitem "Certificats - Ordinateur local" = "Certificats - Ordinateur local" selected=true expanded=true disabled=false focused=false
+[18] treeitem "Personnel" = "Personnel" selected=false expanded=false disabled=false focused=false
+[19] treeitem "Autorités de certification racines de confiance" = "Autorités de certification racines de confiance" selected=false expanded=false disabled=false focused=false
+[20] treeitem "Confiance de l’entreprise" = "Confiance de l’entreprise" selected=false expanded=false disabled=false focused=false
+[21] treeitem "Autorités de certification intermédiaires" = "Autorités de certification intermédiaires" selected=false expanded=false disabled=false focused=false
+[22] treeitem "Éditeurs approuvés" = "Éditeurs approuvés" selected=false expanded=false disabled=false focused=false
+[23] treeitem "Certificats non autorisés" = "Certificats non autorisés" selected=false expanded=false disabled=false focused=false
+[24] treeitem "Autorités de certification racine tierce partie" = "Autorités de certification racine tierce partie" selected=false expanded=false disabled=false focused=false
+[25] treeitem "Personnes autorisées" = "Personnes autorisées" selected=false expanded=false disabled=false focused=false
+[26] treeitem "Émetteurs d’authentification de client" = "Émetteurs d’authentification de client" selected=false expanded=false disabled=false focused=false
+[27] treeitem "Racines de version d'évaluation" = "Racines de version d'évaluation" selected=false expanded=false disabled=false focused=false
+[28] treeitem "Racines de test" = "Racines de test" selected=false expanded=false disabled=false focused=false
+[29] treeitem "eSIM Certification Authorities" = "eSIM Certification Authorities" selected=false expanded=false disabled=false focused=false
+[30] treeitem "Autorités de certification OEM eSIM" = "Autorités de certification OEM eSIM" selected=false expanded=false disabled=false focused=false
+[31] treeitem "Racines de confiance Passpoint" = "Racines de confiance Passpoint" selected=false expanded=false disabled=false focused=false
+[32] treeitem "Bureau à distance" = "Bureau à distance" selected=false expanded=false disabled=false focused=false
+[33] treeitem "Racines de confiance de carte à puce" = "Racines de confiance de carte à puce" selected=false expanded=false disabled=false focused=false
+[34] treeitem "Autorités d'installation d'applications empaquetées approuvées" = "Autorités d'installation d'applications empaquetées approuvées" selected=false expanded=false disabled=false focused=false
+[35] treeitem "Périphériques approuvés" = "Périphériques approuvés" selected=false expanded=false disabled=false focused=false
+[36] treeitem "Windows Live ID Token Issuer" = "Windows Live ID Token Issuer" selected=false expanded=false disabled=false focused=false
+[37] treeitem "WindowsServerUpdateServices" = "WindowsServerUpdateServices" selected=false expanded=false disabled=false focused=false
+[38] list "Console Embedded Window Results" disabled=false focused=false
+[39] scrollbar "Vertical" disabled=false focused=false
+[40] button "Ligne vers le haut" disabled=false focused=false
+[41] thumb "Position" disabled=false focused=false
+[42] button "Page suivante" disabled=false focused=false
+[43] button "Ligne vers le bas" disabled=false focused=false
+[44] scrollbar "Horizontal" disabled=false focused=false
+[45] button "Colonne vers la gauche" disabled=false focused=false
+[46] thumb "Position" disabled=false focused=false
+[47] button "Page vers la droite" disabled=false focused=false
+[48] button "Colonne vers la droite" disabled=false focused=false
+[49] thumb "" disabled=true focused=false
+[50] header "Console Embedded Results Header" disabled=false focused=false
+[51] headeritem "Nom de magasin logique" disabled=false focused=false
+[52] listitem "Personnel" selected=false disabled=false focused=false
+[53] edit "Personnel" disabled=false focused=false
+[54] listitem "Autorités de certification racines de confiance" selected=false disabled=false focused=false
+[55] edit "Autorités de certification racines de confiance" disabled=false focused=false
+[56] listitem "Confiance de l’entreprise" selected=false disabled=false focused=false
+[57] edit "Confiance de l’entreprise" disabled=false focused=false
+[58] listitem "Autorités de certification intermédiaires" selected=false disabled=false focused=false
+[59] edit "Autorités de certification intermédiaires" disabled=false focused=false
+[60] listitem "Éditeurs approuvés" selected=false disabled=false focused=false
+[61] edit "Éditeurs approuvés" disabled=false focused=false
+[62] listitem "Certificats non autorisés" selected=false disabled=false focused=false
+[63] edit "Certificats non autorisés" disabled=false focused=false
+[64] listitem "Autorités de certification racine tierce partie" selected=false disabled=false focused=false
+[65] edit "Autorités de certification racine tierce partie" disabled=false focused=false
+[66] listitem "Personnes autorisées" selected=false disabled=false focused=false
+[67] edit "Personnes autorisées" disabled=false focused=false
+[68] listitem "Émetteurs d’authentification de client" selected=false disabled=false focused=false
+[69] edit "Émetteurs d’authentification de client" disabled=false focused=false
+[70] listitem "Racines de version d'évaluation" selected=false disabled=false focused=false
+[71] edit "Racines de version d'évaluation" disabled=false focused=false
+[72] listitem "Racines de test" selected=false disabled=false focused=false
+[73] edit "Racines de test" disabled=false focused=false
+[74] listitem "eSIM Certification Authorities" selected=false disabled=false focused=false
+[75] edit "eSIM Certification Authorities" disabled=false focused=false
+[76] listitem "Autorités de certification OEM eSIM" selected=false disabled=false focused=false
+[77] edit "Autorités de certification OEM eSIM" disabled=false focused=false
+[78] listitem "Racines de confiance Passpoint" selected=false disabled=false focused=false
+[79] edit "Racines de confiance Passpoint" disabled=false focused=false
+[80] listitem "Bureau à distance" selected=false disabled=false focused=false
+[81] edit "Bureau à distance" disabled=false focused=false
+[82] listitem "Racines de confiance de carte à puce" selected=false disabled=false focused=false
+[83] edit "Racines de confiance de carte à puce" disabled=false focused=false
+[84] listitem "Autorités d'installation d'applications empaquetées approuvées" selected=false disabled=false focused=false
+[85] edit "Autorités d'installation d'applications empaquetées approuvées" disabled=false focused=false
+[86] listitem "Périphériques approuvés" selected=false disabled=false focused=false
+[87] edit "Périphériques approuvés" disabled=false focused=false
+[88] listitem "Windows Live ID Token Issuer" selected=false disabled=false focused=false
+[89] edit "Windows Live ID Token Issuer" disabled=false focused=false
+[90] listitem "WindowsServerUpdateServices" selected=false disabled=false focused=false
+[91] edit "WindowsServerUpdateServices" disabled=false focused=false
+[92] statusbar "" disabled=false focused=false
+[93] pane "" disabled=false focused=false
+[94] titlebar "" = "certlm - [Certificats - Ordinateur local]" disabled=false focused=false
+94 of 94 element(s) listed; full tree and document text with detail="full".

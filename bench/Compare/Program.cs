@@ -36,12 +36,15 @@ internal static class Program
                 File.WriteAllText(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, "summary.md"), Report.Markdown(results));
                 return 0;
             }
+            case "pages-report":
+                return PagesReport.Run(args[1], args[2], args[3], args.Length > 4 ? args[4] : null);
             case "run":
                 return Runner.RunAsync(new RunOptions(
                     Option("--out", "results"), Int("--rounds", 5),
                     Option("--nexus", ""), Option("--cua", ""), Option("--wmcp", ""), Option("--notepad", @"C:\Windows\System32\notepad.exe"), Option("--calculator", "true") == "true",
                     Option("--tools", "nexuswindows,cua,windows-mcp").Split(',', StringSplitOptions.RemoveEmptyEntries),
-                    Option("--tasks", "").Split(',', StringSplitOptions.RemoveEmptyEntries))).GetAwaiter().GetResult();
+                    Option("--tasks", "").Split(',', StringSplitOptions.RemoveEmptyEntries),
+                    Option("--suite", "compare"), Option("--catalog", ""), Option("--only", "").Split(',', StringSplitOptions.RemoveEmptyEntries))).GetAwaiter().GetResult();
             default:
                 Console.Error.WriteLine("unknown command " + args[0]);
                 return 2;
@@ -49,7 +52,7 @@ internal static class Program
     }
 }
 
-internal sealed record RunOptions(string Out, int Rounds, string Nexus, string Cua, string WindowsMcp, string Notepad, bool Calculator, string[] Tools, string[] Tasks);
+internal sealed record RunOptions(string Out, int Rounds, string Nexus, string Cua, string WindowsMcp, string Notepad, bool Calculator, string[] Tools, string[] Tasks, string Suite = "compare", string Catalog = "", string[]? Only = null);
 
 internal static class Runner
 {
@@ -90,6 +93,7 @@ internal static class Runner
         environment["names"] = JsonSerializer.SerializeToNode(Scene.Names);
         Native.GetWindowRect(scene.UserWindow, out var screen);
         environment["userWindow"] = screen.ToString();
+        environment["appIntegrity"] = new JsonObject([.. scene.Windows().Select(w => KeyValuePair.Create(w.App, (JsonNode?)$"0x{Native.IntegrityOf(Native.ProcessOf(w.Hwnd)):X}"))]);
         environment["unavailableApps"] = new JsonArray([.. scene.Unavailable.Select(a => (JsonNode)a)]);
         Log("scene ready; unavailable: " + string.Join(",", scene.Unavailable));
         using var observer = new Observer();
@@ -101,6 +105,7 @@ internal static class Runner
             BenchTool tool = name switch
             {
                 "nexuswindows" => new NexusWindowsTool(options.Nexus),
+                "nexuswindows-medium" => new NexusWindowsTool(options.Nexus, medium: true),
                 "cua" => new CuaTool(options.Cua),
                 "windows-mcp" => new WindowsMcpTool(options.WindowsMcp, ["-I", "-m", "windows_mcp", "serve"]),
                 _ => throw new ArgumentException("unknown tool " + name),
@@ -109,7 +114,7 @@ internal static class Runner
             {
                 await tool.StartAsync();
                 tools.Add(tool);
-                toolInfo[tool.Name] = new JsonObject { ["server"] = tool.Client.ServerName, ["version"] = tool.Client.ServerVersion, ["tools"] = tool.Client.Tools.Count };
+                toolInfo[tool.Name] = new JsonObject { ["server"] = tool.Client.ServerName, ["version"] = tool.Client.ServerVersion, ["tools"] = tool.Client.Tools.Count, ["integrity"] = $"0x{Native.IntegrityOf((uint)tool.Client.ProcessId):X}" };
                 File.WriteAllText(Path.Combine(options.Out, $"tools-{name}.json"), tool.Client.Tools.ToJsonString(Indented));
                 Log($"{tool.Name} started: {tool.Client.ServerName} {tool.Client.ServerVersion}, {tool.Client.Tools.Count} tools");
             }
@@ -121,6 +126,33 @@ internal static class Runner
             }
         }
         environment["tools"] = toolInfo;
+        environment["suite"] = options.Suite;
+        environment["engineIntegrity"] = $"0x{Native.IntegrityOf(0):X}";
+
+        // Other suites (README): the pen probe, and the Windows pages campaign (NexusWindows only).
+        if (options.Suite is "pen" or "pages")
+        {
+            JsonObject output;
+            if (options.Suite == "pen") output = PenProbe.Run(scene, observer, options.Rounds, Log);
+            else
+            {
+                var nexus = tools.FirstOrDefault(t => t is NexusWindowsTool) ?? throw new InvalidOperationException("the pages suite needs NexusWindows");
+                output = await Pages.RunAsync(options.Catalog, options.Out, scene, observer, nexus.Client, options.Only ?? [], Log);
+            }
+            output["environment"] = environment;
+            File.WriteAllText(Path.Combine(options.Out, options.Suite + ".json"), output.ToJsonString(Indented));
+            foreach (var tool in tools)
+            {
+                File.WriteAllText(Path.Combine(options.Out, $"stderr-{tool.Name.Replace(' ', '-').ToLowerInvariant()}.txt"), tool.Client.StandardError);
+            // NexusWindows' own record of its failed calls (cause, engine version), for diagnosis.
+            if (tool is NexusWindowsTool)
+                try { File.WriteAllText(Path.Combine(options.Out, $"logs-{tool.Name.Replace(' ', '-').ToLowerInvariant()}.txt"), (await tool.Client.CallAsync("logs", new JsonObject { ["count"] = 40, ["errors_only"] = true })).Text); }
+                catch (IOException) { }
+                await tool.DisposeAsync();
+            }
+            Log("done");
+            return 0;
+        }
 
         var tasks = Tasks.All.Where(t => options.Tasks.Length == 0 || options.Tasks.Contains(t.Id)).ToList();
         var trials = new JsonArray();
@@ -158,6 +190,10 @@ internal static class Runner
         foreach (var tool in tools)
         {
             File.WriteAllText(Path.Combine(options.Out, $"stderr-{tool.Name.Replace(' ', '-').ToLowerInvariant()}.txt"), tool.Client.StandardError);
+            // NexusWindows' own record of its failed calls (cause, engine version), for diagnosis.
+            if (tool is NexusWindowsTool)
+                try { File.WriteAllText(Path.Combine(options.Out, $"logs-{tool.Name.Replace(' ', '-').ToLowerInvariant()}.txt"), (await tool.Client.CallAsync("logs", new JsonObject { ["count"] = 40, ["errors_only"] = true })).Text); }
+                catch (IOException) { }
             await tool.DisposeAsync();
         }
         environment["labRestarts"] = scene.LabRestarts;

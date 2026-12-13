@@ -7,15 +7,23 @@ sealed class ForegroundToken : IDisposable
 {
     const long Offset = 1L << 32;
     public const int WaitMs = 8000; // longest wait for the token
-    readonly FileStream stream;
+    readonly FileStream? stream;
     [ThreadStatic] static ForegroundToken? current;
     int references = 1;
     bool released;
-    ForegroundToken(FileStream stream) => this.stream = stream;
+    ForegroundToken(FileStream? stream) => this.stream = stream;
+
+    // The elevated helper (Elevated.cs) acting for an engine thread that already holds the token: its request runs under
+    // that lease instead of waiting for it (the lock belongs to the engine's handle, in another process).
+    [ThreadStatic] static bool delegated;
+    internal static bool HeldByThisThread => current is { released: false } || delegated;
+    internal static IDisposable Delegate() { delegated = true; return new Delegation(); }
+    sealed class Delegation : IDisposable { public void Dispose() => delegated = false; }
 
     public static ForegroundToken Acquire(string purpose, Task? abandoned = null)
     {
         EmergencyStop.ThrowIfStopped();
+        if (delegated) return new ForegroundToken(null);
         // Internal helpers share the same thread's live OS lease (interaction -> posted click/key).
         // No diagnostic file or request argument can grant this ownership.
         if (current is { released: false } owner) { owner.references++; return owner; }
@@ -89,6 +97,7 @@ sealed class ForegroundToken : IDisposable
     {
         if (released || --references > 0) return;
         released = true; if (ReferenceEquals(current, this)) current = null;
+        if (stream == null) return; // delegated lease: the engine releases its own
         try { stream.SetLength(0); stream.Flush(); }
         finally { try { stream.Unlock(Offset, 1); } finally { stream.Dispose(); } }
     }

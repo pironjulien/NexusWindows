@@ -11,6 +11,8 @@ internal sealed record ToolResult(string Text, JsonNode? Structured, bool IsErro
 internal sealed class McpClient : IAsyncDisposable
 {
     readonly Process process;
+    readonly StreamWriter input;
+    readonly StreamReader output;
     readonly StringBuilder errors = new();
     int nextId;
 
@@ -18,8 +20,9 @@ internal sealed class McpClient : IAsyncDisposable
     public string ServerVersion { get; private set; } = "";
     public JsonArray Tools { get; private set; } = [];
     public int Calls { get; set; }
+    public int ProcessId => process.Id;
 
-    McpClient(Process process) => this.process = process;
+    McpClient(Process process, StreamWriter input, StreamReader output) { this.process = process; this.input = input; this.output = output; }
 
     public static async Task<McpClient> StartAsync(string executable, IEnumerable<string> arguments, IDictionary<string, string>? environment = null)
     {
@@ -31,9 +34,31 @@ internal sealed class McpClient : IAsyncDisposable
         foreach (var argument in arguments) start.ArgumentList.Add(argument);
         foreach (var (key, value) in environment ?? new Dictionary<string, string>()) start.Environment[key] = value;
         var process = Process.Start(start) ?? throw new InvalidOperationException("Could not start " + executable);
-        var client = new McpClient(process);
+        var client = new McpClient(process, process.StandardInput, process.StandardOutput);
         process.ErrorDataReceived += (_, e) => { if (e.Data is not null) lock (client.errors) { if (client.errors.Length < 20000) client.errors.AppendLine(e.Data); } };
         process.BeginErrorReadLine();
+        return await client.InitializeAsync();
+    }
+
+    /// <summary>The same server started at medium integrity (Native.StartMedium): the elevated suite.</summary>
+    public static async Task<McpClient> StartMediumAsync(string executable, IEnumerable<string> arguments)
+    {
+        var line = "\"" + executable + "\" " + string.Join(' ', arguments.Select(a => a.Contains(' ') ? "\"" + a + "\"" : a));
+        var (pid, stdin, stdout, stderr) = Native.StartMedium(line, Path.GetDirectoryName(executable));
+        var process = Process.GetProcessById((int)pid);
+        var client = new McpClient(process, new StreamWriter(stdin, new UTF8Encoding(false)) { AutoFlush = true }, new StreamReader(stdout, new UTF8Encoding(false)));
+        _ = Task.Run(async () =>
+        {
+            using var errorReader = new StreamReader(stderr, new UTF8Encoding(false));
+            string? e;
+            while ((e = await errorReader.ReadLineAsync()) is not null) lock (client.errors) { if (client.errors.Length < 20000) client.errors.AppendLine(e); }
+        });
+        return await client.InitializeAsync();
+    }
+
+    async Task<McpClient> InitializeAsync()
+    {
+        var client = this;
         var init = await client.RequestAsync("initialize", new JsonObject
         {
             ["protocolVersion"] = "2025-06-18",
@@ -51,8 +76,8 @@ internal sealed class McpClient : IAsyncDisposable
 
     async Task SendAsync(JsonObject message)
     {
-        await process.StandardInput.WriteLineAsync(message.ToJsonString());
-        await process.StandardInput.FlushAsync();
+        await input.WriteLineAsync(message.ToJsonString());
+        await input.FlushAsync();
     }
 
     async Task<JsonNode?> RequestAsync(string method, JsonObject parameters, double timeoutSeconds)
@@ -62,7 +87,7 @@ internal sealed class McpClient : IAsyncDisposable
         using var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSeconds));
         while (true)
         {
-            var line = await process.StandardOutput.ReadLineAsync(cancel.Token) ?? throw new IOException("The MCP server stopped. " + StandardError);
+            var line = await output.ReadLineAsync(cancel.Token) ?? throw new IOException("The MCP server stopped. " + StandardError);
             JsonNode? reply;
             try { reply = JsonNode.Parse(line); }
             catch (System.Text.Json.JsonException) { continue; }
@@ -98,7 +123,7 @@ internal sealed class McpClient : IAsyncDisposable
     {
         try
         {
-            process.StandardInput.Close();
+            input.Close();
             if (!process.WaitForExit(5000)) process.Kill(true);
         }
         catch (InvalidOperationException) { }

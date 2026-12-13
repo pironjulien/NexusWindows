@@ -1,0 +1,17 @@
+window 4588000 "Optimiseur d'affichage du texte ClearType" · observation obs-402-3f2c28b6
+[1] window "Optimiseur d'affichage du texte ClearType" disabled=false focused=false
+[2] button "Précédent" = "" disabled=true focused=false
+[3] image "" = "" disabled=false focused=false
+[4] text "Optimiseur d'affichage du texte ClearType" = "" disabled=false focused=false
+[5] text "" = "" disabled=false focused=false
+[6] pane "Tuner de texte ClearType" disabled=false focused=false
+[7] text "Rendre le texte à l’écran plus lisible" disabled=false focused=false
+[8] checkbox "Activer ClearType" checked=true disabled=false focused=false
+[9] text "ClearType améliore la lisibilité et la netteté du texte à l’écran." disabled=false focused=false
+[10] button "Suivant" disabled=false focused=false
+[11] button "Annuler" disabled=false focused=false
+[12] titlebar "" = "Optimiseur d'affichage du texte ClearType" disabled=false focused=false
+[13] menubar "Système" disabled=false focused=false
+[14] menuitem "Système" expanded=false disabled=false focused=false
+[15] button "Fermer" disabled=false focused=false
+15 of 15 element(s) listed; full tree and document text with detail="full".

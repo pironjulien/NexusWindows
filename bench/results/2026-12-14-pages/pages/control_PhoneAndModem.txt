@@ -1,0 +1,152 @@
+window 1311342 "Information concernant votre emplacement" · observation obs-284-16515837
+[1] window "Information concernant votre emplacement" disabled=false focused=false
+[2] text "Avant que vous ne puissiez établir des connexions téléphoniques ou utiliser votre modem, Windows a besoin des informations suivantes concernant votre emplacement actuel." disabled=false focused=false
+[3] text "Dans quel(le) pays/région vous trouvez-vous ?" disabled=false focused=false
+[4] combobox "Dans quel(le) pays/région vous trouvez-vous ?" = "États-Unis d'Amérique" expanded=false disabled=false focused=false
+[5] list "Dans quel(le) pays/région vous trouvez-vous ?" disabled=false focused=false
+[6] listitem "Afghanistan" selected=false disabled=false focused=false
+[7] listitem "Afrique du Sud" selected=false disabled=false focused=false
+[8] listitem "Albanie" selected=false disabled=false focused=false
+[9] listitem "Algérie" selected=false disabled=false focused=false
+[10] listitem "Allemagne" selected=false disabled=false focused=false
+[11] listitem "Andorre" selected=false disabled=false focused=false
+[12] listitem "Anglo-Normandes (îles)" selected=false disabled=false focused=false
+[13] listitem "Angola" selected=false disabled=false focused=false
+[14] listitem "Anguilla" selected=false disabled=false focused=false
+[15] listitem "Antarctique" selected=false disabled=false focused=false
+[16] listitem "Antigua et Barbuda" selected=false disabled=false focused=false
+[17] listitem "Arabie saoudite" selected=false disabled=false focused=false
+[18] listitem "Argentine" selected=false disabled=false focused=false
+[19] listitem "Arménie" selected=false disabled=false focused=false
+[20] listitem "Aruba" selected=false disabled=false focused=false
+[21] listitem "Ascension (Île)" selected=false disabled=false focused=false
+[22] listitem "Australie" selected=false disabled=false focused=false
+[23] listitem "Autorité palestinienne" selected=false disabled=false focused=false
+[24] listitem "Autriche" selected=false disabled=false focused=false
+[25] listitem "Azerbaïdjan" selected=false disabled=false focused=false
+[26] listitem "Bahamas, Les" selected=false disabled=false focused=false
+[27] listitem "Bahreïn" selected=false disabled=false focused=false
+[28] listitem "Bangladesh" selected=false disabled=false focused=false
+[29] listitem "Barbade (La)" selected=false disabled=false focused=false
+[30] listitem "Bélarus" selected=false disabled=false focused=false
+[31] listitem "Belgique" selected=false disabled=false focused=false
+[32] listitem "Belize" selected=false disabled=false focused=false
+[33] listitem "Bénin" selected=false disabled=false focused=false
+[34] listitem "Bermudes" selected=false disabled=false focused=false
+[35] listitem "Bhoutan" selected=false disabled=false focused=false
+[36] listitem "Bolivie" selected=false disabled=false focused=false
+[37] listitem "Bonaire" selected=false disabled=false focused=false
+[38] listitem "Bosnie-Herzégovine" selected=false disabled=false focused=false
+[39] listitem "Botswana" selected=false disabled=false focused=false
+[40] listitem "Brésil" selected=false disabled=false focused=false
+[41] listitem "Bruneï" selected=false disabled=false focused=false
+[42] listitem "Bulgarie" selected=false disabled=false focused=false
+[43] listitem "Burkina-Faso" selected=false disabled=false focused=false
+[44] listitem "Burundi" selected=false disabled=false focused=false
+[45] listitem "Cabo Verde" selected=false disabled=false focused=false
+[46] listitem "Caïmans (Îles)" selected=false disabled=false focused=false
+[47] listitem "Cambodge" selected=false disabled=false focused=false
+[48] listitem "Cameroun" selected=false disabled=false focused=false
+[49] listitem "Canada" selected=false disabled=false focused=false
+[50] listitem "Chili" selected=false disabled=false focused=false
+[51] listitem "Chine" selected=false disabled=false focused=false
+[52] listitem "Christmas (Île)" selected=false disabled=false focused=false
+[53] listitem "Chypre" selected=false disabled=false focused=false
+[54] listitem "Cocos-Keeling (îles)" selected=false disabled=false focused=false
+[55] listitem "Colombie" selected=false disabled=false focused=false
+[56] listitem "Comores (Les)" selected=false disabled=false focused=false
+[57] listitem "Congo" selected=false disabled=false focused=false
+[58] listitem "Congo (RDC)" selected=false disabled=false focused=false
+[59] listitem "Cook (Îles)" selected=false disabled=false focused=false
+[60] listitem "Corée" selected=false disabled=false focused=false
+[61] listitem "Corée du Nord" selected=false disabled=false focused=false
+[62] listitem "Costa Rica" selected=false disabled=false focused=false
+[63] listitem "Côte d'Ivoire" selected=false disabled=false focused=false
+[64] listitem "Croatie" selected=false disabled=false focused=false
+[65] listitem "Cuba" selected=false disabled=false focused=false
+[66] listitem "Curaçao" selected=false disabled=false focused=false
+[67] listitem "Danemark" selected=false disabled=false focused=false
+[68] listitem "Diego Garcia" selected=false disabled=false focused=false
+[69] listitem "Djibouti" selected=false disabled=false focused=false
+[70] listitem "Dominique" selected=false disabled=false focused=false
+[71] listitem "Égypte" selected=false disabled=false focused=false
+[72] listitem "Émirats arabes unis" selected=false disabled=false focused=false
+[73] listitem "Équateur" selected=false disabled=false focused=false
+[74] listitem "Érythrée" selected=false disabled=false focused=false
+[75] listitem "Espagne" selected=false disabled=false focused=false
+[76] listitem "Estonie" selected=false disabled=false focused=false
+[77] listitem "États-Unis d'Amérique" selected=true disabled=false focused=false
+[78] listitem "Éthiopie" selected=false disabled=false focused=false
+[79] listitem "Féroé (Îles)" selected=false disabled=false focused=false
+[80] listitem "Finlande" selected=false disabled=false focused=false
+[81] listitem "France" selected=false disabled=false focused=false
+[82] listitem "Gabon" selected=false disabled=false focused=false
+[83] listitem "Gambie" selected=false disabled=false focused=false
+[84] listitem "Géorgie" selected=false disabled=false focused=false
+[85] listitem "Ghana" selected=false disabled=false focused=false
+[86] listitem "Gibraltar" selected=false disabled=false focused=false
+[87] listitem "Grèce" selected=false disabled=false focused=false
+[88] listitem "Grenade" selected=false disabled=false focused=false
+[89] listitem "Groenland" selected=false disabled=false focused=false
+[90] listitem "Guadeloupe" selected=false disabled=false focused=false
+[91] listitem "Guam" selected=false disabled=false focused=false
+[92] listitem "Guantanamo (baie de)" selected=false disabled=false focused=false
+[93] listitem "Guatemala" selected=false disabled=false focused=false
+[94] listitem "Guernesey" selected=false disabled=false focused=false
+[95] listitem "Guinée" selected=false disabled=false focused=false
+[96] listitem "Guinée équatoriale" selected=false disabled=false focused=false
+[97] listitem "Guinée-Bissau" selected=false disabled=false focused=false
+[98] listitem "Guyana" selected=false disabled=false focused=false
+[99] listitem "Guyane française" selected=false disabled=false focused=false
+[100] listitem "Haïti" selected=false disabled=false focused=false
+[101] listitem "Honduras (Le)" selected=false disabled=false focused=false
+[102] listitem "Hong Kong (R.A.S.)" selected=false disabled=false focused=false
+[103] listitem "Hongrie" selected=false disabled=false focused=false
+[104] listitem "Île de Man" selected=false disabled=false focused=false
+[105] listitem "Îles Vierges" selected=false disabled=false focused=false
+[106] listitem "Inde" selected=false disabled=false focused=false
+[107] listitem "Indonésie" selected=false disabled=false focused=false
+[108] listitem "INMARSAT" selected=false disabled=false focused=false
+[109] listitem "INMARSAT (Atlantique Est)" selected=false disabled=false focused=false
+[110] listitem "INMARSAT (Atlantique Ouest)" selected=false disabled=false focused=false
+[111] listitem "INMARSAT (Indien)" selected=false disabled=false focused=false
+[112] listitem "INMARSAT (Pacifique)" selected=false disabled=false focused=false
+[113] listitem "Irak" selected=false disabled=false focused=false
+[114] listitem "Iran" selected=false disabled=false focused=false
+[115] listitem "Irlande" selected=false disabled=false focused=false
+[116] listitem "Islande" selected=false disabled=false focused=false
+[117] listitem "Israël" selected=false disabled=false focused=false
+[118] listitem "Italie" selected=false disabled=false focused=false
+[119] listitem "Jamaïque" selected=false disabled=false focused=false
+[120] listitem "Japon" selected=false disabled=false focused=false
+[121] listitem "Jersey" selected=false disabled=false focused=false
+[122] listitem "Jordanie" selected=false disabled=false focused=false
+[123] listitem "Kazakhstan" selected=false disabled=false focused=false
+[124] listitem "Kenya" selected=false disabled=false focused=false
+[125] listitem "Kirghizistan" selected=false disabled=false focused=false
+[126] listitem "Kiribati" selected=false disabled=false focused=false
+[127] listitem "Koweït" selected=false disabled=false focused=false
+[128] listitem "Laos" selected=false disabled=false focused=false
+[129] listitem "Lesotho" selected=false disabled=false focused=false
+[130] listitem "Lettonie" selected=false disabled=false focused=false
+[131] listitem "Liban" selected=false disabled=false focused=false
+[132] listitem "Liberia" selected=false disabled=false focused=false
+[133] listitem "Libye" selected=false disabled=false focused=false
+[134] listitem "Liechtenstein" selected=false disabled=false focused=false
+[135] listitem "Lituanie" selected=false disabled=false focused=false
+[136] listitem "Luxembourg" selected=false disabled=false focused=false
+[137] listitem "Macao (R.A.S.)" selected=false disabled=false focused=false
+[138] listitem "Macédoine du Nord" selected=false disabled=false focused=false
+[139] listitem "Madagascar" selected=false disabled=false focused=false
+[140] listitem "Malaisie" selected=false disabled=false focused=false
+[141] listitem "Malawi" selected=false disabled=false focused=false
+[142] listitem "Maldives" selected=false disabled=false focused=false
+[143] listitem "Mali" selected=false disabled=false focused=false
+[144] listitem "Malouines (Îles)" selected=false disabled=false focused=false
+[145] listitem "Malte" selected=false disabled=false focused=false
+[146] listitem "Mariannes du Nord (Commonwealth des îles)" selected=false disabled=false focused=false
+[147] listitem "Maroc" selected=false disabled=false focused=false
+[148] listitem "Marshall (Îles)" selected=false disabled=false focused=false
+[149] listitem "Martinique" selected=false disabled=false focused=false
+[150] listitem "Maurice (Île)" selected=false disabled=false focused=false
+150 of 271 element(s) listed; 121 more: narrow with query, within or max_elements; full tree and document text with detail="full".

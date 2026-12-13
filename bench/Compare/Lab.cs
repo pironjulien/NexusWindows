@@ -176,6 +176,15 @@ internal static class WpfLab
         items.SelectionChanged += (_, _) => { if (!resetting) log.Write("select", (items.SelectedItem as ListBoxItem)?.Content?.ToString() ?? ""); };
         validate.Click += (_, _) => log.Write("click", "Validate");
         action.Click += (_, _) => log.Write("menu", "Action");
+        // Pen probe (PenProbe.cs): a double click and a context menu on the list, and how the input arrived.
+        var rename = new ContextMenu();
+        rename.Items.Add(new MenuItem { Header = "Rename" });
+        items.ContextMenu = rename;
+        items.MouseDoubleClick += (_, _) => log.Write("double", (items.SelectedItem as ListBoxItem)?.Content?.ToString() ?? "");
+        items.ContextMenuOpening += (_, _) => log.Write("context", (items.SelectedItem as ListBoxItem)?.Content?.ToString() ?? "");
+        items.PreviewStylusDown += (_, _) => log.Write("stylus", "down");
+        items.PreviewMouseDown += (_, e) => log.Write("mouse", e.ChangedButton + (e.StylusDevice is null ? "" : " (promoted from stylus)"));
+        window.Activated += (_, _) => log.Write("activated");
         window.SourceInitialized += (_, _) =>
         {
             var source = HwndSource.FromHwnd(new WindowInteropHelper(window).Handle);
@@ -187,6 +196,7 @@ internal static class WpfLab
                     name.Text = "";
                     option.IsChecked = false;
                     items.SelectedIndex = -1;
+                    rename.IsOpen = false;
                     resetting = false;
                     log.Write("reset");
                     handled = true;

@@ -1,0 +1,24 @@
+window 2097684 "Son" · observation obs-316-e2252fdf
+[1] window "Son" disabled=false focused=false
+[2] text "Sélectionnez un périphérique de lecture ci-dessous pour modifier ses paramètres :" disabled=false focused=false
+[3] list "Sélectionnez un périphérique de lecture ci-dessous pour modifier ses paramètres :" disabled=false focused=false
+[4] listitem "Sortie audio de l’ordinateur distant" selected=false disabled=false focused=false
+[5] text " " disabled=false focused=false
+[6] text "Périphérique par défaut" disabled=false focused=false
+[7] button "Configurer" disabled=true focused=false
+[8] splitbutton "Par défaut" expanded=false disabled=true focused=false
+[9] splitbutton "" disabled=false focused=false
+[10] button "Propriétés" disabled=true focused=false
+[11] button "OK" disabled=false focused=false
+[12] button "Annuler" disabled=false focused=false
+[13] button "Appliquer" disabled=true focused=false
+[14] tab "" disabled=false focused=false
+[15] tab "Lecture" selected=true disabled=false focused=false
+[16] tab "Enregistrement" selected=false disabled=false focused=false
+[17] tab "Sons" selected=false disabled=false focused=false
+[18] tab "Communications" selected=false disabled=false focused=false
+[19] titlebar "" = "Son" disabled=false focused=false
+[20] menubar "Système" disabled=false focused=false
+[21] menuitem "Système" expanded=false disabled=false focused=false
+[22] button "Fermer" disabled=false focused=false
+22 of 22 element(s) listed; full tree and document text with detail="full".

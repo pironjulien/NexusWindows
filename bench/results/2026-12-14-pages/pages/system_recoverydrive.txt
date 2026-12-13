@@ -1,0 +1,17 @@
+window 14156316 "Lecteur de récupération" · observation obs-425-f435b663
+[1] window "Lecteur de récupération" disabled=false focused=false
+[2] pane "" = "" disabled=false focused=false
+[3] button "Précédent" = "" disabled=true focused=false
+[4] image "" = "" disabled=false focused=false
+[5] text "Lecteur de récupération" = "" disabled=false focused=false
+[6] text "Créer un lecteur de récupération" = "" disabled=false focused=false
+[7] pane "" disabled=false focused=false
+[8] text "Même si votre PC ne peut pas démarrer, vous pouvez utiliser un lecteur de récupération pour le réinitialiser ou pour résoudre les problèmes afférents. Si vous sauvegardez des fichiers système sur ce lecteur, vous pouvez également l'utiliser pour réinstaller Windows." disabled=false focused=false
+[9] checkbox "Sauvegardez les fichiers système sur le lecteur de récupération." checked=true disabled=false focused=false
+[10] button "Suivant" disabled=false focused=false
+[11] button "Annuler" disabled=false focused=false
+[12] titlebar "" = "Lecteur de récupération" disabled=false focused=false
+[13] menubar "Système" disabled=false focused=false
+[14] menuitem "Système" expanded=false disabled=false focused=false
+[15] button "Fermer" disabled=false focused=false
+15 of 15 element(s) listed; full tree and document text with detail="full".

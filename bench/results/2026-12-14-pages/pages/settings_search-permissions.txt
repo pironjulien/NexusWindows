@@ -1,0 +1,81 @@
+window 3539296 "Paramètres" · observation obs-134-c8530f26
+[1] window "Paramètres" disabled=false focused=false
+[2] window "Paramètres" = "Paramètres" disabled=false focused=false
+[3] menubar "Système" disabled=false focused=false
+[4] menuitem "Système" expanded=false disabled=false focused=false
+[5] button "Réduire Paramètres" disabled=false focused=false
+[6] button "Agrandir Paramètres" disabled=false focused=false
+[7] button "Fermer Paramètres" disabled=false focused=false
+[8] window "Paramètres" disabled=false focused=false
+[10] edit "Zone de recherche, Rechercher un paramètre" = "" disabled=false focused=false
+[11] custom "" disabled=false focused=false
+[12] button "Retour" disabled=true focused=false
+[13] window "" disabled=false focused=false
+[14] button "WDAGUtilityAccount Compte local" disabled=false focused=false
+[15] image "Photo du profil utilisateur" disabled=false focused=false
+[16] text "WDAGUtilityAccount" disabled=false focused=false
+[17] text "Compte local" disabled=false focused=false
+[18] pane "" disabled=false focused=false
+[19] group "" disabled=false focused=false
+[20] listitem "Accueil" selected=false disabled=false focused=false
+[21] image "" disabled=false focused=false
+[22] listitem "Système" selected=false disabled=false focused=false
+[23] image "" disabled=false focused=false
+[24] listitem "Bluetooth et appareils" selected=false disabled=false focused=false
+[25] image "" disabled=false focused=false
+[26] listitem "Réseau et Internet" selected=false disabled=false focused=false
+[27] image "" disabled=false focused=false
+[28] listitem "Personnalisation" selected=false disabled=false focused=false
+[29] image "" disabled=false focused=false
+[30] listitem "Applications" selected=false disabled=false focused=false
+[31] image "" disabled=false focused=false
+[32] listitem "Comptes" selected=false disabled=false focused=false
+[33] image "" disabled=false focused=false
+[34] listitem "Heure et langue" selected=false disabled=false focused=false
+[35] image "" disabled=false focused=false
+[36] listitem "Jeux" selected=false disabled=false focused=false
+[37] image "" disabled=false focused=false
+[38] listitem "Accessibilité" selected=false disabled=false focused=false
+[39] image "" disabled=false focused=false
+[40] listitem "Confidentialité et sécurité" selected=true disabled=false focused=false
+[41] image "" disabled=false focused=false
+[42] pane "" disabled=false focused=false
+[43] group "" disabled=false focused=false
+[44] group "" disabled=false focused=false
+[45] button "Confidentialité et sécurité" disabled=false focused=false
+[47] button "Rechercher" disabled=false focused=false
+[50] pane "" disabled=false focused=false
+[51] group "Rechercher dans l’historique" disabled=false focused=false
+[53] text "Stocker mon historique de recherche sur cet appareil pour améliorer les résultats de la recherche" disabled=false focused=false
+[54] button "Rechercher dans l’historique" checked=true disabled=false focused=true
+[55] button "Afficher plus de paramètres" expanded=true disabled=false focused=false
+[56] group "Effacer l’historique de recherche de l’appareil" disabled=false focused=false
+[58] button "Effacer" disabled=false focused=false
+[59] group "Afficher les résultats de recherche suggérés" disabled=false focused=false
+[61] text "Windows Search inclura le contenu suggéré dans les résultats de la recherche" disabled=false focused=false
+[62] button "Afficher plus de paramètres" expanded=true disabled=false focused=false
+[63] group "Recherches sur le web" disabled=false focused=false
+[65] button "Recherches sur le web" checked=true disabled=false focused=false
+[66] group "Microsoft Store" disabled=false focused=false
+[68] button "Microsoft Store" checked=true disabled=false focused=false
+[69] group "Rechercher mes comptes" disabled=false focused=false
+[71] text "Windows Search peut personnaliser vos résultats de recherche en incluant le contenu de diverses applications et services" disabled=false focused=false
+[72] button "Afficher plus de paramètres" expanded=true disabled=false focused=false
+[73] text "Compte Microsoft" disabled=false focused=false
+[74] text "Autorisez Windows Search à fournir les résultats des applications et services auxquels vous êtes connecté avec votre compte Microsoft" disabled=false focused=false
+[75] button "Compte Microsoft" checked=true disabled=false focused=false
+[76] text "Compte professionnel ou scolaire" disabled=false focused=false
+[77] text "Autorisez Windows Search à fournir des résultats à partir des applications et des services auxquels vous êtes connecté avec votre compte professionnel ou scolaire." disabled=false focused=false
+[78] button "Compte professionnel ou scolaire" checked=true disabled=false focused=false
+[79] group "Paramètres associés" disabled=false focused=false
+[81] group "Gérer les comptes sur cet appareil" disabled=false focused=false
+[83] button "Gérer les comptes sur cet appareil" disabled=false focused=false
+[84] group "Personnaliser Windows Search dans la barre des tâches" disabled=false focused=false
+[86] button "Personnaliser Windows Search dans la barre des tâches" disabled=false focused=false
+[87] group "Ressources de confidentialité" disabled=false focused=false
+[89] link "À propos de ces paramètres et de votre confidentialité" disabled=false focused=false
+[91] link "Tableau de bord de confidentialité" disabled=false focused=false
+[93] link "Déclaration de confidentialité" disabled=false focused=false
+[95] scrollbar "Vertical" disabled=false focused=false
+[96] pane "" disabled=false focused=false
+79 of 96 element(s) listed; 1 empty container(s) hidden; 16 label(s) repeating their parent hidden; full tree and document text with detail="full".

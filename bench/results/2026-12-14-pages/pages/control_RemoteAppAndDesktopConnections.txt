@@ -1,0 +1,34 @@
+window 393364 "Connexions RemoteApp et Bureau à distance" · observation obs-289-848bab65
+[1] window "Connexions RemoteApp et Bureau à distance" disabled=false focused=false
+[2] pane "" disabled=false focused=false
+[4] toolbar "Boutons de navigation" disabled=false focused=false
+[5] button "Précédent (Alt + Gauche)" disabled=true focused=false
+[6] button "Suivant (Alt + Droite)" disabled=true focused=false
+[7] button "Emplacements récents" disabled=true focused=false
+[9] toolbar "Bandeau supérieur" disabled=false focused=false
+[10] button "Jusqu’à « Tous les Panneaux de configuration » (Alt + Haut)" disabled=false focused=false
+[11] pane "" disabled=false focused=false
+[12] progressbar "Chargement" disabled=false focused=false
+[14] toolbar "Adresse : Panneau de configuration\Tous les Panneaux de configuration\Connexions RemoteApp et Bureau à distance" disabled=false focused=false
+[15] splitbutton "Tous les emplacements" disabled=false focused=false
+[16] splitbutton "Panneau de configuration" disabled=false focused=false
+[17] splitbutton "Tous les Panneaux de configuration" disabled=false focused=false
+[18] menuitem "Connexions RemoteApp et Bureau à distance" disabled=false focused=false
+[19] toolbar "Bandeau d’adresse" disabled=false focused=false
+[20] button "Emplacements précédents" disabled=false focused=false
+[21] button "Actualiser « Connexions RemoteApp et Bureau à distance » (F5)" disabled=false focused=false
+[25] edit "Zone de recherche" = "" disabled=false focused=false
+[26] button "Rechercher" = "" disabled=false focused=false
+[27] pane "Connexions RemoteApp et Bureau à distance" disabled=false focused=false
+[29] link "Page d’accueil du panneau de configuration" = "" disabled=false focused=true
+[30] link "Accéder aux programmes RemoteApp et aux services Bureau à distance" = "" disabled=false focused=false
+[32] link "Aide" = "" disabled=false focused=false
+[33] edit "Se connecter à des bureaux et programmes de votre espace de travail" = "" disabled=false focused=false
+[34] edit "Aucune connexion n’est actuellement disponible sur cet ordinateur." = "" disabled=false focused=false
+[35] titlebar "" = "Connexions RemoteApp et Bureau à distance" disabled=false focused=false
+[36] menubar "Système" disabled=false focused=false
+[37] menuitem "Système" expanded=false disabled=false focused=false
+[38] button "Réduire" disabled=false focused=false
+[39] button "Agrandir" disabled=false focused=false
+[40] button "Fermer" disabled=false focused=false
+32 of 40 element(s) listed; 8 empty container(s) hidden; full tree and document text with detail="full".

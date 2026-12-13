@@ -1,0 +1,56 @@
+window 8716748 "Stratégie de sécurité locale" · observation obs-354-72e2fb31
+[1] window "Stratégie de sécurité locale" disabled=false focused=false
+[2] pane "Espace de travail" disabled=false focused=false
+[3] window "Paramètres de sécurité" disabled=false focused=false
+[4] pane "Console Embedded Window" disabled=false focused=false
+[5] tree "Console Embedded Scope" disabled=false focused=false
+[6] scrollbar "Horizontal" disabled=false focused=false
+[7] button "Colonne vers la gauche" disabled=false focused=false
+[8] thumb "Position" disabled=false focused=false
+[9] button "Page vers la droite" disabled=false focused=false
+[10] button "Colonne vers la droite" disabled=false focused=false
+[11] treeitem "Paramètres de sécurité" = "Paramètres de sécurité" selected=true expanded=true disabled=false focused=false
+[12] treeitem "Stratégies de comptes" = "Stratégies de comptes" selected=false expanded=false disabled=false focused=false
+[13] treeitem "Stratégies locales" = "Stratégies locales" selected=false expanded=false disabled=false focused=false
+[14] treeitem "Pare-feu Windows Defender avec fonctions avancées de sécurité" = "Pare-feu Windows Defender avec fonctions avancées de sécurité" selected=false expanded=false disabled=false focused=false
+[15] treeitem "Stratégies du gestionnaire de listes de réseaux" = "Stratégies du gestionnaire de listes de réseaux" selected=false disabled=false focused=false
+[16] treeitem "Stratégies de clé publique" = "Stratégies de clé publique" selected=false expanded=false disabled=false focused=false
+[17] treeitem "Stratégies de restriction logicielle" = "Stratégies de restriction logicielle" selected=false expanded=false disabled=false focused=false
+[18] treeitem "Stratégies de contrôle de l’application" = "Stratégies de contrôle de l’application" selected=false expanded=false disabled=false focused=false
+[19] treeitem "Stratégies de sécurité IP sur Ordinateur local" = "Stratégies de sécurité IP sur Ordinateur local" selected=false expanded=false disabled=false focused=false
+[20] treeitem "Configuration avancée de la stratégie d’audit" = "Configuration avancée de la stratégie d’audit" selected=false expanded=false disabled=false focused=false
+[21] list "Console Embedded Window Results" disabled=false focused=false
+[22] header "Console Embedded Results Header" disabled=false focused=false
+[23] headeritem "Nom" disabled=false focused=false
+[24] headeritem "Description" disabled=false focused=false
+[25] listitem "Stratégies de comptes" selected=false disabled=false focused=false
+[26] edit "Stratégies de comptes" disabled=false focused=false
+[27] text "Stratégies de mot de passe et de verrouillage de compte" disabled=false focused=false
+[28] listitem "Stratégies locales" selected=false disabled=false focused=false
+[29] edit "Stratégies locales" disabled=false focused=false
+[30] text "Stratégies des options d’audit, de droits d’utilisateurs et de sécurité" disabled=false focused=false
+[31] listitem "Pare-feu Windows Defender avec fonctions avancées de sécurité" selected=false disabled=false focused=false
+[32] edit "Pare-feu Windows Defender avec fonctions avancées de sécurité" disabled=false focused=false
+[34] listitem "Stratégies du gestionnaire de listes de réseaux" selected=false disabled=false focused=false
+[35] edit "Stratégies du gestionnaire de listes de réseaux" disabled=false focused=false
+[36] text "Stratégies de groupes relatives au nom, à l’icône et à l’emplacement du réseau." disabled=false focused=false
+[37] listitem "Stratégies de clé publique" selected=false disabled=false focused=false
+[38] edit "Stratégies de clé publique" disabled=false focused=false
+[39] text "" disabled=false focused=false
+[40] listitem "Stratégies de restriction logicielle" selected=false disabled=false focused=false
+[41] edit "Stratégies de restriction logicielle" disabled=false focused=false
+[42] text "" disabled=false focused=false
+[43] listitem "Stratégies de contrôle de l’application" selected=false disabled=false focused=false
+[44] edit "Stratégies de contrôle de l’application" disabled=false focused=false
+[46] listitem "Stratégies de sécurité IP sur Ordinateur local" selected=false disabled=false focused=false
+[47] edit "Stratégies de sécurité IP sur Ordinateur local" disabled=false focused=false
+[48] text "Administration de la sécurité du protocole Internet (IPSec). Gère les stratégies IPSec pour assurer la sécurité des communications avec d’autres ordinateurs.
+
+
+IPSec et les services associés sont développés conjointement par Microsoft Corporation et Cisco S" disabled=false focused=false
+[49] listitem "Configuration avancée de la stratégie d’audit" selected=false disabled=false focused=false
+[50] edit "Configuration avancée de la stratégie d’audit" disabled=false focused=false
+[52] statusbar "" disabled=false focused=false
+[53] pane "" disabled=false focused=false
+[54] titlebar "" = "Stratégie de sécurité locale" disabled=false focused=false
+51 of 54 element(s) listed; 3 label(s) repeating their parent hidden; full tree and document text with detail="full".

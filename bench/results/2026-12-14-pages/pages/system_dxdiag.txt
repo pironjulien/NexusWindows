@@ -1,0 +1,9 @@
+window 459522 "Outil de diagnostic DirectX" · observation obs-376-d705cff9
+[1] window "Outil de diagnostic DirectX" disabled=false focused=false
+[2] button "Oui" disabled=false focused=false
+[3] button "Non" disabled=false focused=false
+[4] text "Voulez-vous vérifier si vos pilotes sont signés numériquement ?
+Pour vérifier vos pilotes, il est possible que Windows se connecte à Internet, mais aucune information personnelle à propos de votre ordinateur n’est envoyée." disabled=false focused=false
+[5] titlebar "" = "Outil de diagnostic DirectX" disabled=false focused=false
+[6] button "Fermer" disabled=true focused=false
+6 of 6 element(s) listed; full tree and document text with detail="full".

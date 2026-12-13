@@ -1,0 +1,98 @@
+window 6422880 "Paramètres" · observation obs-222-6eabfe6c
+[1] window "Paramètres" disabled=false focused=false
+[2] window "Paramètres" = "Paramètres" disabled=false focused=false
+[3] menubar "Système" disabled=false focused=false
+[4] menuitem "Système" expanded=false disabled=false focused=false
+[5] button "Réduire Paramètres" disabled=false focused=false
+[6] button "Agrandir Paramètres" disabled=false focused=false
+[7] button "Fermer Paramètres" disabled=false focused=false
+[8] window "Paramètres" disabled=false focused=false
+[10] edit "Zone de recherche, Rechercher un paramètre" = "" disabled=false focused=false
+[11] custom "" disabled=false focused=false
+[12] button "Retour" disabled=true focused=false
+[13] window "" disabled=false focused=false
+[14] button "WDAGUtilityAccount Compte local" disabled=false focused=false
+[15] image "Photo du profil utilisateur" disabled=false focused=false
+[16] text "WDAGUtilityAccount" disabled=false focused=false
+[17] text "Compte local" disabled=false focused=false
+[18] pane "" disabled=false focused=false
+[19] group "" disabled=false focused=false
+[20] listitem "Accueil" selected=false disabled=false focused=false
+[21] image "" disabled=false focused=false
+[22] listitem "Système" selected=false disabled=false focused=false
+[23] image "" disabled=false focused=false
+[24] listitem "Bluetooth et appareils" selected=false disabled=false focused=false
+[25] image "" disabled=false focused=false
+[26] listitem "Réseau et Internet" selected=false disabled=false focused=false
+[27] image "" disabled=false focused=false
+[28] listitem "Personnalisation" selected=true disabled=false focused=false
+[29] image "" disabled=false focused=false
+[30] listitem "Applications" selected=false disabled=false focused=false
+[31] image "" disabled=false focused=false
+[32] listitem "Comptes" selected=false disabled=false focused=false
+[33] image "" disabled=false focused=false
+[34] listitem "Heure et langue" selected=false disabled=false focused=false
+[35] image "" disabled=false focused=false
+[36] listitem "Jeux" selected=false disabled=false focused=false
+[37] image "" disabled=false focused=false
+[38] listitem "Accessibilité" selected=false disabled=false focused=false
+[39] image "" disabled=false focused=false
+[40] listitem "Confidentialité et sécurité" selected=false disabled=false focused=false
+[41] image "" disabled=false focused=false
+[42] pane "" disabled=false focused=false
+[43] group "" disabled=false focused=false
+[44] group "" disabled=false focused=false
+[45] button "Personnalisation" disabled=false focused=false
+[47] button "Thèmes" disabled=false focused=false
+[50] pane "" disabled=false focused=false
+[51] image "Aperçu du Bureau" disabled=false focused=false
+[52] button "Arrière-plan Windows à la une" disabled=true focused=false
+[53] text "Arrière-plan" disabled=false focused=false
+[54] text "Windows à la une" disabled=false focused=false
+[55] button "Couleur Couleur personnalisée" disabled=true focused=false
+[56] text "Couleur" disabled=false focused=false
+[57] text "Bleu" disabled=false focused=false
+[58] button "Sons Sons par défaut" disabled=true focused=false
+[59] text "Sons" disabled=false focused=false
+[60] text "Sons par défaut" disabled=false focused=false
+[61] button "Curseur de souris Windows par défaut" disabled=true focused=false
+[62] text "Curseur de la souris" disabled=false focused=false
+[63] text "Windows par défaut" disabled=false focused=false
+[64] button "Enregistrer" disabled=true focused=false
+[65] statusbar "" disabled=false focused=false
+[66] text "Icône d’information" disabled=false focused=false
+[67] text "" disabled=false focused=false
+[68] text "Vous devez activer Windows pour pouvoir personnaliser votre PC." disabled=false focused=false
+[69] link "Vous devez activer Windows pour pouvoir personnaliser votre PC., Activer maintenant" disabled=false focused=true
+[70] group "Thème actuel, Personnalisé" disabled=true focused=false
+[71] text "Thème actuel" disabled=false focused=false
+[72] text "Choisissez une combinaison de fonds d'écran, de sons et de couleurs pour personnaliser votre bureau." disabled=false focused=false
+[73] text "Personnalisé" disabled=false focused=false
+[74] button "Afficher plus de paramètres" expanded=true disabled=true focused=false
+[75] list "Sélectionner un thème à appliquer" disabled=true focused=false
+[76] listitem "Windows (clair), 1 images, sons" selected=false disabled=true focused=false
+[77] group "Windows (clair), 1 images, sons" disabled=true focused=false
+[78] listitem "Windows (sombre), 1 images, sons" selected=false disabled=true focused=false
+[79] group "Windows (sombre), 1 images, sons" disabled=true focused=false
+[80] listitem "Windows à la une, images dynamiques" selected=false disabled=true focused=false
+[81] group "Windows à la une, images dynamiques" disabled=true focused=false
+[82] image "Icône Windows à la une" disabled=false focused=false
+[83] listitem "Éclat, 4 images, sons" selected=false disabled=true focused=false
+[84] group "Éclat, 4 images, sons" disabled=true focused=false
+[85] listitem "Mouvement capturé, 4 images, sons" selected=false disabled=true focused=false
+[86] group "Mouvement capturé, 4 images, sons" disabled=true focused=false
+[87] listitem "Lever de soleil, 4 images, sons" selected=false disabled=true focused=false
+[88] group "Lever de soleil, 4 images, sons" disabled=true focused=false
+[89] listitem "Débit, 4 images, sons" selected=false disabled=true focused=false
+[90] group "Débit, 4 images, sons" disabled=true focused=false
+[91] group "Obtenir d’autres thèmes dans le Microsoft Store" disabled=true focused=false
+[93] button "Parcourir des thèmes" disabled=true focused=false
+[94] group "Paramètres associés" disabled=false focused=false
+[96] group "Paramètres des icônes du Bureau" disabled=true focused=false
+[98] button "Paramètres des icônes du Bureau" disabled=true focused=false
+[99] group "Thèmes contrastés" disabled=true focused=false
+[101] text "Thèmes de couleur pour la malvoyance, sensibilité à la lumière" disabled=false focused=false
+[102] button "Thèmes contrastés" disabled=true focused=false
+[103] scrollbar "Vertical" disabled=false focused=false
+[104] pane "" disabled=false focused=false
+96 of 104 element(s) listed; 1 empty container(s) hidden; 7 label(s) repeating their parent hidden; full tree and document text with detail="full".

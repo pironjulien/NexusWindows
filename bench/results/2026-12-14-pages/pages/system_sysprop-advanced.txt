@@ -1,0 +1,25 @@
+window 1770362 "Propriétés système" · observation obs-390-d200a514
+[1] window "Propriétés système" disabled=false focused=false
+[2] text "Vous devez ouvrir une session d’administrateur pour effectuer la plupart de ces modifications." disabled=false focused=false
+[3] group "Performances" disabled=false focused=false
+[4] text "Effets visuels, planification du processeur, utilisation de la mémoire et mémoire virtuelle" disabled=false focused=false
+[5] button "Paramètres..." (Effets visuels, planification du processeur, utilisation de la mémoire et mémoire virtuelle) disabled=false focused=false
+[6] group "Profil des utilisateurs" disabled=false focused=false
+[7] text "Paramètres du Bureau liés à votre connexion" disabled=false focused=false
+[8] button "Paramètres..." (Paramètres du Bureau liés à votre connexion) disabled=false focused=false
+[9] group "Démarrage et récupération" disabled=false focused=false
+[10] text "Informations de démarrage du système, de défaillance du système et de débogage" disabled=false focused=false
+[11] button "Paramètres..." (Informations de démarrage du système, de défaillance du système et de débogage) disabled=false focused=false
+[12] button "Variables d’environnement..." disabled=false focused=false
+[13] button "OK" disabled=false focused=false
+[14] button "Annuler" disabled=false focused=false
+[15] button "Appliquer" disabled=true focused=false
+[16] tab "" disabled=false focused=false
+[17] tab "Nom de l'ordinateur" selected=false disabled=false focused=false
+[18] tab "Matériel" selected=false disabled=false focused=false
+[19] tab "Paramètres système avancés" selected=true disabled=false focused=false
+[20] tab "Protection du système" selected=false disabled=false focused=false
+[21] tab "Utilisation à distance" selected=false disabled=false focused=false
+[22] titlebar "" = "Propriétés système" disabled=false focused=false
+[23] button "Fermer" disabled=false focused=false
+23 of 23 element(s) listed; full tree and document text with detail="full".

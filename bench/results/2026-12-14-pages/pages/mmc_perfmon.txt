@@ -1,0 +1,63 @@
+window 3146208 "Analyseur de performances" · observation obs-350-ecdbf819
+[1] window "Analyseur de performances" disabled=false focused=false
+[2] pane "Espace de travail" disabled=false focused=false
+[3] window "Performance" disabled=false focused=false
+[4] pane "Console Embedded Window" disabled=false focused=false
+[5] pane "" disabled=false focused=false
+[6] pane "" disabled=false focused=false
+[9] pane "res://wdc.dll/home.htm?FILE:///C:/Users/WDAGUtilityAccount/AppData/Local/resmon.resmoncfg" disabled=false focused=false
+[11] text "Présentation de l’Analyseur de performances" disabled=false focused=false
+[12] table "" disabled=false focused=false
+[13] dataitem "" disabled=false focused=false
+[14] link " " = "" disabled=false focused=false
+[15] image " " disabled=true focused=false
+[16] dataitem "" disabled=false focused=false
+[17] text "Vous pouvez faire appel à l’Analyseur de performances pour consulter des données de performance soit en temps réel ou dans un fichier journal. Créez des ensembles de collecteurs de données pour configurer et planifier le compteur de performance, le suivi de l’événement, et la collection de données de configuration pour analyser les résultats et afficher les rapports. " disabled=false focused=false
+[18] text "Pour commencer, développez Outils d’analyse et cliquez sur Analyseur de performances, ou développez Ensembles de collecteurs de données ou Rapports. " disabled=false focused=false
+[19] text "Le nouveau Moniteur de ressources vous permet de consulter des informations en temps réel détaillées sur les ressources matérielles (UC, disque, réseau et mémoire) et ressources système (y compris handles et modules) en cours d’utilisation par le système d’exploitation, les services et les applications en cours. Vous pouvez aussi utiliser le Moniteur de ressources pour arrêter les processus, démarrer et arrêter des services, analyser des blocages de processus, afficher des chaînes d’attente de thread et identifier des fichiers de verrouillage de processus. " disabled=false focused=false
+[20] link "Ouvrir le Moniteur de ressources" = "" disabled=false focused=false
+[21] text "Ouvrir le Moniteur de ressources" disabled=false focused=false
+[22] text "Résumé système" disabled=false focused=false
+[23] table "" disabled=false focused=false
+[24] dataitem "" disabled=false focused=false
+[25] pane "" disabled=false focused=false
+[26] tree "Console Embedded Scope" disabled=false focused=false
+[27] scrollbar "Horizontal" disabled=false focused=false
+[28] button "Colonne vers la gauche" disabled=false focused=false
+[29] thumb "Position" disabled=false focused=false
+[30] button "Page vers la droite" disabled=false focused=false
+[31] button "Colonne vers la droite" disabled=false focused=false
+[32] treeitem "Performance" = "Performance" selected=true expanded=true disabled=false focused=false
+[33] treeitem "Outils d’analyse" = "Outils d’analyse" selected=false expanded=true disabled=false focused=false
+[34] treeitem "Analyseur de performances" = "Analyseur de performances" selected=false disabled=false focused=false
+[35] treeitem "Ensembles de collecteurs de données" = "Ensembles de collecteurs de données" selected=false expanded=false disabled=false focused=false
+[36] treeitem "Rapports" = "Rapports" selected=false expanded=false disabled=false focused=false
+[37] list "Console Embedded Window Results" disabled=false focused=false
+[38] header "Console Embedded Results Header" disabled=false focused=false
+[39] statusbar "" disabled=false focused=false
+[40] progressbar "" disabled=false focused=false
+[41] text "" disabled=false focused=false
+[42] text "Attente de res://wdc.dll/home.htm?FILE:///C:/Users/WDAGUtilityAccount/AppData/Local/resmon.resmoncfg..." disabled=false focused=false
+[43] text "" disabled=false focused=false
+[44] text "" disabled=false focused=false
+[45] pane "" disabled=false focused=false
+[46] pane "" disabled=false focused=false
+[47] toolbar "" disabled=false focused=false
+[48] button "Précédent" disabled=true focused=false
+[49] button "Transférer" disabled=true focused=false
+[50] button "Affiche/masque l’arborescence de la console" disabled=false focused=false
+[51] button "Aide" disabled=false focused=false
+[52] button "Afficher/Masquer le volet des actions" disabled=false focused=false
+[53] menubar "" disabled=false focused=false
+[54] menuitem "Fichier" disabled=false focused=false
+[55] menuitem "Action" disabled=false focused=false
+[56] menuitem "Affichage" disabled=false focused=false
+[57] menuitem "Fenêtre" disabled=false focused=false
+[58] menuitem "?" disabled=false focused=false
+[59] titlebar "" = "Analyseur de performances" disabled=false focused=false
+[60] menubar "Système" disabled=false focused=false
+[61] menuitem "Système" expanded=false disabled=false focused=false
+[62] button "Réduire" disabled=false focused=false
+[63] button "Agrandir" disabled=false focused=false
+[64] button "Fermer" disabled=false focused=false
+61 of 64 element(s) listed; 3 empty container(s) hidden; full tree and document text with detail="full".

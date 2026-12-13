@@ -43,8 +43,9 @@ static partial class McpServer
         if (cls.Length == 0) return null;
         var hwnd = find != null ? find(cls) : Win32.FindWindowExW(0, 0, cls, null);
         if (hwnd == 0) return null;
-        using var process = Process.GetProcessById((int)Win32.ProcessOf(hwnd));
-        return ((long)hwnd, "process:" + process.MainModule!.FileName, name, process.Id);
+        var pid = (int)Win32.ProcessOf(hwnd);
+        // The image path with limited rights (MainModule reads the process's memory: refused for an elevated process).
+        return ((long)hwnd, "process:" + (Program.ImagePath(pid) ?? throw new InvalidOperationException("Process path unavailable")), name, pid);
     }
     // UI family of a top-level window. A WinUI 3 app (Photos, Notepad, Feedback Hub) or a XAML Islands one (Terminal) has a
     // Win32 frame class of its own and draws its content in a content bridge child: until 3.18.10 they were all "Win32".

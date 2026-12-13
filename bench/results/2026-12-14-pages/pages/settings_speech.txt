@@ -1,0 +1,68 @@
+window 524640 "Paramètres" · observation obs-42-61657de8
+[1] window "Paramètres" disabled=false focused=false
+[2] window "Paramètres" = "Paramètres" disabled=false focused=false
+[3] menubar "Système" disabled=false focused=false
+[4] menuitem "Système" expanded=false disabled=false focused=false
+[5] button "Réduire Paramètres" disabled=false focused=false
+[6] button "Agrandir Paramètres" disabled=false focused=false
+[7] button "Fermer Paramètres" disabled=false focused=false
+[8] window "Paramètres" disabled=false focused=false
+[10] edit "Zone de recherche, Rechercher un paramètre" = "" disabled=false focused=false
+[11] custom "" disabled=false focused=false
+[12] button "Retour" disabled=true focused=false
+[13] window "" disabled=false focused=false
+[14] button "WDAGUtilityAccount Compte local" disabled=false focused=false
+[15] image "Photo du profil utilisateur" disabled=false focused=false
+[16] text "WDAGUtilityAccount" disabled=false focused=false
+[17] text "Compte local" disabled=false focused=false
+[18] pane "" disabled=false focused=false
+[19] group "" disabled=false focused=false
+[20] listitem "Accueil" selected=false disabled=false focused=false
+[21] image "" disabled=false focused=false
+[22] listitem "Système" selected=false disabled=false focused=false
+[23] image "" disabled=false focused=false
+[24] listitem "Bluetooth et appareils" selected=false disabled=false focused=false
+[25] image "" disabled=false focused=false
+[26] listitem "Réseau et Internet" selected=false disabled=false focused=false
+[27] image "" disabled=false focused=false
+[28] listitem "Personnalisation" selected=false disabled=false focused=false
+[29] image "" disabled=false focused=false
+[30] listitem "Applications" selected=false disabled=false focused=false
+[31] image "" disabled=false focused=false
+[32] listitem "Comptes" selected=false disabled=false focused=false
+[33] image "" disabled=false focused=false
+[34] listitem "Heure et langue" selected=true disabled=false focused=false
+[35] image "" disabled=false focused=false
+[36] listitem "Jeux" selected=false disabled=false focused=false
+[37] image "" disabled=false focused=false
+[38] listitem "Accessibilité" selected=false disabled=false focused=false
+[39] image "" disabled=false focused=false
+[40] listitem "Confidentialité et sécurité" selected=false disabled=false focused=false
+[41] image "" disabled=false focused=false
+[42] pane "" disabled=false focused=false
+[43] group "" disabled=false focused=false
+[44] group "" disabled=false focused=false
+[45] button "Heure et langue" disabled=false focused=false
+[47] button "Voix" disabled=false focused=false
+[50] pane "" disabled=false focused=false
+[51] text "Choisissez votre langue principale, gérez les voix pour votre appareil et vos applications et configurez votre microphone." disabled=false focused=false
+[52] group "Langue de la Voix" disabled=false focused=false
+[54] combobox "Choisir la langue de reconnaissance vocale à utiliser avec votre appareil" = "Français (France)" expanded=false disabled=false focused=true
+[55] listitem "Français (France)" selected=true disabled=false focused=false
+[57] checkbox "Reconnaître les accents non natifs pour cette langue" checked=false disabled=false focused=false
+[58] group "Voix" disabled=false focused=false
+[60] combobox "Choisir une voix" = "Microsoft Hortense" expanded=false disabled=false focused=false
+[61] listitem "Microsoft Hortense" selected=true disabled=false focused=false
+[63] slider "Vitesse de la voix" = "10" disabled=false focused=false
+[64] text "Écouter l’échantillon vocal" disabled=false focused=false
+[65] button "Tester la voix" disabled=false focused=false
+[66] group "Gérer les voix" disabled=false focused=false
+[68] button "Ajouter des voix" disabled=false focused=false
+[69] group "Packages vocaux installés" disabled=false focused=false
+[71] text "Sélectionnez un package vocal pour le supprimer." disabled=false focused=false
+[74] list "" disabled=false focused=false
+[75] group "Paramètres associés" disabled=false focused=false
+[77] link "Paramètres de confidentialité de la Voix" disabled=false focused=false
+[79] scrollbar "Vertical" disabled=false focused=false
+[80] pane "" disabled=false focused=false
+66 of 78 element(s) listed; 1 empty container(s) hidden; 11 label(s) repeating their parent hidden; full tree and document text with detail="full".

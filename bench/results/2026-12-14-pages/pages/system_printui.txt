@@ -1,0 +1,152 @@
+window 1639274 "Propriétés de : Serveur d’impression" · observation obs-419-5298f26c
+[1] window "Propriétés de : Serveur d’impression" disabled=false focused=false
+[2] text "Formulaires sur :" disabled=false focused=false
+[3] text "EF3D1B6F-604E-4" disabled=false focused=false
+[4] list "EF3D1B6F-604E-4" disabled=false focused=false
+[5] scrollbar "Vertical" disabled=false focused=false
+[6] button "Ligne vers le haut" disabled=false focused=false
+[7] thumb "Position" disabled=false focused=false
+[8] button "Page suivante" disabled=false focused=false
+[9] button "Ligne vers le bas" disabled=false focused=false
+[10] listitem "22,9 x 27,9 cm (9x11")" selected=true disabled=false focused=false
+[11] listitem "25,4 x 27,9 cm (10x11")" selected=false disabled=false focused=false
+[12] listitem "25,4 x 35,56 cm (10x14")" selected=false disabled=false focused=false
+[13] listitem "27,9 x 43,2 cm (11x17")" selected=false disabled=false focused=false
+[14] listitem "30,48 x 27,9 cm (12x11")" selected=false disabled=false focused=false
+[15] listitem "38,1 x 27,9 cm (15x11")" selected=false disabled=false focused=false
+[16] listitem "A2" selected=false disabled=false focused=false
+[17] listitem "A3" selected=false disabled=false focused=false
+[18] listitem "A3 extra" selected=false disabled=false focused=false
+[19] listitem "A3 extra horizontal" selected=false disabled=false focused=false
+[20] listitem "A3 horizontal" selected=false disabled=false focused=false
+[21] listitem "A3 paysage" selected=false disabled=false focused=false
+[22] listitem "A4" selected=false disabled=false focused=false
+[23] listitem "A4 extra" selected=false disabled=false focused=false
+[24] listitem "A4 horizontal" selected=false disabled=false focused=false
+[25] listitem "A4 paysage" selected=false disabled=false focused=false
+[26] listitem "A4 Plus" selected=false disabled=false focused=false
+[27] listitem "A5" selected=false disabled=false focused=false
+[28] listitem "A5 extra" selected=false disabled=false focused=false
+[29] listitem "A5 horizontal" selected=false disabled=false focused=false
+[30] listitem "A5 paysage" selected=false disabled=false focused=false
+[31] listitem "A6" selected=false disabled=false focused=false
+[32] listitem "A6 paysage" selected=false disabled=false focused=false
+[33] listitem "B4 (ISO)" selected=false disabled=false focused=false
+[34] listitem "B4 (JIS)" selected=false disabled=false focused=false
+[35] listitem "B4 (JIS) paysage" selected=false disabled=false focused=false
+[36] listitem "B5 (ISO) extra" selected=false disabled=false focused=false
+[37] listitem "B5 (JIS)" selected=false disabled=false focused=false
+[38] listitem "B5 (JIS) horizontal" selected=false disabled=false focused=false
+[39] listitem "B5 (JIS) paysage" selected=false disabled=false focused=false
+[40] listitem "B6 (JIS)" selected=false disabled=false focused=false
+[41] listitem "B6 (JIS) paysage" selected=false disabled=false focused=false
+[42] listitem "C postale japonaise dbl paysage" selected=false disabled=false focused=false
+[43] listitem "Carte postale double japonaise" selected=false disabled=false focused=false
+[44] listitem "Carte postale japonaise" selected=false disabled=false focused=false
+[45] listitem "Carte postale japonaise paysage" selected=false disabled=false focused=false
+[46] listitem "Env. Japon Chou n° 3 paysage" selected=false disabled=false focused=false
+[47] listitem "Env. Japon Chou n° 4 paysage" selected=false disabled=false focused=false
+[48] listitem "Env. Japon Kaku n° 2 paysage" selected=false disabled=false focused=false
+[49] listitem "Env. Japon Kaku n° 3 paysage" selected=false disabled=false focused=false
+[50] listitem "Env. japonaise You n° 4 paysage" selected=false disabled=false focused=false
+[51] listitem "Enveloppe" selected=false disabled=false focused=false
+[52] listitem "Enveloppe B4" selected=false disabled=false focused=false
+[53] listitem "Enveloppe B5" selected=false disabled=false focused=false
+[54] listitem "Enveloppe B6" selected=false disabled=false focused=false
+[55] listitem "Enveloppe C3" selected=false disabled=false focused=false
+[56] listitem "Enveloppe C4" selected=false disabled=false focused=false
+[57] listitem "Enveloppe C5" selected=false disabled=false focused=false
+[58] listitem "Enveloppe C6" selected=false disabled=false focused=false
+[59] listitem "Enveloppe C65" selected=false disabled=false focused=false
+[60] listitem "Enveloppe DL" selected=false disabled=false focused=false
+[61] listitem "Enveloppe japonaise Chou n° 3" selected=false disabled=false focused=false
+[62] listitem "Enveloppe japonaise Chou n° 4" selected=false disabled=false focused=false
+[63] listitem "Enveloppe japonaise Kaku n° 2" selected=false disabled=false focused=false
+[64] listitem "Enveloppe japonaise Kaku n° 3" selected=false disabled=false focused=false
+[65] listitem "Enveloppe japonaise You n° 4" selected=false disabled=false focused=false
+[66] listitem "Enveloppe PRC n° 1" selected=false disabled=false focused=false
+[67] listitem "Enveloppe PRC n° 1 paysage" selected=false disabled=false focused=false
+[68] listitem "Enveloppe PRC n° 10" selected=false disabled=false focused=false
+[69] listitem "Enveloppe PRC n° 10 paysage" selected=false disabled=false focused=false
+[70] listitem "Enveloppe PRC n° 2" selected=false disabled=false focused=false
+[71] listitem "Enveloppe PRC n° 2 paysage" selected=false disabled=false focused=false
+[72] listitem "Enveloppe PRC n° 3" selected=false disabled=false focused=false
+[73] listitem "Enveloppe PRC n° 3 paysage" selected=false disabled=false focused=false
+[74] listitem "Enveloppe PRC n° 4" selected=false disabled=false focused=false
+[75] listitem "Enveloppe PRC n° 4 paysage" selected=false disabled=false focused=false
+[76] listitem "Enveloppe PRC n° 5" selected=false disabled=false focused=false
+[77] listitem "Enveloppe PRC n° 5 paysage" selected=false disabled=false focused=false
+[78] listitem "Enveloppe PRC n° 6" selected=false disabled=false focused=false
+[79] listitem "Enveloppe PRC n° 6 paysage" selected=false disabled=false focused=false
+[80] listitem "Enveloppe PRC n° 7" selected=false disabled=false focused=false
+[81] listitem "Enveloppe PRC n° 7 paysage" selected=false disabled=false focused=false
+[82] listitem "Enveloppe PRC n° 8" selected=false disabled=false focused=false
+[83] listitem "Enveloppe PRC n° 8 paysage" selected=false disabled=false focused=false
+[84] listitem "Enveloppe PRC n° 9" selected=false disabled=false focused=false
+[85] listitem "Enveloppe PRC n° 9 paysage" selected=false disabled=false focused=false
+[86] listitem "Enveloppe US 11" selected=false disabled=false focused=false
+[87] listitem "Enveloppe US 12" selected=false disabled=false focused=false
+[88] listitem "Enveloppe US 14" selected=false disabled=false focused=false
+[89] listitem "Enveloppe US 6" ¾" selected=false disabled=false focused=false
+[90] listitem "Enveloppe US Monarch" selected=false disabled=false focused=false
+[91] listitem "Enveloppe US n° 10" selected=false disabled=false focused=false
+[92] listitem "Enveloppe US n° 9" selected=false disabled=false focused=false
+[93] listitem "Exécutif US (18,42 x 26,67 cm)" selected=false disabled=false focused=false
+[94] listitem "Feuille US taille C" selected=false disabled=false focused=false
+[95] listitem "Feuille US taille D" selected=false disabled=false focused=false
+[96] listitem "Feuille US taille E" selected=false disabled=false focused=false
+[97] listitem "Folio US (215,9 x 330,2 mm)" selected=false disabled=false focused=false
+[98] listitem "Invitation avec enveloppe" selected=false disabled=false focused=false
+[99] listitem "Ledger US (431,8 x 279,4 mm)" selected=false disabled=false focused=false
+[100] listitem "Legal Plié allemand" selected=false disabled=false focused=false
+[101] listitem "Legal US" selected=false disabled=false focused=false
+[102] listitem "Légal US extra" selected=false disabled=false focused=false
+[103] listitem "Lettre paysage" selected=false disabled=false focused=false
+[104] listitem "Lettre Plus US" selected=false disabled=false focused=false
+[105] listitem "Lettre US (215,9 x 279,4 mm)" selected=false disabled=false focused=false
+[106] listitem "Lettre US extra" selected=false disabled=false focused=false
+[107] listitem "Lettre US extra horizontale" selected=false disabled=false focused=false
+[108] listitem "Lettre US horizontale" selected=false disabled=false focused=false
+[109] listitem "Note US" selected=false disabled=false focused=false
+[110] listitem "Petit A4" selected=false disabled=false focused=false
+[111] listitem "Petite lettre US" selected=false disabled=false focused=false
+[112] listitem "Plié std US" selected=false disabled=false focused=false
+[113] listitem "PRC 16K" selected=false disabled=false focused=false
+[114] listitem "PRC 16K paysage" selected=false disabled=false focused=false
+[115] listitem "PRC 32K" selected=false disabled=false focused=false
+[116] listitem "PRC 32K (grande taille)" selected=false disabled=false focused=false
+[117] listitem "PRC 32K (grande taille) paysage" selected=false disabled=false focused=false
+[118] listitem "PRC 32K paysage" selected=false disabled=false focused=false
+[119] listitem "Quarto US" selected=false disabled=false focused=false
+[120] listitem "Réservé48" selected=false disabled=false focused=false
+[121] listitem "Réservé49" selected=false disabled=false focused=false
+[122] listitem "Statement US" selected=false disabled=false focused=false
+[123] listitem "Std Plié allemand" selected=false disabled=false focused=false
+[124] listitem "Super A" selected=false disabled=false focused=false
+[125] listitem "Super B" selected=false disabled=false focused=false
+[126] listitem "Tabloïd" selected=false disabled=false focused=false
+[127] listitem "Tabloïd extra" selected=false disabled=false focused=false
+[128] button "Supprimer" disabled=true focused=false
+[129] button "Enregistrer" disabled=true focused=false
+[130] text "Nom du formulaire :" disabled=false focused=false
+[131] edit "Nom du formulaire :" = "22,9 x 27,9 cm (9x11")" disabled=true focused=false
+[132] checkbox "Créer un nouveau formulaire" checked=false disabled=false focused=false
+[133] text "Définissez un nouveau formulaire en modifiant le nom existant et les dimensions. Cliquez ensuite sur Enregistrer le formulaire." disabled=false focused=false
+[134] group "Description de formulaire (unités de mesure)" disabled=false focused=false
+[135] text "Unités :" disabled=false focused=false
+[136] radio "Centimètres" selected=true disabled=false focused=false
+[137] radio "Pouces" selected=false disabled=false focused=false
+[138] text "Format de papier :" disabled=false focused=false
+[139] text "Marges de la zone d’impression :" disabled=false focused=false
+[140] text "Largeur :" disabled=false focused=false
+[141] edit "Largeur du papier :" = "22.86cm" disabled=true focused=false
+[142] text "Hauteur :" disabled=false focused=false
+[143] edit "Hauteur du papier :" = "27.94cm" disabled=true focused=false
+[144] text "Gauche :" disabled=false focused=false
+[145] edit "Marges à gauche :" = "0.00cm" disabled=true focused=false
+[146] text "Droite :" disabled=false focused=false
+[147] edit "Marges à droite :" = "0.00cm" disabled=true focused=false
+[148] text "Haut :" disabled=false focused=false
+[149] edit "Marges en haut :" = "0.00cm" disabled=true focused=false
+[150] text "Bas :" disabled=false focused=false
+150 of 164 element(s) listed; 14 more: narrow with query, within or max_elements; regions (look within=N): [4] list "EF3D1B6F-604E-4" (123); full tree and document text with detail="full".

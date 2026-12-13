@@ -1,0 +1,71 @@
+window 6619488 "Paramètres" · observation obs-228-a48d68c9
+[1] window "Paramètres" disabled=false focused=false
+[2] window "Paramètres" = "Paramètres" disabled=false focused=false
+[3] menubar "Système" disabled=false focused=false
+[4] menuitem "Système" expanded=false disabled=false focused=false
+[5] button "Réduire Paramètres" disabled=false focused=false
+[6] button "Agrandir Paramètres" disabled=false focused=false
+[7] button "Fermer Paramètres" disabled=false focused=false
+[8] window "Paramètres" disabled=false focused=false
+[10] edit "Zone de recherche, Rechercher un paramètre" = "" disabled=false focused=false
+[11] custom "" disabled=false focused=false
+[12] button "Retour" disabled=false focused=false
+[13] window "" disabled=false focused=false
+[14] button "WDAGUtilityAccount Compte local" disabled=false focused=false
+[15] image "Photo du profil utilisateur" disabled=false focused=false
+[16] text "WDAGUtilityAccount" disabled=false focused=false
+[17] text "Compte local" disabled=false focused=false
+[18] pane "" disabled=false focused=false
+[19] group "" disabled=false focused=false
+[20] listitem "Accueil" selected=false disabled=false focused=false
+[21] image "" disabled=false focused=false
+[22] listitem "Système" selected=false disabled=false focused=false
+[23] image "" disabled=false focused=false
+[24] listitem "Bluetooth et appareils" selected=false disabled=false focused=false
+[25] image "" disabled=false focused=false
+[26] listitem "Réseau et Internet" selected=false disabled=false focused=false
+[27] image "" disabled=false focused=false
+[28] listitem "Personnalisation" selected=true disabled=false focused=false
+[29] image "" disabled=false focused=false
+[30] listitem "Applications" selected=false disabled=false focused=false
+[31] image "" disabled=false focused=false
+[32] listitem "Comptes" selected=false disabled=false focused=false
+[33] image "" disabled=false focused=false
+[34] listitem "Heure et langue" selected=false disabled=false focused=false
+[35] image "" disabled=false focused=false
+[36] listitem "Jeux" selected=false disabled=false focused=false
+[37] image "" disabled=false focused=false
+[38] listitem "Accessibilité" selected=false disabled=false focused=false
+[39] image "" disabled=false focused=false
+[40] listitem "Confidentialité et sécurité" selected=false disabled=false focused=false
+[41] image "" disabled=false focused=false
+[42] pane "" disabled=false focused=false
+[43] group "" disabled=false focused=false
+[44] group "" disabled=false focused=false
+[45] button "Personnalisation" disabled=false focused=false
+[47] button "Démarrer" disabled=false focused=false
+[49] button "Dossiers" disabled=false focused=false
+[51] group "" disabled=false focused=false
+[52] pane "" disabled=false focused=false
+[53] text "Choisir les dossiers qui apparaissent dans Démarrer en regard du bouton Marche/Arrêt." disabled=false focused=false
+[54] text "Paramètres" disabled=false focused=false
+[55] button "Paramètres" checked=false disabled=false focused=true
+[56] text "Explorateur de fichiers" disabled=false focused=false
+[57] button "Explorateur de fichiers" checked=false disabled=false focused=false
+[58] text "Documents" disabled=false focused=false
+[59] button "Documents" checked=false disabled=false focused=false
+[60] text "Téléchargements" disabled=false focused=false
+[61] button "Téléchargements" checked=false disabled=false focused=false
+[62] text "Musique" disabled=false focused=false
+[63] button "Musique" checked=false disabled=false focused=false
+[64] text "Images" disabled=false focused=false
+[65] button "Images" checked=false disabled=false focused=false
+[66] text "Vidéos" disabled=false focused=false
+[67] button "Vidéos" checked=false disabled=false focused=false
+[68] text "Réseau" disabled=false focused=false
+[69] button "Réseau" checked=false disabled=false focused=false
+[70] text "Dossier personnel" disabled=false focused=false
+[71] button "Dossier personnel" checked=false disabled=false focused=false
+[72] scrollbar "Vertical" disabled=false focused=false
+[73] pane "" disabled=false focused=false
+69 of 73 element(s) listed; 4 label(s) repeating their parent hidden; full tree and document text with detail="full".

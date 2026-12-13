@@ -1,0 +1,50 @@
+window 3211886 "Options d’alimentation" · observation obs-318-8607c02b
+[1] window "Options d’alimentation" disabled=false focused=false
+[2] pane "" disabled=false focused=false
+[4] toolbar "Boutons de navigation" disabled=false focused=false
+[5] button "Précédent (Alt + Gauche)" disabled=true focused=false
+[6] button "Suivant (Alt + Droite)" disabled=true focused=false
+[7] button "Emplacements récents" disabled=true focused=false
+[9] toolbar "Bandeau supérieur" disabled=false focused=false
+[10] button "Jusqu’à « Matériel et audio » (Alt + Haut)" disabled=false focused=false
+[11] pane "" disabled=false focused=false
+[12] progressbar "Chargement" disabled=false focused=false
+[14] toolbar "Adresse : Panneau de configuration\Matériel et audio\Options d’alimentation" disabled=false focused=false
+[15] splitbutton "Tous les emplacements" disabled=false focused=false
+[16] splitbutton "Panneau de configuration" disabled=false focused=false
+[17] splitbutton "Matériel et audio" disabled=false focused=false
+[18] menuitem "Options d’alimentation" disabled=false focused=false
+[19] toolbar "Bandeau d’adresse" disabled=false focused=false
+[20] button "Emplacements précédents" disabled=false focused=false
+[21] button "Actualiser « Options d’alimentation » (F5)" disabled=false focused=false
+[25] edit "Zone de recherche" = "" disabled=false focused=false
+[26] button "Rechercher" = "" disabled=false focused=false
+[27] pane "Options d’alimentation" disabled=false focused=false
+[29] link "Page d’accueil du panneau de configuration" = "" disabled=false focused=false
+[30] link "Créer un mode de gestion de l’alimentation" = "" disabled=false focused=false
+[31] link "Icône" = "" disabled=false focused=false
+[32] link "Choisir quand éteindre l’écran" = "" disabled=false focused=false
+[33] text "Voir aussi" = "" disabled=false focused=false
+[34] link "Comptes d’utilisateurs" = "" disabled=false focused=false
+[36] window "Options d’alimentation" = "" disabled=false focused=false
+[37] link "Aide" = "" disabled=false focused=false
+[38] text "Choisir ou personnaliser un mode de gestion de l’alimentation" = "" disabled=false focused=false
+[39] link "Un mode de gestion de l’alimentation est un ensemble de paramètres matériels et système (comme la luminosité de l’écran, le mode veille, etc.) qui définit comment votre ordinateur utilise l’alimentation en énergie. Informations sur les modes de gestion de l’alimentation" disabled=false focused=false
+[40] link "Informations sur les modes de gestion de l’alimentation" = "mshelp://windows/?id=495c2226-19f1-49eb-9fd8-6dd7f2c0b49e" disabled=false focused=false
+[41] text "Modes favoris" = "" disabled=true focused=false
+[42] radio "Utilisation normale (recommandé)" selected=true disabled=false focused=false
+[43] link "Modifier les paramètres de plan pour le plan Utilisation normale (recommandé)" = "" disabled=false focused=false
+[44] text "Équilibre automatiquement les performances et la consommation d'énergie sur les matériels compatibles." = "" disabled=false focused=false
+[45] radio "Économie d'énergie" selected=false disabled=false focused=false
+[46] link "Modifier les paramètres de plan pour le plan Économie d'énergie" = "" disabled=false focused=false
+[47] text "Économise l'énergie en réduisant les performances de l'ordinateur dès que possible." = "" disabled=false focused=false
+[48] button "Afficher les modes supplémentaires" = "" disabled=false focused=false
+[49] text "Afficher les modes supplémentaires" = "" disabled=false focused=false
+[50] button "Afficher les modes supplémentaires" = "" disabled=false focused=false
+[51] titlebar "" = "Options d’alimentation" disabled=false focused=false
+[52] menubar "Système" disabled=false focused=false
+[53] menuitem "Système" expanded=false disabled=false focused=false
+[54] button "Réduire" disabled=false focused=false
+[55] button "Agrandir" disabled=false focused=false
+[56] button "Fermer" disabled=false focused=false
+48 of 56 element(s) listed; 8 empty container(s) hidden; full tree and document text with detail="full".

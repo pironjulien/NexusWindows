@@ -1,0 +1,152 @@
+window 4653220 "Gestionnaire des tâches" · observation obs-366-f10431d2
+[1] window "Gestionnaire des tâches" disabled=false focused=false
+[2] pane "" disabled=false focused=true
+[3] custom "" disabled=false focused=false
+[4] button "Ouvrir navigation" disabled=false focused=false
+[5] window "" disabled=false focused=false
+[6] pane "" disabled=false focused=false
+[7] group "" disabled=false focused=false
+[8] listitem "Processus" selected=true disabled=false focused=false
+[10] listitem "Performance" selected=false disabled=false focused=false
+[12] listitem "Historique des applications" selected=false disabled=false focused=false
+[14] listitem "Applications de démarrage" selected=false disabled=false focused=false
+[16] listitem "Utilisateurs" selected=false disabled=false focused=false
+[18] listitem "Détails" selected=false disabled=false focused=false
+[20] listitem "Services" selected=false disabled=false focused=false
+[22] pane "" disabled=false focused=false
+[23] group "" disabled=false focused=false
+[24] listitem "Paramètres" selected=false disabled=false focused=false
+[25] pane "Filter Control Glass Window" disabled=false focused=false
+[26] pane "Glass Window" disabled=false focused=false
+[27] pane "Glass Window" disabled=false focused=false
+[28] pane "" disabled=false focused=true
+[29] text "Gestionnaire des tâches" disabled=false focused=false
+[30] group "Zone de recherche" disabled=false focused=false
+[31] edit "Zone de recherche" = "" disabled=false focused=false
+[32] pane "" disabled=false focused=true
+[33] text "Processus" disabled=false focused=false
+[34] appbar "" checked=false expanded=false disabled=false focused=false
+[35] button "Exécuter une nouvelle tâche" disabled=false focused=false
+[36] button "Terminer la tâche" disabled=true focused=false
+[37] button "Agrandir la barre de l’application" disabled=false focused=false
+[38] pane "Gestionnaire des tâches" disabled=false focused=false
+[39] header "En-tête de colonne" = "" disabled=false focused=false
+[40] headeritem "Nom Trié (ordre croissant). Appuyer sur entrée pour modifier le tri." = "" disabled=false focused=true
+[41] headeritem "Statut. Appuyer sur entrée pour modifier le tri." = "" disabled=false focused=false
+[171] headeritem "Processeur 3%. Appuyer sur entrée pour modifier le tri." = "" disabled=false focused=false
+[172] edit "3%" = "" disabled=false focused=false
+[173] headeritem "Mémoire 30%. Appuyer sur entrée pour modifier le tri." = "" disabled=false focused=false
+[174] edit "30%" = "" disabled=false focused=false
+[175] headeritem "Disque 1%. Appuyer sur entrée pour modifier le tri." = "" disabled=false focused=false
+[176] edit "1%" = "" disabled=false focused=false
+[48] headeritem "Réseau 0%. Appuyer sur entrée pour modifier le tri." = "" disabled=false focused=false
+[49] edit "0%" = "" disabled=false focused=false
+[50] datagrid "Processus" = "" disabled=false focused=false
+[51] scrollbar "Vertical" disabled=false focused=false
+[52] button "Ligne vers le haut" disabled=false focused=false
+[53] thumb "Position" disabled=false focused=false
+[54] button "Page suivante" disabled=false focused=false
+[55] button "Ligne vers le bas" disabled=false focused=false
+[56] group "Applications" = "Applications (2)" disabled=false focused=false
+[177] treeitem "Gestionnaire des tâches" = "" selected=false expanded=false disabled=false focused=false
+[58] text "Nom" = "Gestionnaire des tâches" disabled=false focused=false
+[59] text "" = "" disabled=false focused=false
+[178] text "1,6%" = "" disabled=false focused=false
+[179] text "34,7 Mo" = "" disabled=false focused=false
+[180] text "2,0 Mo/s" = "" disabled=false focused=false
+[181] text "1,0 Mbits/s" = "" disabled=false focused=false
+[182] treeitem "Gestionnaire des tâches" = "" selected=false disabled=false focused=false
+[183] text "Nom" = "Gestionnaire des tâches" disabled=false focused=false
+[184] text "" = "" disabled=false focused=false
+[185] text "" = "" disabled=false focused=false
+[186] text "" = "" disabled=false focused=false
+[187] text "" = "" disabled=false focused=false
+[188] text "" = "" disabled=false focused=false
+[189] treeitem "NexusCompare" = "" selected=false expanded=false disabled=false focused=false
+[80] text "Nom" = "NexusCompare" disabled=false focused=false
+[81] text "" = "" disabled=false focused=false
+[190] text "0,1%" = "" disabled=false focused=false
+[191] text "207,3 Mo" = "" disabled=false focused=false
+[192] text "0,1 Mo/s" = "" disabled=false focused=false
+[85] text "0 Mbits/s" = "" disabled=false focused=false
+[64] group "Processus en arrière-plan" = "Processus en arrière-plan (22)" disabled=false focused=false
+[193] treeitem "Agent d'exécution de conteneur. 2 Instances." = "" selected=false expanded=false disabled=false focused=false
+[194] text "Nom" = "Agent d'exécution de conteneur (2)" disabled=false focused=false
+[195] text "" = "" disabled=false focused=false
+[196] text "0%" = "" disabled=false focused=false
+[197] text "87,4 Mo" = "" disabled=false focused=false
+[198] text "0 Mo/s" = "" disabled=false focused=false
+[199] text "0 Mbits/s" = "" disabled=false focused=false
+[200] treeitem "Agent d'exécution de conteneur" = "" selected=false disabled=false focused=false
+[201] text "Nom" = "Agent d'exécution de conteneur" disabled=false focused=false
+[202] text "" = "" disabled=false focused=false
+[203] text "0%" = "" disabled=false focused=false
+[204] text "1,1 Mo" = "" disabled=false focused=false
+[205] text "0 Mo/s" = "" disabled=false focused=false
+[206] text "0 Mbits/s" = "" disabled=false focused=false
+[207] treeitem "Windows PowerShell 5.1" = "" selected=false disabled=false focused=false
+[208] text "Nom" = "Windows PowerShell 5.1" disabled=false focused=false
+[209] text "" = "" disabled=false focused=false
+[210] text "0%" = "" disabled=false focused=false
+[211] text "86,2 Mo" = "" disabled=false focused=false
+[212] text "0 Mo/s" = "" disabled=false focused=false
+[213] text "0 Mbits/s" = "" disabled=false focused=false
+[214] treeitem "Antimalware Core Service" = "" selected=false disabled=false focused=false
+[215] text "Nom" = "Antimalware Core Service" disabled=false focused=false
+[216] text "" = "" disabled=false focused=false
+[217] text "0%" = "" disabled=false focused=false
+[218] text "9,6 Mo" = "" disabled=false focused=false
+[219] text "0 Mo/s" = "" disabled=false focused=false
+[220] text "0 Mbits/s" = "" disabled=false focused=false
+[221] treeitem "ApplicationFrameHost" = "" selected=false disabled=false focused=false
+[222] text "Nom" = "ApplicationFrameHost" disabled=false focused=false
+[223] text "" = "" disabled=false focused=false
+[224] text "0%" = "" disabled=false focused=false
+[225] text "11,5 Mo" = "" disabled=false focused=false
+[226] text "0 Mo/s" = "" disabled=false focused=false
+[227] text "0 Mbits/s" = "" disabled=false focused=false
+[65] treeitem "audiodg" = "" selected=false disabled=false focused=false
+[66] text "Nom" = "audiodg" disabled=false focused=false
+[67] text "" = "" disabled=false focused=false
+[68] text "0%" = "" disabled=false focused=false
+[69] text "4,2 Mo" = "" disabled=false focused=false
+[70] text "0 Mo/s" = "" disabled=false focused=false
+[71] text "0 Mbits/s" = "" disabled=false focused=false
+[228] treeitem "COM Surrogate" = "" selected=false disabled=false focused=false
+[229] text "Nom" = "COM Surrogate" disabled=false focused=false
+[230] text "" = "" disabled=false focused=false
+[231] text "0%" = "" disabled=false focused=false
+[232] text "3,4 Mo" = "" disabled=false focused=false
+[233] text "0 Mo/s" = "" disabled=false focused=false
+[234] text "0 Mbits/s" = "" disabled=false focused=false
+[235] treeitem "ctfmon" = "" selected=false disabled=false focused=false
+[236] text "Nom" = "ctfmon" disabled=false focused=false
+[237] text "" = "" disabled=false focused=false
+[238] text "0%" = "" disabled=false focused=false
+[239] text "3,8 Mo" = "" disabled=false focused=false
+[240] text "0 Mo/s" = "" disabled=false focused=false
+[241] text "0 Mbits/s" = "" disabled=false focused=false
+[242] treeitem "Démarrage" = "" selected=false expanded=false disabled=false focused=false
+[243] text "Nom" = "Démarrage" disabled=false focused=false
+[244] text "" = "" disabled=false focused=false
+[245] text "0%" = "" disabled=false focused=false
+[246] text "42,8 Mo" = "" disabled=false focused=false
+[247] text "0 Mo/s" = "" disabled=false focused=false
+[248] text "0 Mbits/s" = "" disabled=false focused=false
+[249] treeitem "Démarrage" = "" selected=false disabled=false focused=false
+[250] text "Nom" = "Démarrage" disabled=false focused=false
+[251] text "" = "" disabled=false focused=false
+[252] text "0%" = "" disabled=false focused=false
+[253] text "42,8 Mo" = "" disabled=false focused=false
+[254] text "0 Mo/s" = "" disabled=false focused=false
+[255] text "0 Mbits/s" = "" disabled=false focused=false
+[256] treeitem "dllhost" = "" selected=false disabled=false focused=false
+[257] text "Nom" = "dllhost" disabled=false focused=false
+[258] text "" = "" disabled=false focused=false
+[259] text "0%" = "" disabled=false focused=false
+[260] text "1,8 Mo" = "" disabled=false focused=false
+[261] text "0 Mo/s" = "" disabled=false focused=false
+[262] text "0 Mbits/s" = "" disabled=false focused=false
+[263] treeitem "fontdrvhost" = "" selected=false disabled=false focused=false
+[264] text "Nom" = "fontdrvhost" disabled=false focused=false
+150 of 1031 element(s) listed; 7 label(s) repeating their parent hidden; 874 more: narrow with query, within or max_elements; regions (look within=N): [3] custom "NavigationMenu" (21), [5] window "PaneRoot" (19), [56] group "Applications" (21), [64] group "Processus en arrière-plan" (196), [193] treeitem "Agent d'exécution de conteneur. 2 Instan…" (20), [107] group "Processus Windows" (749), [455] treeitem "Hôte de service : appel de procédure dis…" (20), [490] treeitem "Hôte de service : lanceur de processus s…" (48), [588] treeitem "Hôte de service : service local (réseau …" (20), [680] treeitem "Hôte de service : système local. 10 Inst…" (76), [835] treeitem "LocalServiceNoNetworkFirewall. 2 Instanc…" (20), [891] treeitem "netsvcsRedirectionGuard. 2 Instances." (20); full tree and document text with detail="full".

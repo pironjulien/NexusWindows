@@ -1,0 +1,32 @@
+window 1049436 "Propriétés système" · observation obs-394-7bebf64a
+[1] window "Propriétés système" disabled=false focused=false
+[2] image "" disabled=false focused=false
+[3] text "Utilisez la protection du système pour annuler toute modification système indésirable." disabled=false focused=false
+[4] image "Utilisez la protection du système pour annuler toute modification système indésirable." disabled=false focused=false
+[5] text "Restaurer le système" disabled=false focused=false
+[6] text "Vous pouvez annuler les modifications système en rétablissant l’ordinateur à un état antérieur en choisissant un point de restauration précédent." disabled=false focused=false
+[7] button "Restauration du système..." disabled=true focused=false
+[8] image "" disabled=false focused=false
+[9] text "Paramètres de protection" disabled=false focused=false
+[10] list "Paramètres de protection" disabled=false focused=false
+[11] header "Contrôle d’en-tête" disabled=false focused=false
+[12] headeritem "Lecteurs disponibles" disabled=false focused=false
+[13] headeritem "Protection" disabled=false focused=false
+[32] listitem "Disque local (C:) (Système)" selected=true disabled=false focused=false
+[34] text "Désactivée" disabled=false focused=false
+[17] text "Configurez des paramètres de restauration, gérez l’espace disque et supprimez des points de restauration." disabled=false focused=false
+[18] button "Configurer..." disabled=false focused=false
+[19] text "Pour créer un point de restauration, activez d’abord la protection en sélectionnant un lecteur et en cliquant sur Configurer." disabled=false focused=false
+[20] button "Créer..." disabled=true focused=false
+[21] button "OK" disabled=false focused=false
+[22] button "Annuler" disabled=false focused=false
+[23] button "Appliquer" disabled=true focused=false
+[24] tab "" disabled=false focused=false
+[25] tab "Nom de l'ordinateur" selected=false disabled=false focused=false
+[26] tab "Matériel" selected=false disabled=false focused=false
+[27] tab "Paramètres système avancés" selected=false disabled=false focused=false
+[28] tab "Protection du système" selected=true disabled=false focused=false
+[29] tab "Utilisation à distance" selected=false disabled=false focused=false
+[30] titlebar "" = "Propriétés système" disabled=false focused=false
+[31] button "Fermer" disabled=false focused=false
+30 of 31 element(s) listed; 1 label(s) repeating their parent hidden; full tree and document text with detail="full".

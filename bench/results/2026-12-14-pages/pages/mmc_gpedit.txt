@@ -1,0 +1,49 @@
+window 13107362 "Éditeur de stratégie de groupe locale" · observation obs-346-f90eb1dc
+[1] window "Éditeur de stratégie de groupe locale" disabled=false focused=false
+[2] pane "Espace de travail" disabled=false focused=false
+[3] window "Stratégie Ordinateur local" disabled=false focused=false
+[4] pane "Console Embedded Window" disabled=false focused=false
+[5] tree "Console Embedded Scope" disabled=false focused=false
+[6] scrollbar "Horizontal" disabled=false focused=false
+[7] button "Colonne vers la gauche" disabled=false focused=false
+[8] thumb "Position" disabled=false focused=false
+[9] button "Page vers la droite" disabled=false focused=false
+[10] button "Colonne vers la droite" disabled=false focused=false
+[11] treeitem "Stratégie Ordinateur local" = "Stratégie Ordinateur local" selected=true expanded=true disabled=false focused=false
+[12] treeitem "Configuration ordinateur" = "Configuration ordinateur" selected=false expanded=true disabled=false focused=false
+[13] treeitem "Paramètres du logiciel" = "Paramètres du logiciel" selected=false expanded=false disabled=false focused=false
+[14] treeitem "Paramètres Windows" = "Paramètres Windows" selected=false expanded=false disabled=false focused=false
+[15] treeitem "Modèles d’administration" = "Modèles d’administration" selected=false expanded=false disabled=false focused=false
+[16] treeitem "Configuration utilisateur" = "Configuration utilisateur" selected=false expanded=true disabled=false focused=false
+[17] treeitem "Paramètres du logiciel" = "Paramètres du logiciel" selected=false expanded=false disabled=false focused=false
+[18] treeitem "Paramètres Windows" = "Paramètres Windows" selected=false expanded=false disabled=false focused=false
+[19] treeitem "Modèles d’administration" = "Modèles d’administration" selected=false expanded=false disabled=false focused=false
+[20] tab "" disabled=false focused=false
+[21] tab "Étendu" selected=true disabled=false focused=false
+[22] tab "Standard" selected=false disabled=false focused=false
+[23] pane "" disabled=false focused=false
+[24] pane "" disabled=false focused=false
+[27] pane "res://C:\Windows\system32\mmcndmgr.dll/views.htm" disabled=false focused=false
+[29] table "" disabled=false focused=false
+[30] dataitem "" disabled=false focused=false
+[31] dataitem "Stratégie Ordinateur local" disabled=false focused=false
+[33] table "" disabled=false focused=false
+[34] dataitem "" disabled=false focused=false
+[35] pane "" disabled=false focused=false
+[36] dataitem "" disabled=false focused=false
+[37] dataitem "" disabled=false focused=false
+[38] dataitem "Sélectionnez un élément pour obtenir une description." disabled=false focused=false
+[40] dataitem "" disabled=false focused=false
+[41] dataitem "" disabled=false focused=false
+[42] pane "" disabled=false focused=false
+[43] list "Console Embedded Window Results" disabled=false focused=false
+[44] header "Console Embedded Results Header" disabled=false focused=false
+[45] headeritem "Nom" disabled=false focused=false
+[46] listitem "Configuration ordinateur" selected=false disabled=false focused=false
+[47] edit "Configuration ordinateur" disabled=false focused=false
+[48] listitem "Configuration utilisateur" selected=false disabled=false focused=false
+[49] edit "Configuration utilisateur" disabled=false focused=false
+[50] statusbar "" disabled=false focused=false
+[51] pane "" disabled=false focused=false
+[52] titlebar "" = "Éditeur de stratégie de groupe locale" disabled=false focused=false
+47 of 52 element(s) listed; 3 empty container(s) hidden; 2 label(s) repeating their parent hidden; full tree and document text with detail="full".

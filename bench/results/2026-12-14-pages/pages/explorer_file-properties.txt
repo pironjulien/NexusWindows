@@ -1,0 +1,38 @@
+window 328236 "Propriétés de : pages-file.txt" · observation obs-13-5cabac80
+[1] window "Propriétés de : pages-file.txt" disabled=false focused=false
+[2] edit "Nom du fichier :" = "pages-file.txt" disabled=false focused=false
+[3] text "Type du fichier :" disabled=false focused=false
+[4] edit "Type du fichier :" = "Fichier TXT (.txt)" disabled=false focused=false
+[5] text "S’ouvre avec :" disabled=false focused=false
+[6] edit "S’ouvre avec :" = "Sélectionner une application" disabled=false focused=false
+[7] button "Modifier..." disabled=false focused=false
+[8] text "Emplacement :" disabled=false focused=false
+[9] edit "Emplacement :" = "C:\Bench\out" disabled=false focused=false
+[10] text "Taille :" disabled=false focused=false
+[11] edit "Taille :" = "3 octet(s) (3 octets)" disabled=false focused=false
+[12] text "Sur disque :" disabled=false focused=false
+[13] edit "Sur disque :" = "0 octet(s)" disabled=false focused=false
+[14] text "Créé le :" disabled=false focused=false
+[15] edit "Créé le :" = "‎lundi ‎14 ‎décembre ‎2026, ‏‎00:26:58" disabled=false focused=false
+[16] text "Modifié le :" disabled=false focused=false
+[17] edit "Modifié le :" = "‎lundi ‎14 ‎décembre ‎2026, ‏‎00:26:58" disabled=false focused=false
+[18] text "Dernier accès le :" disabled=false focused=false
+[19] edit "Dernier accès le :" = "‎Aujourd’hui ‎14 ‎décembre ‎2026, ‏‎00:26:58" disabled=false focused=false
+[20] text "Attributs :" disabled=false focused=false
+[21] checkbox "Lecture seule" checked=false disabled=false focused=false
+[22] checkbox "Caché" checked=false disabled=false focused=false
+[23] button "Avancé..." disabled=false focused=false
+[24] button "OK" disabled=false focused=false
+[25] button "Annuler" disabled=false focused=false
+[26] button "Appliquer" disabled=true focused=false
+[27] tab "" disabled=false focused=false
+[28] tab "Général" selected=true disabled=false focused=false
+[29] tab "Signatures numériques" selected=false disabled=false focused=false
+[30] tab "Sécurité" selected=false disabled=false focused=false
+[31] tab "Détails" selected=false disabled=false focused=false
+[32] tab "Versions précédentes" selected=false disabled=false focused=false
+[33] titlebar "" = "Propriétés de : pages-file.txt" disabled=false focused=false
+[34] menubar "Système" disabled=false focused=false
+[35] menuitem "Système" expanded=false disabled=false focused=false
+[36] button "Fermer" disabled=false focused=false
+36 of 36 element(s) listed; full tree and document text with detail="full".

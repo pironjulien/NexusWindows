@@ -1,0 +1,54 @@
+window 11403618 "WmiMgmt - [Racine de la console\Contrôle WMI (local)]" · observation obs-364-5b8781c7
+[1] window "WmiMgmt - [Racine de la console\Contrôle WMI (local)]" disabled=false focused=false
+[2] pane "Espace de travail" disabled=false focused=false
+[3] window "Racine de la console\Contrôle WMI (local)" disabled=false focused=false
+[4] pane "Console Embedded Window" disabled=false focused=false
+[5] pane "" disabled=false focused=false
+[6] pane "" disabled=false focused=false
+[7] pane "Informations. Infrastructure de gestion Windows (WMI). Configure et contrôle le service Infrastructure de gestion Windows (WMI). " disabled=false focused=false
+[8] text "Titre" = "Infrastructure de gestion Windows (WMI)" disabled=false focused=false
+[9] text "Corps" = "Configure et contrôle le service Infrastructure de gestion Windows (WMI)." disabled=false focused=false
+[10] image "Icône" disabled=false focused=false
+[11] pane "" disabled=false focused=false
+[12] pane "ActionsPaneView" disabled=false focused=false
+[13] button "Contrôle WMI (local)" = "" disabled=false focused=false
+[14] menu "Autres actions" = "" disabled=false focused=false
+[15] tree "Console Embedded Scope" disabled=false focused=false
+[16] treeitem "Racine de la console" = "Racine de la console" selected=false expanded=true disabled=false focused=false
+[17] treeitem "Contrôle WMI (local)" = "Contrôle WMI (local)" selected=true disabled=false focused=false
+[18] list "Console Embedded Window Results" disabled=false focused=false
+[19] header "Console Embedded Results Header" disabled=false focused=false
+[20] statusbar "" disabled=false focused=false
+[21] text "" disabled=false focused=false
+[22] text "" disabled=false focused=false
+[23] text "" disabled=false focused=false
+[24] text "" disabled=false focused=false
+[25] pane "" disabled=false focused=false
+[26] pane "" disabled=false focused=false
+[27] toolbar "" disabled=false focused=false
+[28] button "Précédent" disabled=true focused=false
+[29] button "Transférer" disabled=true focused=false
+[30] button "Dossier parent" disabled=false focused=false
+[31] button "Affiche/masque l’arborescence de la console" disabled=false focused=false
+[32] button "Propriétés" disabled=false focused=false
+[33] button "Aide" disabled=false focused=false
+[34] button "Afficher/Masquer le volet des actions" disabled=false focused=false
+[35] menubar "" disabled=false focused=false
+[36] menuitem "System" disabled=false focused=false
+[37] menuitem "Fichier" disabled=false focused=false
+[38] menuitem "Action" disabled=false focused=false
+[39] menuitem "Affichage" disabled=false focused=false
+[40] menuitem "Favoris" disabled=false focused=false
+[41] menuitem "Fenêtre" disabled=false focused=false
+[42] menuitem "?" disabled=false focused=false
+[43] pane "" disabled=false focused=false
+[44] button "Réduire" disabled=false focused=false
+[45] button "Restaurer" disabled=false focused=false
+[46] button "Fermer" disabled=false focused=false
+[47] titlebar "" = "WmiMgmt - [Racine de la console\Contrôle WMI (local)]" disabled=false focused=false
+[48] menubar "Système" disabled=false focused=false
+[49] menuitem "Système" expanded=false disabled=false focused=false
+[50] button "Réduire" disabled=false focused=false
+[51] button "Agrandir" disabled=false focused=false
+[52] button "Fermer" disabled=false focused=false
+52 of 52 element(s) listed; full tree and document text with detail="full".

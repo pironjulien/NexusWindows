@@ -1,0 +1,57 @@
+window 2687940 "certmgr - [Certificats - Utilisateur actuel]" · observation obs-332-4f40df96
+[1] window "certmgr - [Certificats - Utilisateur actuel]" disabled=false focused=false
+[2] pane "Espace de travail" disabled=false focused=false
+[3] window "Certificats - Utilisateur actuel" disabled=false focused=false
+[4] pane "Console Embedded Window" disabled=false focused=false
+[5] tree "Console Embedded Scope" disabled=false focused=false
+[6] scrollbar "Horizontal" disabled=false focused=false
+[7] button "Colonne vers la gauche" disabled=false focused=false
+[8] thumb "Position" disabled=false focused=false
+[9] button "Page vers la droite" disabled=false focused=false
+[10] button "Colonne vers la droite" disabled=false focused=false
+[11] treeitem "Certificats - Utilisateur actuel" = "Certificats - Utilisateur actuel" selected=true expanded=true disabled=false focused=false
+[12] treeitem "Personnel" = "Personnel" selected=false expanded=false disabled=false focused=false
+[13] treeitem "Autorités de certification racines de confiance" = "Autorités de certification racines de confiance" selected=false expanded=false disabled=false focused=false
+[14] treeitem "Confiance de l’entreprise" = "Confiance de l’entreprise" selected=false expanded=false disabled=false focused=false
+[15] treeitem "Autorités de certification intermédiaires" = "Autorités de certification intermédiaires" selected=false expanded=false disabled=false focused=false
+[16] treeitem "Objet utilisateur Active Directory" = "Objet utilisateur Active Directory" selected=false expanded=false disabled=false focused=false
+[17] treeitem "Éditeurs approuvés" = "Éditeurs approuvés" selected=false expanded=false disabled=false focused=false
+[18] treeitem "Certificats non autorisés" = "Certificats non autorisés" selected=false expanded=false disabled=false focused=false
+[19] treeitem "Autorités de certification racine tierce partie" = "Autorités de certification racine tierce partie" selected=false expanded=false disabled=false focused=false
+[20] treeitem "Personnes autorisées" = "Personnes autorisées" selected=false expanded=false disabled=false focused=false
+[21] treeitem "Émetteurs d’authentification de client" = "Émetteurs d’authentification de client" selected=false expanded=false disabled=false focused=false
+[22] treeitem "Racines de confiance de carte à puce" = "Racines de confiance de carte à puce" selected=false expanded=false disabled=false focused=false
+[23] list "Console Embedded Window Results" disabled=false focused=false
+[24] scrollbar "Horizontal" disabled=false focused=false
+[25] button "Colonne vers la gauche" disabled=false focused=false
+[26] thumb "Position" disabled=false focused=false
+[27] button "Page vers la droite" disabled=false focused=false
+[28] button "Colonne vers la droite" disabled=false focused=false
+[29] header "Console Embedded Results Header" disabled=false focused=false
+[30] headeritem "Nom de magasin logique" disabled=false focused=false
+[31] listitem "Personnel" selected=false disabled=false focused=false
+[32] edit "Personnel" disabled=false focused=false
+[33] listitem "Autorités de certification racines de confiance" selected=false disabled=false focused=false
+[34] edit "Autorités de certification racines de confiance" disabled=false focused=false
+[35] listitem "Confiance de l’entreprise" selected=false disabled=false focused=false
+[36] edit "Confiance de l’entreprise" disabled=false focused=false
+[37] listitem "Autorités de certification intermédiaires" selected=false disabled=false focused=false
+[38] edit "Autorités de certification intermédiaires" disabled=false focused=false
+[39] listitem "Objet utilisateur Active Directory" selected=false disabled=false focused=false
+[40] edit "Objet utilisateur Active Directory" disabled=false focused=false
+[41] listitem "Éditeurs approuvés" selected=false disabled=false focused=false
+[42] edit "Éditeurs approuvés" disabled=false focused=false
+[43] listitem "Certificats non autorisés" selected=false disabled=false focused=false
+[44] edit "Certificats non autorisés" disabled=false focused=false
+[45] listitem "Autorités de certification racine tierce partie" selected=false disabled=false focused=false
+[46] edit "Autorités de certification racine tierce partie" disabled=false focused=false
+[47] listitem "Personnes autorisées" selected=false disabled=false focused=false
+[48] edit "Personnes autorisées" disabled=false focused=false
+[49] listitem "Émetteurs d’authentification de client" selected=false disabled=false focused=false
+[50] edit "Émetteurs d’authentification de client" disabled=false focused=false
+[51] listitem "Racines de confiance de carte à puce" selected=false disabled=false focused=false
+[52] edit "Racines de confiance de carte à puce" disabled=false focused=false
+[53] statusbar "" disabled=false focused=false
+[54] pane "" disabled=false focused=false
+[55] titlebar "" = "certmgr - [Certificats - Utilisateur actuel]" disabled=false focused=false
+55 of 55 element(s) listed; full tree and document text with detail="full".

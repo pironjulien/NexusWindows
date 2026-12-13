@@ -1,0 +1,316 @@
+{
+  "summary": {
+    "validTrials": 10,
+    "effects": 9,
+    "cursorUntouched": false,
+    "foregroundUntouched": false,
+    "cursorNeverHidden": false,
+    "allEffects": false,
+    "keep": false
+  },
+  "trials": [
+    {
+      "gesture": "double",
+      "status": "valid",
+      "injected": true,
+      "ms": 1208,
+      "effect": false,
+      "events": [
+        "activated",
+        "stylus:down",
+        "mouse:Left (promoted from stylus)",
+        "select:Bravo"
+      ],
+      "tookMouse": true,
+      "tookForeground": true,
+      "injectedMouseEvents": 6,
+      "cursorMaxDistancePx": 673.4,
+      "cursorBackAtPark": false,
+      "foregroundChanges": [
+        "1296 ms NexusCompare: Bench WPF [HwndWrapper[NexusCompare;;53c97449-d0bb-4f1a-b542-0b9bcd04173b]]"
+      ],
+      "foregroundAtEnd": "NexusCompare: Bench WPF [HwndWrapper[NexusCompare;;53c97449-d0bb-4f1a-b542-0b9bcd04173b]]",
+      "cursorHiddenSamples": 71,
+      "round": 1
+    },
+    {
+      "gesture": "right",
+      "status": "valid",
+      "injected": true,
+      "ms": 992,
+      "effect": true,
+      "events": [
+        "activated",
+        "stylus:down",
+        "mouse:Right (promoted from stylus)",
+        "select:Bravo",
+        "context:Bravo"
+      ],
+      "tookMouse": true,
+      "tookForeground": true,
+      "injectedMouseEvents": 5,
+      "cursorMaxDistancePx": 673.4,
+      "cursorBackAtPark": false,
+      "foregroundChanges": [
+        "3806 ms NexusCompare: Bench WPF [HwndWrapper[NexusCompare;;53c97449-d0bb-4f1a-b542-0b9bcd04173b]]"
+      ],
+      "foregroundAtEnd": "NexusCompare: Bench WPF [HwndWrapper[NexusCompare;;53c97449-d0bb-4f1a-b542-0b9bcd04173b]]",
+      "cursorHiddenSamples": 61,
+      "round": 1
+    },
+    {
+      "gesture": "double",
+      "status": "valid",
+      "injected": true,
+      "ms": 1156,
+      "effect": true,
+      "events": [
+        "activated",
+        "stylus:down",
+        "mouse:Left (promoted from stylus)",
+        "select:Bravo",
+        "stylus:down",
+        "mouse:Left (promoted from stylus)",
+        "double:Bravo"
+      ],
+      "tookMouse": true,
+      "tookForeground": true,
+      "injectedMouseEvents": 10,
+      "cursorMaxDistancePx": 673.4,
+      "cursorBackAtPark": false,
+      "foregroundChanges": [
+        "5870 ms NexusCompare: Bench WPF [HwndWrapper[NexusCompare;;53c97449-d0bb-4f1a-b542-0b9bcd04173b]]"
+      ],
+      "foregroundAtEnd": "NexusCompare: Bench WPF [HwndWrapper[NexusCompare;;53c97449-d0bb-4f1a-b542-0b9bcd04173b]]",
+      "cursorHiddenSamples": 71,
+      "round": 2
+    },
+    {
+      "gesture": "right",
+      "status": "valid",
+      "injected": true,
+      "ms": 1008,
+      "effect": true,
+      "events": [
+        "activated",
+        "stylus:down",
+        "mouse:Right (promoted from stylus)",
+        "select:Bravo",
+        "context:Bravo"
+      ],
+      "tookMouse": true,
+      "tookForeground": true,
+      "injectedMouseEvents": 5,
+      "cursorMaxDistancePx": 673.4,
+      "cursorBackAtPark": false,
+      "foregroundChanges": [
+        "7984 ms NexusCompare: Bench WPF [HwndWrapper[NexusCompare;;53c97449-d0bb-4f1a-b542-0b9bcd04173b]]"
+      ],
+      "foregroundAtEnd": "NexusCompare: Bench WPF [HwndWrapper[NexusCompare;;53c97449-d0bb-4f1a-b542-0b9bcd04173b]]",
+      "cursorHiddenSamples": 62,
+      "round": 2
+    },
+    {
+      "gesture": "double",
+      "status": "valid",
+      "injected": true,
+      "ms": 1167,
+      "effect": true,
+      "events": [
+        "activated",
+        "stylus:down",
+        "mouse:Left (promoted from stylus)",
+        "select:Bravo",
+        "stylus:down",
+        "mouse:Left (promoted from stylus)",
+        "double:Bravo"
+      ],
+      "tookMouse": true,
+      "tookForeground": true,
+      "injectedMouseEvents": 10,
+      "cursorMaxDistancePx": 673.4,
+      "cursorBackAtPark": false,
+      "foregroundChanges": [
+        "10046 ms NexusCompare: Bench WPF [HwndWrapper[NexusCompare;;53c97449-d0bb-4f1a-b542-0b9bcd04173b]]"
+      ],
+      "foregroundAtEnd": "NexusCompare: Bench WPF [HwndWrapper[NexusCompare;;53c97449-d0bb-4f1a-b542-0b9bcd04173b]]",
+      "cursorHiddenSamples": 73,
+      "round": 3
+    },
+    {
+      "gesture": "right",
+      "status": "valid",
+      "injected": true,
+      "ms": 994,
+      "effect": true,
+      "events": [
+        "activated",
+        "stylus:down",
+        "mouse:Right (promoted from stylus)",
+        "select:Bravo",
+        "context:Bravo"
+      ],
+      "tookMouse": true,
+      "tookForeground": true,
+      "injectedMouseEvents": 5,
+      "cursorMaxDistancePx": 673.4,
+      "cursorBackAtPark": false,
+      "foregroundChanges": [
+        "12185 ms NexusCompare: Bench WPF [HwndWrapper[NexusCompare;;53c97449-d0bb-4f1a-b542-0b9bcd04173b]]"
+      ],
+      "foregroundAtEnd": "NexusCompare: Bench WPF [HwndWrapper[NexusCompare;;53c97449-d0bb-4f1a-b542-0b9bcd04173b]]",
+      "cursorHiddenSamples": 61,
+      "round": 3
+    },
+    {
+      "gesture": "double",
+      "status": "valid",
+      "injected": true,
+      "ms": 1152,
+      "effect": true,
+      "events": [
+        "activated",
+        "stylus:down",
+        "mouse:Left (promoted from stylus)",
+        "select:Bravo",
+        "stylus:down",
+        "mouse:Left (promoted from stylus)",
+        "double:Bravo"
+      ],
+      "tookMouse": true,
+      "tookForeground": true,
+      "injectedMouseEvents": 10,
+      "cursorMaxDistancePx": 673.4,
+      "cursorBackAtPark": false,
+      "foregroundChanges": [
+        "14172 ms NexusCompare: Bench WPF [HwndWrapper[NexusCompare;;53c97449-d0bb-4f1a-b542-0b9bcd04173b]]"
+      ],
+      "foregroundAtEnd": "NexusCompare: Bench WPF [HwndWrapper[NexusCompare;;53c97449-d0bb-4f1a-b542-0b9bcd04173b]]",
+      "cursorHiddenSamples": 71,
+      "round": 4
+    },
+    {
+      "gesture": "right",
+      "status": "valid",
+      "injected": true,
+      "ms": 1000,
+      "effect": true,
+      "events": [
+        "activated",
+        "stylus:down",
+        "mouse:Right (promoted from stylus)",
+        "select:Bravo",
+        "context:Bravo",
+        "activated"
+      ],
+      "tookMouse": true,
+      "tookForeground": true,
+      "injectedMouseEvents": 5,
+      "cursorMaxDistancePx": 673.4,
+      "cursorBackAtPark": false,
+      "foregroundChanges": [
+        "16781 ms NexusCompare: Bench WPF [HwndWrapper[NexusCompare;;53c97449-d0bb-4f1a-b542-0b9bcd04173b]]",
+        "17375 ms rgnupdt: C:\\Windows\\system32\\rgnupdt.exe [ConsoleWindowClass]",
+        "17396 ms NexusCompare: Bench WPF [HwndWrapper[NexusCompare;;53c97449-d0bb-4f1a-b542-0b9bcd04173b]]"
+      ],
+      "foregroundAtEnd": "NexusCompare: Bench WPF [HwndWrapper[NexusCompare;;53c97449-d0bb-4f1a-b542-0b9bcd04173b]]",
+      "cursorHiddenSamples": 62,
+      "round": 4
+    },
+    {
+      "gesture": "double",
+      "status": "valid",
+      "injected": true,
+      "ms": 1154,
+      "effect": true,
+      "events": [
+        "activated",
+        "stylus:down",
+        "mouse:Left (promoted from stylus)",
+        "select:Bravo",
+        "stylus:down",
+        "mouse:Left (promoted from stylus)",
+        "double:Bravo"
+      ],
+      "tookMouse": true,
+      "tookForeground": true,
+      "injectedMouseEvents": 10,
+      "cursorMaxDistancePx": 673.4,
+      "cursorBackAtPark": false,
+      "foregroundChanges": [
+        "18875 ms NexusCompare: Bench WPF [HwndWrapper[NexusCompare;;53c97449-d0bb-4f1a-b542-0b9bcd04173b]]"
+      ],
+      "foregroundAtEnd": "NexusCompare: Bench WPF [HwndWrapper[NexusCompare;;53c97449-d0bb-4f1a-b542-0b9bcd04173b]]",
+      "cursorHiddenSamples": 71,
+      "round": 5
+    },
+    {
+      "gesture": "right",
+      "status": "valid",
+      "injected": true,
+      "ms": 1000,
+      "effect": true,
+      "events": [
+        "activated",
+        "stylus:down",
+        "mouse:Right (promoted from stylus)",
+        "select:Bravo",
+        "context:Bravo"
+      ],
+      "tookMouse": true,
+      "tookForeground": true,
+      "injectedMouseEvents": 5,
+      "cursorMaxDistancePx": 673.4,
+      "cursorBackAtPark": false,
+      "foregroundChanges": [
+        "21485 ms NexusCompare: Bench WPF [HwndWrapper[NexusCompare;;53c97449-d0bb-4f1a-b542-0b9bcd04173b]]"
+      ],
+      "foregroundAtEnd": "NexusCompare: Bench WPF [HwndWrapper[NexusCompare;;53c97449-d0bb-4f1a-b542-0b9bcd04173b]]",
+      "cursorHiddenSamples": 62,
+      "round": 5
+    }
+  ],
+  "environment": {
+    "date": "2026-12-13T21:27:06.6606808Z",
+    "windows": "Microsoft Windows NT 10.0.26100.0",
+    "windowsBuild": "24H2 26100.10253",
+    "processors": 28,
+    "cpuCapPercent": 50,
+    "rounds": 5,
+    "inSandbox": true,
+    "sendInputReachesWindows": true,
+    "names": {
+      "Settings": "Paramètres",
+      "ScrollbarsToggle": "Toujours afficher les barres de défilement",
+      "Calculator": "Calculatrice",
+      "CalculatorKeys": [
+        "Un",
+        "Deux",
+        "Plus",
+        "Trois",
+        "Zéro",
+        "Égal à"
+      ],
+      "NotepadEditor": "Éditeur de texte"
+    },
+    "userWindow": "-9,-9,2048x1060",
+    "appIntegrity": {
+      "win32": "0x3000",
+      "wpf": "0x3000",
+      "settings": "0x3000"
+    },
+    "unavailableApps": [
+      "calculator"
+    ],
+    "tools": {
+      "NexusWindows": {
+        "server": "nexus-windows-claude",
+        "version": "3.19.0",
+        "tools": 8,
+        "integrity": "0x3000"
+      }
+    },
+    "suite": "pen",
+    "engineIntegrity": "0x3000"
+  }
+}

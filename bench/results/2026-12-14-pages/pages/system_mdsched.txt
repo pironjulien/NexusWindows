@@ -1,0 +1,13 @@
+window 14615064 "Diagnostic de mémoire Windows" · observation obs-423-bec7e51c
+[1] window "Diagnostic de mémoire Windows" disabled=false focused=false
+[2] image "MainInstructionIcon" = "" disabled=false focused=false
+[3] text "Vérifiez les problèmes de mémoire de l'ordinateur" = "" disabled=false focused=false
+[4] text "Les problèmes de mémoire peuvent provoquer des pertes d’informations ou une panne sur votre ordinateur. " = "" disabled=false focused=false
+[5] button "Redémarrer maintenant et rechercher les problèmes éventuels (recommandé)" disabled=false focused=false
+[6] button "Vérifier les problèmes au prochain démarrage de l’ordinateur" disabled=false focused=false
+[7] button "Annuler" disabled=false focused=false
+[8] titlebar "" = "Diagnostic de mémoire Windows" disabled=false focused=false
+[9] menubar "Système" disabled=false focused=false
+[10] menuitem "Système" expanded=false disabled=false focused=false
+[11] button "Fermer" disabled=false focused=false
+11 of 11 element(s) listed; full tree and document text with detail="full".

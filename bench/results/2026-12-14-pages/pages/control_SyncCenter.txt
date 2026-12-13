@@ -1,0 +1,41 @@
+window 262340 "Centre de synchronisation" · observation obs-292-e5ad417e
+[1] window "Centre de synchronisation" disabled=false focused=false
+[2] pane "" disabled=false focused=false
+[4] toolbar "Boutons de navigation" disabled=false focused=false
+[5] button "Précédent (Alt + Gauche)" disabled=true focused=false
+[6] button "Suivant (Alt + Droite)" disabled=true focused=false
+[7] button "Emplacements récents" disabled=true focused=false
+[9] toolbar "Bandeau supérieur" disabled=false focused=false
+[10] button "Jusqu’à « Tous les Panneaux de configuration » (Alt + Haut)" disabled=false focused=false
+[11] pane "" disabled=false focused=false
+[12] progressbar "Chargement" disabled=false focused=false
+[14] toolbar "Adresse : Panneau de configuration\Tous les Panneaux de configuration\Centre de synchronisation" disabled=false focused=false
+[15] splitbutton "Tous les emplacements" disabled=false focused=false
+[16] splitbutton "Panneau de configuration" disabled=false focused=false
+[17] splitbutton "Tous les Panneaux de configuration" disabled=false focused=false
+[18] menuitem "Centre de synchronisation" disabled=false focused=false
+[19] toolbar "Bandeau d’adresse" disabled=false focused=false
+[20] button "Emplacements précédents" disabled=false focused=false
+[21] button "Actualiser « Centre de synchronisation » (F5)" disabled=false focused=false
+[25] edit "Zone de recherche" = "" disabled=false focused=false
+[26] button "Rechercher" = "" disabled=false focused=false
+[27] pane "Centre de synchronisation" disabled=false focused=false
+[29] link "Page d’accueil du panneau de configuration" = "" disabled=false focused=false
+[30] text "Afficher les partenariats de synchronisation" = "" disabled=true focused=false
+[31] link "Afficher les conflits de synchronisation" = "" disabled=false focused=false
+[32] link "Afficher les résultats de la synchronisation" = "" disabled=false focused=false
+[33] link "Configurer de nouveaux partenariats de synchronisation" = "" disabled=false focused=false
+[34] link "Gérer les fichiers hors connexion" = "" disabled=false focused=false
+[35] text "Maintenir vos informations synchronisées" = "" disabled=false focused=false
+[36] text "Affichez l'activité de synchronisation récente, synchronisez maintenant ou modifiez vos paramètres de synchronisation." disabled=false focused=false
+[37] toolbar "Module de commande" = "" disabled=false focused=false
+[38] button "&Aide" = "" disabled=false focused=false
+[39] pane "Affichage Dossier Bureau" disabled=false focused=false
+[40] list "Affichage des dossiers" disabled=false focused=false
+[41] titlebar "" = "Centre de synchronisation" disabled=false focused=false
+[42] menubar "Système" disabled=false focused=false
+[43] menuitem "Système" expanded=false disabled=false focused=false
+[44] button "Réduire" disabled=false focused=false
+[45] button "Agrandir" disabled=false focused=false
+[46] button "Fermer" disabled=false focused=false
+39 of 46 element(s) listed; 7 empty container(s) hidden; full tree and document text with detail="full".

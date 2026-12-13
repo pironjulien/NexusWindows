@@ -1,0 +1,95 @@
+window 459104 "Paramètres" · observation obs-40-00e7142f
+[1] window "Paramètres" disabled=false focused=false
+[2] window "Paramètres" = "Paramètres" disabled=false focused=false
+[3] menubar "Système" disabled=false focused=false
+[4] menuitem "Système" expanded=false disabled=false focused=false
+[5] button "Réduire Paramètres" disabled=false focused=false
+[6] button "Agrandir Paramètres" disabled=false focused=false
+[7] button "Fermer Paramètres" disabled=false focused=false
+[8] window "Paramètres" disabled=false focused=false
+[10] edit "Zone de recherche, Rechercher un paramètre" = "" disabled=false focused=false
+[11] custom "" disabled=false focused=false
+[12] button "Retour" disabled=true focused=false
+[13] window "" disabled=false focused=false
+[14] button "WDAGUtilityAccount Compte local" disabled=false focused=false
+[15] image "Photo du profil utilisateur" disabled=false focused=false
+[16] text "WDAGUtilityAccount" disabled=false focused=false
+[17] text "Compte local" disabled=false focused=false
+[18] pane "" disabled=false focused=false
+[19] group "" disabled=false focused=false
+[20] listitem "Accueil" selected=false disabled=false focused=false
+[21] image "" disabled=false focused=false
+[22] listitem "Système" selected=false disabled=false focused=false
+[23] image "" disabled=false focused=false
+[24] listitem "Bluetooth et appareils" selected=false disabled=false focused=false
+[25] image "" disabled=false focused=false
+[26] listitem "Réseau et Internet" selected=false disabled=false focused=false
+[27] image "" disabled=false focused=false
+[28] listitem "Personnalisation" selected=false disabled=false focused=false
+[29] image "" disabled=false focused=false
+[30] listitem "Applications" selected=false disabled=false focused=false
+[31] image "" disabled=false focused=false
+[32] listitem "Comptes" selected=false disabled=false focused=false
+[33] image "" disabled=false focused=false
+[34] listitem "Heure et langue" selected=true disabled=false focused=false
+[35] image "" disabled=false focused=false
+[36] listitem "Jeux" selected=false disabled=false focused=false
+[37] image "" disabled=false focused=false
+[38] listitem "Accessibilité" selected=false disabled=false focused=false
+[39] image "" disabled=false focused=false
+[40] listitem "Confidentialité et sécurité" selected=false disabled=false focused=false
+[41] image "" disabled=false focused=false
+[42] pane "" disabled=false focused=false
+[43] group "" disabled=false focused=false
+[44] group "" disabled=false focused=false
+[45] button "Heure et langue" disabled=false focused=false
+[47] button "Langue et région" disabled=false focused=false
+[50] pane "" disabled=false focused=false
+[51] group "Langue" disabled=false focused=false
+[53] group "Langue d’affichage de Windows" disabled=false focused=false
+[55] text "Les fonctionnalités de Windows, telles que les paramètres et l’Explorateur de fichiers, s'affichent dans cette langue." disabled=false focused=false
+[56] combobox "Langue d’affichage de Windows" = "Français (France)" expanded=false disabled=false focused=true
+[57] listitem "Français (France)" selected=true disabled=false focused=false
+[59] button "Afficher plus de paramètres" expanded=false disabled=false focused=false
+[60] group "Langues préférées" disabled=false focused=false
+[62] text "Les applications du Microsoft Store s’afficheront dans la première langue prise en charge répertoriée dans cette liste" disabled=false focused=false
+[63] button "Ajouter une langue" disabled=false focused=false
+[66] list "" disabled=false focused=false
+[67] listitem "Français (France)" selected=false disabled=false focused=false
+[68] group "Français (France)" disabled=false focused=false
+[70] text "module linguistique" disabled=false focused=false
+[71] button "Autres options" disabled=false focused=false
+[72] listitem "Anglais (États-Unis)" selected=false disabled=false focused=false
+[73] group "Anglais (États-Unis)" disabled=false focused=false
+[75] text "module linguistique" disabled=false focused=false
+[76] button "Autres options" disabled=false focused=false
+[77] group "Région" disabled=false focused=false
+[79] text "Pays ou région" disabled=false focused=false
+[80] text "Windows et les applications peuvent utiliser votre pays ou votre région pour vous offrir un contenu local." disabled=false focused=false
+[81] combobox "Pays ou région" = "Monde" expanded=false disabled=false focused=false
+[82] listitem "Monde" selected=true disabled=false focused=false
+[83] group "Format régional" disabled=false focused=false
+[85] text "Windows et certaines applications formatent les numéros, la devise, la date et l’heure en fonction de votre format régional" disabled=false focused=false
+[86] combobox "Format régional" = "Nos recommandations" expanded=false disabled=false focused=false
+[87] listitem "Nos recommandations" selected=true disabled=false focused=false
+[88] button "Afficher plus de paramètres" expanded=false disabled=false focused=false
+[89] text "Région de configuration de l’appareil" disabled=false focused=false
+[90] text "Le pays ou la région sélectionnés lors de la configuration de l’appareil" disabled=false focused=false
+[91] text "" disabled=false focused=false
+[92] group "Paramètres supplémentaires" disabled=false focused=false
+[94] group "Copier les paramètres utilisateur actuels dans l’écran d’accueil et les comptes système" disabled=false focused=false
+[96] text "Cela inclut la langue d’affichage, la langue d’entrée, le format et l’emplacement" disabled=false focused=false
+[97] button "Copier" disabled=false focused=false
+[98] group "Copier les paramètres utilisateur actuels dans les nouveaux comptes d’utilisateurs" disabled=false focused=false
+[100] text "Cela inclut la langue d’affichage, la langue d’entrée, le format et l’emplacement" disabled=false focused=false
+[101] button "Copier" disabled=false focused=false
+[102] group "Paramètres associés" disabled=false focused=false
+[104] group "Date et heure" disabled=false focused=false
+[106] text "Fuseaux horaires, paramètres automatiques de l’horloge et affichage du calendrier" disabled=false focused=false
+[107] button "Date et heure" disabled=false focused=false
+[108] group "Saisie" disabled=false focused=false
+[110] text "Vérification orthographique, correction automatique, suggestions de texte" disabled=false focused=false
+[111] button "Saisie" disabled=false focused=false
+[112] scrollbar "Vertical" disabled=false focused=false
+[113] pane "" disabled=false focused=false
+93 of 111 element(s) listed; 1 empty container(s) hidden; 17 label(s) repeating their parent hidden; full tree and document text with detail="full".

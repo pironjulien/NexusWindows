@@ -1,0 +1,8 @@
+window 13762910 "Migration de contenu protégé" · observation obs-417-7c27fb28
+[1] window "Migration de contenu protégé" disabled=false focused=false @220,82
+[2] image "MainInstructionIcon" = "" disabled=false focused=false @34,71
+[3] text "Tout le contenu protégé est maintenant actualisé." = "" disabled=false focused=false @246,68
+[4] button "OK" disabled=false focused=false @384,130
+[5] titlebar "" = "Migration de contenu protégé" disabled=false focused=false @220,22
+5 of 5 element(s) listed; full tree and document text with detail="full".
+Image unchanged: same pixels and frame; show=image resends it.

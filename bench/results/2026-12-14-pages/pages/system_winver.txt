@@ -1,0 +1,14 @@
+window 7340188 "À propos de Windows" · observation obs-384-a609a797
+[1] window "À propos de Windows" disabled=false focused=false
+[2] text "Microsoft Windows" disabled=false focused=false
+[3] text "Version 24H2 (build du système d'exploitation 26100.10253)" disabled=false focused=false
+[4] text "© Microsoft Corporation. Tous droits réservés." disabled=false focused=false
+[5] text "Le système d’exploitation Windows 11 Entreprise et son interface utilisateur sont protégés par une marque et d’autres droits de propriété intellectuelle, existants ou en attente, aux États-Unis et dans d’autres pays/régions." disabled=false focused=false
+[6] pane "Ce produit est fourni sous licence selon les Termes du contrat de licence logiciel Microsoft à :" disabled=false focused=false
+[7] link "Termes du contrat de licence logiciel Microsoft" disabled=false focused=false
+[8] text "nom d'utilisateur" disabled=false focused=false
+[9] text "nom de l’organisation" disabled=false focused=false
+[10] button "OK" disabled=false focused=false
+[11] titlebar "" = "À propos de Windows" disabled=false focused=false
+[12] button "Fermer" disabled=false focused=false
+12 of 12 element(s) listed; full tree and document text with detail="full".

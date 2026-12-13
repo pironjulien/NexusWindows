@@ -1,0 +1,78 @@
+window 1638752 "Paramètres" · observation obs-76-139ca2c5
+[1] window "Paramètres" disabled=false focused=false
+[2] window "Paramètres" = "Paramètres" disabled=false focused=false
+[3] menubar "Système" disabled=false focused=false
+[4] menuitem "Système" expanded=false disabled=false focused=false
+[5] button "Réduire Paramètres" disabled=false focused=false
+[6] button "Agrandir Paramètres" disabled=false focused=false
+[7] button "Fermer Paramètres" disabled=false focused=false
+[8] window "Paramètres" disabled=false focused=false
+[10] edit "Zone de recherche, Rechercher un paramètre" = "" disabled=false focused=false
+[11] custom "" disabled=false focused=false
+[12] button "Retour" disabled=true focused=false
+[13] window "" disabled=false focused=false
+[14] button "WDAGUtilityAccount Compte local" disabled=false focused=false
+[15] image "Photo du profil utilisateur" disabled=false focused=false
+[16] text "WDAGUtilityAccount" disabled=false focused=false
+[17] text "Compte local" disabled=false focused=false
+[18] pane "" disabled=false focused=false
+[19] group "" disabled=false focused=false
+[20] listitem "Accueil" selected=false disabled=false focused=false
+[21] image "" disabled=false focused=false
+[22] listitem "Système" selected=false disabled=false focused=false
+[23] image "" disabled=false focused=false
+[24] listitem "Bluetooth et appareils" selected=false disabled=false focused=false
+[25] image "" disabled=false focused=false
+[26] listitem "Réseau et Internet" selected=false disabled=false focused=false
+[27] image "" disabled=false focused=false
+[28] listitem "Personnalisation" selected=false disabled=false focused=false
+[29] image "" disabled=false focused=false
+[30] listitem "Applications" selected=false disabled=false focused=false
+[31] image "" disabled=false focused=false
+[32] listitem "Comptes" selected=false disabled=false focused=false
+[33] image "" disabled=false focused=false
+[34] listitem "Heure et langue" selected=false disabled=false focused=false
+[35] image "" disabled=false focused=false
+[36] listitem "Jeux" selected=false disabled=false focused=false
+[37] image "" disabled=false focused=false
+[38] listitem "Accessibilité" selected=true disabled=false focused=false
+[39] image "" disabled=false focused=false
+[40] listitem "Confidentialité et sécurité" selected=false disabled=false focused=false
+[41] image "" disabled=false focused=false
+[42] pane "" disabled=false focused=false
+[43] group "" disabled=false focused=false
+[44] group "" disabled=false focused=false
+[45] button "Accessibilité" disabled=false focused=false
+[47] button "Souris" disabled=false focused=false
+[50] pane "" disabled=false focused=false
+[51] text "Bouton Aligner sur la valeur par défaut" disabled=false focused=false
+[52] text "Déplacer le pointeur de la souris vers le bouton par défaut lors de l'ouverture d'une boîte de dialogue prise en charge" disabled=false focused=false
+[53] button "Bouton Aligner sur la valeur par défaut" checked=false disabled=false focused=true
+[54] text "Masquer le pointeur pendant la frappe" disabled=false focused=false
+[55] text "Masquer le pointeur de la souris si vous tapez dans des applications prises en charge" disabled=false focused=false
+[56] button "Masquer le pointeur pendant la frappe" checked=true disabled=false focused=false
+[57] text "Vitesse du double-clic" disabled=false focused=false
+[58] text "Temps nécessaire entre deux clics pour en faire un double-clic" disabled=false focused=false
+[59] slider "Vitesse du double-clic" = "5" disabled=false focused=false
+[60] group "Cliquer sur Verrouiller" disabled=false focused=false
+[62] text "Permet de mettre en évidence ou de faire glisser sans maintenir le bouton de la souris enfoncé" disabled=false focused=false
+[63] button "Cliquer sur Verrouiller" checked=false disabled=false focused=false
+[64] button "Afficher plus de paramètres" expanded=false disabled=false focused=false
+[65] group "Activer au pointage" disabled=false focused=false
+[67] text "Modifier la fenêtre qui reçoit l’entrée du clavier sans cliquer" disabled=false focused=false
+[68] button "Activer au pointage" checked=false disabled=false focused=false
+[69] button "Afficher plus de paramètres" expanded=false disabled=false focused=false
+[70] group "Touches souris" disabled=false focused=false
+[72] text "Utilisez votre pavé numérique pour déplacer votre pointeur de souris." disabled=false focused=false
+[73] button "Touches souris" checked=false disabled=false focused=false
+[74] button "Afficher plus de paramètres" expanded=false disabled=false focused=false
+[75] group "Paramètres associés" disabled=false focused=false
+[77] group "Pointeur de souris" disabled=false focused=false
+[79] text "Couleur du pointeur de souris et taille" disabled=false focused=false
+[80] button "Pointeur de souris" disabled=false focused=false
+[81] group "Souris" disabled=false focused=false
+[83] text "Vitesse de pointeur de souris, bouton primaire, défilement" disabled=false focused=false
+[84] button "Souris" disabled=false focused=false
+[85] scrollbar "Vertical" disabled=false focused=false
+[86] pane "" disabled=false focused=false
+76 of 86 element(s) listed; 1 empty container(s) hidden; 9 label(s) repeating their parent hidden; full tree and document text with detail="full".

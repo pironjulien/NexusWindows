@@ -1,0 +1,24 @@
+window 8716656 "Options d’indexation" · observation obs-275-bc71c314
+[1] window "Options d’indexation" disabled=false focused=false
+[2] pane "" disabled=false focused=false
+[3] text "" disabled=false focused=false
+[4] text "Le service Indexation n’est pas en cours d’exécution." disabled=false focused=false
+[5] text "Indexer ces emplacements :" disabled=false focused=false
+[6] list "Indexer ces emplacements :" disabled=true focused=false
+[7] header "Contrôle d’en-tête" disabled=false focused=false
+[8] headeritem "Emplacements inclus" disabled=false focused=false
+[9] headeritem "Exclure" disabled=false focused=false
+[10] button "Modifier" disabled=true focused=false
+[11] button "Avancé" disabled=false focused=false
+[12] button "Suspendre" disabled=true focused=false
+[13] pane "Quel est l'effet de l'indexation sur les recherches ?" disabled=false focused=false
+[14] link "Quel est l'effet de l'indexation sur les recherches ?" disabled=false focused=false
+[15] pane "Résoudre les problèmes de recherche et d'indexation" disabled=false focused=false
+[16] link "Résoudre les problèmes de recherche et d'indexation" disabled=false focused=false
+[17] button "Fermer" disabled=false focused=false
+[18] thumb "" disabled=false focused=false
+[19] titlebar "" = "Options d’indexation" disabled=false focused=false
+[20] menubar "Système" disabled=false focused=false
+[21] menuitem "Système" expanded=false disabled=false focused=false
+[22] button "Fermer" disabled=false focused=false
+22 of 22 element(s) listed; full tree and document text with detail="full".

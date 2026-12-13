@@ -1,0 +1,152 @@
+window 6488416 "Paramètres" · observation obs-224-fc4f125b
+[1] window "Paramètres" disabled=false focused=false
+[2] window "Paramètres" = "Paramètres" disabled=false focused=false
+[3] menubar "Système" disabled=false focused=false
+[4] menuitem "Système" expanded=false disabled=false focused=false
+[5] button "Réduire Paramètres" disabled=false focused=false
+[6] button "Agrandir Paramètres" disabled=false focused=false
+[7] button "Fermer Paramètres" disabled=false focused=false
+[8] window "Paramètres" disabled=false focused=false
+[10] edit "Zone de recherche, Rechercher un paramètre" = "" disabled=false focused=false
+[11] custom "" disabled=false focused=false
+[12] button "Retour" disabled=true focused=false
+[13] window "" disabled=false focused=false
+[14] button "WDAGUtilityAccount Compte local" disabled=false focused=false
+[15] image "Photo du profil utilisateur" disabled=false focused=false
+[16] text "WDAGUtilityAccount" disabled=false focused=false
+[17] text "Compte local" disabled=false focused=false
+[18] pane "" disabled=false focused=false
+[19] group "" disabled=false focused=false
+[20] listitem "Accueil" selected=false disabled=false focused=false
+[21] image "" disabled=false focused=false
+[22] listitem "Système" selected=false disabled=false focused=false
+[23] image "" disabled=false focused=false
+[24] listitem "Bluetooth et appareils" selected=false disabled=false focused=false
+[25] image "" disabled=false focused=false
+[26] listitem "Réseau et Internet" selected=false disabled=false focused=false
+[27] image "" disabled=false focused=false
+[28] listitem "Personnalisation" selected=true disabled=false focused=false
+[29] image "" disabled=false focused=false
+[30] listitem "Applications" selected=false disabled=false focused=false
+[31] image "" disabled=false focused=false
+[32] listitem "Comptes" selected=false disabled=false focused=false
+[33] image "" disabled=false focused=false
+[34] listitem "Heure et langue" selected=false disabled=false focused=false
+[35] image "" disabled=false focused=false
+[36] listitem "Jeux" selected=false disabled=false focused=false
+[37] image "" disabled=false focused=false
+[38] listitem "Accessibilité" selected=false disabled=false focused=false
+[39] image "" disabled=false focused=false
+[40] listitem "Confidentialité et sécurité" selected=false disabled=false focused=false
+[41] image "" disabled=false focused=false
+[42] pane "" disabled=false focused=false
+[43] group "" disabled=false focused=false
+[44] group "" disabled=false focused=false
+[45] button "Personnalisation" disabled=false focused=false
+[47] button "Polices" disabled=false focused=false
+[50] pane "" disabled=false focused=false
+[51] statusbar "" disabled=false focused=false
+[52] text "Icône d’information" disabled=false focused=false
+[53] text "" disabled=false focused=false
+[54] text "Vous devez activer Windows pour pouvoir personnaliser votre PC." disabled=false focused=false
+[55] link "Vous devez activer Windows pour pouvoir personnaliser votre PC., Activer maintenant" disabled=false focused=true
+[56] statusbar "" disabled=false focused=false
+[57] text "Icône d’information" disabled=false focused=false
+[58] text "" disabled=false focused=false
+[59] text "Les polices Panneau de configuration sont redirigées ici. Pour accéder à l’interface héritée, cliquez sur ce lien ou accédez à C:\Windows\Fonts dans Explorateur de fichiers." disabled=false focused=false
+[60] link "Interface Panneau de configuration polices héritées" disabled=false focused=false
+[62] button "Fermer" disabled=false focused=false
+[63] text "Glissez-déposez des fichiers à installer" disabled=false focused=false
+[64] text "Faites glisser des fichiers de police depuis l'Explorateur de fichiers ou le bureau et déposez-les ici pour installer des polices sur votre appareil." disabled=false focused=false
+[65] button "Parcourir et installer les polices" disabled=false focused=false
+[66] group "Obtenir d’autres polices dans le Microsoft Store" disabled=false focused=false
+[68] button "Obtenir d’autres polices dans le Microsoft Store" disabled=false focused=false
+[69] group "Paramètres associés" disabled=false focused=false
+[71] button "Afficher plus de paramètres" expanded=false disabled=false focused=false
+[72] group "Polices disponibles" disabled=false focused=false
+[74] edit "Tapez ici pour effectuer une recherche" = "" disabled=true focused=false
+[75] text "Filtrer par :" disabled=false focused=false
+[76] combobox "Filtrer par :" = "Script pour toutes les langues" expanded=false disabled=true focused=false
+[77] listitem "Script pour toutes les langues" selected=true disabled=false focused=false
+[79] text "117 polices trouvées" disabled=false focused=false
+[80] button "Alef, 2 types de police" disabled=true focused=false
+[81] button "Menu Options de la famille de polices" disabled=true focused=false
+[82] image "" disabled=false focused=false
+[83] text "Alef" disabled=false focused=false
+[84] text "2 types de police" disabled=false focused=false
+[85] button "Amiri, 4 types de police" disabled=true focused=false
+[86] button "Menu Options de la famille de polices" disabled=true focused=false
+[87] image "" disabled=false focused=false
+[88] text "Amiri" disabled=false focused=false
+[89] text "4 types de police" disabled=false focused=false
+[90] button "Amiri Quran, Type de police 1" disabled=true focused=false
+[91] button "Menu Options de la famille de polices" disabled=true focused=false
+[92] image "" disabled=false focused=false
+[93] text "Amiri Quran" disabled=false focused=false
+[94] text "Type de police 1" disabled=false focused=false
+[95] button "Arial, 5 types de police" disabled=true focused=false
+[96] button "Menu Options de la famille de polices" disabled=true focused=false
+[97] image "" disabled=false focused=false
+[98] text "Arial" disabled=false focused=false
+[99] text "5 types de police" disabled=false focused=false
+[100] button "Bahnschrift, 15 types de police" disabled=true focused=false
+[101] button "Menu Options de la famille de polices" disabled=true focused=false
+[102] image "" disabled=false focused=false
+[103] text "Bahnschrift" disabled=false focused=false
+[104] text "15 types de police" disabled=false focused=false
+[105] button "Caladea, 4 types de police" disabled=true focused=false
+[106] button "Menu Options de la famille de polices" disabled=true focused=false
+[107] image "" disabled=false focused=false
+[108] text "Caladea" disabled=false focused=false
+[109] text "4 types de police" disabled=false focused=false
+[110] button "Calibri, 6 types de police" disabled=true focused=false
+[111] button "Menu Options de la famille de polices" disabled=true focused=false
+[112] image "" disabled=false focused=false
+[113] text "Calibri" disabled=false focused=false
+[114] text "6 types de police" disabled=false focused=false
+[115] button "Cambria, 4 types de police" disabled=true focused=false
+[116] button "Menu Options de la famille de polices" disabled=true focused=false
+[117] image "" disabled=false focused=false
+[118] text "Cambria" disabled=false focused=false
+[119] text "4 types de police" disabled=false focused=false
+[120] button "Cambria Math, Type de police 1" disabled=true focused=false
+[121] button "Menu Options de la famille de polices" disabled=true focused=false
+[122] image "" disabled=false focused=false
+[123] text "Cambria Math" disabled=false focused=false
+[124] text "Type de police 1" disabled=false focused=false
+[125] button "Candara, 6 types de police" disabled=true focused=false
+[126] button "Menu Options de la famille de polices" disabled=true focused=false
+[127] image "" disabled=false focused=false
+[128] text "Candara" disabled=false focused=false
+[129] text "6 types de police" disabled=false focused=false
+[130] button "Carlito, 4 types de police" disabled=true focused=false
+[131] button "Menu Options de la famille de polices" disabled=true focused=false
+[132] image "" disabled=false focused=false
+[133] text "Carlito" disabled=false focused=false
+[134] text "4 types de police" disabled=false focused=false
+[135] button "Cascadia Code, 6 types de police" disabled=true focused=false
+[136] button "Menu Options de la famille de polices" disabled=true focused=false
+[137] image "" disabled=false focused=false
+[138] text "Cascadia Code" disabled=false focused=false
+[139] text "6 types de police" disabled=false focused=false
+[140] button "Cascadia Mono, 6 types de police" disabled=true focused=false
+[141] button "Menu Options de la famille de polices" disabled=true focused=false
+[142] image "" disabled=false focused=false
+[143] text "Cascadia Mono" disabled=false focused=false
+[144] text "6 types de police" disabled=false focused=false
+[145] button "Comic Sans MS, 4 types de police" disabled=true focused=false
+[146] button "Menu Options de la famille de polices" disabled=true focused=false
+[147] image "" disabled=false focused=false
+[148] text "Comic Sans MS" disabled=false focused=false
+[149] text "4 types de police" disabled=false focused=false
+[150] button "Consolas, 4 types de police" disabled=true focused=false
+[151] button "Menu Options de la famille de polices" disabled=true focused=false
+[152] image "" disabled=false focused=false
+[153] text "Consolas" disabled=false focused=false
+[154] text "4 types de police" disabled=false focused=false
+[163] button "Constantia, 4 types de police" disabled=true focused=false
+[164] button "Menu Options de la famille de polices" disabled=true focused=false
+[165] image "" disabled=false focused=false
+[166] text "Constantia" disabled=false focused=false
+[167] text "4 types de police" disabled=false focused=false
+150 of 252 element(s) listed; 1 empty container(s) hidden; 8 label(s) repeating their parent hidden; 93 more: narrow with query, within or max_elements; regions (look within=N): [13] window "PaneRoot" (30), [18] pane "MenuItemsScrollViewer" (23), [19] group "MenuItemsHost" (22), [50] pane "ItemsControlScrollViewer" (201), [72] group "Polices disponibles" (178); full tree and document text with detail="full".

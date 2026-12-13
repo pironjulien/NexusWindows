@@ -1,0 +1,44 @@
+window 2228900 "Connexions réseau" · observation obs-317-4056bb15
+[1] window "Connexions réseau" disabled=false focused=false
+[2] pane "" disabled=false focused=false
+[4] toolbar "Boutons de navigation" disabled=false focused=false
+[5] button "Précédent (Alt + Gauche)" disabled=true focused=false
+[6] button "Suivant (Alt + Droite)" disabled=true focused=false
+[7] button "Emplacements récents" disabled=true focused=false
+[9] toolbar "Bandeau supérieur" disabled=false focused=false
+[10] button "Jusqu’à « Réseau et Internet » (Alt + Haut)" disabled=false focused=false
+[11] pane "" disabled=false focused=false
+[12] progressbar "Chargement" disabled=false focused=false
+[14] toolbar "Adresse : Panneau de configuration\Réseau et Internet\Connexions réseau" disabled=false focused=false
+[15] splitbutton "Tous les emplacements" disabled=false focused=false
+[16] splitbutton "Panneau de configuration" disabled=false focused=false
+[17] splitbutton "Réseau et Internet" disabled=false focused=false
+[18] menuitem "Connexions réseau" disabled=false focused=false
+[19] toolbar "Bandeau d’adresse" disabled=false focused=false
+[20] button "Emplacements précédents" disabled=false focused=false
+[21] button "Actualiser « Connexions réseau » (F5)" disabled=false focused=false
+[25] edit "Zone de recherche" = "" disabled=false focused=false
+[26] button "Rechercher" = "" disabled=false focused=false
+[27] pane "Connexions réseau" disabled=false focused=false
+[29] toolbar "Module de commande" = "" disabled=false focused=false
+[30] button "&Aide" = "" disabled=false focused=false
+[31] checkbox "Volet de visualisation" = "" checked=false disabled=false focused=false
+[32] splitbutton "Mosaïques" = "" disabled=false focused=false
+[33] button "Afficher le curseur" = "" disabled=false focused=false
+[34] button "Organiser" = "" disabled=false focused=false
+[35] statusbar "Barre d’état" = "" disabled=false focused=false
+[36] group "Champ de propriété" = "" disabled=false focused=false
+[37] text "0 élément(s)" = "" disabled=false focused=false
+[38] group "Modes d’affichage" = "" disabled=false focused=false
+[39] radio "Détails" = "" selected=false disabled=false focused=false
+[40] radio "Grandes icônes" = "" selected=false disabled=false focused=false
+[41] pane "Affichage Dossier Bureau" disabled=false focused=false
+[42] list "Vue d’éléments" = "" disabled=false focused=false
+[43] text "Ce dossier est vide." = "" disabled=false focused=false
+[44] titlebar "" = "Connexions réseau" disabled=false focused=false
+[45] menubar "Système" disabled=false focused=false
+[46] menuitem "Système" expanded=false disabled=false focused=false
+[47] button "Réduire" disabled=false focused=false
+[48] button "Agrandir" disabled=false focused=false
+[49] button "Fermer" disabled=false focused=false
+42 of 49 element(s) listed; 7 empty container(s) hidden; full tree and document text with detail="full".

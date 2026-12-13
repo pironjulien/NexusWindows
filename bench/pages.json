@@ -1,0 +1,2819 @@
+{
+ "pages": [
+  {
+   "id": "settings:about",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:about"
+   },
+   "window": "Paramètres",
+   "fallback": "Get-ComputerInfo; Rename-Computer (admin)"
+  },
+  {
+   "id": "settings:activation",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:activation"
+   },
+   "window": "Paramètres",
+   "fallback": "slmgr.vbs /dli"
+  },
+  {
+   "id": "settings:appsfeatures",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:appsfeatures"
+   },
+   "window": "Paramètres",
+   "fallback": "winget list / winget uninstall; Get-AppxPackage; Get-Package"
+  },
+  {
+   "id": "settings:appsforwebsites",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:appsforwebsites"
+   },
+   "window": "Paramètres",
+   "fallback": null
+  },
+  {
+   "id": "settings:defaultapps",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:defaultapps"
+   },
+   "window": "Paramètres",
+   "fallback": "No supported per-user API (UserChoice is hash-protected); Dism /Export|/Import-DefaultAppAssociations (admin, new profiles)"
+  },
+  {
+   "id": "settings:optionalfeatures",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:optionalfeatures"
+   },
+   "window": "Paramètres",
+   "fallback": "Get-WindowsCapability -Online / Add-WindowsCapability (admin)"
+  },
+  {
+   "id": "settings:maps",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:maps"
+   },
+   "window": "Paramètres",
+   "fallback": null
+  },
+  {
+   "id": "settings:startupapps",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:startupapps"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run and ...\\Explorer\\StartupApproved\\Run"
+  },
+  {
+   "id": "settings:videoplayback",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:videoplayback"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\VideoSettings"
+  },
+  {
+   "id": "settings:backup",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:backup"
+   },
+   "window": "Paramètres",
+   "fallback": null
+  },
+  {
+   "id": "settings:family-group",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:family-group"
+   },
+   "window": "Paramètres",
+   "fallback": null
+  },
+  {
+   "id": "settings:otherusers",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:otherusers"
+   },
+   "window": "Paramètres",
+   "fallback": "Get-LocalUser / New-LocalUser (admin)"
+  },
+  {
+   "id": "settings:signinoptions",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:signinoptions"
+   },
+   "window": "Paramètres",
+   "fallback": "Policies only (HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System)"
+  },
+  {
+   "id": "settings:sync",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:sync"
+   },
+   "window": "Paramètres",
+   "fallback": null
+  },
+  {
+   "id": "settings:workplace",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:workplace"
+   },
+   "window": "Paramètres",
+   "fallback": null
+  },
+  {
+   "id": "settings:yourinfo",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:yourinfo"
+   },
+   "window": "Paramètres",
+   "fallback": null
+  },
+  {
+   "id": "settings:emailandaccounts",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:emailandaccounts"
+   },
+   "window": "Paramètres",
+   "fallback": null
+  },
+  {
+   "id": "settings:dateandtime",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:dateandtime"
+   },
+   "window": "Paramètres",
+   "fallback": "Set-TimeZone -Id ...; w32tm /resync; HKLM\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Parameters Type (admin)"
+  },
+  {
+   "id": "settings:regionformatting",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:regionformatting"
+   },
+   "window": "Paramètres",
+   "fallback": "Set-Culture; HKCU\\Control Panel\\International"
+  },
+  {
+   "id": "settings:regionlanguage",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:regionlanguage"
+   },
+   "window": "Paramètres",
+   "fallback": "Get-WinUserLanguageList / Set-WinUserLanguageList"
+  },
+  {
+   "id": "settings:speech",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:speech"
+   },
+   "window": "Paramètres",
+   "fallback": null
+  },
+  {
+   "id": "settings:keyboard",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:keyboard"
+   },
+   "window": "Paramètres",
+   "fallback": "Set-WinDefaultInputMethodOverride; Set-WinUserLanguageList"
+  },
+  {
+   "id": "settings:gaming-gamebar",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:gaming-gamebar"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\GameBar"
+  },
+  {
+   "id": "settings:gaming-gamemode",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:gaming-gamemode"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\GameBar AutoGameModeEnabled"
+  },
+  {
+   "id": "settings:gaming-captures",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:gaming-captures"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR AppCaptureEnabled"
+  },
+  {
+   "id": "settings:easeofaccess-display",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:easeofaccess-display"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Control Panel\\Accessibility DynamicScrollbars; HKCU\\Software\\Microsoft\\Accessibility TextScaleFactor"
+  },
+  {
+   "id": "settings:easeofaccess-visualeffects",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:easeofaccess-visualeffects"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize EnableTransparency; SystemParametersInfo(SPI_SETCLIENTAREAANIMATION); HKCU\\Control Panel\\Accessibility DynamicScrollbars, MessageDuration",
+   "change": {
+    "setting": "Always show scrollbars",
+    "calls": [
+     {
+      "steps": [
+       {
+        "kind": "check",
+        "target": "Toujours afficher les barres de défilement"
+       }
+      ]
+     }
+    ],
+    "verify": {
+     "registry": "HKEY_CURRENT_USER\\Control Panel\\Accessibility",
+     "value": "DynamicScrollbars",
+     "equals": "0",
+     "default": "1"
+    },
+    "restore": {
+     "calls": [
+      {
+       "steps": [
+        {
+         "kind": "uncheck",
+         "target": "Toujours afficher les barres de défilement"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "settings:easeofaccess-mousepointer",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:easeofaccess-mousepointer"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Control Panel\\Cursors CursorBaseSize, then SystemParametersInfo(SPI_SETCURSORS)"
+  },
+  {
+   "id": "settings:easeofaccess-cursor",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:easeofaccess-cursor"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Control Panel\\Desktop CaretWidth; SPI_SETCARETWIDTH"
+  },
+  {
+   "id": "settings:easeofaccess-magnifier",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:easeofaccess-magnifier"
+   },
+   "window": "Paramètres",
+   "fallback": "magnify.exe; HKCU\\Software\\Microsoft\\ScreenMagnifier"
+  },
+  {
+   "id": "settings:easeofaccess-colorfilter",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:easeofaccess-colorfilter"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\ColorFiltering Active, FilterType",
+   "change": {
+    "setting": "Color filters",
+    "calls": [
+     {
+      "steps": [
+       {
+        "kind": "check",
+        "target": "button:Filtres de couleur"
+       }
+      ]
+     }
+    ],
+    "verify": {
+     "registry": "HKEY_CURRENT_USER\\Software\\Microsoft\\ColorFiltering",
+     "value": "Active",
+     "equals": "1",
+     "default": "0"
+    },
+    "restore": {
+     "calls": [
+      {
+       "steps": [
+        {
+         "kind": "uncheck",
+         "target": "button:Filtres de couleur"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "settings:easeofaccess-highcontrast",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:easeofaccess-highcontrast"
+   },
+   "window": "Paramètres",
+   "fallback": "SystemParametersInfo(SPI_SETHIGHCONTRAST); a .theme file"
+  },
+  {
+   "id": "settings:easeofaccess-narrator",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:easeofaccess-narrator"
+   },
+   "window": "Paramètres",
+   "fallback": "narrator.exe; HKCU\\Software\\Microsoft\\Narrator"
+  },
+  {
+   "id": "settings:easeofaccess-audio",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:easeofaccess-audio"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Multimedia\\Audio AccessibilityMonoMixState"
+  },
+  {
+   "id": "settings:easeofaccess-closedcaptioning",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:easeofaccess-closedcaptioning"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ClosedCaptioning"
+  },
+  {
+   "id": "settings:easeofaccess-speechrecognition",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:easeofaccess-speechrecognition"
+   },
+   "window": "Paramètres",
+   "fallback": null
+  },
+  {
+   "id": "settings:easeofaccess-keyboard",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:easeofaccess-keyboard"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Control Panel\\Accessibility\\StickyKeys Flags (and ToggleKeys, FilterKeys); SPI_SETSTICKYKEYS"
+  },
+  {
+   "id": "settings:easeofaccess-mouse",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:easeofaccess-mouse"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Control Panel\\Accessibility\\MouseKeys Flags; SPI_SETMOUSEKEYS"
+  },
+  {
+   "id": "settings:easeofaccess-eyecontrol",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:easeofaccess-eyecontrol"
+   },
+   "window": "Paramètres",
+   "fallback": null
+  },
+  {
+   "id": "settings:privacy",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:privacy"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo Enabled"
+  },
+  {
+   "id": "settings:privacy-general",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:privacy-general"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo Enabled; ...\\Explorer\\Advanced Start_TrackProgs",
+   "change": {
+    "setting": "Advertising ID",
+    "calls": [
+     {
+      "steps": [
+       {
+        "kind": "check",
+        "target": "Identifiant de publicité"
+       }
+      ]
+     }
+    ],
+    "verify": {
+     "registry": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+     "value": "Enabled",
+     "equals": "1",
+     "default": "0"
+    },
+    "restore": {
+     "calls": [
+      {
+       "steps": [
+        {
+         "kind": "uncheck",
+         "target": "Identifiant de publicité"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "settings:privacy-speech",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:privacy-speech"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy HasAccepted"
+  },
+  {
+   "id": "settings:privacy-speechtyping",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:privacy-speechtyping"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\InputPersonalization"
+  },
+  {
+   "id": "settings:privacy-activityhistory",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:privacy-activityhistory"
+   },
+   "window": "Paramètres",
+   "fallback": "Policy PublishUserActivities (HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System, admin)"
+  },
+  {
+   "id": "settings:privacy-location",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:privacy-location"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location Value (Allow/Deny)"
+  },
+  {
+   "id": "settings:privacy-webcam",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:privacy-webcam"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\webcam Value (Allow/Deny)"
+  },
+  {
+   "id": "settings:privacy-microphone",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:privacy-microphone"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\microphone Value (Allow/Deny)"
+  },
+  {
+   "id": "settings:privacy-notifications",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:privacy-notifications"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userNotificationListener Value (Allow/Deny)"
+  },
+  {
+   "id": "settings:privacy-accountinfo",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:privacy-accountinfo"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userAccountInformation Value (Allow/Deny)"
+  },
+  {
+   "id": "settings:privacy-contacts",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:privacy-contacts"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\contacts Value (Allow/Deny)"
+  },
+  {
+   "id": "settings:privacy-calendar",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:privacy-calendar"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\appointments Value (Allow/Deny)"
+  },
+  {
+   "id": "settings:privacy-callhistory",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:privacy-callhistory"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\phoneCallHistory Value (Allow/Deny)"
+  },
+  {
+   "id": "settings:privacy-email",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:privacy-email"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\email Value (Allow/Deny)"
+  },
+  {
+   "id": "settings:privacy-tasks",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:privacy-tasks"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userDataTasks Value (Allow/Deny)"
+  },
+  {
+   "id": "settings:privacy-messaging",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:privacy-messaging"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\chat Value (Allow/Deny)"
+  },
+  {
+   "id": "settings:privacy-radios",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:privacy-radios"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\radios Value (Allow/Deny)"
+  },
+  {
+   "id": "settings:privacy-customdevices",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:privacy-customdevices"
+   },
+   "window": "Paramètres",
+   "fallback": null
+  },
+  {
+   "id": "settings:privacy-feedback",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:privacy-feedback"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Siuf\\Rules NumberOfSIUFInPeriod"
+  },
+  {
+   "id": "settings:privacy-backgroundapps",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:privacy-backgroundapps"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications GlobalUserDisabled"
+  },
+  {
+   "id": "settings:privacy-appdiagnostics",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:privacy-appdiagnostics"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\appDiagnostics Value (Allow/Deny)"
+  },
+  {
+   "id": "settings:privacy-automaticfiledownloads",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:privacy-automaticfiledownloads"
+   },
+   "window": "Paramètres",
+   "fallback": null
+  },
+  {
+   "id": "settings:privacy-documents",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:privacy-documents"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\documentsLibrary Value (Allow/Deny)"
+  },
+  {
+   "id": "settings:privacy-pictures",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:privacy-pictures"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\picturesLibrary Value (Allow/Deny)"
+  },
+  {
+   "id": "settings:privacy-videos",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:privacy-videos"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\videosLibrary Value (Allow/Deny)"
+  },
+  {
+   "id": "settings:privacy-broadfilesystemaccess",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:privacy-broadfilesystemaccess"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\broadFileSystemAccess Value (Allow/Deny)"
+  },
+  {
+   "id": "settings:privacy-diagnostics",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:privacy-diagnostics"
+   },
+   "window": "Paramètres",
+   "fallback": "Policy AllowTelemetry (HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection, admin)"
+  },
+  {
+   "id": "settings:search-permissions",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:search-permissions"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings SafeSearchMode, IsDeviceSearchHistoryEnabled"
+  },
+  {
+   "id": "settings:cortana-windowssearch",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:cortana-windowssearch"
+   },
+   "window": "Paramètres",
+   "fallback": "Indexer COM API (ISearchManager); HKLM\\SOFTWARE\\Microsoft\\Windows Search"
+  },
+  {
+   "id": "settings:display",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:display"
+   },
+   "window": "Paramètres",
+   "fallback": "ChangeDisplaySettingsEx (API); brightness: Get-CimInstance -Namespace root\\wmi WmiMonitorBrightnessMethods"
+  },
+  {
+   "id": "settings:display-advanced",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:display-advanced"
+   },
+   "window": "Paramètres",
+   "fallback": "ChangeDisplaySettingsEx (API, refresh rate)"
+  },
+  {
+   "id": "settings:nightlight",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:nightlight"
+   },
+   "window": "Paramètres",
+   "fallback": "No supported API (CloudStore binary blob)"
+  },
+  {
+   "id": "settings:sound",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:sound"
+   },
+   "window": "Paramètres",
+   "fallback": "Get-CimInstance Win32_SoundDevice; default device: Core Audio API (IMMDeviceEnumerator)"
+  },
+  {
+   "id": "settings:sound-devices",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:sound-devices"
+   },
+   "window": "Paramètres",
+   "fallback": "Get-PnpDevice -Class AudioEndpoint"
+  },
+  {
+   "id": "settings:apps-volume",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:apps-volume"
+   },
+   "window": "Paramètres",
+   "fallback": "Core Audio API (IAudioSessionManager2, per-app volume)"
+  },
+  {
+   "id": "settings:notifications",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:notifications"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications ToastEnabled",
+   "change": {
+    "setting": "Notifications",
+    "calls": [
+     {
+      "steps": [
+       {
+        "kind": "uncheck",
+        "target": "button:Notifications"
+       }
+      ]
+     }
+    ],
+    "verify": {
+     "registry": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications",
+     "value": "ToastEnabled",
+     "equals": "0",
+     "default": "1"
+    },
+    "restore": {
+     "calls": [
+      {
+       "steps": [
+        {
+         "kind": "check",
+         "target": "button:Notifications"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "settings:quiethours",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:quiethours"
+   },
+   "window": "Paramètres",
+   "fallback": null
+  },
+  {
+   "id": "settings:powersleep",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:powersleep"
+   },
+   "window": "Paramètres",
+   "fallback": "powercfg /change monitor-timeout-ac|standby-timeout-ac <minutes>"
+  },
+  {
+   "id": "settings:batterysaver",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:batterysaver"
+   },
+   "window": "Paramètres",
+   "fallback": "powercfg /setdcvalueindex SCHEME_CURRENT SUB_ENERGYSAVER ESBATTTHRESHOLD <percent>"
+  },
+  {
+   "id": "settings:storagesense",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:storagesense"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy 01"
+  },
+  {
+   "id": "settings:storagepolicies",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:storagepolicies"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy"
+  },
+  {
+   "id": "settings:multitasking",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:multitasking"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Control Panel\\Desktop WindowArrangementActive; ...\\Explorer\\Advanced SnapAssist"
+  },
+  {
+   "id": "settings:project",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:project"
+   },
+   "window": "Paramètres",
+   "fallback": "DisplaySwitch.exe /internal|/clone|/extend|/external"
+  },
+  {
+   "id": "settings:crossdevice",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:crossdevice"
+   },
+   "window": "Paramètres",
+   "fallback": null
+  },
+  {
+   "id": "settings:clipboard",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:clipboard"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Clipboard EnableClipboardHistory",
+   "change": {
+    "setting": "Clipboard history",
+    "calls": [
+     {
+      "steps": [
+       {
+        "kind": "check",
+        "target": "Historique du Presse-papiers"
+       }
+      ]
+     }
+    ],
+    "verify": {
+     "registry": "HKEY_CURRENT_USER\\Software\\Microsoft\\Clipboard",
+     "value": "EnableClipboardHistory",
+     "equals": "1",
+     "default": "0"
+    },
+    "restore": {
+     "calls": [
+      {
+       "steps": [
+        {
+         "kind": "uncheck",
+         "target": "Historique du Presse-papiers"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "settings:remotedesktop",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:remotedesktop"
+   },
+   "window": "Paramètres",
+   "fallback": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server fDenyTSConnections (admin)"
+  },
+  {
+   "id": "settings:deviceencryption",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:deviceencryption"
+   },
+   "window": "Paramètres",
+   "fallback": "manage-bde -status (admin)"
+  },
+  {
+   "id": "settings:bluetooth",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:bluetooth"
+   },
+   "window": "Paramètres",
+   "fallback": "Get-PnpDevice -Class Bluetooth; Windows.Devices.Radios (WinRT)"
+  },
+  {
+   "id": "settings:connecteddevices",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:connecteddevices"
+   },
+   "window": "Paramètres",
+   "fallback": "Get-PnpDevice"
+  },
+  {
+   "id": "settings:printers",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:printers"
+   },
+   "window": "Paramètres",
+   "fallback": "Get-Printer / Set-Printer / Remove-Printer"
+  },
+  {
+   "id": "settings:mousetouchpad",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:mousetouchpad"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Control Panel\\Mouse SwapMouseButtons, MouseSpeed; SwapMouseButton(), SPI_SETMOUSESPEED; HKCU\\Control Panel\\Desktop MouseWheelRouting",
+   "change": {
+    "setting": "Scroll inactive windows on hover",
+    "calls": [
+     {
+      "steps": [
+       {
+        "kind": "uncheck",
+        "target": "Faire défiler les fenêtres inactives lorsqu’elles sont pointées avec la souris"
+       }
+      ]
+     }
+    ],
+    "verify": {
+     "registry": "HKEY_CURRENT_USER\\Control Panel\\Desktop",
+     "value": "MouseWheelRouting",
+     "equals": "0"
+    },
+    "restore": {
+     "calls": [
+      {
+       "steps": [
+        {
+         "kind": "check",
+         "target": "Faire défiler les fenêtres inactives lorsqu’elles sont pointées avec la souris"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "settings:devices-touchpad",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:devices-touchpad"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PrecisionTouchPad"
+  },
+  {
+   "id": "settings:typing",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:typing"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\TabletTip\\1.7 EnableAutocorrection, EnableSpellchecking",
+   "change": {
+    "setting": "Autocorrect misspelled words",
+    "calls": [
+     {
+      "steps": [
+       {
+        "kind": "uncheck",
+        "target": "Corriger automatiquement les fautes d’orthographe"
+       }
+      ]
+     }
+    ],
+    "verify": {
+     "registry": "HKEY_CURRENT_USER\\Software\\Microsoft\\TabletTip\\1.7",
+     "value": "EnableAutocorrection",
+     "equals": "0",
+     "default": "1"
+    },
+    "restore": {
+     "calls": [
+      {
+       "steps": [
+        {
+         "kind": "check",
+         "target": "Corriger automatiquement les fautes d’orthographe"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "settings:pen",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:pen"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Pen"
+  },
+  {
+   "id": "settings:autoplay",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:autoplay"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers DisableAutoplay"
+  },
+  {
+   "id": "settings:usb",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:usb"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Shell\\USB NotifyOnUsbErrors"
+  },
+  {
+   "id": "settings:mobile-devices",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:mobile-devices"
+   },
+   "window": "Paramètres",
+   "fallback": null
+  },
+  {
+   "id": "settings:network-status",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:network-status"
+   },
+   "window": "Paramètres",
+   "fallback": "Get-NetIPConfiguration; Get-NetConnectionProfile"
+  },
+  {
+   "id": "settings:network-ethernet",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:network-ethernet"
+   },
+   "window": "Paramètres",
+   "fallback": "Get-NetAdapter; Set-NetIPInterface / Set-DnsClientServerAddress (admin)"
+  },
+  {
+   "id": "settings:network-wifi",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:network-wifi"
+   },
+   "window": "Paramètres",
+   "fallback": "netsh wlan show profiles|interfaces; netsh wlan connect name=..."
+  },
+  {
+   "id": "settings:network-vpn",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:network-vpn"
+   },
+   "window": "Paramètres",
+   "fallback": "Get-VpnConnection / Add-VpnConnection"
+  },
+  {
+   "id": "settings:network-mobilehotspot",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:network-mobilehotspot"
+   },
+   "window": "Paramètres",
+   "fallback": "Windows.Networking.NetworkOperators.NetworkOperatorTetheringManager (WinRT)"
+  },
+  {
+   "id": "settings:network-airplanemode",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:network-airplanemode"
+   },
+   "window": "Paramètres",
+   "fallback": "Windows.Devices.Radios (WinRT)"
+  },
+  {
+   "id": "settings:network-proxy",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:network-proxy"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings ProxyEnable, ProxyServer; netsh winhttp"
+  },
+  {
+   "id": "settings:network-dialup",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:network-dialup"
+   },
+   "window": "Paramètres",
+   "fallback": "rasdial; Get-VpnConnection"
+  },
+  {
+   "id": "settings:network-advancedsettings",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:network-advancedsettings"
+   },
+   "window": "Paramètres",
+   "fallback": "Get-NetAdapter / Disable-NetAdapter / Enable-NetAdapter (admin)"
+  },
+  {
+   "id": "settings:datausage",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:datausage"
+   },
+   "window": "Paramètres",
+   "fallback": "Get-NetAdapterStatistics"
+  },
+  {
+   "id": "settings:personalization",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:personalization"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize"
+  },
+  {
+   "id": "settings:personalization-background",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:personalization-background"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Control Panel\\Desktop Wallpaper, then SystemParametersInfo(SPI_SETDESKWALLPAPER)"
+  },
+  {
+   "id": "settings:personalization-colors",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:personalization-colors"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize AppsUseLightTheme, SystemUsesLightTheme, EnableTransparency; HKCU\\Software\\Microsoft\\Windows\\DWM ColorPrevalence"
+  },
+  {
+   "id": "settings:lockscreen",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:lockscreen"
+   },
+   "window": "Paramètres",
+   "fallback": "Windows.System.UserProfile.LockScreen (WinRT, packaged apps)"
+  },
+  {
+   "id": "settings:themes",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:themes"
+   },
+   "window": "Paramètres",
+   "fallback": "Start-Process <file>.theme"
+  },
+  {
+   "id": "settings:fonts",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:fonts"
+   },
+   "window": "Paramètres",
+   "fallback": "Copy to %LOCALAPPDATA%\\Microsoft\\Windows\\Fonts + HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Fonts"
+  },
+  {
+   "id": "settings:personalization-start",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:personalization-start"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced Start_TrackProgs, Start_TrackDocs, Start_Layout"
+  },
+  {
+   "id": "settings:personalization-start-places",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:personalization-start-places"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Start VisiblePlaces"
+  },
+  {
+   "id": "settings:taskbar",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:taskbar"
+   },
+   "window": "Paramètres",
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced TaskbarAl, ShowTaskViewButton, TaskbarBadges; ...\\Search SearchboxTaskbarMode",
+   "change": {
+    "setting": "Taskbar alignment (combo box)",
+    "calls": [
+     {
+      "steps": [
+       {
+        "kind": "select",
+        "target": "Alignement des icônes de la barre des tâches",
+        "option": "Gauche"
+       }
+      ]
+     }
+    ],
+    "verify": {
+     "registry": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+     "value": "TaskbarAl",
+     "equals": "0",
+     "default": "1"
+    },
+    "restore": {
+     "calls": [
+      {
+       "steps": [
+        {
+         "kind": "select",
+         "target": "Alignement des icônes de la barre des tâches",
+         "option": "Centre"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "settings:windowsupdate",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:windowsupdate"
+   },
+   "window": "Paramètres",
+   "fallback": "UsoClient StartScan (admin); Get-HotFix; PSWindowsUpdate module"
+  },
+  {
+   "id": "settings:windowsupdate-history",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:windowsupdate-history"
+   },
+   "window": "Paramètres",
+   "fallback": "Get-HotFix; Get-WinEvent -ProviderName Microsoft-Windows-WindowsUpdateClient"
+  },
+  {
+   "id": "settings:windowsupdate-options",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:windowsupdate-options"
+   },
+   "window": "Paramètres",
+   "fallback": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings (admin)"
+  },
+  {
+   "id": "settings:windowsupdate-restartoptions",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:windowsupdate-restartoptions"
+   },
+   "window": "Paramètres",
+   "fallback": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings ActiveHoursStart, ActiveHoursEnd (admin)"
+  },
+  {
+   "id": "settings:windowsupdate-optionalupdates",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:windowsupdate-optionalupdates"
+   },
+   "window": "Paramètres",
+   "fallback": "PSWindowsUpdate module (admin)"
+  },
+  {
+   "id": "settings:delivery-optimization",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:delivery-optimization"
+   },
+   "window": "Paramètres",
+   "fallback": "Get-DeliveryOptimizationStatus; Get-DOConfig"
+  },
+  {
+   "id": "settings:troubleshoot",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:troubleshoot"
+   },
+   "window": "Paramètres",
+   "fallback": null
+  },
+  {
+   "id": "settings:recovery",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:recovery"
+   },
+   "window": "Paramètres",
+   "fallback": "reagentc /info (admin); systemreset.exe"
+  },
+  {
+   "id": "settings:findmydevice",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:findmydevice"
+   },
+   "window": "Paramètres",
+   "fallback": null
+  },
+  {
+   "id": "settings:developers",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:developers"
+   },
+   "window": "Paramètres",
+   "fallback": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AppModelUnlock AllowDevelopmentWithoutDevLicense (admin)"
+  },
+  {
+   "id": "settings:windowsinsider",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:windowsinsider"
+   },
+   "window": "Paramètres",
+   "fallback": null
+  },
+  {
+   "id": "settings:windowsdefender",
+   "category": "settings",
+   "open": {
+    "launch": "ms-settings:windowsdefender"
+   },
+   "window": "Paramètres",
+   "fallback": "Get-MpComputerStatus; Set-MpPreference (admin)"
+  },
+  {
+   "id": "control:AdministrativeTools",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.AdministrativeTools"
+   },
+   "fallback": "The .msc consoles directly (mmc <name>.msc)"
+  },
+  {
+   "id": "control:AutoPlay",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.AutoPlay"
+   },
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers"
+  },
+  {
+   "id": "control:BackupAndRestore",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.BackupAndRestore"
+   },
+   "fallback": "wbadmin (admin)"
+  },
+  {
+   "id": "control:ColorManagement",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.ColorManagement"
+   },
+   "fallback": "Windows Color System API (WcsGetDefaultColorProfile...)"
+  },
+  {
+   "id": "control:CredentialManager",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.CredentialManager"
+   },
+   "fallback": "cmdkey /list (never the secrets)"
+  },
+  {
+   "id": "control:DateAndTime",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.DateAndTime"
+   },
+   "fallback": "Set-TimeZone; Set-Date (admin)"
+  },
+  {
+   "id": "control:DefaultPrograms",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.DefaultPrograms"
+   },
+   "fallback": "See settings:defaultapps"
+  },
+  {
+   "id": "control:DeviceManager",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.DeviceManager"
+   },
+   "fallback": "Get-PnpDevice; pnputil /enum-devices; Disable-PnpDevice (admin)"
+  },
+  {
+   "id": "control:DevicesAndPrinters",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.DevicesAndPrinters"
+   },
+   "fallback": "Get-PnpDevice; Get-Printer"
+  },
+  {
+   "id": "control:EaseOfAccessCenter",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.EaseOfAccessCenter"
+   },
+   "fallback": "The SystemParametersInfo accessibility settings (SPI_SET*)"
+  },
+  {
+   "id": "control:FileExplorerOptions",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.FileExplorerOptions"
+   },
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced HideFileExt, Hidden, ShowSuperHidden"
+  },
+  {
+   "id": "control:FileHistory",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.FileHistory"
+   },
+   "fallback": null
+  },
+  {
+   "id": "control:Fonts",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.Fonts"
+   },
+   "fallback": "See settings:fonts"
+  },
+  {
+   "id": "control:IndexingOptions",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.IndexingOptions"
+   },
+   "fallback": "Indexer COM API (ISearchManager, ISearchCrawlScopeManager)"
+  },
+  {
+   "id": "control:InternetOptions",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.InternetOptions"
+   },
+   "fallback": "HKCU\\Software\\Microsoft\\Internet Explorer\\Main; ...\\Internet Settings"
+  },
+  {
+   "id": "control:Keyboard",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.Keyboard"
+   },
+   "fallback": "HKCU\\Control Panel\\Keyboard KeyboardDelay, KeyboardSpeed; SPI_SETKEYBOARDSPEED"
+  },
+  {
+   "id": "control:Mouse",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.Mouse"
+   },
+   "fallback": "HKCU\\Control Panel\\Mouse DoubleClickSpeed, SwapMouseButtons; SetDoubleClickTime(), SwapMouseButton()",
+   "change": {
+    "setting": "Swap primary and secondary buttons (Apply)",
+    "calls": [
+     {
+      "steps": [
+       {
+        "kind": "check",
+        "target": "Inverser le bouton principal et secondaire"
+       },
+       {
+        "kind": "click",
+        "target": "Appliquer"
+       }
+      ]
+     }
+    ],
+    "verify": {
+     "registry": "HKEY_CURRENT_USER\\Control Panel\\Mouse",
+     "value": "SwapMouseButtons",
+     "equals": "1"
+    },
+    "restore": {
+     "calls": [
+      {
+       "steps": [
+        {
+         "kind": "uncheck",
+         "target": "Inverser le bouton principal et secondaire"
+        },
+        {
+         "kind": "click",
+         "target": "Appliquer"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "control:NetworkAndSharingCenter",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.NetworkAndSharingCenter"
+   },
+   "fallback": "Get-NetConnectionProfile; Set-NetConnectionProfile (admin)"
+  },
+  {
+   "id": "control:PhoneAndModem",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.PhoneAndModem"
+   },
+   "fallback": null
+  },
+  {
+   "id": "control:PowerOptions",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.PowerOptions"
+   },
+   "fallback": "powercfg /list, /setactive <GUID>"
+  },
+  {
+   "id": "control:ProgramsAndFeatures",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.ProgramsAndFeatures"
+   },
+   "fallback": "winget list/uninstall; HKLM|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall"
+  },
+  {
+   "id": "control:RecoveryDrive",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.RecoveryDrive"
+   },
+   "fallback": null
+  },
+  {
+   "id": "control:RegionAndLanguage",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.RegionAndLanguage"
+   },
+   "fallback": "Set-Culture; Set-WinHomeLocation; HKCU\\Control Panel\\International"
+  },
+  {
+   "id": "control:RemoteAppAndDesktopConnections",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.RemoteAppAndDesktopConnections"
+   },
+   "fallback": null
+  },
+  {
+   "id": "control:SecurityAndMaintenance",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.SecurityAndMaintenance"
+   },
+   "fallback": "Get-MpComputerStatus; Get-CimInstance -Namespace root\\SecurityCenter2 AntiVirusProduct"
+  },
+  {
+   "id": "control:Sound",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.Sound"
+   },
+   "fallback": "HKCU\\AppEvents\\Schemes; Core Audio API"
+  },
+  {
+   "id": "control:SpeechRecognition",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.SpeechRecognition"
+   },
+   "fallback": null
+  },
+  {
+   "id": "control:StorageSpaces",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.StorageSpaces"
+   },
+   "fallback": "Get-StoragePool; New-VirtualDisk (admin)"
+  },
+  {
+   "id": "control:SyncCenter",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.SyncCenter"
+   },
+   "fallback": null
+  },
+  {
+   "id": "control:System",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.System"
+   },
+   "fallback": "Get-ComputerInfo"
+  },
+  {
+   "id": "control:TaskbarAndStartMenu",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.TaskbarAndStartMenu"
+   },
+   "fallback": "See settings:taskbar"
+  },
+  {
+   "id": "control:Troubleshooting",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.Troubleshooting"
+   },
+   "fallback": null
+  },
+  {
+   "id": "control:UserAccounts",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.UserAccounts"
+   },
+   "fallback": "Get-LocalUser; Set-LocalUser (admin)"
+  },
+  {
+   "id": "control:WindowsDefender",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.WindowsDefender"
+   },
+   "fallback": "Get-MpComputerStatus"
+  },
+  {
+   "id": "control:WindowsFirewall",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.WindowsFirewall"
+   },
+   "fallback": "Get-NetFirewallProfile; Set-NetFirewallProfile (admin)"
+  },
+  {
+   "id": "control:WindowsMobilityCenter",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.WindowsMobilityCenter"
+   },
+   "fallback": null
+  },
+  {
+   "id": "control:WorkFolders",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "/name Microsoft.WorkFolders"
+   },
+   "fallback": null
+  },
+  {
+   "id": "control:home",
+   "category": "control",
+   "open": {
+    "launch": "control.exe"
+   },
+   "fallback": null
+  },
+  {
+   "id": "cpl:appwiz",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "appwiz.cpl"
+   },
+   "fallback": "winget list/uninstall; Uninstall registry keys"
+  },
+  {
+   "id": "cpl:bthprops",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "bthprops.cpl"
+   },
+   "fallback": "Get-PnpDevice -Class Bluetooth"
+  },
+  {
+   "id": "cpl:desk",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "desk.cpl"
+   },
+   "fallback": "ChangeDisplaySettingsEx (API)"
+  },
+  {
+   "id": "cpl:firewall",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "Firewall.cpl"
+   },
+   "fallback": "Get-NetFirewallProfile; Set-NetFirewallProfile (admin)"
+  },
+  {
+   "id": "cpl:hdwwiz",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "hdwwiz.cpl"
+   },
+   "fallback": "pnputil /add-driver (admin)"
+  },
+  {
+   "id": "cpl:inetcpl",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "inetcpl.cpl"
+   },
+   "fallback": "HKCU\\Software\\Microsoft\\Internet Explorer\\Main Start Page; ...\\Internet Settings"
+  },
+  {
+   "id": "cpl:intl",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "intl.cpl"
+   },
+   "fallback": "Set-Culture; HKCU\\Control Panel\\International sShortDate, sTimeFormat"
+  },
+  {
+   "id": "cpl:joy",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "joy.cpl"
+   },
+   "fallback": "Get-PnpDevice -Class HIDClass"
+  },
+  {
+   "id": "cpl:main",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "main.cpl"
+   },
+   "fallback": "HKCU\\Control Panel\\Mouse; SwapMouseButton(), SetDoubleClickTime()"
+  },
+  {
+   "id": "cpl:mmsys",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "mmsys.cpl"
+   },
+   "fallback": "Core Audio API; HKCU\\AppEvents\\Schemes"
+  },
+  {
+   "id": "cpl:ncpa",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "ncpa.cpl"
+   },
+   "fallback": "Get-NetAdapter; Rename-NetAdapter / Disable-NetAdapter (admin)"
+  },
+  {
+   "id": "cpl:powercfg",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "powercfg.cpl"
+   },
+   "fallback": "powercfg /list, /setactive"
+  },
+  {
+   "id": "cpl:sysdm",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "sysdm.cpl"
+   },
+   "fallback": "Get-ComputerInfo; Rename-Computer, Add-Computer (admin)"
+  },
+  {
+   "id": "cpl:tabletpc",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "TabletPC.cpl"
+   },
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Pen"
+  },
+  {
+   "id": "cpl:telephon",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "telephon.cpl"
+   },
+   "fallback": null
+  },
+  {
+   "id": "cpl:timedate",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "timedate.cpl"
+   },
+   "fallback": "Set-TimeZone; Set-Date (admin)"
+  },
+  {
+   "id": "cpl:wscui",
+   "category": "control",
+   "open": {
+    "launch": "control.exe",
+    "args": "wscui.cpl"
+   },
+   "fallback": "Get-MpComputerStatus"
+  },
+  {
+   "id": "mmc:azman",
+   "category": "mmc",
+   "open": {
+    "launch": "mmc.exe",
+    "args": "azman.msc"
+   },
+   "fallback": "AzMan COM (AzRoles.AzAuthorizationStore)"
+  },
+  {
+   "id": "mmc:certlm",
+   "category": "mmc",
+   "open": {
+    "launch": "mmc.exe",
+    "args": "certlm.msc"
+   },
+   "fallback": "Get-ChildItem Cert:\\LocalMachine; Import-Certificate (admin)"
+  },
+  {
+   "id": "mmc:certmgr",
+   "category": "mmc",
+   "open": {
+    "launch": "mmc.exe",
+    "args": "certmgr.msc"
+   },
+   "fallback": "Get-ChildItem Cert:\\CurrentUser; Import-Certificate"
+  },
+  {
+   "id": "mmc:comexp",
+   "category": "mmc",
+   "open": {
+    "launch": "mmc.exe",
+    "args": "comexp.msc"
+   },
+   "fallback": "COMAdmin.COMAdminCatalog (COM)"
+  },
+  {
+   "id": "mmc:compmgmt",
+   "category": "mmc",
+   "open": {
+    "launch": "mmc.exe",
+    "args": "compmgmt.msc"
+   },
+   "fallback": "The cmdlets of its parts (Get-WinEvent, Get-Service, Get-Disk, Get-LocalUser, Get-SmbShare)"
+  },
+  {
+   "id": "mmc:devmgmt",
+   "category": "mmc",
+   "open": {
+    "launch": "mmc.exe",
+    "args": "devmgmt.msc"
+   },
+   "fallback": "Get-PnpDevice; pnputil; Disable-PnpDevice (admin)"
+  },
+  {
+   "id": "mmc:diskmgmt",
+   "category": "mmc",
+   "open": {
+    "launch": "mmc.exe",
+    "args": "diskmgmt.msc"
+   },
+   "fallback": "Get-Disk, Get-Partition, Get-Volume; New-Partition, Resize-Partition (admin)"
+  },
+  {
+   "id": "mmc:eventvwr",
+   "category": "mmc",
+   "open": {
+    "launch": "mmc.exe",
+    "args": "eventvwr.msc"
+   },
+   "fallback": "Get-WinEvent -LogName ... -MaxEvents N"
+  },
+  {
+   "id": "mmc:fsmgmt",
+   "category": "mmc",
+   "open": {
+    "launch": "mmc.exe",
+    "args": "fsmgmt.msc"
+   },
+   "fallback": "Get-SmbShare, Get-SmbSession, Get-SmbOpenFile (admin)"
+  },
+  {
+   "id": "mmc:gpedit",
+   "category": "mmc",
+   "open": {
+    "launch": "mmc.exe",
+    "args": "gpedit.msc"
+   },
+   "fallback": "Local policy registry (HKLM|HKCU\\SOFTWARE\\Policies) or LGPO.exe (admin)"
+  },
+  {
+   "id": "mmc:lusrmgr",
+   "category": "mmc",
+   "open": {
+    "launch": "mmc.exe",
+    "args": "lusrmgr.msc"
+   },
+   "fallback": "Get-LocalUser, Get-LocalGroup, Add-LocalGroupMember (admin)"
+  },
+  {
+   "id": "mmc:perfmon",
+   "category": "mmc",
+   "open": {
+    "launch": "mmc.exe",
+    "args": "perfmon.msc"
+   },
+   "fallback": "Get-Counter; logman"
+  },
+  {
+   "id": "mmc:rsop",
+   "category": "mmc",
+   "open": {
+    "launch": "mmc.exe",
+    "args": "rsop.msc"
+   },
+   "fallback": "gpresult /r, /h <file>"
+  },
+  {
+   "id": "mmc:secpol",
+   "category": "mmc",
+   "open": {
+    "launch": "mmc.exe",
+    "args": "secpol.msc"
+   },
+   "fallback": "secedit /export /cfg <file>; secedit /configure (admin)"
+  },
+  {
+   "id": "mmc:services",
+   "category": "mmc",
+   "open": {
+    "launch": "mmc.exe",
+    "args": "services.msc"
+   },
+   "fallback": "Get-Service; Set-Service -StartupType (admin); sc.exe config",
+   "change": {
+    "setting": "Startup type of a service (properties dialog, Apply)",
+    "calls": [
+     {
+      "steps": [
+       {
+        "kind": "click",
+        "target": "listitem:Carte à puce"
+       },
+       {
+        "kind": "key",
+        "key": "enter"
+       }
+      ]
+     },
+     {
+      "window": "Propriétés de Carte à puce",
+      "wait": 1500,
+      "steps": [
+       {
+        "kind": "select",
+        "target": "Type de démarrage :",
+        "option": "Désactivé"
+       },
+       {
+        "kind": "click",
+        "target": "Appliquer"
+       }
+      ]
+     }
+    ],
+    "verify": {
+     "registry": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SCardSvr",
+     "value": "Start",
+     "equals": "4"
+    },
+    "restore": {
+     "calls": [
+      {
+       "window": "Propriétés de Carte à puce",
+       "steps": [
+        {
+         "kind": "select",
+         "target": "Type de démarrage :",
+         "option": "Manuel"
+        },
+        {
+         "kind": "click",
+         "target": "OK"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "note": "Read in 85 s (1,658 elements of the Services list in this virtual machine); a change needs several reads and passed the bench's 300 s per call. Agent route meanwhile: Set-Service"
+  },
+  {
+   "id": "mmc:taskschd",
+   "category": "mmc",
+   "open": {
+    "launch": "mmc.exe",
+    "args": "taskschd.msc"
+   },
+   "fallback": "Get-ScheduledTask; Register-ScheduledTask; Disable-ScheduledTask"
+  },
+  {
+   "id": "mmc:tpm",
+   "category": "mmc",
+   "open": {
+    "launch": "mmc.exe",
+    "args": "tpm.msc"
+   },
+   "fallback": "Get-Tpm (admin)"
+  },
+  {
+   "id": "mmc:wf",
+   "category": "mmc",
+   "open": {
+    "launch": "mmc.exe",
+    "args": "WF.msc"
+   },
+   "fallback": "Get-NetFirewallRule; New-NetFirewallRule (admin)"
+  },
+  {
+   "id": "mmc:wmimgmt",
+   "category": "mmc",
+   "open": {
+    "launch": "mmc.exe",
+    "args": "WmiMgmt.msc"
+   },
+   "fallback": "Get-CimInstance; Set-CimInstance"
+  },
+  {
+   "id": "system:taskmgr",
+   "category": "system",
+   "open": {
+    "launch": "Taskmgr.exe"
+   },
+   "fallback": "Get-Process; Stop-Process; Get-Counter"
+  },
+  {
+   "id": "system:regedit",
+   "category": "system",
+   "open": {
+    "launch": "regedit.exe"
+   },
+   "fallback": "Get-ItemProperty / Set-ItemProperty / New-Item; reg.exe query|add",
+   "change": {
+    "setting": "Edit a string value (address bar, Modify dialog)",
+    "calls": [
+     {
+      "steps": [
+       {
+        "kind": "setValue",
+        "pick": {
+         "role": "edit",
+         "name": ""
+        },
+        "value": "Ordinateur\\HKEY_CURRENT_USER\\Control Panel\\Desktop"
+       },
+       {
+        "kind": "key",
+        "key": "enter"
+       }
+      ]
+     },
+     {
+      "wait": 800,
+      "steps": [
+       {
+        "kind": "click",
+        "target": "listitem:WheelScrollLines"
+       },
+       {
+        "kind": "key",
+        "key": "enter"
+       }
+      ]
+     },
+     {
+      "window": "Modification de la chaîne",
+      "wait": 800,
+      "steps": [
+       {
+        "kind": "setValue",
+        "target": "Données de la valeur :",
+        "value": "4"
+       },
+       {
+        "kind": "click",
+        "target": "OK"
+       }
+      ]
+     }
+    ],
+    "verify": {
+     "registry": "HKEY_CURRENT_USER\\Control Panel\\Desktop",
+     "value": "WheelScrollLines",
+     "equals": "4"
+    },
+    "restore": {
+     "calls": [
+      {
+       "steps": [
+        {
+         "kind": "click",
+         "target": "listitem:WheelScrollLines"
+        },
+        {
+         "kind": "key",
+         "key": "enter"
+        }
+       ]
+      },
+      {
+       "window": "Modification de la chaîne",
+       "wait": 800,
+       "steps": [
+        {
+         "kind": "setValue",
+         "target": "Données de la valeur :",
+         "value": "3"
+        },
+        {
+         "kind": "click",
+         "target": "OK"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "note": "Reading and the address bar's text work; the Enter posted to the address bar is not taken in the background (regedit did not navigate), so the value could not be reached. Agent route meanwhile: the equivalent command"
+  },
+  {
+   "id": "system:msconfig",
+   "category": "system",
+   "open": {
+    "launch": "msconfig.exe"
+   },
+   "fallback": "bcdedit (admin); Get-CimInstance Win32_StartupCommand"
+  },
+  {
+   "id": "system:msinfo32",
+   "category": "system",
+   "open": {
+    "launch": "msinfo32.exe"
+   },
+   "fallback": "Get-ComputerInfo; msinfo32 /report <file>"
+  },
+  {
+   "id": "system:resmon",
+   "category": "system",
+   "open": {
+    "launch": "resmon.exe"
+   },
+   "fallback": "Get-Counter; Get-NetTCPConnection; Get-Process"
+  },
+  {
+   "id": "system:perfmon-rel",
+   "category": "system",
+   "open": {
+    "launch": "perfmon.exe",
+    "args": "/rel"
+   },
+   "fallback": "Get-CimInstance Win32_ReliabilityRecords"
+  },
+  {
+   "id": "system:dxdiag",
+   "category": "system",
+   "open": {
+    "launch": "dxdiag.exe"
+   },
+   "fallback": "dxdiag /t <file>"
+  },
+  {
+   "id": "system:cleanmgr",
+   "category": "system",
+   "open": {
+    "launch": "cleanmgr.exe"
+   },
+   "fallback": "cleanmgr /sageset:n then /sagerun:n (admin)"
+  },
+  {
+   "id": "system:dfrgui",
+   "category": "system",
+   "open": {
+    "launch": "dfrgui.exe"
+   },
+   "fallback": "Optimize-Volume -DriveLetter C (admin)"
+  },
+  {
+   "id": "system:charmap",
+   "category": "system",
+   "open": {
+    "launch": "charmap.exe"
+   },
+   "fallback": "[char]0x2014 in PowerShell; the clipboard tool"
+  },
+  {
+   "id": "system:winver",
+   "category": "system",
+   "open": {
+    "launch": "winver.exe"
+   },
+   "fallback": "(Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion').DisplayVersion"
+  },
+  {
+   "id": "system:netplwiz",
+   "category": "system",
+   "open": {
+    "launch": "netplwiz.exe"
+   },
+   "fallback": "Get-LocalUser; Winlogon AutoAdminLogon (admin)"
+  },
+  {
+   "id": "system:sysprop-computername",
+   "category": "system",
+   "open": {
+    "launch": "SystemPropertiesComputerName.exe"
+   },
+   "fallback": "Rename-Computer (admin)"
+  },
+  {
+   "id": "system:sysprop-advanced",
+   "category": "system",
+   "open": {
+    "launch": "SystemPropertiesAdvanced.exe"
+   },
+   "fallback": "HKCU\\Control Panel\\Desktop UserPreferencesMask; ...\\Explorer\\VisualEffects VisualFXSetting"
+  },
+  {
+   "id": "system:sysprop-performance",
+   "category": "system",
+   "open": {
+    "launch": "SystemPropertiesPerformance.exe"
+   },
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects VisualFXSetting; SPI_SETDRAGFULLWINDOWS"
+  },
+  {
+   "id": "system:sysprop-protection",
+   "category": "system",
+   "open": {
+    "launch": "SystemPropertiesProtection.exe"
+   },
+   "fallback": "Enable-ComputerRestore; Checkpoint-Computer (admin)"
+  },
+  {
+   "id": "system:sysprop-remote",
+   "category": "system",
+   "open": {
+    "launch": "SystemPropertiesRemote.exe"
+   },
+   "fallback": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server fDenyTSConnections (admin)"
+  },
+  {
+   "id": "system:envvars",
+   "category": "system",
+   "open": {
+    "launch": "rundll32.exe",
+    "args": "sysdm.cpl,EditEnvironmentVariables"
+   },
+   "fallback": "[Environment]::SetEnvironmentVariable(name, value, 'User'); HKCU\\Environment",
+   "change": {
+    "setting": "New user variable (OK)",
+    "calls": [
+     {
+      "steps": [
+       {
+        "kind": "click",
+        "pick": {
+         "role": "button",
+         "name": "Nouvelle...",
+         "nth": 1
+        }
+       }
+      ]
+     },
+     {
+      "window": "Nouvelle variable utilisateur",
+      "wait": 800,
+      "steps": [
+       {
+        "kind": "setValue",
+        "target": "Nom de la variable :",
+        "value": "NEXUSBENCH"
+       },
+       {
+        "kind": "setValue",
+        "target": "Valeur de la variable :",
+        "value": "42"
+       },
+       {
+        "kind": "click",
+        "target": "OK"
+       }
+      ]
+     },
+     {
+      "window": "Variables d’environnement",
+      "wait": 800,
+      "steps": [
+       {
+        "kind": "click",
+        "target": "OK"
+       }
+      ]
+     }
+    ],
+    "verify": {
+     "registry": "HKEY_CURRENT_USER\\Environment",
+     "value": "NEXUSBENCH",
+     "equals": "42"
+    },
+    "restore": {
+     "reopen": true,
+     "calls": [
+      {
+       "launch": "rundll32.exe",
+       "launchArgs": "sysdm.cpl,EditEnvironmentVariables",
+       "window": "Variables d’environnement",
+       "steps": [
+        {
+         "kind": "click",
+         "target": "listitem:NEXUSBENCH"
+        },
+        {
+         "kind": "click",
+         "pick": {
+          "role": "button",
+          "name": "Supprimer",
+          "nth": 1
+         }
+        },
+        {
+         "kind": "click",
+         "target": "OK"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "system:colorcpl",
+   "category": "system",
+   "open": {
+    "launch": "colorcpl.exe"
+   },
+   "fallback": "Windows Color System API"
+  },
+  {
+   "id": "system:cttune",
+   "category": "system",
+   "open": {
+    "launch": "cttune.exe"
+   },
+   "fallback": null
+  },
+  {
+   "id": "system:iscsicpl",
+   "category": "system",
+   "open": {
+    "launch": "iscsicpl.exe"
+   },
+   "fallback": "Get-IscsiTarget; Connect-IscsiTarget (admin)"
+  },
+  {
+   "id": "system:odbcad32",
+   "category": "system",
+   "open": {
+    "launch": "odbcad32.exe"
+   },
+   "fallback": "Get-OdbcDsn; Add-OdbcDsn"
+  },
+  {
+   "id": "system:sigverif",
+   "category": "system",
+   "open": {
+    "launch": "sigverif.exe"
+   },
+   "fallback": "Get-AuthenticodeSignature"
+  },
+  {
+   "id": "system:fsquirt",
+   "category": "system",
+   "open": {
+    "launch": "fsquirt.exe"
+   },
+   "fallback": null
+  },
+  {
+   "id": "system:eudcedit",
+   "category": "system",
+   "open": {
+    "launch": "eudcedit.exe"
+   },
+   "fallback": null
+  },
+  {
+   "id": "system:credwiz",
+   "category": "system",
+   "open": {
+    "launch": "credwiz.exe"
+   },
+   "fallback": null
+  },
+  {
+   "id": "system:rekeywiz",
+   "category": "system",
+   "open": {
+    "launch": "rekeywiz.exe"
+   },
+   "fallback": "cipher /r"
+  },
+  {
+   "id": "system:dpapimig",
+   "category": "system",
+   "open": {
+    "launch": "dpapimig.exe"
+   },
+   "fallback": null
+  },
+  {
+   "id": "system:printui",
+   "category": "system",
+   "open": {
+    "launch": "printui.exe",
+    "args": "/s"
+   },
+   "fallback": "Get-Printer; Set-Printer; printui /? commands"
+  },
+  {
+   "id": "system:wfs",
+   "category": "system",
+   "open": {
+    "launch": "wfs.exe"
+   },
+   "fallback": null
+  },
+  {
+   "id": "system:msra",
+   "category": "system",
+   "open": {
+    "launch": "msra.exe"
+   },
+   "fallback": null
+  },
+  {
+   "id": "system:mdsched",
+   "category": "system",
+   "open": {
+    "launch": "mdsched.exe"
+   },
+   "fallback": "mdsched.exe (restarts the PC)"
+  },
+  {
+   "id": "system:recoverydrive",
+   "category": "system",
+   "open": {
+    "launch": "RecoveryDrive.exe"
+   },
+   "fallback": null
+  },
+  {
+   "id": "system:dccw",
+   "category": "system",
+   "open": {
+    "launch": "dccw.exe"
+   },
+   "fallback": null
+  },
+  {
+   "id": "system:tabcal",
+   "category": "system",
+   "open": {
+    "launch": "tabcal.exe"
+   },
+   "fallback": null
+  },
+  {
+   "id": "system:verifiergui",
+   "category": "system",
+   "open": {
+    "launch": "verifiergui.exe"
+   },
+   "fallback": "verifier.exe /query (admin)"
+  },
+  {
+   "id": "explorer:thispc",
+   "category": "explorer",
+   "open": {
+    "launch": "shell:MyComputerFolder"
+   },
+   "fallback": "Get-PSDrive -PSProvider FileSystem; Get-Volume"
+  },
+  {
+   "id": "explorer:folder",
+   "category": "explorer",
+   "open": {
+    "launch": "C:\\Windows"
+   },
+   "fallback": "Get-ChildItem; Copy-Item; Move-Item"
+  },
+  {
+   "id": "explorer:recyclebin",
+   "category": "explorer",
+   "open": {
+    "launch": "shell:RecycleBinFolder"
+   },
+   "fallback": "(New-Object -ComObject Shell.Application).Namespace(10).Items(); Clear-RecycleBin"
+  },
+  {
+   "id": "explorer:network",
+   "category": "explorer",
+   "open": {
+    "launch": "shell:NetworkPlacesFolder"
+   },
+   "fallback": "Get-SmbMapping; net view"
+  },
+  {
+   "id": "explorer:quickaccess",
+   "category": "explorer",
+   "open": {
+    "launch": "shell:::{679f85cb-0220-4080-b29b-5540cc05aab6}"
+   },
+   "fallback": "(New-Object -ComObject Shell.Application).Namespace('shell:::{679f85cb-0220-4080-b29b-5540cc05aab6}').Items()"
+  },
+  {
+   "id": "explorer:file-properties",
+   "category": "explorer",
+   "open": {
+    "bench": "$f='C:\\Bench\\out\\pages-file.txt'; if(-not(Test-Path $f)){Set-Content $f 'x'}; (New-Object -ComObject Shell.Application).Namespace('C:\\Bench\\out').ParseName('pages-file.txt').InvokeVerb('properties'); Start-Sleep 120"
+   },
+   "window": "pages-file.txt",
+   "fallback": "Get-Item | Select Attributes, Length, LastWriteTime; Set-ItemProperty -Name IsReadOnly; Get-Acl / Set-Acl",
+   "change": {
+    "setting": "Read-only attribute (Apply)",
+    "calls": [
+     {
+      "steps": [
+       {
+        "kind": "check",
+        "target": "Lecture seule"
+       },
+       {
+        "kind": "click",
+        "target": "Appliquer"
+       }
+      ]
+     }
+    ],
+    "verify": {
+     "file": "C:\\Bench\\out\\pages-file.txt",
+     "equals": "readonly"
+    },
+    "restore": {
+     "calls": [
+      {
+       "steps": [
+        {
+         "kind": "uncheck",
+         "target": "Lecture seule"
+        },
+        {
+         "kind": "click",
+         "target": "Appliquer"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "explorer:folder-properties",
+   "category": "explorer",
+   "open": {
+    "bench": "(New-Object -ComObject Shell.Application).Namespace('C:\\').ParseName('Windows').InvokeVerb('properties'); Start-Sleep 120"
+   },
+   "window": "Windows",
+   "fallback": "Get-ChildItem -Recurse | Measure-Object Length -Sum; Get-Acl"
+  },
+  {
+   "id": "explorer:drive-properties",
+   "category": "explorer",
+   "open": {
+    "bench": "(New-Object -ComObject Shell.Application).Namespace(17).ParseName('C:\\').InvokeVerb('properties'); Start-Sleep 120"
+   },
+   "window": "(C:)",
+   "fallback": "Get-Volume; Set-Volume -NewFileSystemLabel (admin)"
+  },
+  {
+   "id": "explorer:folder-options",
+   "category": "explorer",
+   "open": {
+    "launch": "rundll32.exe",
+    "args": "shell32.dll,Options_RunDLL 0"
+   },
+   "fallback": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced HideFileExt, Hidden",
+   "change": {
+    "setting": "Show recently used files (Apply)",
+    "calls": [
+     {
+      "steps": [
+       {
+        "kind": "uncheck",
+        "target": "Afficher les fichiers récemment utilisés"
+       },
+       {
+        "kind": "click",
+        "target": "Appliquer"
+       }
+      ]
+     }
+    ],
+    "verify": {
+     "registry": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+     "value": "ShowRecent",
+     "equals": "0",
+     "default": "1"
+    },
+    "restore": {
+     "calls": [
+      {
+       "steps": [
+        {
+         "kind": "check",
+         "target": "Afficher les fichiers récemment utilisés"
+        },
+        {
+         "kind": "click",
+         "target": "Appliquer"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "dialog:run",
+   "category": "dialog",
+   "open": {
+    "bench": "(New-Object -ComObject Shell.Application).FileRun()"
+   },
+   "window": "Exécuter",
+   "fallback": "Start-Process"
+  },
+  {
+   "id": "dialog:notepad-open",
+   "category": "dialog",
+   "open": {
+    "bench": "$p=Start-Process C:\\Tools\\Notepad\\notepad.exe -PassThru; Start-Sleep 2; Add-Type -AssemblyName System.Windows.Forms; $w=(Get-Process -Id $p.Id).MainWindowHandle; Add-Type 'using System;using System.Runtime.InteropServices;public static class P{[DllImport(\"user32.dll\")]public static extern bool PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l);}'; [P]::PostMessage($w,0x111,[IntPtr]2,[IntPtr]0)"
+   },
+   "window": "Ouvrir",
+   "fallback": "Its File name field takes a full path (setValue), then Open"
+  },
+  {
+   "id": "dialog:notepad-saveas",
+   "category": "dialog",
+   "open": {
+    "bench": "$p=Start-Process C:\\Tools\\Notepad\\notepad.exe -PassThru; Start-Sleep 2; $w=(Get-Process -Id $p.Id).MainWindowHandle; Add-Type 'using System;using System.Runtime.InteropServices;public static class P{[DllImport(\"user32.dll\")]public static extern bool PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l);}'; [P]::PostMessage($w,0x111,[IntPtr]4,[IntPtr]0)"
+   },
+   "window": "Enregistrer sous",
+   "fallback": "Its File name field takes a full path (setValue), then Save"
+  },
+  {
+   "id": "dialog:notepad-font",
+   "category": "dialog",
+   "open": {
+    "bench": "$p=Start-Process C:\\Tools\\Notepad\\notepad.exe -PassThru; Start-Sleep 2; $w=(Get-Process -Id $p.Id).MainWindowHandle; Add-Type 'using System;using System.Runtime.InteropServices;public static class P{[DllImport(\"user32.dll\")]public static extern bool PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l);}'; [P]::PostMessage($w,0x111,[IntPtr]33,[IntPtr]0)"
+   },
+   "window": "Police",
+   "fallback": "HKCU\\Software\\Microsoft\\Notepad lfFaceName, iPointSize (read at Notepad's start)"
+  },
+  {
+   "id": "dialog:notepad-pagesetup",
+   "category": "dialog",
+   "open": {
+    "bench": "$p=Start-Process C:\\Tools\\Notepad\\notepad.exe -PassThru; Start-Sleep 2; $w=(Get-Process -Id $p.Id).MainWindowHandle; Add-Type 'using System;using System.Runtime.InteropServices;public static class P{[DllImport(\"user32.dll\")]public static extern bool PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l);}'; [P]::PostMessage($w,0x111,[IntPtr]5,[IntPtr]0)"
+   },
+   "window": "Mise en page",
+   "fallback": "HKCU\\Software\\Microsoft\\Notepad szHeader, szTrailer, iMarginTop..."
+  },
+  {
+   "id": "dialog:notepad-savechanges",
+   "category": "dialog",
+   "open": {
+    "bench": "$p=Start-Process C:\\Tools\\Notepad\\notepad.exe -PassThru; Start-Sleep 2; $w=(Get-Process -Id $p.Id).MainWindowHandle; $e=$null; Add-Type 'using System;using System.Runtime.InteropServices;public static class P{[DllImport(\"user32.dll\")]public static extern bool PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l);[DllImport(\"user32.dll\")]public static extern IntPtr FindWindowEx(IntPtr p,IntPtr a,string c,string t);[DllImport(\"user32.dll\",CharSet=CharSet.Unicode)]public static extern IntPtr SendMessage(IntPtr h,uint m,IntPtr w,string l);}'; $e=[P]::FindWindowEx($w,[IntPtr]0,'Edit',$null); [void][P]::SendMessage($e,0xC2,[IntPtr]1,'x'); [P]::PostMessage($w,0x10,[IntPtr]0,[IntPtr]0)"
+   },
+   "window": "Bloc-notes",
+   "windowExact": true,
+   "fallback": null
+  }
+ ]
+}

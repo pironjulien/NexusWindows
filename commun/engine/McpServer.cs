@@ -12,7 +12,7 @@ using System.Text.Json.Nodes;
 // - applies the common guardrails (GardeFous.cs), logs every action (Journal.cs) and drives Windows in process through Program.Execute.
 static partial class McpServer
 {
-    public const string Version = "3.18.16";
+    public const string Version = "3.19.0";
     static readonly string[] ModernProtocolVersions = ["2026-07-28"];
     static readonly string[] LegacyProtocolVersions = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
     const string ProtocolVersionMeta = "io.modelcontextprotocol/protocolVersion";
@@ -390,6 +390,8 @@ static partial class McpServer
     {
         var bytes = EngineJson.SerializeToUtf8Bytes(payload, JsonOut);
         using var doc = JsonDocument.Parse(bytes);
+        // A window above this engine's integrity level (elevated): its requests go to the elevated helper (Elevated.cs).
+        if (Elevated.Applies(doc.RootElement)) return Elevated.Execute(doc.RootElement);
         var res = Program.Execute(doc.RootElement);
         var outBytes = EngineJson.SerializeToUtf8Bytes(res, JsonOut);
         using var outDoc = JsonDocument.Parse(outBytes);

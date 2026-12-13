@@ -1,0 +1,28 @@
+window 66248 "Éditeur du Registre" · observation obs-2-146ee85b
+[1] window "Éditeur du Registre" disabled=false focused=false
+[2] tree "" disabled=false focused=false
+[3] treeitem "Ordinateur" = "Ordinateur" selected=true expanded=true disabled=false focused=false
+[4] treeitem "HKEY_CLASSES_ROOT" = "HKEY_CLASSES_ROOT" selected=false expanded=false disabled=false focused=false
+[5] treeitem "HKEY_CURRENT_USER" = "HKEY_CURRENT_USER" selected=false expanded=false disabled=false focused=false
+[6] treeitem "HKEY_LOCAL_MACHINE" = "HKEY_LOCAL_MACHINE" selected=false expanded=false disabled=false focused=false
+[7] treeitem "HKEY_USERS" = "HKEY_USERS" selected=false expanded=false disabled=false focused=false
+[8] treeitem "HKEY_CURRENT_CONFIG" = "HKEY_CURRENT_CONFIG" selected=false expanded=false disabled=false focused=false
+[9] list "" disabled=false focused=false
+[10] header "Contrôle d’en-tête" disabled=false focused=false
+[11] headeritem "Nom" disabled=false focused=false
+[12] headeritem "Type" disabled=false focused=false
+[13] headeritem "Données" disabled=false focused=false
+[14] edit "" = "Ordinateur" disabled=false focused=false
+[15] titlebar "" = "Éditeur du Registre" disabled=false focused=false
+[16] menubar "Système" disabled=false focused=false
+[17] menuitem "Système" expanded=false disabled=false focused=false
+[18] button "Réduire" disabled=false focused=false
+[19] button "Agrandir" disabled=false focused=false
+[20] button "Fermer" disabled=false focused=false
+[21] menubar "Application" disabled=false focused=false
+[22] menuitem "Fichier" expanded=false disabled=false focused=false
+[23] menuitem "Edition" expanded=false disabled=false focused=false
+[24] menuitem "Affichage" expanded=false disabled=false focused=false
+[25] menuitem "Favoris" expanded=false disabled=false focused=false
+[26] menuitem "?" expanded=false disabled=false focused=false
+26 of 26 element(s) listed; full tree and document text with detail="full".

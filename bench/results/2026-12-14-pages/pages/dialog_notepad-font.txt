@@ -1,0 +1,152 @@
+window 5177508 "Police" · observation obs-445-2fa2b4bc
+[1] window "Police" disabled=false focused=false
+[2] text "Police :" disabled=false focused=false
+[3] combobox "Police :" = "Lucida Console" disabled=false focused=false
+[4] list "Police :" disabled=false focused=false
+[5] scrollbar "Vertical" disabled=false focused=false
+[6] button "Ligne vers le haut" disabled=false focused=false
+[7] button "Page précédente" disabled=false focused=false
+[8] thumb "Position" disabled=false focused=false
+[9] button "Page suivante" disabled=false focused=false
+[10] button "Ligne vers le bas" disabled=false focused=false
+[11] listitem "Alef" selected=false disabled=false focused=false
+[12] listitem "Amiri" selected=false disabled=false focused=false
+[13] listitem "Amiri Quran" selected=false disabled=false focused=false
+[14] listitem "Arial" selected=false disabled=false focused=false
+[15] listitem "Bahnschrift" selected=false disabled=false focused=false
+[16] listitem "Caladea" selected=false disabled=false focused=false
+[17] listitem "Calibri" selected=false disabled=false focused=false
+[18] listitem "Cambria" selected=false disabled=false focused=false
+[19] listitem "Cambria Math" selected=false disabled=false focused=false
+[20] listitem "Candara" selected=false disabled=false focused=false
+[21] listitem "Carlito" selected=false disabled=false focused=false
+[22] listitem "Cascadia Code" selected=false disabled=false focused=false
+[23] listitem "Cascadia Mono" selected=false disabled=false focused=false
+[24] listitem "Comic Sans MS" selected=false disabled=false focused=false
+[25] listitem "Consolas" selected=false disabled=false focused=false
+[26] listitem "Constantia" selected=false disabled=false focused=false
+[27] listitem "Corbel" selected=false disabled=false focused=false
+[28] listitem "Courier" selected=false disabled=false focused=false
+[29] listitem "Courier New" selected=false disabled=false focused=false
+[30] listitem "David CLM" selected=false disabled=false focused=false
+[31] listitem "David Libre" selected=false disabled=false focused=false
+[32] listitem "DejaVu Math TeX Gyre" selected=false disabled=false focused=false
+[33] listitem "DejaVu Sans" selected=false disabled=false focused=false
+[34] listitem "DejaVu Sans Mono" selected=false disabled=false focused=false
+[35] listitem "DejaVu Serif" selected=false disabled=false focused=false
+[36] listitem "Ebrima" selected=false disabled=false focused=false
+[37] listitem "Frank Ruehl CLM" selected=false disabled=false focused=false
+[38] listitem "Frank Ruhl Hofshi" selected=false disabled=false focused=false
+[39] listitem "Franklin Gothic" selected=false disabled=false focused=false
+[40] listitem "Gabriola" selected=false disabled=false focused=false
+[41] listitem "Gadugi" selected=false disabled=false focused=false
+[42] listitem "Georgia" selected=false disabled=false focused=false
+[43] listitem "Impact" selected=false disabled=false focused=false
+[44] listitem "Ink Free" selected=false disabled=false focused=false
+[45] listitem "Javanese Text" selected=false disabled=false focused=false
+[46] listitem "Lato" selected=false disabled=false focused=false
+[47] listitem "Leelawadee UI" selected=false disabled=false focused=false
+[48] listitem "Liberation Mono" selected=false disabled=false focused=false
+[49] listitem "Liberation Sans" selected=false disabled=false focused=false
+[50] listitem "Liberation Serif" selected=false disabled=false focused=false
+[51] listitem "Linux Biolinum G" selected=false disabled=false focused=false
+[52] listitem "Linux Libertine Display G" selected=false disabled=false focused=false
+[53] listitem "Linux Libertine G" selected=false disabled=false focused=false
+[54] listitem "Lucida Console" selected=true disabled=false focused=false
+[55] listitem "Lucida Sans Unicode" selected=false disabled=false focused=false
+[56] listitem "Malgun Gothic" selected=false disabled=false focused=false
+[57] listitem "Marlett" selected=false disabled=false focused=false
+[58] listitem "Microsoft Himalaya" selected=false disabled=false focused=false
+[59] listitem "Microsoft JhengHei" selected=false disabled=false focused=false
+[60] listitem "Microsoft JhengHei UI" selected=false disabled=false focused=false
+[61] listitem "Microsoft New Tai Lue" selected=false disabled=false focused=false
+[62] listitem "Microsoft PhagsPa" selected=false disabled=false focused=false
+[63] listitem "Microsoft Sans Serif" selected=false disabled=false focused=false
+[64] listitem "Microsoft Tai Le" selected=false disabled=false focused=false
+[65] listitem "Microsoft YaHei" selected=false disabled=false focused=false
+[66] listitem "Microsoft YaHei UI" selected=false disabled=false focused=false
+[67] listitem "Microsoft Yi Baiti" selected=false disabled=false focused=false
+[68] listitem "MingLiU_HKSCS-ExtB" selected=false disabled=false focused=false
+[69] listitem "MingLiU_MSCS-ExtB" selected=false disabled=false focused=false
+[70] listitem "MingLiU-ExtB" selected=false disabled=false focused=false
+[71] listitem "Miriam CLM" selected=false disabled=false focused=false
+[72] listitem "Miriam Libre" selected=false disabled=false focused=false
+[73] listitem "Miriam Mono CLM" selected=false disabled=false focused=false
+[74] listitem "Modern" selected=false disabled=false focused=false
+[75] listitem "Mongolian Baiti" selected=false disabled=false focused=false
+[76] listitem "MS Gothic" selected=false disabled=false focused=false
+[77] listitem "MS PGothic" selected=false disabled=false focused=false
+[78] listitem "MS Sans Serif" selected=false disabled=false focused=false
+[79] listitem "MS Serif" selected=false disabled=false focused=false
+[80] listitem "MS UI Gothic" selected=false disabled=false focused=false
+[81] listitem "MV Boli" selected=false disabled=false focused=false
+[82] listitem "Myanmar Text" selected=false disabled=false focused=false
+[83] listitem "Nachlieli CLM" selected=false disabled=false focused=false
+[84] listitem "Nirmala Text" selected=false disabled=false focused=false
+[85] listitem "Nirmala UI" selected=false disabled=false focused=false
+[86] listitem "Noto Kufi Arabic" selected=false disabled=false focused=false
+[87] listitem "Noto Naskh Arabic" selected=false disabled=false focused=false
+[88] listitem "Noto Sans" selected=false disabled=false focused=false
+[89] listitem "Noto Sans Arabic" selected=false disabled=false focused=false
+[90] listitem "Noto Sans Armenian" selected=false disabled=false focused=false
+[91] listitem "Noto Sans Georgian" selected=false disabled=false focused=false
+[92] listitem "Noto Sans Hebrew" selected=false disabled=false focused=false
+[93] listitem "Noto Sans Lao" selected=false disabled=false focused=false
+[94] listitem "Noto Sans Lisu" selected=false disabled=false focused=false
+[95] listitem "Noto Serif" selected=false disabled=false focused=false
+[96] listitem "Noto Serif Armenian" selected=false disabled=false focused=false
+[97] listitem "Noto Serif Georgian" selected=false disabled=false focused=false
+[98] listitem "Noto Serif Hebrew" selected=false disabled=false focused=false
+[99] listitem "Noto Serif Lao" selected=false disabled=false focused=false
+[100] listitem "NSimSun" selected=false disabled=false focused=false
+[101] listitem "OpenSymbol" selected=false disabled=false focused=false
+[102] listitem "Palatino Linotype" selected=false disabled=false focused=false
+[103] listitem "PMingLiU-ExtB" selected=false disabled=false focused=false
+[104] listitem "Reem Kufi" selected=false disabled=false focused=false
+[105] listitem "Roman" selected=false disabled=false focused=false
+[106] listitem "Rubik" selected=false disabled=false focused=false
+[107] listitem "Sans Serif Collection" selected=false disabled=false focused=false
+[108] listitem "Scheherazade" selected=false disabled=false focused=false
+[109] listitem "Script" selected=false disabled=false focused=false
+[110] listitem "Segoe Fluent Icons" selected=false disabled=false focused=false
+[111] listitem "Segoe MDL2 Assets" selected=false disabled=false focused=false
+[112] listitem "Segoe Print" selected=false disabled=false focused=false
+[113] listitem "Segoe Script" selected=false disabled=false focused=false
+[114] listitem "Segoe UI" selected=false disabled=false focused=false
+[115] listitem "Segoe UI Emoji" selected=false disabled=false focused=false
+[116] listitem "Segoe UI Historic" selected=false disabled=false focused=false
+[117] listitem "Segoe UI Symbol" selected=false disabled=false focused=false
+[118] listitem "Segoe UI Variable" selected=false disabled=false focused=false
+[119] listitem "SimSun" selected=false disabled=false focused=false
+[120] listitem "SimSun-ExtB" selected=false disabled=false focused=false
+[121] listitem "SimSun-ExtG" selected=false disabled=false focused=false
+[122] listitem "Sitka" selected=false disabled=false focused=false
+[123] listitem "Small Fonts" selected=false disabled=false focused=false
+[124] listitem "Sylfaen" selected=false disabled=false focused=false
+[125] listitem "Symbol" selected=false disabled=false focused=false
+[126] listitem "System" selected=false disabled=false focused=false
+[127] listitem "Tahoma" selected=false disabled=false focused=false
+[128] listitem "Terminal" selected=false disabled=false focused=false
+[129] listitem "Times New Roman" selected=false disabled=false focused=false
+[130] listitem "Trebuchet MS" selected=false disabled=false focused=false
+[131] listitem "Verdana" selected=false disabled=false focused=false
+[132] listitem "Webdings" selected=false disabled=false focused=false
+[133] listitem "Wingdings" selected=false disabled=false focused=false
+[134] listitem "Yu Gothic" selected=false disabled=false focused=false
+[135] listitem "Yu Gothic UI" selected=false disabled=false focused=false
+[136] listitem "ZWAdobeF" selected=false disabled=false focused=false
+[137] edit "Police :" = "Lucida Console" disabled=false focused=false
+[138] text "Style de police :" disabled=false focused=false
+[139] combobox "Style de police :" = "Normal" disabled=false focused=false
+[140] list "Style de police :" disabled=false focused=false
+[141] scrollbar "Vertical" disabled=true focused=false
+[142] button "Ligne vers le haut" disabled=true focused=false
+[143] button "Ligne vers le bas" disabled=true focused=false
+[144] listitem "Normal" selected=true disabled=false focused=false
+[145] listitem "Semi-condensé Oblique" selected=false disabled=false focused=false
+[146] listitem "Semi-condensé Gras" selected=false disabled=false focused=false
+[147] listitem "Semi-condensé Gras Oblique" selected=false disabled=false focused=false
+[148] edit "Style de police :" = "Normal" disabled=false focused=false
+[149] text "Taille :" disabled=false focused=false
+[150] combobox "Taille :" = "10" disabled=false focused=false
+150 of 190 element(s) listed; 40 more: narrow with query, within or max_elements; regions (look within=N): [3] combobox "Police :" (134), [4] list "Police :" (132), [139] combobox "Style de police :" (9), [150] combobox "Taille :" (24), [151] list "Taille :" (22); full tree and document text with detail="full".

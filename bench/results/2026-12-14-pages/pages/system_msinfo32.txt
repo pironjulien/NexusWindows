@@ -1,0 +1,122 @@
+window 590694 "Informations système" · observation obs-372-62e866de
+[1] window "Informations système" disabled=false focused=false
+[2] tree "" disabled=false focused=false
+[3] treeitem "Résumé système" selected=true expanded=true disabled=false focused=false
+[4] treeitem "Ressources matérielles" selected=false expanded=false disabled=false focused=false
+[5] treeitem "Composants" selected=false expanded=false disabled=false focused=false
+[6] treeitem "Environnement logiciel" selected=false expanded=false disabled=false focused=false
+[24] list "Résumé système" disabled=false focused=false
+[25] header "Résumé système" disabled=false focused=false
+[26] headeritem "Élément" disabled=false focused=false
+[27] headeritem "Valeur" disabled=false focused=false
+[28] scrollbar "Vertical" disabled=false focused=false
+[29] button "Ligne vers le haut" disabled=false focused=false
+[30] thumb "Position" disabled=false focused=false
+[31] button "Page suivante" disabled=false focused=false
+[32] button "Ligne vers le bas" disabled=false focused=false
+[33] listitem "Nom du système d’exploitation" selected=true disabled=false focused=false
+[35] text "Microsoft Windows 11 Entreprise" disabled=false focused=false
+[36] listitem "Version" selected=false disabled=false focused=false
+[38] text "10.0.26100 Build 26100" disabled=false focused=false
+[39] listitem "Autre description du système d’exploitation" selected=false disabled=false focused=false
+[41] text "Non disponible" disabled=false focused=false
+[42] listitem "Fabricant du système d’exploitation" selected=false disabled=false focused=false
+[44] text "Microsoft Corporation" disabled=false focused=false
+[45] listitem "Ordinateur" selected=false disabled=false focused=false
+[47] text "EF3D1B6F-604E-4" disabled=false focused=false
+[48] listitem "Fabricant" selected=false disabled=false focused=false
+[50] text "Microsoft Corporation" disabled=false focused=false
+[51] listitem "Modèle" selected=false disabled=false focused=false
+[53] text "Virtual Machine" disabled=false focused=false
+[54] listitem "Type" selected=false disabled=false focused=false
+[56] text "x64-based PC" disabled=false focused=false
+[57] listitem "Référence (SKU) du système" selected=false disabled=false focused=false
+[59] text "None" disabled=false focused=false
+[60] listitem "Processeur" selected=false disabled=false focused=false
+[62] text "Intel(R) Core(TM) i7-14700K, 3418 MHz, 14 cœur(s), 28 processeur(s) logique(s)" disabled=false focused=false
+[63] listitem "Version du BIOS/Date" selected=false disabled=false focused=false
+[65] text "Microsoft Corporation Hyper-V UEFI Release v4.1, 25/09/2025" disabled=false focused=false
+[66] listitem "Version SMBIOS" selected=false disabled=false focused=false
+[68] text "3.1" disabled=false focused=false
+[69] listitem "Version du contrôleur embarqué" selected=false disabled=false focused=false
+[71] text "255.255" disabled=false focused=false
+[72] listitem "Mode BIOS" selected=false disabled=false focused=false
+[74] text "UEFI" disabled=false focused=false
+[75] listitem "Fabricant de la carte de base" selected=false disabled=false focused=false
+[77] text "Microsoft Corporation" disabled=false focused=false
+[78] listitem "Produit de la carte de base" selected=false disabled=false focused=false
+[80] text "Virtual Machine" disabled=false focused=false
+[81] listitem "Version de la carte de base" selected=false disabled=false focused=false
+[83] text "Hyper-V UEFI Release v4.1" disabled=false focused=false
+[84] listitem "Rôle de la plateforme" selected=false disabled=false focused=false
+[86] text "Bureau" disabled=false focused=false
+[87] listitem "État du démarrage sécurisé" selected=false disabled=false focused=false
+[89] text "Désactivé" disabled=false focused=false
+[90] listitem "Configuration de PCR 7" selected=false disabled=false focused=false
+[92] text "Liaison impossible" disabled=false focused=false
+[93] listitem "Répertoire Windows" selected=false disabled=false focused=false
+[95] text "C:\Windows" disabled=false focused=false
+[96] listitem "Répertoire système" selected=false disabled=false focused=false
+[98] text "C:\Windows\system32" disabled=false focused=false
+[99] listitem "Périphérique de démarrage" selected=false disabled=false focused=false
+[101] text "\Device\HarddiskVolume2" disabled=false focused=false
+[102] listitem "Option régionale" selected=false disabled=false focused=false
+[104] text "France" disabled=false focused=false
+[105] listitem "Couche d’abstraction matérielle" selected=false disabled=false focused=false
+[107] text "Version = "10.0.26100.1"" disabled=false focused=false
+[108] listitem "Utilisateur" selected=false disabled=false focused=false
+[110] text "Non disponible" disabled=false focused=false
+[111] listitem "Fuseaux horaires" selected=false disabled=false focused=false
+[113] text "Paris, Madrid" disabled=false focused=false
+[114] listitem "Mémoire physique (RAM) installée" selected=false disabled=false focused=false
+[116] text "8,00 Go" disabled=false focused=false
+[117] listitem "Mémoire physique totale" selected=false disabled=false focused=false
+[119] text "8,00 Go" disabled=false focused=false
+[120] listitem "Mémoire physique disponible" selected=false disabled=false focused=false
+[122] text "5,57 Go" disabled=false focused=false
+[123] listitem "Mémoire virtuelle totale" selected=false disabled=false focused=false
+[125] text "9,69 Go" disabled=false focused=false
+[126] listitem "Mémoire virtuelle disponible" selected=false disabled=false focused=false
+[128] text "7,42 Go" disabled=false focused=false
+[129] listitem "Espace pour le fichier d’échange" selected=false disabled=false focused=false
+[131] text "1,69 Go" disabled=false focused=false
+[132] listitem "Fichier d’échange" selected=false disabled=false focused=false
+[134] text "C:\pagefile.sys" disabled=false focused=false
+[135] listitem "Protection DMA du noyau" selected=false disabled=false focused=false
+[137] text "Désactivé" disabled=false focused=false
+[138] listitem "Sécurité basée sur la virtualisation" selected=false disabled=false focused=false
+[140] text "En cours d'exécution" disabled=false focused=false
+[141] listitem "Propriétés de sécurité requises pour la sécurité basée sur la virtualisation" selected=false disabled=false focused=false
+[143] text "Prise en charge de la virtualisation de base" disabled=false focused=false
+[144] listitem "Propriétés de sécurité disponibles pour la sécurité basée sur la virtualisation" selected=false disabled=false focused=false
+[146] text "Prise en charge de la virtualisation de base, Protection DMA, Code UEFI en lecture seule, Contrôle d'exécution basé sur le mode" disabled=false focused=false
+[147] listitem "Services configurés pour la sécurité basée sur la virtualisation" selected=false disabled=false focused=false
+[149] text "" disabled=false focused=false
+[150] listitem "Services en cours d’exécution pour la sécurité basée sur la virtualisation" selected=false disabled=false focused=false
+[152] text "Credential Guard" disabled=false focused=false
+[153] listitem "Stratégie Contrôle des applications pour entreprise" selected=false disabled=false focused=false
+[155] text "Appliqué" disabled=false focused=false
+[156] listitem "Stratégie du mode utilisateur de contrôle d’application pour entreprise" selected=false disabled=false focused=false
+[158] text "Désactivé" disabled=false focused=false
+[159] listitem "Prise en charge du chiffrement automatique des appareils" selected=false disabled=false focused=false
+[161] text "Motifs de l’échec du chiffrement de l’appareil automatique: TPM inutilisable, Liaison PCR7 non prise en charge, L'interface du test de sécurité du matériel a échoué et l'appareil n'est pas en veille moderne., Détection de bus/d’appareils compatibles DMA non au" disabled=false focused=false
+[162] listitem "Un hyperviseur a été détecté. Les fonctionnalités nécessaires à Hyper-V ne seront pas affichées." selected=false disabled=false focused=false
+[164] text "" disabled=false focused=false
+[7] text "Rechercher :" disabled=false focused=false
+[8] edit "Rechercher :" = "" disabled=false focused=false
+[9] button "Rechercher" disabled=true focused=false
+[10] button "Fermer" disabled=false focused=false
+[11] checkbox "Uniquement dans la catégorie sélectionnée" checked=false disabled=false focused=false
+[12] checkbox "Rechercher uniquement dans les noms de catégories" checked=false disabled=false focused=false
+[13] titlebar "" = "Informations système" disabled=false focused=false
+[14] menubar "Système" disabled=false focused=false
+[15] menuitem "Système" expanded=false disabled=false focused=false
+[16] button "Réduire" disabled=false focused=false
+[17] button "Agrandir" disabled=false focused=false
+[18] button "Fermer" disabled=false focused=false
+[19] menubar "Application" disabled=false focused=false
+[20] menuitem "Fichier" expanded=false disabled=false focused=false
+[21] menuitem "Edition" expanded=false disabled=false focused=false
+[22] menuitem "Affichage" expanded=false disabled=false focused=false
+[23] menuitem "?" expanded=false disabled=false focused=false
+120 of 164 element(s) listed; 44 label(s) repeating their parent hidden; full tree and document text with detail="full".

@@ -1,0 +1,155 @@
+window 3015616 "Planificateur de tâches" · observation obs-358-ce4ea2f1
+[1] window "Planificateur de tâches" disabled=false focused=false
+[2] pane "Espace de travail" disabled=false focused=false
+[3] window "Task Scheduler (Local)" disabled=false focused=false
+[4] pane "Console Embedded Window" disabled=false focused=false
+[5] pane "" disabled=false focused=false
+[6] pane "" disabled=false focused=false
+[7] pane "" disabled=false focused=false
+[42] pane "" disabled=false focused=false
+[43] pane "" disabled=false focused=false
+[44] pane "Task Scheduler Summary (Last refreshed: 13/12/2026 23:05:49)" disabled=false focused=false
+[45] text "Last refreshed at 13/12/2026 23:05:49" disabled=false focused=false
+[46] button "Refresh" disabled=false focused=false
+[47] pane "" disabled=false focused=false
+[48] text "Task Scheduler Summary (Last refreshed: 13/12/2026 23:05:49)" disabled=false focused=false
+[49] pane "Last refreshed at 13/12/2026 23:05:49" disabled=false focused=false
+[50] pane "" disabled=false focused=false
+[51] pane "" disabled=false focused=false
+[52] pane "" disabled=false focused=false
+[53] pane "" disabled=false focused=false
+[54] text "You can use Task Scheduler to create and manage common tasks that your computer will carry out automatically at the times you specify. To begin, click a command in the Action menu.
+    
+Tasks are stored in folders in the Task Scheduler Library. To view or perform an operation on an individual task, select the task in the Task Scheduler Library and click on a command in the Action menu.
+  " disabled=false focused=false
+[55] scrollbar "Vertical" disabled=false focused=false
+[56] button "Ligne vers le haut" disabled=false focused=false
+[57] thumb "Position" disabled=false focused=false
+[58] button "Page suivante" disabled=false focused=false
+[59] button "Ligne vers le bas" disabled=false focused=false
+[60] pane "" disabled=false focused=false
+[61] button "Overview of Task Scheduler" disabled=false focused=false
+[62] text "Overview of Task Scheduler" disabled=false focused=false
+[63] pane "" disabled=false focused=false
+[64] pane "" disabled=false focused=false
+[65] pane "" disabled=false focused=false
+[66] pane "" disabled=false focused=false
+[67] text "Status of tasks that have started in the following time period:" disabled=false focused=false
+[68] list "Reading data, please wait..." disabled=false focused=false
+[69] header "Contrôle d’en-tête" disabled=false focused=false
+[70] headeritem "Task Name" disabled=false focused=false
+[71] headeritem "Run Result" disabled=false focused=false
+[72] headeritem "Run Start" disabled=false focused=false
+[73] headeritem "Run End" disabled=false focused=false
+[74] headeritem "Triggered By" disabled=false focused=false
+[75] scrollbar "Horizontal" disabled=false focused=false
+[76] button "Colonne vers la gauche" disabled=false focused=false
+[77] thumb "Position" disabled=false focused=false
+[78] button "Page vers la droite" disabled=false focused=false
+[79] button "Colonne vers la droite" disabled=false focused=false
+[80] combobox "Summary: 0 total - 0 running, 0 succeeded, 0 stopped, 0 failed" = "Last 24 hours" expanded=false disabled=false focused=false
+[81] list "Summary: 0 total - 0 running, 0 succeeded, 0 stopped, 0 failed" disabled=false focused=false
+[82] listitem "Last hour" selected=false disabled=false focused=false
+[83] listitem "Last 24 hours" selected=true disabled=false focused=false
+[84] listitem "Last 7 days" selected=false disabled=false focused=false
+[85] listitem "Last 30 days" selected=false disabled=false focused=false
+[86] text "Summary: 0 total - 0 running, 0 succeeded, 0 stopped, 0 failed" disabled=false focused=false
+[87] pane "" disabled=false focused=false
+[88] button "Task Status" disabled=false focused=false
+[89] text "Task Status" disabled=false focused=false
+[90] pane "" disabled=false focused=false
+[91] pane "" disabled=false focused=false
+[92] pane "" disabled=false focused=false
+[93] pane "" disabled=false focused=false
+[94] text "Active tasks are tasks that are currently enabled and have not expired." disabled=false focused=false
+[95] list "Summary: 137 total" disabled=false focused=false
+[96] header "Contrôle d’en-tête" disabled=false focused=false
+[97] headeritem "Task Name" disabled=false focused=false
+[98] headeritem "Next Run Time" disabled=false focused=false
+[99] headeritem "Triggers" disabled=false focused=false
+[100] headeritem "Location" disabled=false focused=false
+[101] scrollbar "Vertical" disabled=false focused=false
+[102] button "Ligne vers le haut" disabled=false focused=false
+[103] thumb "Position" disabled=false focused=false
+[104] button "Page suivante" disabled=false focused=false
+[105] button "Ligne vers le bas" disabled=false focused=false
+[106] scrollbar "Horizontal" disabled=false focused=false
+[107] button "Colonne vers la gauche" disabled=false focused=false
+[108] thumb "Position" disabled=false focused=false
+[109] button "Page vers la droite" disabled=false focused=false
+[110] button "Colonne vers la droite" disabled=false focused=false
+[111] thumb "" disabled=true focused=false
+[112] listitem "MicrosoftEdgeUpdateTaskMachineUA{B7F7C0A9-12BE-491E-97E0-08CF0B816C29}" selected=false disabled=false focused=false
+[114] text "13/12/2026 23:52:34" disabled=false focused=false
+[115] text "At 17:52 every day - After triggered, repeat every 1 hour for a duration of 1 day." disabled=false focused=false
+[116] text "\" disabled=false focused=false
+[117] listitem "Consolidator" selected=false disabled=false focused=false
+[119] text "14/12/2026 00:00:00" disabled=false focused=false
+[120] text "At 00:00 on 02/01/2004 - After triggered, repeat every 06:00:00 indefinitely." disabled=false focused=false
+[121] text "\Microsoft\Windows\Customer Experience Improvement Program" disabled=false focused=false
+[122] listitem "UsageAndQualityInsights-MaintenanceTask" selected=false disabled=false focused=false
+[124] text "14/12/2026 00:44:16" disabled=false focused=false
+[125] text "At 00:00 every day - After triggered, repeat every 06:00:00 for a duration of 1 day." disabled=false focused=false
+[126] text "\Microsoft\Windows\UsageAndQualityInsights" disabled=false focused=false
+[127] listitem "RefreshCache" selected=false disabled=false focused=false
+[129] text "14/12/2026 00:29:55" disabled=false focused=false
+[130] text "Multiple triggers defined" disabled=false focused=false
+[131] text "\Microsoft\Windows\Flighting\OneSettings" disabled=false focused=false
+[132] listitem "QueueReporting" selected=false disabled=false focused=false
+[134] text "14/12/2026 01:03:31" disabled=false focused=false
+[135] text "Multiple triggers defined" disabled=false focused=false
+[136] text "\Microsoft\Windows\Windows Error Reporting" disabled=false focused=false
+[137] listitem "SpeechModelDownloadTask" selected=false disabled=false focused=false
+[139] text "14/12/2026 01:11:46" disabled=false focused=false
+[140] text "At 00:00 on 01/01/2004 - After triggered, repeat every 1.00:00:00 indefinitely." disabled=false focused=false
+[141] text "\Microsoft\Windows\Speech" disabled=false focused=false
+[142] listitem "Monitoring" selected=false disabled=false focused=false
+[144] text "14/12/2026 03:28:56" disabled=false focused=false
+[145] text "Multiple triggers defined" disabled=false focused=false
+[146] text "\Microsoft\Windows\Hotpatch" disabled=false focused=false
+[147] listitem "PcaPatchDbTask" selected=false disabled=false focused=false
+[149] text "14/12/2026 03:07:29" disabled=false focused=false
+[150] text "At 03:00 on 01/09/2008 - After triggered, repeat every 12:00:00 indefinitely." disabled=false focused=false
+[151] text "\Microsoft\Windows\Application Experience" disabled=false focused=false
+[152] listitem "PowerGridForecastTask" selected=false disabled=false focused=false
+[154] text "14/12/2026 12:40:40" disabled=false focused=false
+[155] text "Multiple triggers defined" disabled=false focused=false
+[156] text "\Microsoft\Windows\Sustainability" disabled=false focused=false
+[157] listitem "UnifiedConsentSyncTask" selected=false disabled=false focused=false
+[159] text "14/12/2026 13:14:29" disabled=false focused=false
+[160] text "Multiple triggers defined" disabled=false focused=false
+[161] text "\Microsoft\Windows\ConsentUX\UnifiedConsent" disabled=false focused=false
+[162] listitem "SoftLandingCreativeManagementTask" selected=false disabled=false focused=false
+[164] text "14/12/2026 13:41:57" disabled=false focused=false
+[165] text "Multiple triggers defined" disabled=false focused=false
+[166] text "\SoftLanding\S-1-5-21-2047949552-857980807-821054962-504" disabled=false focused=false
+[167] listitem "ScanForUpdates" selected=false disabled=false focused=false
+[169] text "14/12/2026 21:13:35" disabled=false focused=false
+[170] text "Multiple triggers defined" disabled=false focused=false
+[171] text "\Microsoft\Windows\InstallService" disabled=false focused=false
+[172] listitem "MicrosoftEdgeUpdateTaskMachineCore{C2093949-33AC-4CB5-A063-9FDF607EFE3E}" selected=false disabled=false focused=false
+[174] text "14/12/2026 18:22:34" disabled=false focused=false
+[175] text "Multiple triggers defined" disabled=false focused=false
+[176] text "\" disabled=false focused=false
+[177] listitem "RegisterDevicePeriodic24" selected=false disabled=false focused=false
+[179] text "14/12/2026 22:23:41" disabled=false focused=false
+[180] text "At 06:00 on 01/01/2015 - After triggered, repeat every 16:00:00 indefinitely." disabled=false focused=false
+[181] text "\Microsoft\Windows\DeviceDirectoryClient" disabled=false focused=false
+[182] listitem "SetupCleanupTask" selected=false disabled=false focused=false
+[184] text "17/12/2026 06:00:00" disabled=false focused=false
+[185] text "At 06:00 on 02/01/2004 - After triggered, repeat every 5.00:00:00 indefinitely." disabled=false focused=false
+[186] text "\Microsoft\Windows\Setup" disabled=false focused=false
+[187] listitem "Backup" selected=false disabled=false focused=false
+[189] text "17/12/2026 00:02:18" disabled=false focused=false
+[190] text "Multiple triggers defined" disabled=false focused=false
+[191] text "\Microsoft\Windows\CloudRestore" disabled=false focused=false
+[192] listitem "PrintJobCleanupTask" selected=false disabled=false focused=false
+[194] text "18/12/2026 12:00:00" disabled=false focused=false
+[195] text "At 12:00 every 7 days" disabled=false focused=false
+[196] text "\Microsoft\Windows\Printing" disabled=false focused=false
+[197] listitem "IntegrityCheck" selected=false disabled=false focused=false
+[199] text "17/12/2026 20:10:44" disabled=false focused=false
+[200] text "At 12:00 on 01/01/2015 - After triggered, repeat every 6.00:00:00 indefinitely." disabled=false focused=false
+[201] text "\Microsoft\Windows\DeviceDirectoryClient" disabled=false focused=false
+[202] listitem "Registration" selected=false disabled=false focused=false
+150 of 813 element(s) listed; 137 label(s) repeating their parent hidden; 526 more: narrow with query, within or max_elements; regions (look within=N): [50] pane "HideDetailControl" (12), [63] pane "HideDetailControl" (26), [64] pane "detailPanel" (22), [65] pane "PastTaskActivitySummaryControl" (21), [66] pane "tableLayoutPanel" (20), [90] pane "HideDetailControl" (710), [91] pane "detailPanel" (706), [92] pane "ActiveTasksSummaryControl" (705), [93] pane "tableLayoutPanel1" (704), [95] list "Summary: 137 total" (701), [8] pane "12796" (12), [23] pane "13341" (12); full tree and document text with detail="full".

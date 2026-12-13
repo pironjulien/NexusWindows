@@ -482,8 +482,10 @@ static partial class McpServer
                     break;
                 }
                 if (plan.Kind == "executable" && !plan.Devtools && LaunchHandOff(matches.Count, clock.Elapsed.TotalSeconds >= 1.5,
-                        windows.Where(w => !before.Contains(w.Id) && w.Owner == 0 && w.App.Contains('!') && LaunchPresenceOf((nint)w.Id) == LaunchPresence.Shown
-                            && ClaudeContentPids(w.Id).Any(pid => ClaudeBornAfter(pid, started))).ToList()) is { } handed)
+                        windows.Where(w => !before.Contains(w.Id) && w.Owner == 0 && LaunchPresenceOf((nint)w.Id) == LaunchPresence.Shown
+                            && ((w.App.Contains('!') || WindowsHostApp(w.App)) && ClaudeContentPids(w.Id).Any(pid => ClaudeBornAfter(pid, started))
+                                // control.exe shows most of the Control Panel in a new window of the running Explorer.
+                                || ControlPanelHandOff(plan.Executable, w.App))).ToList()) is { } handed)
                 {
                     Select([handed], false);
                     notes.Add($"{Path.GetFileName(plan.Executable)} showed no window of its own and handed over to another application: its new window, the only one opened since the launch, is returned as a candidate.");
@@ -555,6 +557,20 @@ static partial class McpServer
     // the launch waited 15 s to return no window. Once its own windows stay absent past the settling delay, the single
     // new shown packaged-app window whose process was born after the launch is that app: returned as a candidate (the
     // outcome stays unknown, the timing is no proof); none or several: nothing. Pure, tested offline.
+    // Windows' own hosts of a Control Panel applet or console that control.exe, a .cpl or SystemProperties*.exe hands over
+    // to (pages campaign, 13/12/2026: "Mouse", "Environment Variables" left unattributed after 16.7 s).
+    internal static bool WindowsHostApp(string app)
+    {
+        if (!app.StartsWith("process:", StringComparison.Ordinal)) return false;
+        var path = app[8..];
+        var folder = Path.GetDirectoryName(path) ?? "";
+        return Path.GetFileName(path).ToLowerInvariant() is "rundll32.exe" or "mmc.exe" or "dllhost.exe"
+            && (folder.Equals(Environment.SystemDirectory, StringComparison.OrdinalIgnoreCase)
+                || folder.Equals(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "SysWOW64"), StringComparison.OrdinalIgnoreCase));
+    }
+    internal static bool ControlPanelHandOff(string? executable, string windowApp) =>
+        executable != null && Path.GetFileName(executable).Equals("control.exe", StringComparison.OrdinalIgnoreCase)
+        && windowApp.Equals("process:" + Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), StringComparison.OrdinalIgnoreCase);
     internal static T? LaunchHandOff<T>(int ownWindows, bool settled, IReadOnlyList<T> bornAfter) where T : struct =>
         ownWindows == 0 && settled && bornAfter.Count == 1 ? bornAfter[0] : null;
     static bool ClaudeBornAfter(uint pid, DateTime launchedUtc)
