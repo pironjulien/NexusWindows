@@ -538,6 +538,19 @@
           },
           "description": "Other new windows (outcome unknown)"
         },
+        "route": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "explorer",
+            "direct",
+            "wmi",
+            null
+          ],
+          "description": "How it was started: explorer (the shell), direct (on a desktop without Explorer) or wmi (Windows' process service, without Explorer, out of an AI app that keeps what it starts)"
+        },
         "foregroundReturned": {
           "type": [
             "boolean",

@@ -11,6 +11,22 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.18.14] - 2026-12-13
+
+### Fixed
+- `launch` on a desktop without Explorer now starts a program from a packaged AI app too (Claude Desktop, Codex)
+  ([#14](https://github.com/pironjulien/NexusWindows/issues/14)). Such an app keeps every program the engine starts,
+  even one created out of its jobs, so 3.18.13 always refused there. The program is now created by Windows' process
+  service (WMI `Win32_Process.Create`), out of the app: it outlives the session, runs under the user's own account,
+  in the user's session and not elevated, and is checked for all of this while suspended, before it runs. WMI only
+  starts programs on the interactive desktop: on another desktop (one made with `CreateDesktop`), `launch` still
+  refuses and says why. Links, documents, folders and shortcuts still need Explorer, and an engine running as
+  administrator still launches nothing without it.
+
+### Added
+- `launch` says how it started the application: `route` is `explorer`, `direct` (a desktop without Explorer) or
+  `wmi` (a desktop without Explorer, from an app that keeps what the engine starts).
+
 ## [3.18.13] - 2026-12-13
 
 ### Fixed
@@ -1181,7 +1197,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.13...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.14...HEAD
+[3.18.14]: https://github.com/pironjulien/NexusWindows/compare/v3.18.13...v3.18.14
 [3.18.13]: https://github.com/pironjulien/NexusWindows/compare/v3.18.12...v3.18.13
 [3.18.12]: https://github.com/pironjulien/NexusWindows/compare/v3.18.11...v3.18.12
 [3.18.11]: https://github.com/pironjulien/NexusWindows/compare/v3.18.10...v3.18.11

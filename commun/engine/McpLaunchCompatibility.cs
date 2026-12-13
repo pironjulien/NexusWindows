@@ -393,6 +393,7 @@ static partial class McpServer
         var started = DateTime.UtcNow; var clock = Stopwatch.StartNew(); var notes = plan.Notes.ToList();
         var profile = plan.Devtools && ClaudeBrowser(plan.Executable!) ? ClaudeNewProfile() : null;
         int? port = null; uint activatedPid = 0; ClaudeDevtoolsLease? lease = null;
+        string? route = null; // explorer, direct or wmi: how UserApplication started it (none for a packaged app's activation)
         if (plan.Devtools) { var listener = new TcpListener(IPAddress.Loopback, 0); listener.Start(); port = ((IPEndPoint)listener.LocalEndpoint).Port; listener.Stop(); }
         // A shortcut keeps its own arguments: its executable only identifies its windows.
         var launchArgs = plan.Executable != null && plan.Kind != "shortcut" ? ClaudeChromiumArguments(plan.Executable, plan.Arguments, port, profile) : plan.Arguments;
@@ -433,10 +434,10 @@ static partial class McpServer
                 catch (COMException error) when (ClaudeFileContractRejected(error.HResult))
                 {
                     notes.Add("The packaged desktop app rejected the file contract; using its ordinary Windows file association.");
-                    UserApplication.Start(new ProcessStartInfo(plan.Target), () => Program.InputStarted = true, 4);
+                    route = UserApplication.Start(new ProcessStartInfo(plan.Target), () => Program.InputStarted = true, 4);
                 }
             }
-            else UserApplication.Start(new ProcessStartInfo(plan.Target) { Arguments = launchArgs, UseShellExecute = false, WorkingDirectory = plan.Executable == null || plan.Kind == "shortcut" ? "" : Path.GetDirectoryName(plan.Executable)! }, () => Program.InputStarted = true, 4);
+            else route = UserApplication.Start(new ProcessStartInfo(plan.Target) { Arguments = launchArgs, UseShellExecute = false, WorkingDirectory = plan.Executable == null || plan.Kind == "shortcut" ? "" : Path.GetDirectoryName(plan.Executable)! }, () => Program.InputStarted = true, 4);
             var timeout = Math.Max(1, wait);
             var dispatchedAt = started.ToLocalTime();
             while (true)
@@ -509,7 +510,7 @@ static partial class McpServer
         finally { ReturnForeground(); }
         var rows = new JsonArray(selected.Select(w => (JsonNode)new JsonObject { ["id"] = w.Id, ["app"] = w.App, ["title"] = w.Title, ["pid"] = w.Pid,
             ["processStartedUtc"] = selectedBirths[w.Id], ["shared"] = before.Contains(w.Id) }).ToArray());
-        var data = new JsonObject { ["ok"] = true, ["opened"] = verified ? JsonValue.Create(true) : null, ["via"] = plan.Kind, ["windows"] = rows,
+        var data = new JsonObject { ["ok"] = true, ["opened"] = verified ? JsonValue.Create(true) : null, ["via"] = plan.Kind, ["route"] = route, ["windows"] = rows,
             ["foregroundReturned"] = returned, ["notes"] = new JsonArray(notes.Select(n => (JsonNode)JsonValue.Create(n)!).ToArray()) };
         if (port != null) data["devtoolsPort"] = port.Value;
         try
