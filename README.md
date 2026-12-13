@@ -51,6 +51,22 @@ mouse, keyboard or foreground, with every action read back. For Claude, Codex an
 </tr>
 </table>
 
+### Measured against Cua Driver and Windows-MCP
+
+Same 12 tasks (WPF and Win32 windows covered or minimized, Notepad, Settings), 5 rounds each, in a disposable Windows
+Sandbox, each tool driven by a deterministic MCP client (no model). The apps judge every trial; low-level hooks
+measure the mouse, keyboard and foreground ([method and raw data](bench/README.md)).
+
+| | Real effect | Mouse taken | Keys injected | Foreground taken | Median time |
+|---|---|---|---|---|---|
+| NexusWindows 3.18.16 | 60/60 | 0 | 0 | 0 | 428 ms |
+| Cua Driver 0.73.7 | 50/60 | 0 | 10 | 25 | 538 ms |
+| Windows-MCP 0.9.1 | 57/60 | 57 | 15 | 59 | 883 ms |
+
+NexusWindows is the only one that never touched the mouse, keyboard or foreground. Cua Driver is faster on a WPF
+check box, list and menu (306–465 ms vs 425–514 ms); Windows-MCP completes most tasks by taking the real mouse and the
+foreground.
+
 ## 🚀 Quick start
 
 Windows 10 or 11, x64 or ARM64; nothing else to install (one self-contained native program, no Python, Node.js or .NET
