@@ -68,9 +68,11 @@ public partial class ShellAutomationTests
         catch (UserApplicationUnavailableException refused)
         {
             Assert.False(called);
+            Assert.Contains("Nothing was launched", refused.Message);
+            // An elevated test host (the CI runner) is refused first: a program it started would be elevated too.
+            if (Environment.IsPrivilegedProcess) { Assert.Contains("runs as administrator", refused.Message); return; }
             Assert.True(IsProcessInJob(-1, 0, out var testInJob) && testInJob);
             Assert.Contains("would close with this session", refused.Message);
-            Assert.Contains("Nothing was launched", refused.Message);
             return;
         }
         using (process)
