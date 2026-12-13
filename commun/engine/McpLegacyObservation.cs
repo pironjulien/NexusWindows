@@ -484,6 +484,22 @@ static partial class McpServer
         catch { if (sent) Program.InputStarted = true; throw; }
     }
     static JsonObject TranslateFrame(JsonObject frame, JsonObject old, JsonObject current) => new() { ["left"] = Number(frame, "left") + Number(current, "left") - Number(old, "left"), ["top"] = Number(frame, "top") + Number(current, "top") - Number(old, "top"), ["width"] = Number(frame, "width"), ["height"] = Number(frame, "height") };
+    internal const int SettleCapMs = 300;
+    // Reads until two readings 50 ms apart are equal, or the cap runs out; true when the window settled.
+    internal static bool WaitWindowSettled(Func<string> read, int capMs)
+    {
+        var timer = Stopwatch.StartNew();
+        var previous = read();
+        while (timer.ElapsedMilliseconds < capMs)
+        {
+            EmergencyStop.ThrowIfStopped();
+            Thread.Sleep(50);
+            var current = read();
+            if (current == previous) return true;
+            previous = current;
+        }
+        return false;
+    }
     static JsonObject FinishLegacyAct(SessionState state, JsonObject args, JsonObject result)
     {
         // The three profiles get the updated window in the same answer unless then="none" (one call instead of act + look).
@@ -491,8 +507,15 @@ static partial class McpServer
         var status = Str(result["structuredContent"], "status");
         try
         {
-            var delay = (int)Math.Clamp(Number(args, "settle_ms", 300), 0, 5000);
-            var timer = Stopwatch.StartNew(); while (timer.ElapsedMilliseconds < delay) { EmergencyStop.ThrowIfStopped(); Thread.Sleep((int)Math.Min(50, delay - timer.ElapsedMilliseconds)); }
+            // An explicit settle_ms is waited in full. By default the window is read until two readings 50 ms apart are
+            // identical (every element's name, value and state), 300 ms at most: the answer shows the settled window
+            // without a fixed 300 ms wait on every act (bench of 13/12/2026: two thirds of a WPF check box's act).
+            if (args["settle_ms"] != null)
+            {
+                var delay = (int)Math.Clamp(Number(args, "settle_ms", 300), 0, 5000);
+                var timer = Stopwatch.StartNew(); while (timer.ElapsedMilliseconds < delay) { EmergencyStop.ThrowIfStopped(); Thread.Sleep((int)Math.Min(50, delay - timer.ElapsedMilliseconds)); }
+            }
+            else WaitWindowSettled(() => Elements(InspectNative(state)).ToJsonString(), SettleCapMs);
             var presentation = Str(args, "then", "auto"); if (status is "unverified" or "failed" && presentation == "auto") presentation = "both";
             var observed = ObserveCompatibleNative(state, new JsonObject { ["window"] = target.Id, ["show"] = presentation }, false);
             foreach (var block in observed["content"]!.AsArray()) result["content"]!.AsArray().Add(block!.DeepClone());

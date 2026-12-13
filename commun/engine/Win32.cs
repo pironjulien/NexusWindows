@@ -325,6 +325,20 @@ static partial class Win32
     }
     public static uint ProcessOf(nint hwnd) { GetWindowThreadProcessId(hwnd, out var pid); return pid; }
 
+    const uint CommandTimeoutMs = 750;
+
+    // A command (WM_COMMAND) sent the way a real click sends it: a push button notifies its parent with SendMessage.
+    // True: the application's window procedure returned from it, so the command was handled. False: no answer within
+    // the delay (a modal dialog the command opened, a slow handler): delivered, still being handled, unproven. A
+    // refusal (window gone, UIPI) is never a success.
+    public static bool SendCommand(nint hwnd, nint wparam, nint lparam)
+    {
+        if (SendMessageTimeout(hwnd, WM_COMMAND, wparam, lparam, SMTO_ABORTIFHUNG, CommandTimeoutMs, out _) != 0) return true;
+        var error = Marshal.GetLastWin32Error();
+        if (error is 0 or 1460) return false; // ERROR_TIMEOUT
+        throw new InvalidOperationException(error == 5 ? "Windows blocks messages to this application (elevated, UIPI)" : $"SendMessage refused (error {error})");
+    }
+
     // Checked PostMessage: a refusal (window gone, elevated application blocked by UIPI) is never a success.
     public static void Post(nint hwnd, uint msg, nint wparam, nint lparam)
     {

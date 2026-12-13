@@ -173,9 +173,11 @@ Each step is reported as one of:
 
 - `✓` the effect was read back (value, state, window, image). A click or menu choice with no `expect` is
   also proven on its own, by the clicked element only: its own state read back (checked, expanded, selected), or the
-  UI Automation "Invoked" event the application raises when the control receives the click (WPF, Chromium,
-  Electron; not WinForms or Win32, whose buttons stay `~`). "Invoked" says the click arrived, not what it produced:
-  `expect` checks that. A click the control acknowledged is never sent again by another technique;
+  UI Automation "Invoked" event the application raises when the control or menu item receives the click (WPF,
+  Chromium, Electron), or, for a Win32 button or menu command, the application's window returning from the
+  `WM_COMMAND` it was sent (sent like a real button sends it; a window that does not answer within 0.75 s, such as one
+  that opened a modal dialog, leaves it `~`). "Invoked" or "handled" says the click arrived, not what it
+  produced: `expect` checks that. A click the control acknowledged is never sent again by another technique;
 - `=` the state requested by the step's `expect` was already true, so nothing was sent;
 - `~` the input was sent but its effect could not be read (never counted as a success);
 - `✗` failure, refusal, or postcondition not met; the batch stops there.

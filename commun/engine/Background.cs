@@ -365,9 +365,15 @@ static partial class Program
             NotifyParent(button, 0);
             return new(Messages, "BM_SETCHECK+BN_CLICKED", Win32.Send(button, Win32.BM_GETCHECK) == 1 ? "applied" : "sent");
         }
-        NotifyParent(button, 0);
-        return new(Messages, "BN_CLICKED", "sent");
+        // A push button: BN_CLICKED sent to the parent as the button itself sends it; its return proves the application
+        // handled the click (bench of 13/12/2026: every covered or minimized Win32 click was left unconfirmed).
+        var owner = Win32.GetParent(button);
+        if (owner == 0) throw new InvalidOperationException("Control without parent; outcome unknown");
+        InputStarted = true;
+        var handled = Win32.SendCommand(owner, Win32.GetDlgCtrlID(button) & 0xFFFF, button);
+        return new(Messages, handled ? CommandHandled : "BN_CLICKED", handled ? "applied" : "sent");
     }
+    internal const string CommandHandled = "WM_COMMAND handled";
 
     static List<string?> Items(nint control, uint countMsg, uint lengthMsg, uint textMsg)
     {
@@ -452,13 +458,20 @@ static partial class Program
         var payload = multiline ? Norm(text).Replace("\n", "\r\n") : text;
         var before = Norm(Win32.WindowText(edit));
         if (replaceAll && Win32.Send(edit, Win32.EM_SETSEL, 0, -1) is null) throw new BackgroundNotApplicableException("Field does not answer");
+        // typeText appends: the caret of a field the user never clicked is at its start (a document just opened in
+        // Notepad), so it is put at the end first (bench of 13/12/2026: the text landed before "Bench note").
+        if (!replaceAll)
+        {
+            var end = Win32.Send(edit, Win32.WM_GETTEXTLENGTH) ?? throw new BackgroundNotApplicableException("Field does not answer");
+            if (Win32.Send(edit, Win32.EM_SETSEL, end, end) is null) throw new BackgroundNotApplicableException("Field does not answer");
+        }
         // EM_REPLACESEL behaves like typing: EN_CHANGE, undo possible, text inserted at the caret.
         if (Win32.SendText(edit, Win32.EM_REPLACESEL, 1, payload) is null) throw new InvalidOperationException("Field stopped answering during input; outcome unknown");
         var after = Norm(Win32.SendGetText(edit, Win32.WM_GETTEXTLENGTH, Win32.WM_GETTEXT, 0, false) ?? before);
         var wanted = Norm(text);
         var effect = replaceAll
             ? after == wanted ? "applied" : after == before ? "none" : "sent"
-            : after != before && after.Contains(wanted, StringComparison.Ordinal) ? "applied" : after == before ? "none" : "sent";
+            : after == before + wanted ? "applied" : after == before ? "none" : "sent";
         return new(Messages, replaceAll ? "EM_SETSEL+EM_REPLACESEL" : "EM_REPLACESEL", effect);
     }
     static Outcome TabSelect(nint tabs, int index)
@@ -569,11 +582,11 @@ static partial class Program
         EmergencyStop.ThrowIfStopped();
         var before = Win32.Probe();
         InputStarted = true;
-        Win32.Post(window, Win32.WM_COMMAND, (nint)(item.Id & 0xFFFF), 0);
+        var handled = Win32.SendCommand(window, (nint)(item.Id & 0xFFFF), 0);
         Thread.Sleep(30);
         var after = Win32.Probe();
         return new ProgramMenuByNamesJson4(
-            ok: true, technique: Messages, mechanism: "WM_COMMAND", effect: "sent",
+            ok: true, technique: Messages, mechanism: handled ? CommandHandled : "WM_COMMAND", effect: handled ? "applied" : "sent",
             foregroundTaken: after.Foreground != before.Foreground && after.Foreground != 0 && Win32.ProcessOf(after.Foreground) == Win32.ProcessOf(window),
             cursorMoved: before.Cursor.X != after.Cursor.X || before.Cursor.Y != after.Cursor.Y,
             inputDuringAction: before.LastInput != after.LastInput,

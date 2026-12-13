@@ -11,6 +11,28 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.18.16] - 2026-12-13
+
+Found by the new comparison bench ([`bench/`](bench/README.md)), which runs NexusWindows, Cua Driver and Windows-MCP
+on the same tasks in a disposable Windows Sandbox.
+
+### Fixed
+- `typeText` into a Win32 edit field in the background appends its text at the end, as documented. It was inserted
+  at the caret, which is at the start of a document just opened (Notepad), so the step stopped on `Postcondition not
+  observed` and the next step (Ctrl+S) was never sent.
+- A menu command is verified without `expect`: a UI Automation menu (WPF) by its menu item's `Invoked` event, a
+  Win32 menu by the application's window returning from the `WM_COMMAND`. Both were reported `~` (sent,
+  unconfirmed) although they had run.
+- A Win32 push button clicked in the background (a covered or minimized window) is verified the same way: its
+  `BN_CLICKED` is sent to the parent window as the button itself sends it, instead of posted, and the window's
+  return proves the click was handled. A window that does not answer within 0.75 s (a modal dialog opened by the
+  click) leaves the step `~`, never sent twice.
+
+### Changed
+- `act` returns the updated window as soon as two readings 50 ms apart are identical, instead of after a fixed
+  300 ms (still 300 ms at most; an explicit `settle_ms` is waited in full): about 150 ms less per `act`, and 200 ms
+  less on a Win32 check box.
+
 ## [3.18.15] - 2026-12-13
 
 ### Fixed
@@ -1209,7 +1231,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.15...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.16...HEAD
+[3.18.16]: https://github.com/pironjulien/NexusWindows/compare/v3.18.15...v3.18.16
 [3.18.15]: https://github.com/pironjulien/NexusWindows/compare/v3.18.14...v3.18.15
 [3.18.14]: https://github.com/pironjulien/NexusWindows/compare/v3.18.13...v3.18.14
 [3.18.13]: https://github.com/pironjulien/NexusWindows/compare/v3.18.12...v3.18.13

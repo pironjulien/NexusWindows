@@ -432,9 +432,13 @@ static partial class McpServer
     // A click proven by the clicked element alone (README, step marks): the Invoked event its provider raised, or its own
     // state read back after Toggle or SelectionItem.Select. Never another change on screen (a clock or a stream does that too).
     internal const string InvokedProof = "Invoked: the control reported the click (its result is not read: give expect to check it)";
+    internal const string HandledProof = "Handled: the application's window returned from the command (its result is not read: give expect to check it)";
+    // A menu command is proved the same way: its menu item's Invoked event (UI Automation menus), or the application's
+    // window returning from the WM_COMMAND it was sent (Win32 menus). A posted or unheard command stays unconfirmed.
     internal static bool SelfProvedClick(JsonObject step, JsonObject? outcome) =>
-        Str(step, "kind") == "click" && Str(outcome, "effect") == "applied" &&
-        Str(outcome, "mechanism") is ComWorker.InvokedMechanism or "Toggle" or "SelectionItem.Select";
+        Str(step, "kind") is "click" or "menu" && Str(outcome, "effect") == "applied" &&
+        (Str(outcome, "mechanism") is ComWorker.InvokedMechanism or Program.CommandHandled ||
+         Str(step, "kind") == "click" && Str(outcome, "mechanism") is "Toggle" or "SelectionItem.Select");
     internal static JsonObject? NativeResultWithoutProofRead(JsonObject step, JsonObject? outcome, string? error)
     {
         if (error != null) return StepResult("unknown", "~", null, false, error, outcome);
@@ -454,7 +458,8 @@ static partial class McpServer
             if (step["expect"] is not JsonObject expect)
             {
                 var proof = !SelfProvedClick(step, outcome) ? "Chosen container's scroll offset changed and was read back"
-                    : Str(outcome, "mechanism") == ComWorker.InvokedMechanism ? InvokedProof : "The clicked control's own state changed and was read back";
+                    : Str(outcome, "mechanism") == ComWorker.InvokedMechanism ? InvokedProof
+                    : Str(outcome, "mechanism") == Program.CommandHandled ? HandledProof : "The clicked control's own state changed and was read back";
                 return StepResult("verified", "✓", true, true, proof, outcome);
             }
             var timer = Stopwatch.StartNew(); var timeout = Math.Clamp(Number(step, "timeoutMs", 1618), 0, 30000);

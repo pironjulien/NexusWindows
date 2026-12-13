@@ -178,7 +178,8 @@ static partial class ComWorker
                 held.Add(item);
                 scope = item;
             }
-            var outcome = WithPattern(scope, ComUia.InvokePatternId, p => { BeforeAct(); invoked = true; ComUia.CallSlot(p, 3); return new Outcome(Uia, "Invoke (menu path)", "sent"); },
+            // The command's own Invoked event proves it was invoked, as for a click (InvokedMechanism).
+            var outcome = WithPattern(scope, ComUia.InvokePatternId, p => { invoked = true; return ComUia.Shared.InvokeHeard(scope, p, BeforeAct) ? new Outcome(Uia, InvokedMechanism, "applied") : new Outcome(Uia, "Invoke (menu path)", "sent"); },
                 () => throw new BackgroundNotApplicableException("No background technique applies: the menu command has no Invoke"));
             return new ProgramKeyActionJson(ok: true, technique: outcome.Technique, mechanism: outcome.Mechanism, effect: outcome.Effect);
         }

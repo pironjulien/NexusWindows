@@ -27,8 +27,9 @@ internal abstract class BenchTool : IAsyncDisposable
 
     protected async Task<ToolResult> Call(string tool, JsonObject arguments)
     {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
         var result = await Client.CallAsync(tool, arguments);
-        transcript.Add($"> {tool} {arguments.ToJsonString()}\n< {(result.IsError ? "[error] " : "")}{Clip(result.Text, 1500)}{(result.HasImage ? " [image]" : "")}");
+        transcript.Add($"> {tool} {arguments.ToJsonString()} ({watch.ElapsedMilliseconds} ms)\n< {(result.IsError ? "[error] " : "")}{Clip(result.Text, 1500)}{(result.HasImage ? " [image]" : "")}");
         return result;
     }
 

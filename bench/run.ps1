@@ -8,7 +8,10 @@ param(
     [string]$Tasks = '',
     [string]$Stage = (Join-Path $HOME '.nexus\build\nexuswindows-compare'),
     [string]$Results = (Join-Path $PSScriptRoot ('results\' + (Get-Date -Format 'yyyy-MM-dd'))),
-    [ValidateRange(5, 600)][int]$TimeoutMinutes = 180
+    [ValidateRange(5, 600)][int]$TimeoutMinutes = 180,
+    # A NexusWindows package built locally (commun/package.ps1), to measure a change before its release; its SHA-256
+    # is recorded in the results instead of being checked against versions.json.
+    [string]$NexusZip = ''
 )
 $ErrorActionPreference = 'Stop'
 $versions = Get-Content -Raw (Join-Path $PSScriptRoot 'versions.json') | ConvertFrom-Json
@@ -19,8 +22,14 @@ if (@((& $wsb list --raw | ConvertFrom-Json).WindowsSandboxEnvironments).Count -
 # 1. Inputs, each checked against versions.json.
 $in = Join-Path $Stage 'in'
 New-Item -ItemType Directory -Force $in, (Join-Path $Stage 'downloads') | Out-Null
+$localNexus = $null
 foreach ($name in 'nexuswindows', 'cua') {
     $entry = $versions.$name
+    if ($name -eq 'nexuswindows' -and $NexusZip) {
+        Copy-Item $NexusZip (Join-Path $in 'nexuswindows.zip') -Force
+        $localNexus = (Get-FileHash -Algorithm SHA256 $NexusZip).Hash
+        continue
+    }
     $file = Join-Path $Stage "downloads\$name-$($entry.version).zip"
     if (-not (Test-Path $file)) { Invoke-WebRequest -Uri $entry.url -OutFile $file }
     $hash = (Get-FileHash -Algorithm SHA256 $file).Hash
@@ -148,6 +157,7 @@ New-Item -ItemType Directory -Force $Results | Out-Null
 Copy-Item (Join-Path $out 'run\results.json'), (Join-Path $out 'run\summary.md') $Results -Force
 Get-ChildItem (Join-Path $out 'run') -Filter 'tools-*.json' | Copy-Item -Destination $Results -Force
 Copy-Item (Join-Path $PSScriptRoot 'versions.json') $Results -Force
+if ($localNexus) { @{ NexusWindowsLocalPackageSha256 = $localNexus } | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $Results 'local-nexuswindows.json') }
 @{ ForegroundSamples = $samples; SandboxWindowInFront = $sandboxInFront } | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $Results 'host.json')
 if ($sandboxInFront) { Write-Warning "A sandbox window was in front of the host desktop in $sandboxInFront of $samples samples." }
 Write-Host "Results: $Results"
