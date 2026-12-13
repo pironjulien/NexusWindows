@@ -9,6 +9,9 @@ sealed class UserApplicationPendingException(string message) : InvalidOperationE
 // Process.Start(UseShellExecute=true) still creates an inherited child: neither is a lifetime boundary.
 // https://devblogs.microsoft.com/oldnewthing/20131118-00/?p=2643
 // No fallback to an inherited process after an unavailable broker, and no retry after ShellExecute was entered.
+// A desktop with no Explorer shell at all (kiosk, custom shell, Server Core, a desktop made with CreateDesktop) has no
+// broker to ask: there a program (.exe) is started directly, out of every job of the engine, and anything else is
+// refused with the reason (NexusWindows#14).
 static unsafe partial class UserApplication
 {
     [LibraryImport("user32.dll")] private static partial nint GetShellWindow();
@@ -18,11 +21,18 @@ static unsafe partial class UserApplication
     static void Release(nint value) { if (value != 0) Marshal.Release(value); }
 
     // Startup preparation performs no launch. Callers set their unknown-outcome marker only at `started`.
-    public static void Start(ProcessStartInfo info, Action started, int show = 1 /* SW_SHOWNORMAL */)
+    public static void Start(ProcessStartInfo info, Action started, int show = 1 /* SW_SHOWNORMAL */) => Start(info, started, show, GetShellWindow() != 0);
+
+    internal static void Start(ProcessStartInfo info, Action started, int show, bool explorer)
     {
         if (string.IsNullOrWhiteSpace(info.FileName)) throw new UserApplicationUnavailableException("An application target is required; nothing was launched");
         if (info.ArgumentList.Count != 0 || info.RedirectStandardInput || info.RedirectStandardOutput || info.RedirectStandardError)
             throw new UserApplicationUnavailableException("The user-application broker takes an argument string and no redirected protocol handles; nothing was launched");
+        if (!explorer)
+        {
+            using var _ = StartWithoutExplorer(info, started, show);
+            return;
+        }
         var target = RealPath(info.FileName); var directory = RealPath(info.WorkingDirectory);
         // Explorer's ShellExecute is synchronous: an error box it shows (file not found, no associated application,
         // access denied...) blocks the call until someone answers it, and a launch held the shared foreground token
@@ -146,6 +156,90 @@ static unsafe partial class UserApplication
         catch (Exception error) when (error is COMException or InvalidOperationException) { }
         return Title(box);
     }
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct StartupInfo
+    {
+        public uint Size; public nint Reserved, Desktop, Title;
+        public uint X, Y, XSize, YSize, XCountChars, YCountChars, FillAttribute, Flags;
+        public ushort ShowWindow, Reserved2Size; public nint Reserved2, StdInput, StdOutput, StdError;
+    }
+    [StructLayout(LayoutKind.Sequential)] struct ProcessInformation { public nint Process, Thread; public uint ProcessId, ThreadId; }
+    [LibraryImport("kernel32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool CreateProcessW(string? application, char* commandLine, nint processAttributes, nint threadAttributes,
+        [MarshalAs(UnmanagedType.Bool)] bool inheritHandles, uint flags, nint environment, string? directory, StartupInfo* startup, ProcessInformation* information);
+    [LibraryImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool IsProcessInJob(nint process, nint job, [MarshalAs(UnmanagedType.Bool)] out bool result);
+    [LibraryImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool CloseHandle(nint handle);
+
+    // The program a target names when it is one: an existing .exe by its absolute path, or a bare program name found the
+    // way Windows' Run box finds it (App Paths, then PATH). Links, documents, folders and shell: names are no program.
+    internal static string? DirectProgram(string target)
+    {
+        target = target.Trim().Trim('"');
+        if (target.Length == 0 || target.Contains(':') && !Path.IsPathFullyQualified(target)) return null;
+        if (Path.IsPathFullyQualified(target))
+            return target.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && File.Exists(target) ? Path.GetFullPath(target) : null;
+        return target.IndexOfAny(['\\', '/']) < 0 ? Program.ResolveApp(target) : null;
+    }
+
+    // Without Explorer: the program is created on the engine's own desktop, with the user's token, and out of every job
+    // of the engine (the launcher's, the AI app's), so that it outlives the session as an application the user started.
+    // Where a job keeps its processes (no breakaway allowed), nothing is started: the program would close with the
+    // session. An engine running as administrator never starts a program directly (Explorer would not elevate it).
+    internal static Microsoft.Win32.SafeHandles.SafeProcessHandle StartWithoutExplorer(ProcessStartInfo info, Action started, int show)
+    {
+        const string Context = "This desktop has no Explorer shell (kiosk, custom shell, Server Core or a desktop made with CreateDesktop)";
+        var program = DirectProgram(info.FileName)
+            ?? throw new UserApplicationUnavailableException(Context + ": without it only a program (.exe) can be launched, not a link, a document, a folder or a Start menu shortcut. Nothing was launched: name the program's executable, with the file as its argument.");
+        if (Environment.IsPrivilegedProcess)
+            throw new UserApplicationUnavailableException(Context + " and the engine runs as administrator: a program it started would run as administrator too. Nothing was launched.");
+        if (!IsProcessInJob(-1 /* the current process */, 0, out var inJob)) throw new System.ComponentModel.Win32Exception();
+        var directory = info.WorkingDirectory is { Length: > 0 } given ? given : Path.GetDirectoryName(program);
+        var line = "\"" + program + "\"" + (string.IsNullOrWhiteSpace(info.Arguments) ? "" : " " + info.Arguments);
+        var command = new char[line.Length + 1]; line.CopyTo(command);
+        var startup = new StartupInfo { Size = (uint)sizeof(StartupInfo), Flags = 1 /* STARTF_USESHOWWINDOW */, ShowWindow = (ushort)show };
+        // Created suspended: a job that still holds it despite the breakaway (a packaged AI app such as Claude Desktop
+        // keeps its whole process tree) is seen before the program runs any code, and it is then ended unstarted.
+        var flags = 0x4u /* CREATE_SUSPENDED */ | 0x10 /* CREATE_NEW_CONSOLE */ | 0x04000000 /* CREATE_DEFAULT_ERROR_MODE */ | (inJob ? 0x01000000u /* CREATE_BREAKAWAY_FROM_JOB */ : 0);
+        const string Kept = ", and the AI app keeps every program the engine starts with it: the program would close with this session. Nothing was launched: start it from the desktop's own shell.";
+        ProcessInformation created;
+        bool ok;
+        fixed (char* text = command) ok = CreateProcessW(program, text, 0, 0, false, flags, 0, directory, &startup, &created);
+        if (!ok)
+        {
+            var error = Marshal.GetLastPInvokeError();
+            if (error == 5 /* ERROR_ACCESS_DENIED */ && inJob) throw new UserApplicationUnavailableException(Context + Kept);
+            throw new System.ComponentModel.Win32Exception(error);
+        }
+        var process = new Microsoft.Win32.SafeHandles.SafeProcessHandle(created.Process, true);
+        try
+        {
+            if (!IsProcessInJob(created.Process, 0, out var held) || held)
+            {
+                TerminateProcess(created.Process, 1);
+                throw new UserApplicationUnavailableException(Context + Kept);
+            }
+            started();
+            if (ResumeThread(created.Thread) == uint.MaxValue)
+            {
+                var error = new System.ComponentModel.Win32Exception();
+                TerminateProcess(created.Process, 1);
+                throw error;
+            }
+            return process;
+        }
+        catch { process.Dispose(); throw; }
+        finally { CloseHandle(created.Thread); }
+    }
+    [LibraryImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool TerminateProcess(nint process, uint exitCode);
+    [LibraryImport("kernel32.dll", SetLastError = true)] private static partial uint ResumeThread(nint thread);
 
     [LibraryImport("kernel32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
     private static partial Microsoft.Win32.SafeHandles.SafeFileHandle CreateFileW(string name, uint access, uint share, nint security, uint disposition, uint flags, nint template);

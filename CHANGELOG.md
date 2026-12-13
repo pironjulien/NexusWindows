@@ -11,6 +11,22 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.18.13] - 2026-12-13
+
+### Fixed
+- `launch` works on a desktop that has no Explorer shell (a kiosk or custom shell, Server Core, a desktop made with
+  `CreateDesktop`) ([#14](https://github.com/pironjulien/NexusWindows/issues/14)). It said "The interactive Explorer
+  launch broker is unavailable" and started nothing. A program (an `.exe` by its path or its name) is now started
+  directly on that desktop, outside the engine's and the AI app's jobs so that it outlives the session, as it does
+  through Explorer. A link, a document, a folder or a Start menu shortcut still needs Explorer: `launch` says so and
+  asks for the program's executable instead. Where the AI app keeps every program the engine starts (a packaged app
+  such as Claude Desktop holds its whole process tree), or where the engine runs as administrator, the program is
+  never run and the reason is given.
+
+### Changed
+- Dependencies: Jint 4.18.2 (tests; security release), CodeQL action 4.39.5 and NexusSystem's shared release
+  workflows 1.12.6 (CI).
+
 ## [3.18.12] - 2026-12-10
 
 ### Security
@@ -1165,7 +1181,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.12...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.13...HEAD
+[3.18.13]: https://github.com/pironjulien/NexusWindows/compare/v3.18.12...v3.18.13
 [3.18.12]: https://github.com/pironjulien/NexusWindows/compare/v3.18.11...v3.18.12
 [3.18.11]: https://github.com/pironjulien/NexusWindows/compare/v3.18.10...v3.18.11
 [3.18.10]: https://github.com/pironjulien/NexusWindows/compare/v3.18.9...v3.18.10

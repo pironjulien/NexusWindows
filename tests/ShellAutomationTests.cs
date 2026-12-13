@@ -35,6 +35,57 @@ public partial class ShellAutomationTests
         Assert.Equal("Progman", McpServer.ShellClass("desktop"));
     }
 
+    // NexusWindows#14: without Explorer, launch said "The interactive Explorer launch broker is unavailable" and started
+    // nothing. A program is now started directly; a link, document, folder or shortcut needs Explorer and says why.
+    [Fact]
+    public void Without_explorer_only_a_program_is_launched_directly()
+    {
+        var system = Environment.SystemDirectory;
+        Assert.Equal(Path.Combine(system, "rundll32.exe"), UserApplication.DirectProgram(Path.Combine(system, "rundll32.exe")), ignoreCase: true);
+        Assert.Equal(Path.Combine(system, "rundll32.exe"), UserApplication.DirectProgram("rundll32"), ignoreCase: true);
+        Assert.Null(UserApplication.DirectProgram("https://example.com"));
+        Assert.Null(UserApplication.DirectProgram(@"shell:AppsFolder\Microsoft.WindowsNotepad_8wekyb3d8bbwe!App"));
+        Assert.Null(UserApplication.DirectProgram(Environment.GetFolderPath(Environment.SpecialFolder.Windows)));
+        Assert.Null(UserApplication.DirectProgram(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "win.ini")));
+        Assert.Null(UserApplication.DirectProgram("nexus-absent-" + Guid.NewGuid().ToString("N")[..8]));
+
+        var called = false;
+        var refused = Assert.Throws<UserApplicationUnavailableException>(() => UserApplication.Start(new System.Diagnostics.ProcessStartInfo("https://example.com"), () => called = true, 4, explorer: false));
+        Assert.False(called);
+        Assert.Contains("no Explorer shell", refused.Message);
+        Assert.Contains("Nothing was launched", refused.Message);
+    }
+
+    // Either the program runs outside every job (it outlives the session), or a job keeps it despite the breakaway (a
+    // packaged AI app such as Claude Desktop, where these tests may run): then it never ran and the refusal says why.
+    [Fact]
+    public void Without_explorer_a_program_starts_out_of_every_job_or_not_at_all()
+    {
+        // rundll32 without arguments shows nothing and exits at once: SW_HIDE, no window on the user's desktop.
+        var called = false;
+        Microsoft.Win32.SafeHandles.SafeProcessHandle process;
+        try { process = UserApplication.StartWithoutExplorer(new System.Diagnostics.ProcessStartInfo("rundll32"), () => called = true, 0); }
+        catch (UserApplicationUnavailableException refused)
+        {
+            Assert.False(called);
+            Assert.True(IsProcessInJob(-1, 0, out var testInJob) && testInJob);
+            Assert.Contains("would close with this session", refused.Message);
+            Assert.Contains("Nothing was launched", refused.Message);
+            return;
+        }
+        using (process)
+        {
+            Assert.True(called);
+            Assert.True(IsProcessInJob(process.DangerousGetHandle(), 0, out var inJob));
+            Assert.False(inJob);
+            Assert.Equal(0u, WaitForSingleObject(process.DangerousGetHandle(), 10_000));
+        }
+    }
+    [LibraryImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool IsProcessInJob(nint process, nint job, [MarshalAs(UnmanagedType.Bool)] out bool result);
+    [LibraryImport("kernel32.dll")] private static partial uint WaitForSingleObject(nint handle, uint milliseconds);
+
     [Fact]
     public void The_shell_window_inventory_is_read_and_a_window_without_a_folder_view_is_not_a_tab()
     {

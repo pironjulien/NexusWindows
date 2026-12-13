@@ -108,8 +108,10 @@ static partial class Launcher
         var limits = new JobObjectExtendedLimitInformation
         {
             // KILL_ON_JOB_CLOSE: the engine ends with this launcher. SILENT_BREAKAWAY_OK: what the engine starts is
-            // not in the job (an application launched for the user must outlive the session).
-            BasicLimitInformation = new() { LimitFlags = 0x2000 | 0x1000 },
+            // not in the job (an application launched for the user must outlive the session). BREAKAWAY_OK: the
+            // engine may also ask for it explicitly (CREATE_BREAKAWAY_FROM_JOB), as it does on a desktop without
+            // Explorer to leave the AI app's own job too (NexusWindows#14).
+            BasicLimitInformation = new() { LimitFlags = 0x2000 | 0x1000 | 0x800 },
         };
         if (!SetInformationJobObject(job, 9, ref limits, Marshal.SizeOf<JobObjectExtendedLimitInformation>())) { job.Dispose(); return null; }
         return job;
