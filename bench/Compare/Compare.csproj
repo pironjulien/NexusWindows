@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The comparison bench: one executable that runs inside a disposable Windows Sandbox. It starts the lab apps, the
+       "user" window that covers them, the three tools' MCP servers, and judges every trial from the apps themselves.
+       Published self-contained (the sandbox has no .NET runtime): see ../run.ps1. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>NexusCompare</AssemblyName>
+    <RootNamespace>NexusCompare</RootNamespace>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+</Project>

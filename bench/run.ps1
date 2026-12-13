@@ -1,0 +1,153 @@
+# Runs the comparison bench (README.md) in a fresh, disposable Windows Sandbox and copies its results here.
+# Nothing runs on the host desktop: the sandbox's own window opens on a separate, invisible desktop of this session,
+# so the person using the PC keeps their mouse, keyboard and foreground. Requires Windows 11 24H2+ with Windows Sandbox
+# enabled (wsb.exe), the .NET SDK of ../global.json, and uv (to fetch Python and Windows-MCP's locked wheels).
+param(
+    [ValidateRange(1, 50)][int]$Rounds = 5,
+    [string]$Tools = 'nexuswindows,cua,windows-mcp',
+    [string]$Tasks = '',
+    [string]$Stage = (Join-Path $HOME '.nexus\build\nexuswindows-compare'),
+    [string]$Results = (Join-Path $PSScriptRoot ('results\' + (Get-Date -Format 'yyyy-MM-dd'))),
+    [ValidateRange(5, 600)][int]$TimeoutMinutes = 180
+)
+$ErrorActionPreference = 'Stop'
+$versions = Get-Content -Raw (Join-Path $PSScriptRoot 'versions.json') | ConvertFrom-Json
+$wsb = (Get-Command wsb.exe -ErrorAction SilentlyContinue).Source
+if (-not $wsb) { throw 'Windows Sandbox (wsb.exe) is not available: enable the "Windows Sandbox" optional feature.' }
+if (@((& $wsb list --raw | ConvertFrom-Json).WindowsSandboxEnvironments).Count -gt 0) { throw 'A Windows Sandbox is already running; it was left untouched.' }
+
+# 1. Inputs, each checked against versions.json.
+$in = Join-Path $Stage 'in'
+New-Item -ItemType Directory -Force $in, (Join-Path $Stage 'downloads') | Out-Null
+foreach ($name in 'nexuswindows', 'cua') {
+    $entry = $versions.$name
+    $file = Join-Path $Stage "downloads\$name-$($entry.version).zip"
+    if (-not (Test-Path $file)) { Invoke-WebRequest -Uri $entry.url -OutFile $file }
+    $hash = (Get-FileHash -Algorithm SHA256 $file).Hash
+    if ($hash -ne $entry.sha256.ToUpperInvariant()) { throw "$name download does not match versions.json ($hash)." }
+    Copy-Item $file (Join-Path $in "$name.zip") -Force
+}
+$python = $versions.windowsMcp.python
+if (-not (Test-Path (Join-Path $in "python\cpython-$python-windows-x86_64-none\python.exe"))) {
+    & uv python install $python --install-dir (Join-Path $in 'python') --no-bin
+    if ($LASTEXITCODE) { throw 'uv python install failed.' }
+}
+$pythonExe = Join-Path $in "python\cpython-$python-windows-x86_64-none\python.exe"
+Copy-Item (Join-Path $PSScriptRoot $versions.windowsMcp.lock) (Join-Path $in 'windows-mcp.lock') -Force
+& $pythonExe -m pip download -r (Join-Path $in 'windows-mcp.lock') --only-binary=:all: --platform win_amd64 --python-version 3.14 --implementation cp -d (Join-Path $in 'wheels') --quiet --disable-pip-version-check
+if ($LASTEXITCODE) { throw 'Downloading the Windows-MCP wheels failed.' }
+$compare = Join-Path $in 'compare'
+if (Test-Path $compare) { Remove-Item -Recurse -Force $compare }
+& dotnet publish (Join-Path $PSScriptRoot 'Compare\Compare.csproj') -c Release -r win-x64 --self-contained -o $compare -p:DebugType=none --nologo -v quiet
+if ($LASTEXITCODE) { throw 'dotnet publish failed.' }
+Copy-Item (Join-Path $PSScriptRoot 'guest.ps1') $in -Force
+# Windows Sandbox ships no Notepad: the host's classic Notepad (a Windows optional feature) is lent to the guest with
+# its language resources. It has no Calculator either, and a Store package cannot be installed offline there (its
+# framework packages refuse loose-folder registration): the Calculator task is reported as not measured.
+$apps = Join-Path $in 'apps'
+if (Test-Path $apps) { Remove-Item -Recurse -Force $apps }
+New-Item -ItemType Directory "$apps\notepad" | Out-Null
+if (Test-Path "$env:SystemRoot\System32\notepad.exe") {
+    Copy-Item "$env:SystemRoot\System32\notepad.exe" "$apps\notepad"
+    Get-ChildItem "$env:SystemRoot\System32\*\notepad.exe.mui" | ForEach-Object {
+        New-Item -ItemType Directory -Force "$apps\notepad\$($_.Directory.Name)" | Out-Null
+        Copy-Item $_.FullName "$apps\notepad\$($_.Directory.Name)"
+    }
+}
+@{ Rounds = $Rounds; Tools = $Tools; Tasks = $Tasks; Python = $python } | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $in 'run.json')
+
+# 2. A fresh sandbox: no network, no clipboard sharing, read-only inputs, one writable output folder.
+$out = Join-Path $Stage ('out-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+New-Item -ItemType Directory $out | Out-Null
+$x = [Security.SecurityElement]
+$config = @"
+<Configuration>
+  <Networking>Disable</Networking>
+  <ClipboardRedirection>Disable</ClipboardRedirection>
+  <AudioInput>Disable</AudioInput>
+  <VideoInput>Disable</VideoInput>
+  <PrinterRedirection>Disable</PrinterRedirection>
+  <MemoryInMB>8192</MemoryInMB>
+  <MappedFolders>
+    <MappedFolder><HostFolder>$($x::Escape($in))</HostFolder><SandboxFolder>C:\Bench\in</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>$($x::Escape($out))</HostFolder><SandboxFolder>C:\Bench\out</SandboxFolder><ReadOnly>false</ReadOnly></MappedFolder>
+  </MappedFolders>
+  <LogonCommand><Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Bench\in\guest.ps1</Command></LogonCommand>
+</Configuration>
+"@
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class NexusBenchDesktop {
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct StartupInfo { public int cb; public string reserved, desktop, title; public int x, y, width, height, xChars, yChars, fill, flags; public short show, reserved2; public IntPtr reserved3, input, output, error; }
+    [StructLayout(LayoutKind.Sequential)] struct ProcessInfo { public IntPtr process, thread; public int processId, threadId; }
+    [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern IntPtr CreateDesktop(string name, IntPtr device, IntPtr mode, int flags, uint access, IntPtr attributes);
+    [DllImport("user32.dll")] public static extern bool CloseDesktop(IntPtr desktop);
+    [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern bool CreateProcess(string application, string commandLine, IntPtr pa, IntPtr ta, bool inherit, uint flags, IntPtr environment, string directory, ref StartupInfo startup, out ProcessInfo info);
+    [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint process);
+    public static uint ForegroundProcess() { uint process; GetWindowThreadProcessId(GetForegroundWindow(), out process); return process; }
+    // An invisible desktop of this session: windows created there never show on, or take focus from, the user's desktop.
+    public static IntPtr Create(string name) {
+        IntPtr desktop = CreateDesktop(name, IntPtr.Zero, IntPtr.Zero, 0, 0x10000000, IntPtr.Zero);
+        if (desktop == IntPtr.Zero) throw new InvalidOperationException("CreateDesktop failed: " + Marshal.GetLastWin32Error());
+        return desktop;
+    }
+    public static int Start(string commandLine, string desktop) {
+        var startup = new StartupInfo(); startup.cb = Marshal.SizeOf(startup); startup.desktop = "WinSta0\\" + desktop;
+        ProcessInfo info;
+        if (!CreateProcess(null, commandLine, IntPtr.Zero, IntPtr.Zero, false, 0x08000000, IntPtr.Zero, null, ref startup, out info))
+            throw new InvalidOperationException("CreateProcess failed: " + Marshal.GetLastWin32Error());
+        CloseHandle(info.thread); CloseHandle(info.process);
+        return info.processId;
+    }
+}
+'@
+$desktopName = 'NexusCompareSandbox'
+$desktop = [NexusBenchDesktop]::Create($desktopName)
+$id = $null
+try {
+    $id = ((& $wsb start --config $config --raw) | ConvertFrom-Json).Id
+    if (-not $id) { throw 'wsb start returned no sandbox id.' }
+    # The sandbox signs its user in (and runs guest.ps1) only once a client connects: connect from the invisible desktop.
+    [void][NexusBenchDesktop]::Start("`"$wsb`" connect --id $id", $desktopName)
+    Write-Host "Sandbox $id started; results in $out"
+    $deadline = (Get-Date).AddMinutes($TimeoutMinutes)
+    $done = Join-Path $out 'done.json'
+    $logged = 0
+    # Proof for the host: the foreground is sampled every 250 ms; a sandbox window in front would be counted.
+    $samples = 0
+    $sandboxInFront = 0
+    while (-not (Test-Path $done)) {
+        if ((Get-Date) -gt $deadline) { throw "The sandbox run timed out; partial output kept in $out" }
+        if (@((& $wsb list --raw | ConvertFrom-Json).WindowsSandboxEnvironments).Count -eq 0) { throw "The sandbox stopped before the bench ended; partial output kept in $out" }
+        $progress = Join-Path $out 'run\progress.log'
+        if (Test-Path $progress) {
+            $lines = @(Get-Content $progress)
+            $lines | Select-Object -Skip $logged | ForEach-Object { Write-Host $_ }
+            $logged = $lines.Count
+        }
+        for ($i = 0; $i -lt 20; $i++) {
+            $samples++
+            $owner = Get-Process -Id ([NexusBenchDesktop]::ForegroundProcess()) -ErrorAction SilentlyContinue
+            if ($owner -and $owner.ProcessName -like 'WindowsSandbox*') { $sandboxInFront++ }
+            Start-Sleep -Milliseconds 250
+        }
+    }
+    $result = Get-Content -Raw $done | ConvertFrom-Json
+    if (-not $result.Success) { throw "The bench failed in the sandbox: $($result.Error) (exit $($result.ExitCode)); see $out" }
+} finally {
+    if ($id) { & $wsb stop --id $id | Out-Null }
+    [void][NexusBenchDesktop]::CloseDesktop($desktop)
+}
+
+# 3. Results next to this script: raw trials, summary, the tools' own tool lists, and the exact versions used.
+New-Item -ItemType Directory -Force $Results | Out-Null
+Copy-Item (Join-Path $out 'run\results.json'), (Join-Path $out 'run\summary.md') $Results -Force
+Get-ChildItem (Join-Path $out 'run') -Filter 'tools-*.json' | Copy-Item -Destination $Results -Force
+Copy-Item (Join-Path $PSScriptRoot 'versions.json') $Results -Force
+@{ ForegroundSamples = $samples; SandboxWindowInFront = $sandboxInFront } | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $Results 'host.json')
+if ($sandboxInFront) { Write-Warning "A sandbox window was in front of the host desktop in $sandboxInFront of $samples samples." }
+Write-Host "Results: $Results"

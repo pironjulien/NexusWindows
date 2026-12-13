@@ -1,0 +1,49 @@
+# Runs inside the disposable Windows Sandbox, as its logon command (Windows PowerShell 5.1, the sandbox's own).
+# C:\Bench\in is read-only (tools, wheels, the bench), C:\Bench\out is the only folder the guest writes to the host.
+# The sandbox has no network: every tool was downloaded and checked by run.ps1 on the host.
+$ErrorActionPreference = 'Stop'
+$in = 'C:\Bench\in'
+$out = 'C:\Bench\out'
+function Write-Phase([string]$Phase) {
+    "$((Get-Date).ToString('o')) $Phase" | Out-File -Append -Encoding utf8 (Join-Path $out 'guest.log')
+}
+try {
+    Write-Phase 'logon'
+    $run = Get-Content -Raw (Join-Path $in 'run.json') | ConvertFrom-Json
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $tools = 'C:\Tools'
+    [IO.Compression.ZipFile]::ExtractToDirectory((Join-Path $in 'nexuswindows.zip'), "$tools\NexusWindows")
+    [IO.Compression.ZipFile]::ExtractToDirectory((Join-Path $in 'cua.zip'), "$tools\Cua")
+    Copy-Item -Recurse (Join-Path $in 'compare') "$tools\Compare"
+    Write-Phase 'tools extracted'
+
+    # Windows-MCP: Python 3.14 and its locked dependencies, installed offline with their hashes checked.
+    $python = Get-ChildItem (Join-Path $in 'python') -Directory | Where-Object Name -like "cpython-$($run.Python)-*" | Select-Object -First 1
+    & (Join-Path $python.FullName 'python.exe') -m venv "$tools\WindowsMcp"
+    if ($LASTEXITCODE) { throw 'venv failed' }
+    & "$tools\WindowsMcp\Scripts\python.exe" -m pip install --no-index --find-links (Join-Path $in 'wheels') --require-hashes -r (Join-Path $in 'windows-mcp.lock') --quiet --disable-pip-version-check 2>&1 |
+        Out-File -Encoding utf8 (Join-Path $out 'pip.log')
+    if ($LASTEXITCODE) { throw 'pip install failed (pip.log)' }
+    # Its consent dialog counts down 10 s before each control period, for a person to refuse; nobody answers here.
+    New-Item -ItemType Directory -Force "$env:USERPROFILE\.windows-mcp" | Out-Null
+    Set-Content -Encoding utf8 "$env:USERPROFILE\.windows-mcp\config.toml" "[control]`nconsent_countdown_seconds = 0`n"
+    Write-Phase 'windows-mcp installed'
+
+    # Lent app (run.ps1): the host's Notepad. Calculator is measured only if the sandbox image has it.
+    if (Test-Path (Join-Path $in 'apps\notepad\notepad.exe')) { Copy-Item -Recurse (Join-Path $in 'apps\notepad') "$tools\Notepad" }
+    $calculator = if (Get-AppxPackage -Name Microsoft.WindowsCalculator) { 'true' } else { 'false' }
+    $arguments = @('run', '--out', "$out\run", '--rounds', "$($run.Rounds)",
+        '--nexus', "$tools\NexusWindows\engine\NexusWindows.exe",
+        '--cua', "$tools\Cua\cua-driver.exe",
+        '--wmcp', "$tools\WindowsMcp\Scripts\python.exe",
+        '--notepad', "$tools\Notepad\notepad.exe", '--calculator', $calculator,
+        '--tools', $run.Tools)
+    if ($run.Tasks) { $arguments += @('--tasks', $run.Tasks) }
+    Write-Phase ('bench: ' + ($arguments -join ' '))
+    $bench = Start-Process -FilePath "$tools\Compare\NexusCompare.exe" -ArgumentList $arguments -PassThru -Wait
+    Write-Phase "bench exit $($bench.ExitCode)"
+    @{ Success = ($bench.ExitCode -eq 0); ExitCode = $bench.ExitCode } | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $out 'done.json')
+} catch {
+    Write-Phase "error: $_"
+    @{ Success = $false; Error = "$_" } | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $out 'done.json')
+}
