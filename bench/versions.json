@@ -1,8 +1,8 @@
 {
   "nexuswindows": {
-    "version": "3.18.16",
-    "url": "https://github.com/pironjulien/NexusWindows/releases/download/v3.18.16/NexusWindows-win-x64.zip",
-    "sha256": "e0def808a12625124c59b65431a0089ec41d09160a7ef517f6fb15cbd2097929",
+    "version": "3.19.0",
+    "url": "https://github.com/pironjulien/NexusWindows/releases/download/v3.19.0/NexusWindows-win-x64.zip",
+    "sha256": "550e63836762e65e499319e5e263e545a0cf9d23263eea7d13193622cb27d231",
     "command": "engine\\NexusWindows.exe --mcp --agent claude"
   },
   "cua": {
