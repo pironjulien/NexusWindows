@@ -11,6 +11,18 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.18.15] - 2026-12-13
+
+### Fixed
+- Choosing an option in a list with `select` is verified at the first gesture in Win32, WinForms and WPF lists
+  ([#14](https://github.com/pironjulien/NexusWindows/issues/14)). The choice was made and the application notified,
+  but the step read a value that a list does not carry and reported `Postcondition not observed`, so a script fell
+  back to other gestures. A list's value is now the name of its one selected item.
+- `select` in a virtualized WPF list finds an option scrolled out of view by its exact name, realizes it, then
+  selects it, instead of refusing it as absent from the list.
+- A `scroll` on a Win32 or WinForms list (or any control with its own scroll bar) is verified: the scroll bar's
+  position is read before and after the wheel, instead of a `~` that left the result unknown.
+
 ## [3.18.14] - 2026-12-13
 
 ### Fixed
@@ -1197,7 +1209,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.14...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.18.15...HEAD
+[3.18.15]: https://github.com/pironjulien/NexusWindows/compare/v3.18.14...v3.18.15
 [3.18.14]: https://github.com/pironjulien/NexusWindows/compare/v3.18.13...v3.18.14
 [3.18.13]: https://github.com/pironjulien/NexusWindows/compare/v3.18.12...v3.18.13
 [3.18.12]: https://github.com/pironjulien/NexusWindows/compare/v3.18.11...v3.18.12

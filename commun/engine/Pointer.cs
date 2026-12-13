@@ -52,6 +52,27 @@ static partial class Pointer
         ["middle"] = (0x0207, 0x0208, 0x0010, 0x0209),
     };
 
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool GetScrollInfo(nint hwnd, int bar, ref ScrollInfo info);
+    [StructLayout(LayoutKind.Sequential)] struct ScrollInfo { public uint Size, Mask; public int Min, Max; public uint Page; public int Pos, TrackPos; }
+    internal const string WheelReadBack = "scroll position read back";
+
+    // Window whose own scroll bar on that axis a posted wheel moves: the control under the point, else its nearest
+    // ancestor up to the top-level window with that bar (DefWindowProc passes a wheel it does not use to the parent).
+    internal static nint WheelScroller(nint under, nint top, bool vertical)
+    {
+        for (var current = under; current != 0; current = current == top ? 0 : Win32.GetParent(current))
+            if ((Win32.Style(current) & (vertical ? 0x00200000 /* WS_VSCROLL */ : 0x00100000 /* WS_HSCROLL */)) != 0 && ScrollPosition(current, vertical) != null)
+                return current;
+        return 0;
+    }
+    internal static int? ScrollPosition(nint window, bool vertical)
+    {
+        var info = new ScrollInfo { Size = (uint)Marshal.SizeOf<ScrollInfo>(), Mask = 0x4 /* SIF_POS */ };
+        return GetScrollInfo(window, vertical ? 1 /* SB_VERT */ : 0 /* SB_HORZ */, ref info) ? info.Pos : null;
+    }
+
     static string ClassOf(nint hwnd) { var b = new char[256]; var n = GetClassNameW(hwnd, b, b.Length); return new string(b, 0, Math.Max(0, n)); }
     static nint Lparam(int x, int y) => (nint)(((y & 0xFFFF) << 16) | (x & 0xFFFF));
 
@@ -173,9 +194,27 @@ static partial class Pointer
         }
         if (action == "wheel")
         {
+            // Position of the scroll bar the wheel moves, read before and after (#14: a ListBox scrolled by the wheel was
+            // reported "sent" without proof, so the caller fell back to another gesture). One axis only; the same single
+            // post either way, read back for 1 s at most: moved = "applied", unchanged or unreadable = "sent".
+            var vertical = deltaY != 0;
+            var scroller = (deltaY == 0) != (deltaX == 0) ? WheelScroller(target, window, vertical) : 0;
+            var before = scroller != 0 ? ScrollPosition(scroller, vertical) : null;
             if (deltaY != 0) Post(WM_MOUSEWHEEL, (nint)((deltaY & 0xFFFF) << 16), Lparam(x, y));
             if (deltaX != 0) Post(WM_MOUSEHWHEEL, (nint)((deltaX & 0xFFFF) << 16), Lparam(x, y));
-            return new("background:messages", "WM_MOUSEWHEEL (screen point)", "sent");
+            var message = vertical ? "WM_MOUSEWHEEL" : "WM_MOUSEHWHEEL";
+            if (before is not { } from) return new("background:messages", message + " (screen point)", "sent");
+            var after = from;
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            while (clock.ElapsedMilliseconds < 1000)
+            {
+                after = ScrollPosition(scroller, vertical) ?? from;
+                if (after != from) break;
+                Thread.Sleep(50);
+            }
+            return after != from
+                ? new("background:messages", $"{message} (screen point), {WheelReadBack} {from} -> {after}", "applied")
+                : new("background:messages", message + " (screen point)", "sent");
         }
         if (!Buttons.TryGetValue(button, out var b)) throw new InvalidOperationException("Invalid mouse button");
         var client = new Win32.Point { X = x, Y = y };

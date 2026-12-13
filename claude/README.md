@@ -210,7 +210,8 @@ with the file name.
 
 - **Native Win32**: direct messages to controls (`BN_CLICKED`, `CB_SETCURSEL`/`LB_SETCURSEL` with their notification,
   `EM_REPLACESEL`, menu `WM_COMMAND`, `TCM_SETCURFOCUS`), read back. UI Automation is avoided where it was measured to
-  steal focus (button Invoke) or to fail silently (list Select).
+  steal focus (button Invoke) or to fail silently (list Select). A lists choice is read back as its selected item, and
+  a wheel posted to a list (or any control with a scroll bar) is read back through that scroll bars position.
 - **Win32 and WinForms drop-down lists**: opened and closed with `CB_SHOWDROPDOWN`, read back with
   `CB_GETDROPPEDSTATE` (`expand`, `collapse`, or `click` on the list). Choosing in an open list closes it first
   (Windows treats that close as a cancel and would drop a choice made before it), then sends `CB_SETCURSEL`,
@@ -218,7 +219,8 @@ with the file name.
   value is `✗`. While a list is open its UI Automation tree is not walked (it chains to every top-level window of the
   desktop): the options are read from the ComboLBox pop-up itself.
 - **WinForms, WPF, UWP, WinUI**: UI Automation with `AutoSetFocus` disabled and bounded timeouts. A WPF drop-down list
-  left open by a choice is closed and the choice read back.
+  left open by a choice is closed and the choice read back. An option of a virtualized list (WPF ListBox) scrolled out
+  of view is found by its exact name (UI Automation ItemContainer) and realized before it is selected.
 - **Chromium and Electron, without activation**: for an app already open without DevTools, multiline fields, rich
   editors, `<select>`, keys and Ctrl/Alt shortcuts go through a *simulated activation*: `WM_NCACTIVATE` and
   `WM_ACTIVATE` are sent to that window only (Chromium takes its activation state from these messages; Windows does

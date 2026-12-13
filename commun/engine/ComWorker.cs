@@ -388,9 +388,14 @@ static partial class ComWorker
         try
         {
             nint item;
-            try { item = FindOption(container, option, allowAbsent: expand != 0); }
+            try { item = FindOption(container, option, allowAbsent: true); }
             catch (BackgroundNotApplicableException error) { error.Data["beforeInput"] = true; throw; } // nothing expanded yet
             var opened = false;
+            // A virtualized list (WPF ListBox, XAML ListView) publishes only the items on screen: the option is found by
+            // its exact name through ItemContainer, then realized (#14: "Option is absent from the list" for an item
+            // scrolled out of view).
+            var realized = item == 0 && expand == 0;
+            if (realized) item = RealizedOption(container, option);
             if (item == 0)
             {
                 if (ComUia.ReadInt(expand, 5) != 0) throw Before("Option is absent from the list"); // nothing expanded yet
@@ -413,12 +418,34 @@ static partial class ComWorker
                 Outcome selected;
                 try { selected = WithPattern(item, ComUia.SelectionItemPatternId, Select, () => throw Before("Option is not selectable")); }
                 catch (BackgroundNotApplicableException error) when (opened) { throw new InvalidOperationException(error.Message + " (list was expanded; outcome unknown)"); }
-                selected = selected with { Mechanism = (opened ? "ExpandCollapse+" : "") + "SelectionItem.Select" };
+                selected = selected with { Mechanism = (opened ? "ExpandCollapse+" : realized ? "ItemContainer+VirtualizedItem.Realize+" : "") + "SelectionItem.Select" };
                 return combo || opened ? Close(container, selected) : selected;
             }
             finally { ComUia.Release(item); }
         }
         finally { ComUia.Release(expand); }
+    }
+    // The single item of that exact name in a virtualized container, realized; refused before any input when the
+    // container cannot search, holds no such item or holds several.
+    static nint RealizedOption(nint container, string option)
+    {
+        var pattern = ComUia.ItemContainer(container);
+        if (pattern == 0) throw Before("Option is absent from the list");
+        nint found = 0, next = 0, realize = 0;
+        try
+        {
+            try { found = ComUia.NamedVirtualItem(pattern, option); }
+            catch (COMException) { throw Before("Option is absent from the list"); }
+            if (found == 0) throw Before("Option is absent from the list");
+            try { next = ComUia.NamedVirtualItem(pattern, option, found); }
+            catch (COMException) { throw Before("Option cannot be told apart from namesakes in this list"); }
+            if (next != 0) throw Before("Option appears several times; it cannot be chosen safely");
+            realize = ComUia.VirtualizedItem(found);
+            if (realize != 0) { BeforeAct(); ComUia.CallSlot(realize, 3); }
+            var item = found; found = 0;
+            return item;
+        }
+        finally { ComUia.Release(realize); ComUia.Release(next); ComUia.Release(found); ComUia.Release(pattern); }
     }
     static nint FindOption(nint container, string option, bool allowAbsent)
     {

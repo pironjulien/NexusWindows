@@ -406,13 +406,28 @@ static partial class McpServer
         // A radio button carries its state as SelectionItem (selected), a text or a label its text as its name.
         if (field == "checked" && actual == null && Str(matches[0], "role") == "radio") actual = matches[0]["selected"];
         if (field == "value" && actual == null && Str(matches[0], "role") is "text" or "label") actual = matches[0]["name"];
+        // A list carries no value of its own (Win32 and WinForms ListBox, WPF ListBox): its value is the name of the one
+        // item selected under it, the option a select step picks, compared like the option was matched (#14: a select
+        // applied and notified was reported "Postcondition not observed").
+        var listValue = field == "value" && actual == null && Str(matches[0], "role") == "list";
+        if (listValue) actual = SelectedItemName(snapshot, matches[0]);
         if (actual == null && (expect["equals"] != null || expect["includes"] != null)) return false;
+        if (listValue && expect["equals"] is JsonValue option && option.TryGetValue<string>(out var optionText))
+            return string.Equals(Program.Label(actual!.ToString()), Program.Label(optionText), StringComparison.OrdinalIgnoreCase);
         // Text is compared with its spaces normalized (line breaks, non-breaking spaces), and includes ignores case.
         // A field showing its placeholder as its value is empty (Codex, 05/11: a cleared field read « Que voulez-vous faire ? »).
         if (expect["equals"] is JsonValue eq && field == "value" && eq.TryGetValue<string>(out var expectedText)) return NormalizeLegacyText(Str(matches[0], "role") is "edit" or "document" or "combobox" ? ChromiumInput.WithoutPlaceholder(actual?.ToString() ?? "", Str(matches[0], "name")) : actual?.ToString()) == NormalizeLegacyText(expectedText);
         if (expect["equals"] != null) return JsonNode.DeepEquals(actual, expect["equals"]);
         if (expect["includes"] != null) return NormalizeLegacyText(actual?.ToString()).Contains(NormalizeLegacyText(Str(expect, "includes")), StringComparison.OrdinalIgnoreCase);
         return expect.ContainsKey("exists") && Bool(expect, "exists");
+    }
+    // Name of the single item selected under a list in an observation; null when none or several are selected.
+    internal static JsonValue? SelectedItemName(JsonObject snapshot, JsonObject list)
+    {
+        var index = Number(list, "index", -1);
+        var selected = Elements(snapshot).OfType<JsonObject>().Where(e => Str(e, "role") == "listitem" && Bool(e, "selected") &&
+            (e["ancestors"] as JsonArray)?.Any(i => i!.GetValue<int>() == index) == true).ToList();
+        return selected.Count == 1 ? JsonValue.Create(Str(selected[0], "name")) : null;
     }
     // A click proven by the clicked element alone (README, step marks): the Invoked event its provider raised, or its own
     // state read back after Toggle or SelectionItem.Select. Never another change on screen (a clock or a stream does that too).
@@ -424,7 +439,8 @@ static partial class McpServer
     {
         if (error != null) return StepResult("unknown", "~", null, false, error, outcome);
         if (step["expect"] is JsonObject) return null;
-        if (Str(step, "kind") == "scroll" && Str(outcome, "effect") == "applied" && Str(outcome, "mechanism").StartsWith("ScrollPattern ", StringComparison.Ordinal)) return null;
+        if (Str(step, "kind") == "scroll" && Str(outcome, "effect") == "applied" && (Str(outcome, "mechanism").StartsWith("ScrollPattern ", StringComparison.Ordinal) ||
+            Str(outcome, "mechanism").Contains(Pointer.WheelReadBack, StringComparison.Ordinal))) return null;
         if (SelfProvedClick(step, outcome)) return null;
         return StepResult("sent-unconfirmed", "~", null, false, "Input sent; no exact postcondition was supplied. Look before deciding the next gesture.", outcome);
     }

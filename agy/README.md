@@ -134,7 +134,8 @@ Tool descriptions, server instructions, tool and parameter names and tool replie
 - **Per UI family**: Win32 → direct messages (`BN_CLICKED`, `BM_SETCHECK`, `EM_REPLACESEL`, `CB_SETCURSEL` /
   `LB_SETCURSEL` with their notifications, menu `WM_COMMAND`); WinForms → UI Automation then messages; WPF, UWP,
   Chromium → UI Automation only. Never UI Automation Invoke on a Win32 button (its proxy activates the window) nor
-  Select on a Win32 list (silent).
+  Select on a Win32 list (silent). A lists choice is read back as its selected item; a virtualized WPF list realizes
+  an option out of view before selecting it; a wheel on a Win32 or WinForms list is read back through its scroll bar.
 - **One cross-process read**: the window-scoped UI Automation tree is read in one round trip
   (`IUIAutomationCacheRequest` + `BuildCache`, `AutoSetFocus = False`). A truncated or failed read is reported
   (`uia.status`, `warning`), never a silent empty list.
