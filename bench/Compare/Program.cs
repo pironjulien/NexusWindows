@@ -96,6 +96,10 @@ internal static class Runner
         // The WindowsAgentArena suite (Waa.cs) has its own scene: its tasks bring their own windows.
         if (options.Suite == "waa")
         {
+            // -Only agree-front-read: the user's yes to NexusWindows' hand-off for a browser page (look again with
+            // foreground:true). Off by default: the bench gives no such yes, so the loss is measured.
+            NexusWindowsTool.AgreeFrontRead = (options.Only ?? []).Contains("agree-front-read");
+            environment["agreeFrontRead"] = NexusWindowsTool.AgreeFrontRead;
             var waaTools = new List<BenchTool>();
             environment["tools"] = await StartToolsAsync(options, waaTools, Log);
             environment["suite"] = options.Suite;

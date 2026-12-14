@@ -11,6 +11,9 @@ namespace NexusCompare;
 
 internal sealed partial class NexusWindowsTool
 {
+    /// <summary>The bench plays the user who said yes to the read in front of a browser page (-Only agree-front-read).</summary>
+    public static bool AgreeFrontRead;
+
     /// <summary>The roles its look prints for each UI Automation control type.</summary>
     static readonly Dictionary<string, string[]> Roles = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -81,6 +84,12 @@ internal sealed partial class NexusWindowsTool
             {
                 var look = await Call("look", new JsonObject { ["window"] = (long)target.Hwnd });
                 if (look.IsError) return false;
+                // The user's yes to the hand-off of a page not readable in the background, only when the run says so.
+                if (AgreeFrontRead && look.Text.Contains("look at this window again with foreground:true", StringComparison.Ordinal))
+                {
+                    look = await Call("look", new JsonObject { ["window"] = (long)target.Hwnd, ["foreground"] = true });
+                    if (look.IsError) return false;
+                }
                 var shown = Read(look.Text);
                 foreach (var name in batch.Take(limit).Select(PlanName).OfType<string>().Distinct().Where(n => !shown.Any(e => e.Name.StartsWith(n, StringComparison.OrdinalIgnoreCase))).Take(3).ToList())
                 {
