@@ -252,7 +252,12 @@ static partial class McpServer
                 // foreground on a step allows its physical fallback like foreground on the batch (05/11: it was ignored
                 // without a word); fallback:false still forbids it.
                 var stepPhysical = physicalAllowed || RoutineBoolean(step, "foreground", false) && RoutineBoolean(args, "fallback", true);
-                stepResult = PerformNative(state, step, before, stepPhysical && Bool(step, "fallback", true));
+                // foreground:true is the user's yes to the hand-off: it also covers a Chromium process's first simulated activation.
+                var agreed = stepPhysical && Bool(step, "fallback", true);
+                var stepFirst = agreed && !physicalAllowed && ChromiumInput.IsChromium((nint)named.Id) ? ChromiumInput.PrimeAgreed((nint)named.Id, null) : null;
+                using (ChromiumInput.AgreeFirstActivation(agreed))
+                    stepResult = PerformNative(state, step, before, agreed);
+                if (stepFirst != null) stepResult["firstActivation"] = stepFirst;
             }
             catch (Exception e) { stepResult = RoutineFailure(e, preparationInputAttempted || Program.InputStarted); }
             stepResult = RoutinePreparedResult(stepResult, preparationInputAttempted);
@@ -330,7 +335,7 @@ static partial class McpServer
     static string ReviewKey(string app, string routine) => Routines.ApplicationKey(app) + "|" + routine;
     internal static bool BriefForegroundKey(SessionState state, JsonObject step, JsonObject result, bool physicalAllowed, string? routine) =>
         !physicalAllowed && routine == null && state.Interaction == null && Str(step, "kind") == "key"
-        && Bool(step, "fallback", true) && Bool(result, "needsForeground") && Str(result, "status") == "refused";
+        && Bool(step, "fallback", true) && Bool(result, "needsForeground") && Bool(result, "briefLease", true) && Str(result, "status") == "refused";
     internal static bool KeyFollowsDeliveredKey(JsonObject step, JsonObject result, JsonNode? next) =>
         // A click that gave a field the focus (05/11: « Code » in a page, then three keys): the keys that follow read the focus
         // again before any input and go to that field.
@@ -422,7 +427,7 @@ static partial class McpServer
             GuardRailException or ForegroundNeededException => StepResult("refused", "✗", null, false, error.Message),
             _ => StepResult("failed", "✗", null, false, error.Message),
         };
-        if (!inputAttempted && error is ForegroundNeededException) result["needsForeground"] = true;
+        if (!inputAttempted && error is ForegroundNeededException needed) { result["needsForeground"] = true; if (!needed.BriefLease) result["briefLease"] = false; }
         return NativeFailureAttempts(result, error);
     }
 

@@ -125,6 +125,9 @@ code or create a second client for an ordinary task. A step is `kind` + its fiel
   NexusBrowser installed: read and drive the page with NexusBrowser's `browser_*` tools. Otherwise relay `handOff.ask`
   word for word; only after the user's yes, look again with `foreground=true` (one read with the browser in front,
   their window given back at once). Never bring a browser forward without that yes.
+- Chromium/Electron apps: the first typing or key in each process returns `handOff.ask` (its first simulated
+  activation would let it come in front). Prefer what needs no activation (`set` a field, click, check); for keys,
+  relay the sentence and, after the yes, repeat with `foreground=true` once: the next inputs stay in the background.
 - Elevated windows (regedit, an administrator console, an elevated Task Manager): Windows keeps a non-elevated app
   from driving them. With NexusFree installed, the engine drives them through an elevated helper of its own, started
   on demand, with the same tools; without it, the step is refused and says so (never a hand-off: real input is

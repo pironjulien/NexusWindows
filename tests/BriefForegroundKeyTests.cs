@@ -31,6 +31,11 @@ public class BriefForegroundKeyTests
         Assert.False(McpServer.BriefForegroundKey(state, CtrlK(), new JsonObject { ["status"] = "refused" }, physicalAllowed: false, routine: null));
         Assert.False(McpServer.BriefForegroundKey(state, CtrlK(), new JsonObject { ["status"] = "sent-unconfirmed", ["needsForeground"] = true }, physicalAllowed: false, routine: null));
         Assert.False(McpServer.BriefForegroundKey(state, new JsonObject { ["kind"] = "click" }, RefusedForForeground(), physicalAllowed: false, routine: null));
+        // A Chromium or Electron process's first simulated activation (14/12/2026): the hand-off only, never the lease.
+        var handOffOnly = RefusedForForeground(); handOffOnly["briefLease"] = false;
+        Assert.False(McpServer.BriefForegroundKey(state, CtrlK(), handOffOnly, physicalAllowed: false, routine: null));
+        Assert.False(new ForegroundNeededException("first activation", briefLease: false).BriefLease);
+        Assert.True(new ForegroundNeededException("no background route").BriefLease);
     }
 
     [Fact]

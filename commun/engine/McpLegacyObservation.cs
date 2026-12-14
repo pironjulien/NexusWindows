@@ -288,7 +288,8 @@ static partial class McpServer
         state.CurrentObservation = null; state.CurrentObservationId = null;
         JsonObject snapshot;
         // foreground:true: the read in front the user agreed to, for a browser page unreadable in the background.
-        using (Bool(args, "foreground") ? ChromiumReveal.AllowFrontRead() : null) snapshot = InspectNative(state);
+        // Only a look asks for it: an act's foreground:true (its steps) observes the window as usual first.
+        using (Bool(args, "foreground") && args["steps"] == null && args["routine"] == null ? ChromiumReveal.AllowFrontRead() : null) snapshot = InspectNative(state);
         var memory = LookMemory(state, target.Id, snapshot);
         PublishNativeIndices(state, snapshot, memory);
         var nativeCount = Elements(snapshot).Count;

@@ -21,7 +21,7 @@ sealed class AfterInputException(string message, Exception inner) : InvalidOpera
 static partial class ChromiumInput
 {
     const uint WM_ACTIVATE = 0x0006, WM_NCACTIVATE = 0x0086, WM_CHAR = 0x0102;
-    public const int Budget = 9000, Unit = 8, FirstSettleMs = 150;
+    public const int Budget = 9000, Unit = 8, FirstSettleMs = 150, PrimeWaitMs = 1000;
     // Message text (typeText, WriteClaude): packets of 64 characters, each still read back before the next one. Eight per
     // packet made a short message take one read-back every 8 characters (05/11: about 2 s for a 58-character line).
     public const int TextUnit = 64;
@@ -31,6 +31,47 @@ static partial class ChromiumInput
     public const int McpTextBudget = 170_000;
     public static int TextBudget { get; set; } = McpTextBudget;
     static readonly HashSet<uint> Primed = new();
+    [ThreadStatic] static bool firstActivationAgreed;
+    /// <summary>The user's yes (foreground:true) for the calls inside the scope: a first simulated activation may go.</summary>
+    internal static IDisposable AgreeFirstActivation(bool agreed) { var was = firstActivationAgreed; firstActivationAgreed = agreed; return new Restore(() => firstActivationAgreed = was); }
+    sealed class Restore(Action undo) : IDisposable { public void Dispose() => undo(); }
+    /// <summary>After the user's yes (foreground:true) on a Chromium or Electron window whose process had no simulated
+    /// activation yet in this engine session: that first activation now, alone (nothing typed), so the process uses its
+    /// launch right while the user agreed to it; the foreground is given back and its next inputs stay in the
+    /// background. The agreed step itself may then go by the real keyboard, which would not use that right.</summary>
+    internal static string PrimeAgreed(nint window, int? quietMs)
+    {
+        var top = Top(window);
+        if (!SupportsSimulatedActivation(Win32.ClassName(top))) return "not chromium";
+        if (Primed.Contains(Win32.ProcessOf(top))) return "already";
+        if (Top(Win32.GetForegroundWindow()) == top) return "in front";
+        using var agreed = AgreeFirstActivation(true);
+        // The process coming in front during it is what the user agreed to: Run gives their window back; a refusal here
+        // (the window came in front before the end) leaves nothing to undo, the step itself goes on.
+        try
+        {
+            Run(window, null, quietMs, "first activation (agreed)", null, (t, _) =>
+            {
+                // Edge came in front about 220 ms after its first activation: wait for it (1 s at most), so that the
+                // window is given back by Run, not left in front.
+                var clock = Stopwatch.StartNew();
+                while (clock.ElapsedMilliseconds < PrimeWaitMs && Top(Win32.GetForegroundWindow()) != t) Thread.Sleep(20);
+                return new("background:simulated-activation", "activation only (first, agreed)", "applied");
+            });
+        }
+        catch (BackgroundNotApplicableException error) { return Primed.Contains(Win32.ProcessOf(top)) ? "done (" + error.Message + ")" : "refused: " + error.Message; }
+        catch (JulienActiveException error) { return "deferred: " + error.Message; }
+        return Primed.Contains(Win32.ProcessOf(top)) ? "done" : "not done";
+    }
+    /// <summary>The hand-off before a gesture that would let a process with no simulated activation yet use its launch
+    /// right (a menu item that opens a page); after the user's yes the act's PrimeAgreed has primed it.</summary>
+    internal static void RequireFirstActivationAgreement(nint window)
+    {
+        if (!Primed.Contains(Win32.ProcessOf(Top(window))) && !firstActivationAgreed)
+            throw new ForegroundNeededException("the first gesture of this kind in this Chromium or Electron process lets it come in front once (Windows' launch right to the foreground); its next gestures stay in the background", briefLease: false);
+    }
+    /// <summary>Whether this process already had its first simulated activation in this engine session.</summary>
+    internal static bool PrimedProcess(uint pid) => Primed.Contains(pid);
 
     public readonly record struct Result(Outcome Outcome, bool Taken, string? GiveBack);
 
@@ -207,6 +248,14 @@ static partial class ChromiumInput
         var deadline = Environment.TickCount64 + (budget ?? Budget);
         var pid = Win32.ProcessOf(top);
         var first = !Primed.Contains(pid);
+        // A process's first simulated activation lets it use its launch right to the foreground: Edge came in front
+        // about 220 ms later, whatever the key, and never at the next activations (omnibox probe of 14/12/2026). The
+        // user's rule of 14/12/2026: in a Chromium or Electron process, the standard hand-off BEFORE that first
+        // activation (nothing sent, no brief lease), once per process and engine session; after their yes
+        // (foreground:true) it is done under the shared token and their window is given back, then the next ones stay
+        // in the background without asking.
+        if (first && !firstActivationAgreed)
+            throw new ForegroundNeededException("the first background input in this Chromium or Electron process lets it come in front once (Windows' launch right to the foreground); its next inputs stay in the background", briefLease: false);
         // Julien keeps working while the agent works (05/11): posted messages to a window that is not in front never meet
         // his keyboard or mouse, so they do not wait for him to stop. Only a process's first simulated activation can use
         // its launch right to the foreground (handled below): that one still waits for a quiet moment.

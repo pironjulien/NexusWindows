@@ -11,6 +11,23 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.20.5] - 2026-12-14
+
+### Changed
+- In a Chromium or Electron app (Edge, Chrome, Electron apps), NexusWindows no longer lets the process come in front at
+  its first background input. Typing and keys there go through a simulated activation (window messages, the user's
+  window staying in front), and a process's first one lets it use the right to the foreground Windows gives it at its
+  launch: Edge came in front about 220 ms later, whatever the key, and never at the next ones (omnibox probe,
+  `bench/run.ps1 -Suite omnibox`). NexusWindows gave the foreground back at once, but took it without asking. Now that
+  first activation is refused before anything is sent, with the standard hand-off (`handOff.ask`), once per process
+  and engine session; after the user's yes (`foreground=true`) it is done under the shared foreground token and their
+  window is given back, and the process's next inputs stay in the background without asking. What has a direct route
+  (UI Automation value, invoke, toggle, selection, expand) never needs it: setting the address bar's value, clicking,
+  checking. Such a refusal never takes the brief foreground lease of an ignored key. A menu item of such a process
+  (Edge's « Paramètres », which opens a page) waits for the same yes: invoking it let Edge use that right too.
+- An act with `foreground=true` no longer reads a browser page in front on its own: that is `look`'s
+  `foreground=true` only.
+
 ## [3.20.4] - 2026-12-14
 
 ### Changed
@@ -1364,7 +1381,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.4...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.5...HEAD
+[3.20.5]: https://github.com/pironjulien/NexusWindows/compare/v3.20.4...v3.20.5
 [3.20.4]: https://github.com/pironjulien/NexusWindows/compare/v3.20.3...v3.20.4
 [3.20.3]: https://github.com/pironjulien/NexusWindows/compare/v3.20.2...v3.20.3
 [3.20.2]: https://github.com/pironjulien/NexusWindows/compare/v3.20.1...v3.20.2

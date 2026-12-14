@@ -32,7 +32,17 @@ static partial class McpServer
     {
         var plan = PlanShellAct(args); // A background panel request fails before a lease or SendInput.
         if (plan != null) return RunPanelAct(state, args, modern, plan);
-        if (!RoutineBoolean(args, "foreground", false))
+        // foreground:true is the user's yes. On a Chromium or Electron window whose process had no simulated activation yet
+        // in this engine session, that first activation goes now, alone, and is given back (ChromiumInput.PrimeAgreed);
+        // the steps then go in the background like any act: the real keyboard in a lease would give the process the
+        // last input event, hence a new right to come in front (omnibox probe of 14/12/2026: Edge came in front again at
+        // the next background navigation). A step that still needs the foreground is refused, and the next
+        // foreground:true act takes the lease.
+        string? firstActivation = null;
+        if (RoutineBoolean(args, "foreground", false) && Str(RoutineCompatibilityArgs(args), "operation", "run") is "run" or "continue"
+            && ResolveWindow(state, args, modern) is var chosen && ChromiumInput.IsChromium((nint)chosen.Id))
+            firstActivation = ChromiumInput.PrimeAgreed((nint)chosen.Id, null);
+        if (!RoutineBoolean(args, "foreground", false) || firstActivation == "done")
         {
             // A background act leaves the user's window in front: an app that brought itself forward during the steps
             // (File Explorer opening its command bar's menu or its copy progress, WindowsAgentArena suite of 14/12/2026)
@@ -46,6 +56,7 @@ static partial class McpServer
                 using var token = ForegroundToken.TryAcquire("background act foreground give-back");
                 if (token != null && background["structuredContent"] is JsonObject data) data["foregroundReturned"] = ForegroundReturn.GiveBack(front, (nint)bound.Id, input);
             }
+            if (firstActivation != null && background["structuredContent"] is JsonObject done) done["firstActivation"] = firstActivation;
             return background;
         }
         var operation = Str(RoutineCompatibilityArgs(args), "operation", "run");
@@ -64,6 +75,7 @@ static partial class McpServer
         using var scope = NativeInteraction.BeginLegacy(state, args["steps"] as JsonArray);
         var result = FinishLegacyAct(state, args, ActNative(state, args, modern, structureCheckedBeforeLease: operation == "run"));
         result["structuredContent"]!["foregroundReturned"] = scope.ReturnForeground();
+        if (firstActivation != null) result["structuredContent"]!["firstActivation"] = firstActivation;
         return result;
     }
 

@@ -341,7 +341,7 @@ static partial class McpServer
                 var result = RoutineFailure(error, completed > 0 || input);
                 result["message"] = $"{completed} earlier combination(s) delivered. Current combination {(input ? "may have been sent" : "not sent")}: " + error.Message;
                 if (error is NativeConfirmationException) result["authorizationRequired"] = true;
-                if (error is ForegroundNeededException) result["needsForeground"] = true;
+                if (error is ForegroundNeededException needed) { result["needsForeground"] = true; if (!needed.BriefLease) result["briefLease"] = false; }
                 deliveries.Add(EngineJson.Node(new JsonObject { ["index"] = completed, ["delivery"] = input ? "uncertain" : "not-sent", ["attempts"] = result["attempts"]?.DeepClone() }));
                 return Report(result);
             }

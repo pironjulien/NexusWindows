@@ -11,8 +11,13 @@ class ActionRefusedException(string message) : InvalidOperationException(message
 sealed class GuardRailException(string message) : ActionRefusedException(message);
 // A gesture with no background technique here but possible with the real mouse or keyboard (01/11): a uniform refusal
 // for the three profiles, which says the foreground is needed and the AI must ask for the user's agreement.
-sealed class ForegroundNeededException(string reason) : ActionRefusedException(
-    $"Needs the foreground: {reason.TrimEnd('.')}. Ask the user's agreement, then repeat this step with foreground:true (real mouse and keyboard, foreground given back after); nothing was sent");
+// BriefLease false: never the automatic brief foreground lease of a refused key (McpRoutines.BriefForegroundKey); only the
+// hand-off, then foreground:true after the user's yes.
+sealed class ForegroundNeededException(string reason, bool briefLease = true) : ActionRefusedException(
+    $"Needs the foreground: {reason.TrimEnd('.')}. Ask the user's agreement, then repeat this step with foreground:true (real mouse and keyboard, foreground given back after); nothing was sent")
+{
+    public bool BriefLease { get; } = briefLease;
+}
 
 readonly record struct Outcome(string Technique, string Mechanism, string Effect);
 
@@ -153,6 +158,11 @@ static partial class Program
             return result.Outcome;
         }
         if (McpServer.TryClaudeDevtoolsInput(window, op, target, request, () => InputStarted = true, out var dom)) return dom;
+        // A menu item of a Chromium or Electron process that had no simulated activation yet: invoking it (Edge's
+        // « Paramètres ») let Edge use its launch right and come in front (omnibox probe of 14/12/2026), so it waits for
+        // the user's yes like a first activation; nothing is sent before.
+        if (op == "click" && target.Role == "menuitem" && ChromiumInput.IsChromium(window) && !ChromiumInput.InForeground(window))
+            ChromiumInput.RequireFirstActivationAgreement(window);
         InputStarted = true;
         var own = target.NativeWindow;
         // type into a field named by the step replaces its content (McpServer.NormalizeStep): same routes, whole field.

@@ -296,6 +296,13 @@ front: ..."; NexusBrowser is offered for Chrome only, the browser it drives). On
 look again with `foreground=true`: the engine waits for their hands to be off, brings the browser in front for one
 read (600 ms at most) and gives their window back; the page then stays readable in the background.
 
+In a Chromium or Electron app (Edge, Chrome, Electron apps), typing and keys go through a simulated activation (window
+messages; the user's window stays in front), and a process's first one would let it use the right to the foreground
+Windows gives it at launch. So that first activation is refused before anything is sent, with the same `handOff.ask`,
+once per process and engine session; after the user's yes, the act with `foreground=true` does that first activation
+alone, gives their window back, and runs its steps in the background; the process's next inputs need no yes. What UI
+Automation does directly (a field's value, invoke, toggle, selection, expand) needs no activation and never asks.
+
 ## Working alongside other agents
 
 The Codex profile runs next to the Claude and Antigravity profiles of the same engine and the other Nexus desktop
