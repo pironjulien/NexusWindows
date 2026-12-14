@@ -23,8 +23,13 @@ static partial class Program
             .Select(n => new ProgramRealizeVirtualizedJson(runtimeId: n.RuntimeId, nativeWindow: (long)n.NativeWindow,
                 expectedControlPid: n.ProcessId, expectedControlBirth: ProcessStartedUtc((uint)n.ProcessId),
                 expectedName: n.Name, expectedRole: n.Role, expectedAutomationId: n.AutomationId)).ToArray();
-        if (containers.Any(c => c.expectedControlBirth == null))
-            throw new ActionRefusedException("Container birth unavailable for materialization; nothing was sent");
+        // A container whose process cannot be identified (File Explorer's views report process 0 for some of their parts)
+        // cannot be checked again before input: it is left out, never the reason to refuse the others. Without any list
+        // left to search, the target is simply absent (WindowsAgentArena suite of 14/12/2026: every unknown name in File
+        // Explorer answered « Container birth unavailable » instead of saying it was not there).
+        containers = containers.Where(c => c.expectedControlBirth != null).ToArray();
+        if (containers.Length == 0)
+            throw new ActionRefusedException($"Target \"{nameValue.GetString()}\" absent from current observation; look again (nothing was sent)");
         InputStarted = true; // A lost reply can follow Realize/ScrollIntoView, even when lookup itself is read-only.
         try
         {

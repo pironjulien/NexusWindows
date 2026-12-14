@@ -85,6 +85,10 @@ static partial class McpServer
         "edit" => ["edit"], "texte" => ["text", "edit", "document"], "text" => ["text"], "lien" or "link" => ["link"], "menu" => ["menuitem", "menu"], "menuitem" => ["menuitem"],
         "onglet" or "tab" => ["tab"], "liste" => ["list", "listitem", "combobox"], "list" => ["list"], "listitem" or "cellule" => ["listitem", "dataitem"],
         "élément" => ["listitem", "treeitem", "dataitem"], "option" => ["listitem", "radio", "menuitem"], "combo" or "combobox" => ["combobox"], "arbre" => ["treeitem", "tree"],
-        "treeitem" => ["treeitem"], "document" => ["document"], "image" => ["image"], "groupe" or "group" => ["group"], "curseur" or "slider" => ["slider"], _ => []
+        "treeitem" => ["treeitem"], "document" => ["document"], "image" => ["image"], "groupe" or "group" => ["group"], "curseur" or "slider" => ["slider"],
+        // Every role the look prints qualifies a name as written (WindowsAgentArena suite of 14/12/2026: File Explorer's
+        // column header « splitbutton:Modifié le », shown by look, was taken for a name and found absent).
+        _ => PrintedRoles.Contains(key) ? [key] : []
     };
+    static readonly HashSet<string> PrintedRoles = [.. Enumerable.Range(50000, 41).Select(ComUia.Role).Where(r => r != "unknown")];
 }

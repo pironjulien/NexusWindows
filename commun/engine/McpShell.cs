@@ -33,7 +33,21 @@ static partial class McpServer
         var plan = PlanShellAct(args); // A background panel request fails before a lease or SendInput.
         if (plan != null) return RunPanelAct(state, args, modern, plan);
         if (!RoutineBoolean(args, "foreground", false))
-            return FinishLegacyAct(state, args, ActNative(state, args, modern));
+        {
+            // A background act leaves the user's window in front: an app that brought itself forward during the steps
+            // (File Explorer opening its command bar's menu or its copy progress, WindowsAgentArena suite of 14/12/2026)
+            // is sent back behind once the act is over, unless the user acted meanwhile (the loan is returned, their
+            // newer action wins). Menus the steps opened stay usable until then.
+            var front = Win32.GetForegroundWindow(); var input = Win32.Probe().LastInput;
+            var background = FinishLegacyAct(state, args, ActNative(state, args, modern));
+            if (state.BoundWindow is { } bound && Win32.GetForegroundWindow() is var now && now != front && now != 0 && front != 0
+                && Win32.ProcessOf(now) == Win32.ProcessOf((nint)bound.Id))
+            {
+                using var token = ForegroundToken.TryAcquire("background act foreground give-back");
+                if (token != null && background["structuredContent"] is JsonObject data) data["foregroundReturned"] = ForegroundReturn.GiveBack(front, (nint)bound.Id, input);
+            }
+            return background;
+        }
         var operation = Str(RoutineCompatibilityArgs(args), "operation", "run");
         if (operation is not ("run" or "continue") || state.CurrentObservation == null || DateTimeOffset.UtcNow - state.ObservedAt > TimeSpan.FromSeconds(60))
             return FinishLegacyAct(state, args, ActNative(state, args, modern));

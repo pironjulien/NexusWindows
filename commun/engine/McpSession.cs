@@ -149,13 +149,27 @@ static partial class McpServer
             if (controls.Count > 0) found = controls;
             if (found.Count > 1)
             {
-                var containers = found.Where(e => Str(e, "role") is "combobox" or "list" && found.All(other => ReferenceEquals(e, other) ||
+                // A control and the parts inside it that repeat its name are one target, the control: a combo box and its
+                // list, or a Settings list item and its group (WindowsAgentArena suite of 14/12/2026: « Notifications »,
+                // « Date et heure » were refused as ambiguous while look showed one element, the echoes being hidden).
+                var containers = found.Where(e => Str(e, "role") is not ("group" or "pane" or "custom") && found.All(other => ReferenceEquals(e, other) ||
                     (other["ancestors"] as JsonArray)?.Any(i => i!.GetValue<int>() == Number(e, "index", -1)) == true)).ToList();
                 if (containers.Count == 1) found = containers;
+                // A Settings card is a group named like the one control it holds or stands beside (« Fuseau horaire »,
+                // « Personnaliser votre arrière-plan »): the control is meant, never the card.
+                else if (found.Where(e => Str(e, "role") is not ("group" or "pane" or "custom")).ToList() is { Count: 1 } single) found = single;
             }
         }
         return found;
     }
+    /// <summary>Of several elements a future target's name matches, the one its step means: the toggle for check and
+    /// uncheck (a Settings toggle beside its page's breadcrumb button), the combo box or list for select.</summary>
+    internal static JsonObject? ByIntent(List<JsonObject> found, string intent) => intent switch
+    {
+        "toggle" => found.Where(e => e["checked"] != null).ToList() is { Count: 1 } toggles ? toggles[0] : null,
+        "select" => found.Where(e => Str(e, "role") is "combobox" or "list").ToList() is { Count: 1 } lists ? lists[0] : null,
+        _ => null,
+    };
     static JsonObject UniqueNative(JsonObject snapshot, JsonObject selector)
     {
         var matches = FindNative(snapshot, selector);
@@ -207,13 +221,15 @@ static partial class McpServer
         if (Regex.IsMatch(name, @"^\s*(?:#|\[)?\d+\]?\s*$")) throw new ActionRefusedException("Element index absent from current observation");
         var exact = FindNative(snapshot, LegacySelector(JsonValue.Create(name)!));
         if (exact.Count == 1) return exact[0];
+        // check/uncheck: a Settings toggle is named like its page's breadcrumb button or the button that opens its page
+        // (pages campaign of 13/12/2026: « Filtres de couleur », « Notifications »; WindowsAgentArena suite of 14/12/2026:
+        // « Assistant Stockage », the toggle below the fold); only one of them has a checked state, and that one is meant,
+        // on screen or not (it is scrolled into view).
+        if (exact.Count > 1 && toggle && exact.Where(e => e["checked"] != null).ToList() is { Count: 1 } toggles) return toggles[0];
         // Two controls with the same name, only one of them on screen (05/11: Codex's two « Nouveau chat », the second one a
         // hidden hover button): the visible one is the one the user sees and means.
         var shown = exact.Where(e => (e["flags"] as JsonArray)?.Any(f => f?.ToString() == "offscreen") != true).ToList();
         if (exact.Count > 1 && shown.Count == 1) return shown[0];
-        // check/uncheck: a Settings toggle is named like its page's breadcrumb button (pages campaign of 13/12/2026:
-        // « Filtres de couleur », « Notifications »); only one of them has a checked state, and that one is meant.
-        if (exact.Count > 1 && toggle && exact.Where(e => e["checked"] != null).ToList() is { Count: 1 } toggles) return toggles[0];
         if (exact.Count > 1) throw new ActionRefusedException($"Ambiguous target \"{name}\": {string.Join(", ", exact.Select(e => $"#{e["index"]} {e["role"]}" + (Str(e, "context").Length > 0 ? $" ({Str(e, "context")})" : "")))}");
         // « Supprimer (Google Docs hors connexion) »: a repeated control named with its row, as the look shows it.
         if (exact.Count == 0 && Regex.Match(name, @"^(.+?) \((.+)\)$") is { Success: true } row)
@@ -257,7 +273,7 @@ static partial class McpServer
         var replaceField = original["replace"] is JsonValue replaceValue && replaceValue.TryGetValue<bool>(out var replaceWanted) && replaceWanted;
         // kind skips the older form's translation: a check beside it would be dropped without a word, so it is refused.
         if (original["kind"] != null && original["check"] != null) throw new InvalidOperationException("check belongs to the older do form; with kind, prove the step with expect");
-        var step = LegacyStep(original); step.Remove("observedIdentity"); step.Remove("ocrTarget"); step.Remove("observedDestination"); step.Remove("placeOnly");
+        var step = LegacyStep(original); step.Remove("observedIdentity"); step.Remove("ocrTarget"); step.Remove("observedDestination"); step.Remove("placeOnly"); step.Remove("futureIntent");
         var action = Str(step, "kind", Str(step, "do", Str(step, "action", "")));
         if (action.Length == 0) throw new InvalidOperationException("Every step needs action or kind");
         var kind = StepKind(action);
@@ -298,7 +314,21 @@ static partial class McpServer
                     step["observedIdentity"] = ElementIdentity(snapshot, target);
             }
             catch (ActionRefusedException e) when (allowFutureTarget && e.Message.Contains(" absent from current observation", StringComparison.Ordinal) && !step["target"]!.ToString().StartsWith('#'))
-            { selector = new JsonObject { ["name"] = step["target"]!.ToString() }; }
+            {
+                selector = new JsonObject { ["name"] = step["target"]!.ToString() };
+            }
+            // check/uncheck named like an element of the current page that is no switch (Settings' home lists a
+            // « Notifications » card, the switch is on the page an earlier step opens): the switch is looked for when the
+            // step comes, never the card clicked instead (WindowsAgentArena suite of 14/12/2026).
+            if (allowFutureTarget && action is "check" or "uncheck" && target is not null && target["checked"] == null && Str(target, "role") != "radio"
+                && step["target"] is JsonValue named && !int.TryParse(named.ToString().Trim('#', '[', ']'), out _))
+            {
+                selector = new JsonObject { ["name"] = Str(target, "name") }; target = null; step.Remove("observedIdentity");
+            }
+            // What the step does tells two same-named elements apart when it comes (a Settings page the previous step
+            // opened, or a name the look also gave to the breadcrumb button).
+            if (action is "check" or "uncheck") step["futureIntent"] = "toggle";
+            else if (kind == "select") step["futureIntent"] = "select";
         }
         else if (kind == "typeText" && state.RetainedFocus != null) { selector = state.RetainedFocus.DeepClone().AsObject(); target = UniqueNative(snapshot, selector); }
         if (selector != null)

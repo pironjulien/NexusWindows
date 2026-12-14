@@ -403,10 +403,17 @@ static partial class ComWorker
                 BeforeAct();
                 ComUia.CallSlot(expand, 3);
                 opened = true;
-                for (var i = 0; i < 10 && item == 0; i++)
+                for (var i = 0; i < 20 && item == 0; i++)
                 {
                     item = FindOption(container, option, allowAbsent: true);
                     if (item == 0) Thread.Sleep(50);
+                }
+                // An open list publishes only the options on screen (Settings' time zone list, 140 zones: WindowsAgentArena
+                // suite of 14/12/2026): the option is then found by its exact name through ItemContainer and realized.
+                if (item == 0)
+                {
+                    try { item = RealizedOption(container, option); realized = true; }
+                    catch (BackgroundNotApplicableException) { item = 0; }
                 }
                 if (item == 0)
                 {

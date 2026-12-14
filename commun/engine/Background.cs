@@ -49,8 +49,10 @@ static partial class Program
         var targetPid = Win32.ProcessOf(window);
         var taken = takenUnderToken ?? (after.Foreground != before.Foreground && after.Foreground != 0 && Win32.ProcessOf(after.Foreground) == targetPid);
         // Also a Win32 button whose dialog activates itself a moment after the click (a property sheet's Apply, pages
-        // campaign of 13/12/2026: the dialog came in front about 0.1 s after the command had returned).
-        if (mode != "foreground" && op == "click" && (ChromiumInput.IsChromium(window) || outcome.Mechanism is CommandHandled or "BN_CLICKED")) WatchOpenedDialog(window, before.Foreground, before.LastInput);
+        // campaign of 13/12/2026: the dialog came in front about 0.1 s after the command had returned), and a key that
+        // opens one (WindowsAgentArena suite of 14/12/2026: Notepad's Ctrl+S on a new document brings Save As in front of
+        // the user's window, File Explorer's Alt+Enter its Properties): the foreground goes back to the user.
+        if (mode != "foreground" && (op == "key" || op == "click" && (ChromiumInput.IsChromium(window) || outcome.Mechanism is CommandHandled or "BN_CLICKED"))) WatchOpenedDialog(window, before.Foreground, before.LastInput);
         return new ProgramRunActionJson(
             ok: true, technique: outcome.Technique, mechanism: outcome.Mechanism, effect: outcome.Effect,
             foregroundTaken: taken, foregroundReturned: giveBack,
@@ -228,6 +230,10 @@ static partial class Program
                 if (framework == "Win32")
                 {
                     if (target.HasToggle) return UiaClick(window, target, invoke: false, select: false);
+                    // A tree item (File Explorer's navigation pane, a SysTreeView32): selected through SelectionItem, which the
+                    // tree view's own provider carries out with TVM_SELECTITEM, without the foreground; the pane follows its
+                    // selection (WindowsAgentArena suite of 14/12/2026: « Documents » there needed the foreground).
+                    if (target.Role == "treeitem") return UiaClick(window, target, invoke: false, select: true);
                     throw NothingSent("Win32 control without a silent background technique (UIA Invoke would take the foreground)");
                 }
                 if (target.Role == "listitem" && AncestorNode(target, nodes, "combobox") is { } container)

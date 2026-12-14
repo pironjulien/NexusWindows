@@ -131,6 +131,64 @@ public class SystemAppFamiliesTests
     }
 
     [Fact]
+    public void Every_role_the_look_prints_qualifies_a_name()
+    {
+        // File Explorer's column header, shown as « splitbutton "Modifié le" » (WindowsAgentArena suite of 14/12/2026).
+        var snapshot = new JsonObject
+        {
+            ["elements"] = new JsonArray(
+                new JsonObject { ["index"] = 29, ["role"] = "splitbutton", ["name"] = "Modifié le", ["ancestors"] = new JsonArray(25, 26) },
+                new JsonObject { ["index"] = 37, ["role"] = "edit", ["name"] = "Modifié le", ["ancestors"] = new JsonArray(25, 35) }),
+        };
+        Assert.Equal(29, McpServer.ResolveTarget(snapshot, JsonValue.Create("splitbutton:Modifié le")!)["index"]!.GetValue<int>());
+        Assert.Equal(37, McpServer.ResolveTarget(snapshot, JsonValue.Create("edit:Modifié le")!)["index"]!.GetValue<int>());
+        // An unknown prefix stays part of the name.
+        Assert.Throws<ActionRefusedException>(() => McpServer.ResolveTarget(snapshot, JsonValue.Create("truc:Modifié le")!));
+    }
+
+    [Fact]
+    public void A_target_a_previous_step_brings_is_told_apart_by_what_its_step_does()
+    {
+        // Settings > Notifications reached by the batch's previous click: the breadcrumb button and the toggle share the name.
+        var found = new List<JsonObject>
+        {
+            new() { ["index"] = 47, ["role"] = "button", ["name"] = "Notifications" },
+            new() { ["index"] = 54, ["role"] = "button", ["name"] = "Notifications", ["checked"] = true, ["automationId"] = "Toggle" },
+        };
+        Assert.Equal(54, McpServer.ByIntent(found, "toggle")!["index"]!.GetValue<int>());
+        Assert.Null(McpServer.ByIntent(found, ""));
+        var zone = new List<JsonObject> { new() { ["index"] = 53, ["role"] = "group", ["name"] = "Fuseau horaire" }, new() { ["index"] = 64, ["role"] = "combobox", ["name"] = "Fuseau horaire" } };
+        Assert.Equal(64, McpServer.ByIntent(zone, "select")!["index"]!.GetValue<int>());
+    }
+
+    [Fact]
+    public void A_control_and_the_parts_inside_it_that_repeat_its_name_are_one_target()
+    {
+        // Settings > System, WindowsAgentArena suite of 14/12/2026: the list item « Notifications » holds a group and a
+        // text of the same name; look shows one element, and a click on the name aims at the list item.
+        var snapshot = new JsonObject
+        {
+            ["elements"] = new JsonArray(
+                new JsonObject { ["index"] = 63, ["role"] = "listitem", ["name"] = "Notifications", ["ancestors"] = new JsonArray(1, 2) },
+                new JsonObject { ["index"] = 64, ["role"] = "group", ["name"] = "Notifications", ["ancestors"] = new JsonArray(1, 2, 63) },
+                new JsonObject { ["index"] = 65, ["role"] = "text", ["name"] = "Notifications", ["ancestors"] = new JsonArray(1, 2, 63, 64) }),
+        };
+        Assert.Equal(63, McpServer.ResolveTarget(snapshot, JsonValue.Create("Notifications")!)["index"]!.GetValue<int>());
+        // A Settings card (a group) named like the combo box inside it: the combo box is meant.
+        var card = new JsonObject
+        {
+            ["elements"] = new JsonArray(
+                new JsonObject { ["index"] = 57, ["role"] = "group", ["name"] = "Personnaliser votre arrière-plan", ["ancestors"] = new JsonArray(1) },
+                new JsonObject { ["index"] = 58, ["role"] = "text", ["name"] = "Personnaliser votre arrière-plan", ["ancestors"] = new JsonArray(1, 57) },
+                new JsonObject { ["index"] = 60, ["role"] = "combobox", ["name"] = "Personnaliser votre arrière-plan", ["ancestors"] = new JsonArray(1, 57) }),
+        };
+        Assert.Equal(60, McpServer.ResolveTarget(card, JsonValue.Create("Personnaliser votre arrière-plan")!)["index"]!.GetValue<int>());
+        // Two controls side by side (neither inside the other) stay ambiguous.
+        snapshot["elements"]!.AsArray().Add(new JsonObject { ["index"] = 70, ["role"] = "button", ["name"] = "Notifications", ["ancestors"] = new JsonArray(1, 2) });
+        Assert.Throws<ActionRefusedException>(() => McpServer.ResolveTarget(snapshot, JsonValue.Create("Notifications")!));
+    }
+
+    [Fact]
     public void An_unnamed_control_with_an_identity_is_aimed_at_by_its_role_and_runtime_id()
     {
         // regedit's address bar: an edit without name or id, 13/12/2026.

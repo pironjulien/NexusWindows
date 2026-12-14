@@ -267,7 +267,7 @@ static partial class Win32
         {
             if (ProcessOf(h) != pid) return true;
             var cls = ClassName(h);
-            found = cls.StartsWith("WindowsForms10.", StringComparison.Ordinal) || cls.StartsWith("HwndWrapper", StringComparison.Ordinal);
+            found = cls.StartsWith("WindowsForms10.", StringComparison.Ordinal) || cls.StartsWith("HwndWrapper", StringComparison.Ordinal) || IsXamlPopupClass(cls);
             return !found;
         }, 0);
         return found;
@@ -280,11 +280,16 @@ static partial class Win32
         {
             if (h != bound && IsWindowVisible(h) && ProcessOf(h) == pid && ClassName(h) is var cls &&
                 (cls.StartsWith("WindowsForms10.", StringComparison.Ordinal) && IsTransientPopup(h, cls, bound) ||
-                 cls.StartsWith("HwndWrapper", StringComparison.Ordinal) && IsWpfMenuPopup(h, bound))) found.Add(h);
+                 cls.StartsWith("HwndWrapper", StringComparison.Ordinal) && IsWpfMenuPopup(h, bound) ||
+                 IsXamlPopupClass(cls) && (OwnedBy(h, bound) || GetWindowThreadProcessId(h, out uint _) == GetWindowThreadProcessId(bound, out uint _)))) found.Add(h);
             return true;
         }, 0);
         return found;
     }
+    // A Windows App SDK XAML popup (File Explorer's command bar: « Autres options », « Nouveau », their flyouts) lives in
+    // its own top-level window on the app's UI thread; what it shows belongs to the window that opened it
+    // (WindowsAgentArena suite of 14/12/2026: « Options » and « Propriétés » of that menu were absent from File Explorer).
+    public static bool IsXamlPopupClass(string cls) => cls is "Microsoft.UI.Content.PopupWindowSiteBridge" or "Xaml_WindowedPopupClass";
     static bool IsWpfMenuPopup(nint hwnd, nint bound)
     {
         var (style, ex) = (unchecked((uint)Style(hwnd)), unchecked((uint)ExStyle(hwnd)));

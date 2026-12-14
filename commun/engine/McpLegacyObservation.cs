@@ -452,7 +452,16 @@ static partial class McpServer
         if (selector == null) return before;
         // A shown index keeps its observed identity: an off-screen one (long web page) is scrolled into view like a named target.
         var already = step["observedIdentity"] != null ? [StepTarget(before, step, selector)] : FindNative(before, selector);
+        if (already.Count > 1 && ByIntent(already, Str(step, "futureIntent")) is { } meant)
+        {
+            // The step names it by its exact selector from now on, so the gesture and its proof aim at that one.
+            var named = selector; selector = SelectorOf(meant); step[step["selector"] != null ? "selector" : "focus"] = selector.DeepClone(); already = [meant];
+            // Its own postcondition (checked, value) named the element the same way: it reads that one too.
+            if (step["expect"] is JsonObject proof && JsonNode.DeepEquals(proof["selector"], named)) proof["selector"] = selector.DeepClone();
+        }
         if (already.Count > 1) throw new ActionRefusedException("Ambiguous target cannot be materialized");
+        if (already.Count == 1 && Str(step, "futureIntent") == "toggle" && already[0]["checked"] == null && Str(already[0], "role") != "radio")
+            throw new ActionRefusedException("Target exposes no checked state; nothing was sent");
         if (already.Count == 1 && Bool(already[0], "visible")) return before;
         if (already.Count == 1)
         {

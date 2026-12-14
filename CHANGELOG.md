@@ -11,6 +11,37 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.20.1] - 2026-12-14
+
+### Fixed
+- A name shared by a control and the parts inside it is that control: a click on « Notifications » in Settings >
+  System (a list item holding a group and a text of the same name) was refused as ambiguous although `look` showed one
+  element. A Settings card named like the combo box it holds (« Personnaliser votre arrière-plan ») aims at the combo
+  box. Found, like the fixes below, by the WindowsAgentArena tasks added to the bench (`bench/run.ps1 -Suite waa`).
+- A target that an earlier step of the same `act` brings (a Settings page opened by the previous click) is told apart
+  by what its step does when two elements share its name: `check`/`uncheck` aims at the toggle (not the page's
+  breadcrumb button), `select` at the combo box (not the card beside it).
+- `check`/`uncheck` prefers the one element with a checked state even when another of the same name is on screen and
+  the toggle is below the fold (Settings > Storage, « Assistant Stockage »).
+- `check`/`uncheck` named like an element of the current page that is no switch (Settings' home lists a « Notifications »
+  card) looks for the switch when its step comes, on the page an earlier step opened, instead of refusing the whole act.
+- File Explorer's navigation pane (a Win32 tree) is driven in the background: a tree item is selected through
+  SelectionItem (TVM_SELECTITEM), and the pane follows it, where a click asked for the foreground.
+- The menus of File Explorer's command bar (« Autres options », « Nouveau »), Windows App SDK popups in their own
+  window, are read with the window that opened them: their items were absent from `look` and `act`.
+- Every role `look` prints qualifies a name in `act` (`splitbutton:Modifié le`, a column header); before, a role other
+  than the common ones was taken as part of the name.
+- An option of a long combo box (Settings' 140 time zones) that the open list does not publish is found by its exact
+  name and realized (ItemContainer) instead of « Option did not appear after expanding the list ».
+- A name absent from the window answers « Target … absent from current observation » instead of « Container birth
+  unavailable for materialization » when a list of the window could not be identified.
+- A key that makes the app open a dialog in front of the user's window (Notepad's Ctrl+S on a new document) gives the
+  foreground back, as a click already did.
+- An app that brought itself in front of the user's window during a background `act` (File Explorer opening its
+  command bar's menu or its copy progress) is sent back behind once the act is over, unless the user acted meanwhile;
+  the menus the steps opened stay usable until then. The bench counted File Explorer still in front at the end of 23
+  of 105 trials.
+
 ## [3.20.0] - 2026-12-14
 
 ### Added
@@ -1289,7 +1320,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.0...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.1...HEAD
+[3.20.1]: https://github.com/pironjulien/NexusWindows/compare/v3.20.0...v3.20.1
 [3.20.0]: https://github.com/pironjulien/NexusWindows/compare/v3.19.1...v3.20.0
 [3.19.1]: https://github.com/pironjulien/NexusWindows/compare/v3.19.0...v3.19.1
 [3.19.0]: https://github.com/pironjulien/NexusWindows/compare/v3.18.16...v3.19.0
