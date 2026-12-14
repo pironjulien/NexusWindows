@@ -19,12 +19,41 @@ param(
     # pages: only these page ids (prefixes) or categories, comma-separated.
     [string]$Only = '',
     # pages: NexusWindows at medium integrity too (the elevated route on administrator tools).
-    [switch]$Medium
+    [switch]$Medium,
+    # waa: the tools share one sandbox (before 15/12/2026). By default each tool gets a fresh sandbox of its own.
+    [switch]$Together
 )
 if ($Suite -eq 'elevated') { $Tools = 'nexuswindows-medium' }
 if ($Suite -in 'pages', 'pen', 'vdesk', 'chromium', 'edgea11y', 'fgprobe') { $Tools = if ($Medium) { 'nexuswindows-medium' } else { 'nexuswindows' } }
 $ErrorActionPreference = 'Stop'
 if (-not $Results) { $Results = Join-Path $PSScriptRoot ('results\' + (Get-Date -Format 'yyyy-MM-dd') + $(if ($Suite -ne 'compare') { "-$Suite" })) }
+# WindowsAgentArena: one fresh sandbox per tool, then one report. In a shared sandbox a tool runs in the state the
+# others leave behind: with Windows-MCP's server alive in the same session, NexusWindows' OK on Folder Options was
+# followed by two injected key events (VK 0xB9) and the dialog stayed in front, 4 trials of 4, against 0 of 4 beside
+# Cua Driver and 0 alone (14/12/2026); a tool is only judged on a desktop no other tool touched.
+if ($Suite -eq 'waa' -and -not $Together -and ($Tools -split ',').Count -gt 1) {
+    $ErrorActionPreference = 'Stop'
+    $parts = @()
+    foreach ($tool in $Tools -split ',') {
+        $part = Join-Path $Results "tool-$tool"
+        $arguments = @{ Rounds = $Rounds; Tools = $tool; Tasks = $Tasks; Stage = $Stage; Results = $part; TimeoutMinutes = $TimeoutMinutes; Suite = 'waa'; Only = $Only }
+        if ($NexusZip) { $arguments.NexusZip = $NexusZip }
+        & $PSCommandPath @arguments
+        $parts += $part
+    }
+    $merged = $null
+    foreach ($part in $parts) {
+        $run = Get-Content -Raw (Join-Path $part 'results.json') | ConvertFrom-Json
+        if (-not $merged) { $merged = $run; $merged.environment | Add-Member -NotePropertyName separateSandboxes -NotePropertyValue $true -Force; continue }
+        $merged.trials = @($merged.trials) + @($run.trials)
+        foreach ($entry in $run.environment.tools.PSObject.Properties) { $merged.environment.tools | Add-Member -NotePropertyName $entry.Name -NotePropertyValue $entry.Value -Force }
+    }
+    $merged | ConvertTo-Json -Depth 30 | Set-Content -Encoding utf8 (Join-Path $Results 'results.json')
+    & (Join-Path $Stage 'in\compare\NexusCompare.exe') waa-report (Join-Path $Results 'results.json')
+    if ($LASTEXITCODE) { throw 'The WindowsAgentArena report failed.' }
+    Write-Host "Results: $Results"
+    return
+}
 $versions = Get-Content -Raw (Join-Path $PSScriptRoot 'versions.json') | ConvertFrom-Json
 $wsb = (Get-Command wsb.exe -ErrorAction SilentlyContinue).Source
 if (-not $wsb) { throw 'Windows Sandbox (wsb.exe) is not available: enable the "Windows Sandbox" optional feature.' }

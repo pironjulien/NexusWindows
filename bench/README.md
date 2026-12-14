@@ -167,8 +167,12 @@ Results, 21 tasks, 5 rounds, 105 trials per line. NexusWindows' versions are mea
 Why alone: in the three-tool run, NexusWindows 3.20.3 counted only 50 foreground changes, 5 left in front and 10
 injected key events, all in File Explorer tasks, against 70, 0 and 0 alone. The two other tools inject real input just
 before it in the same round, and Windows' foreground lock then keeps File Explorer from bringing itself forward for a
-while: the order of the tools, not NexusWindows, made the difference. A tool's line is only compared with runs made the
-same way.
+while: the order of the tools, not NexusWindows, made the difference. Traced on 14/12/2026: with Windows-MCP's server alive in
+the same sandbox, NexusWindows' OK on Folder Options was followed by two injected key events (VK 0xB9, while the user's
+window was in front) and the dialog stayed in front in 4 trials of 4; beside Cua Driver 0 of 4, alone 0, each tool in
+its own sandbox 0 of 4 (NexusWindows' OK is a window message, it sends no key). Since then `-Suite waa` gives each tool
+a fresh sandbox of its own and merges one report (`-Together` keeps the shared sandbox). A tool's line is only
+compared with runs made the same way.
 
 3.20.4 no longer brings Edge forward to read its pages (the user's decision of 14/12/2026, see below): the three Edge
 tasks fail (0/15), as the bench gives no yes to the hand-off. With that yes (`-Only agree-front-read`: the adapter looks
