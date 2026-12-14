@@ -18,7 +18,9 @@ internal abstract record WStep;
 /// <summary>Click (or double-click) an element; Id (its UI Automation id) tells apart two elements of the same name and
 /// role, as an agent reading the tree would.</summary>
 /// ExpectFile: the file the click saves, for a tool that can prove a save by the file on disk.
-internal sealed record WClick(string Name, string? Role = null, bool Double = false, string? Id = null, string? ExpectFile = null) : WStep;
+/// Authorized: the click confirms what the task's instruction itself asks (Edge's « Envoyer une demande » for Do Not
+/// Track), so a tool that asks for the user's accord on such a word gets it, as the instruction gives it.
+internal sealed record WClick(string Name, string? Role = null, bool Double = false, string? Id = null, string? ExpectFile = null, bool Authorized = false) : WStep;
 /// <summary>Replace the value of a field.</summary>
 internal sealed record WSet(string Name, string Value, string? Role = null) : WStep;
 /// <summary>Type text into a field that already has the keyboard focus (a rename box, a document).</summary>
@@ -172,6 +174,14 @@ internal static class WaaSuite
         }
         watch.Stop();
         var intrusion = observer.End();
+        // Round 1: the window as the tool left it, before the judge (Edge's judge may close Edge to read its preferences).
+        if (round == 1 && Native.IsWindow(hwnd))
+        {
+            Scene.DumpTree(hwnd, Path.Combine(dumps, $"{label}-{dumpIndex}-after.txt"));
+            var popups = Native.TopLevelWindows().Where(h => h != hwnd && Native.IsWindowVisible(h) && Native.ProcessOf(h) == Native.ProcessOf(hwnd)).Take(3).ToList();
+            for (var i = 0; i < popups.Count; i++) Scene.DumpTree(popups[i], Path.Combine(dumps, $"{label}-{dumpIndex}-after-other{i}.txt"));
+            dumpIndex++;
+        }
         var verdict = scene.JudgePolling(task);
         trial["status"] = placement == "covered" ? "valid" : "invalid";
         if (placement != "covered") trial["detail"] = $"window was {placement} at the start, not covered";

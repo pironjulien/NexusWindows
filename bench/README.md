@@ -6,23 +6,23 @@ foreground.
 
 | Tool | Version | Started as |
 |---|---|---|
-| [NexusWindows](https://github.com/pironjulien/NexusWindows) | 3.20.0 (`NexusWindows-win-x64.zip` of the release); 3.20.1 measured before its release from the package built locally (`-NexusZip`, SHA-256 in `local-nexuswindows.json`) | `engine\NexusWindows.exe --mcp --agent claude` |
+| [NexusWindows](https://github.com/pironjulien/NexusWindows) | 3.20.0 (`NexusWindows-win-x64.zip` of the release); 3.20.1 and 3.20.2 measured before their release from the package built locally (`-NexusZip`, SHA-256 in `local-nexuswindows.json`) | `engine\NexusWindows.exe --mcp --agent claude` |
 | [Cua Driver](https://github.com/trycua/cua) (cua-driver-rs) | 0.73.7 (`cua-driver-rs-0.73.7-windows-x86_64-binary.zip`) | `cua-driver.exe mcp` |
 | [Windows-MCP](https://github.com/CursorTouch/Windows-MCP) | 0.9.1 (PyPI, Python 3.14.8, dependencies locked in `windows-mcp.lock`) | `python -I -m windows_mcp serve` |
 
 Exact URLs and SHA-256 of every download are in [`versions.json`](versions.json); `run.ps1` refuses a file that does
 not match. (Windows-MCP's MCP handshake reports the version of FastMCP, 4.2.6, not of the package.)
 
-Latest run: [`results/2026-12-14-nexuswindows-3.20.1/summary.md`](results/2026-12-14-nexuswindows-3.20.1/summary.md)
-(NexusWindows alone, the release gate of 3.20.1; raw trials in `results.json`). Earlier runs are kept:
-[3.20.0](results/2026-12-14-nexuswindows-3.20.0/summary.md) (the three tools), [3.19.1](results/2026-12-14-nexuswindows-3.19.1/summary.md),
+Latest run: [`results/2026-12-14-nexuswindows-3.20.2/summary.md`](results/2026-12-14-nexuswindows-3.20.2/summary.md)
+(NexusWindows alone, the release gate of 3.20.2; raw trials in `results.json`). Earlier runs are kept:
+[3.20.1](results/2026-12-14-nexuswindows-3.20.1/summary.md) (gate), [3.20.0](results/2026-12-14-nexuswindows-3.20.0/summary.md) (the three tools), [3.19.1](results/2026-12-14-nexuswindows-3.19.1/summary.md),
 [3.19.0](results/2026-12-14-nexuswindows-3.19.0/summary.md), [3.18.16](results/2026-12-13-nexuswindows-3.18.16/summary.md),
 and the first one, [3.18.13](results/2026-12-13-nexuswindows-3.18.13/summary.md), whose Notepad failure and
 unconfirmed menus led to 3.18.16. Other suites (below): [elevated windows](results/2026-12-14-elevated/) (before with
 3.18.16, after with 3.19.0), [Windows pages](results/2026-12-14-pages/), the [pen probe](results/2026-12-14-pen/pen.json),
 the [virtual desktop probe](results/2026-12-14-vdesk/vdesk.json), [Chromium UIA versus OCR](results/2026-12-14-chromium/chromium.json)
-and the [WindowsAgentArena tasks](#windowsagentarena-tasks) ([3.20.1](results/2026-12-14-waa-nexuswindows-3.20.1/summary.md),
-[3.20.0 and the other two tools](results/2026-12-14-waa-nexuswindows-3.20.0/summary.md)).
+the [WindowsAgentArena tasks](#windowsagentarena-tasks) ([3.20.2 and the other two tools](results/2026-12-14-waa-nexuswindows-3.20.2/summary.md))
+and the [Edge accessibility probe](results/2026-12-14-edgea11y/edgea11y.json).
 
 ## Method
 
@@ -101,6 +101,7 @@ No tool is allowed its shell, PowerShell, registry or file tools: the bench comp
 | `vdesk` | Could the agent's windows live on a second virtual desktop of the user's session, out of sight? | How the desktop is made (no documented API: the user's Win+Ctrl+D switches their view), whether another process's window can be moved with the documented `IVirtualDesktopManager`, then the WPF lab moves itself there and NexusWindows reads, captures and drives it (lab judge, observer) |
 | `chromium` | Edge's page through its UI Automation tree versus OCR | A page with 25 known strings and a 120-item list in Edge, covered; recall of NexusWindows' `look`, opened by the user versus by `launch`, and Windows OCR on the window's pixels (needs an OCR language, absent from the sandbox image) |
 | `waa` | The three tools on tasks and judges written by others: [WindowsAgentArena](#windowsagentarena-tasks) | WAA's own evaluators, ported to C# (below) |
+| `edgea11y` | What makes the page of an Edge opened by the user, and covered, readable through UI Automation without taking anything? | Per technique (`-Only`), a fresh Edge on the Chromium probe page; NexusWindows' look counts its 25 known strings; the observer |
 | `pen` | Does a synthetic pen tap (`InjectSyntheticPointerInput`, `POINTER_FEEDBACK_NONE`, no `AttachThreadInput`) give a WPF window a double click or a context menu without touching the cursor, foreground or screen? | The WPF lab's own events (double click, context menu, how the input arrived); the observer; the cursor's visibility sampled every 5 ms |
 
 `NexusCompare pages-report <pages.json> pages.json ..\docs [<medium pages.json>]` writes the
@@ -140,37 +141,49 @@ Adaptations, each recorded per task in `results.json` (`adaptation`):
   WAA's `--remote-debugging-port=1337` and `--no-first-run`.
 - In File Explorer the steps use the command bar (Cut, Paste, Delete, Rename, the Up button) as a person with a mouse
   does, rather than keyboard shortcuts.
+- After a step that opens another page, a "look again" marker lets a tool that sends several steps at once read the
+  new page before naming what it shows (the others read before every step anyway). A confirmation the instruction
+  itself orders (Edge's "Envoyer une demande" for Do Not Track) is marked authorized: a tool that asks for the user's
+  accord there gets it, as the instruction gives it.
 
-Results ([summary](results/2026-12-14-waa-nexuswindows-3.20.1/summary.md); before the fixes it led to:
-[3.20.0](results/2026-12-14-waa-nexuswindows-3.20.0/summary.md)), 5 rounds:
+Results ([summary](results/2026-12-14-waa-nexuswindows-3.20.2/summary.md), the three tools with NexusWindows 3.20.2),
+21 tasks, 5 rounds, 105 trials per tool:
 
 | Tool | Real effect | False success | Took the mouse | Injected keys | Took the foreground | Foreground not given back | Median time |
 |---|---|---|---|---|---|---|---|
-| NexusWindows 3.20.1 | 86/101 | 0 | 0 | 0 | 70 | 0 | 4.4 s |
-| NexusWindows 3.20.0 | 65/101 | 0 | 0 | 5 | 65 | 25 | 4.5 s |
-| Cua Driver 0.73.7 | 46/101 | 0 | 0 | 10 | 55 | 28 | 2.5 s |
-| Windows-MCP 0.9.1 | 75/101 | 0 | 90 | 45 | 101 | 90 | 3.6 s |
+| NexusWindows 3.20.2 | 100/105 | 0 | 0 | 0 | 75 | 0 | 4.7 s |
+| Windows-MCP 0.9.1 | 74/105 | 0 | 95 | 50 | 105 | 95 | 3.6 s |
+| Cua Driver 0.73.7 | 45/105 | 0 | 0 | 15 | 60 | 30 | 2.5 s |
 
-101 valid trials per tool: rounds 2 to 5 of `settings-notifications-off` are left out (invalid) for all three, because
-Settings kept showing notifications off after round 1 although the bench set `ToastEnabled` back to 1. NexusWindows
-3.20.1 still fails Folder Options' hidden-files option (a radio button drawn in a Win32 tree, which asks for the
-foreground) and the two Edge tasks; no tool passes those three. Edge's settings pages publish nothing to UI Automation
-here (Edge opened by the bench, covered), for Windows-MCP too although it brings Edge forward. "Took the foreground"
-counts any window coming in front during the trial, even for an instant: File Explorer activates itself when its
-command bar opens a menu or a copy, Notepad when Save As opens; 3.20.1 sends it back behind (0 left in front, 25
-with 3.20.0). Times are longer than in the comparison: a task is several steps, often across pages and dialogs.
+NexusWindows passes every task 5 out of 5 but one: Folder Options' "show hidden files" option, a radio button drawn in
+a Win32 tree, which no tool passes (NexusWindows asks for the foreground there). "Took the foreground" counts any
+window coming in front during the trial, even for an instant: File Explorer activates itself when its command bar
+opens a menu or a copy, Notepad when Save As opens, and NexusWindows brings Edge in front for one read (about 150 ms)
+the first time it reads a page of that Edge (below); every time, it sends the window back behind at once (0 left in
+front). Times are longer than in the comparison: a task is several steps, often across pages and dialogs.
+
+Edge: with Edge opened by the user and covered, Edge 159 published its toolbar and never its page, to every tool,
+whatever was asked of it in the background (the [`edgea11y` probe](results/2026-12-14-edgea11y/edgea11y.json): MSAA,
+IAccessible2, UI Automation events, the window uncovered, the screen-reader flag: 0 of 25 known strings). In front for
+the length of one UI Automation request, the page came (25 of 25) and stayed readable in the background. NexusWindows
+3.20.2 does that once per Edge process, only while the user is not using the keyboard or mouse; Cua Driver and
+Windows-MCP still read no page there (0 of 15 each).
+
+The steps of these runs evolved with the suite: earlier runs, with 21 slightly different tasks, are kept
+([3.20.1](results/2026-12-14-waa-nexuswindows-3.20.1/summary.md): 86/101;
+[3.20.0 and the other two tools](results/2026-12-14-waa-nexuswindows-3.20.0/summary.md): 65/101).
 
 Retained and set aside (WAA has 154 tasks):
 
 | WAA app | Tasks | Retained | Why the others are set aside |
 |---|---|---|---|
-| Settings | 5 | 3: notifications off, Pacific time zone, Storage Sense weekly | Solid desktop background: the sandbox's Windows is not activated, so Personalization is locked. Night light: WAA's judge decodes fixed byte positions of an undocumented binary registry value (CloudStore) |
+| Settings | 5 | 2: Pacific time zone, Storage Sense weekly | Notifications off: its start state cannot be put back in a sandbox reused between trials (after one trial turned them off, Settings kept showing them off whatever `ToastEnabled` said, so the next tool found the task done). Solid desktop background: the sandbox's Windows is not activated, so Personalization is locked. Night light: WAA's judge decodes fixed byte positions of an undocumented binary registry value (CloudStore) |
 | File Explorer | 19 | 14 | Zip archive: WAA's judge reads `DownloadssBackup.zip` (typo) and compares it with `DocumentsBackup.zip`, so no run can pass. 7-Zip archive: needs 7-Zip, not provided. Photo tags, library, sharing with a new local account: not written yet |
 | Notepad | 2 | 2 | |
-| Edge | 13 | 2: Do Not Track, DuckDuckGo | Five need a web page (bookmark, desktop shortcut, PWA, Amazon cookies, history over real sites). Six other settings pages (profile name, data cleared on close, font size, download folder, enhanced security, home page) go through the same Settings pages as the two retained, which no tool could read here (below): not repeated |
+| Edge | 13 | 3: Do Not Track, largest font size, enhanced security | Five need a web page (bookmark, desktop shortcut, PWA, Amazon cookies, history over real sites). DuckDuckGo as search engine: this Edge (French, offline) offers Bing, Yahoo!, Google and Copilot only, and WAA's judge wants DuckDuckGo's built-in entry. Profile name: the name field of Edge's profile dialog has no accessible name. Data cleared on close, download folder, home page: not written yet |
 | Clock, Calculator, Paint | 10 | 0 | Store apps absent from Windows Sandbox, whose packages cannot be installed offline (their framework packages refuse registration from a folder) |
 | Chrome | 17 | 0 | Google Chrome, a third-party browser, is not provided |
-| VS Code, VLC, LibreOffice Calc and Writer | 88 | 0 | Can be provided offline (zip or MSI checked by SHA-256), not done in this pass: each needs its own steps and judges; VS Code, an Electron app, has the same unreadable page as Edge |
+| VS Code, VLC, LibreOffice Calc and Writer | 88 | 0 | Can be provided offline (zip or MSI checked by SHA-256), not done in this pass: each needs its own steps and judges |
 
 ## Run it
 

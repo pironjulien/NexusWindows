@@ -15,14 +15,14 @@ param(
     # compare (the three tools on the tasks), elevated (NexusWindows at medium integrity against the apps, elevated in
     # the guest, with NexusFree installed there), pages (the Windows pages campaign of pages.json), pen (the pen probe),
     # waa (the WindowsAgentArena tasks of waa.json and Compare/WaaTasks.cs, the three tools).
-    [ValidateSet('compare', 'elevated', 'pages', 'pen', 'vdesk', 'chromium', 'waa')][string]$Suite = 'compare',
+    [ValidateSet('compare', 'elevated', 'pages', 'pen', 'vdesk', 'chromium', 'waa', 'edgea11y')][string]$Suite = 'compare',
     # pages: only these page ids (prefixes) or categories, comma-separated.
     [string]$Only = '',
     # pages: NexusWindows at medium integrity too (the elevated route on administrator tools).
     [switch]$Medium
 )
 if ($Suite -eq 'elevated') { $Tools = 'nexuswindows-medium' }
-if ($Suite -in 'pages', 'pen', 'vdesk', 'chromium') { $Tools = if ($Medium) { 'nexuswindows-medium' } else { 'nexuswindows' } }
+if ($Suite -in 'pages', 'pen', 'vdesk', 'chromium', 'edgea11y') { $Tools = if ($Medium) { 'nexuswindows-medium' } else { 'nexuswindows' } }
 $ErrorActionPreference = 'Stop'
 if (-not $Results) { $Results = Join-Path $PSScriptRoot ('results\' + (Get-Date -Format 'yyyy-MM-dd') + $(if ($Suite -ne 'compare') { "-$Suite" })) }
 $versions = Get-Content -Raw (Join-Path $PSScriptRoot 'versions.json') | ConvertFrom-Json

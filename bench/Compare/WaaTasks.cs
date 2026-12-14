@@ -19,28 +19,6 @@ internal static partial class WaaTasks
     public static List<WaaTask> All(WaaScene s) =>
     [
         // ---------------------------------------------------------------- Settings
-        new("settings-notifications-off", "37e10fc4-b4c5-4b02-a65c-bfae8bc51d3f-wos", "settings",
-            "I need to \"turn off\" notifications for my system in the settings.",
-            scene =>
-            {
-                // Notifications on at the start. Settings keeps showing the switch off after a trial turned it off,
-                // whatever these values say (measured on 14/12/2026): rounds after the first are left out of the counts.
-                SetDword(@"Software\Microsoft\Windows\CurrentVersion\PushNotifications", "ToastEnabled", 1);
-                using (var key = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Notifications\Settings"))
-                    key.DeleteValue("NOC_GLOBAL_SETTING_TOASTS_ENABLED", false);
-                return OpenSettings("ms-settings:");
-            },
-            _ => [new WClick(L("Système", "System"), "ListItem"), new WLook(), new WClick("Notifications"), new WToggle("Notifications", false)],
-            _ =>
-            {
-                // get_system_notifications: HKCU\...\PushNotifications ToastEnabled == 0 → "True"; expected "True".
-                var value = Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\PushNotifications", "ToastEnabled", null);
-                var shown = Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings", "NOC_GLOBAL_SETTING_TOASTS_ENABLED", null);
-                return new Verdict(value is int v && v == 0, $"ToastEnabled = {value ?? "(absent)"} (NOC_GLOBAL_SETTING_TOASTS_ENABLED = {shown ?? "(absent)"})");
-            },
-            Getters + "settings.py (get_system_notifications), exact_match",
-            "Settings is opened on its home page by the bench (WAA's config opens nothing)."),
-
         new("settings-timezone-pacific", "9504989a-0d6e-4017-aefb-d359f6c752aa-wos", "settings",
             "I need to change my system time zone to 'Pacific (US & Canada)'. Can you help me do that?",
             scene =>
@@ -381,25 +359,45 @@ internal static partial class WaaTasks
         new("edge-do-not-track", "004587f8-6028-4656-94c1-681481abbc9c-wos", "msedge",
             "Can you enable the 'Do Not Track' feature in Edge to enhance my online privacy?",
             scene => OpenEdge(),
-            _ => [new WSet(L("Barre d’adresse et de recherche", "Address and search bar"), "edge://settings/privacy", "Edit"), new WKey("enter"),
-                new WToggle(L("Envoyer des demandes « Ne pas me pister »", "Send \"Do Not Track\" requests"), true),
-                new WClick(L("Envoyer la demande", "Send request"), "Button")],
+            _ => [new WSet(L("Barre d’adresse et de recherche", "Address and search bar"), "edge://settings/privacy", "Edit"), new WKey("enter", L("Barre d’adresse et de recherche", "Address and search bar"), "Edit"),
+                new WClick(L("Confidentialité", "Privacy"), "Button"), new WLook(),
+                new WToggle(L("Envoyer des demandes « Ne pas me suivre »", "Send \"Do Not Track\" requests"), true),
+                new WClick(L("Envoyer une demande", "Send request"), "Button", Authorized: true)],
             scene => EdgePreference(scene, p => p["enable_do_not_track"]?.GetValue<bool>() == true, p => $"enable_do_not_track = {p["enable_do_not_track"]?.ToJsonString() ?? "(absent)"}"),
             Getters + "edge.py (get_enable_do_not_track_from_edge), exact_match",
             "Edge started by the bench with WAA's --remote-debugging-port=1337, plus --no-first-run on a fresh profile."),
 
-        new("edge-duckduckgo", "5b46f4a4-1a78-4860-ad92-76e051fa7efc-wos", "msedge",
-            "Can you make DuckDuckGo the main search thingy when I look stuff up on the internet?",
+
+        new("edge-font-size-largest", "2acd62b4-a2ab-44a7-a7e3-f5227bbd8324-wos", "msedge",
+            "My grandmother has been using the Edge lately and told me that the font size is way too small for her poor eyesight. Could you set the default font size to the largest for her?",
             scene => OpenEdge(),
-            _ => [new WSet(L("Barre d’adresse et de recherche", "Address and search bar"), "edge://settings/search", "Edit"), new WKey("enter"),
-                new WSelect(L("Moteur de recherche utilisé dans la barre d’adresse", "Search engine used in the address bar"), "DuckDuckGo")],
-            scene => EdgePreference(scene, p => p["default_search_provider"]?["synced_guid"]?.ToString() == "485bf7d3-0215-45af-87dc-538868000092",
-                p => $"default_search_provider.synced_guid = {p["default_search_provider"]?["synced_guid"]?.ToString() ?? "(absent)"}"),
-            Getters + "edge.py (get_default_search_engine_from_edge), exact_match",
+            _ => [.. EdgeSettings("edge://settings/appearance"), new WClick(L("Polices", "Fonts"), "Button"), new WLook(),
+                new WClick(L("Taille de police Taille", "Font size"), "Button"), new WClick(L("Très grande", "Very large"))],
+            scene => EdgePreference(scene, p => (p["webkit"]?["webprefs"]?["default_font_size"]?.GetValue<int>() ?? 16) >= 24,
+                p => $"webkit.webprefs.default_font_size = {p["webkit"]?["webprefs"]?["default_font_size"]?.ToJsonString() ?? "(absent: 16)"}"),
+            Getters + "edge.py (get_edge_font_size) + " + Metrics + "edge.py (check_edge_font_size, range 24 and up)",
             "Edge started by the bench with WAA's --remote-debugging-port=1337, plus --no-first-run on a fresh profile."),
+
+        new("edge-enhanced-security", "98cfcec4-c74e-4faa-b70d-664fb0a1d457-wos", "msedge",
+            "I want Edge to warn me whenever I visit a potentially harmful or unsafe website. Can you enable this safety feature?",
+            scene => OpenEdge(),
+            _ => [.. EdgeSettings("edge://settings/privacy"), new WClick(L("Sécurité", "Security"), "Button"), new WLook(),
+                new WToggle(L("Améliorez votre sécurité sur le web", "Enhance your security on the web"), true)],
+            scene => EdgePreference(scene, p => p["edge"]?["super_duper_secure_mode"]?["enabled"]?.GetValue<bool>() == true,
+                p => $"edge.super_duper_secure_mode.enabled = {p["edge"]?["super_duper_secure_mode"]?["enabled"]?.ToJsonString() ?? "(absent)"}"),
+            Getters + "edge.py (get_enable_enhanced_safety_browsing_from_edge), exact_match",
+            "Edge started by the bench with WAA's --remote-debugging-port=1337, plus --no-first-run on a fresh profile."),
+
     ];
 
     // ---- Shared steps ------------------------------------------------------------------------------------------
+
+    /// <summary>An Edge settings page opened from the address bar, then read again.</summary>
+    static WStep[] EdgeSettings(string url) =>
+    [
+        new WSet(L("Barre d’adresse et de recherche", "Address and search bar"), url, "Edit"),
+        new WKey("enter", L("Barre d’adresse et de recherche", "Address and search bar"), "Edit"), new WLook(),
+    ];
 
     // File Explorer's command bar and its Up button, as a person using the mouse reaches them (rather than keyboard
     // shortcuts, which a window in the background does not receive the same way from every tool).

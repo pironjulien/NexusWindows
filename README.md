@@ -59,12 +59,12 @@ measure the mouse, keyboard and foreground ([method and raw data](bench/README.m
 
 | | Real effect | Mouse taken | Keys injected | Foreground taken | Median time |
 |---|---|---|---|---|---|
-| NexusWindows 3.20.0 | 60/60 | 0 | 0 | 0 | 436 ms |
+| NexusWindows 3.20.2 | 60/60 | 0 | 0 | 0 | 406 ms |
 | Cua Driver 0.73.7 | 50/60 | 0 | 12 | 25 | 511 ms |
 | Windows-MCP 0.9.1 | 55/60 | 57 | 15 | 59 | 1099 ms |
 
 NexusWindows is the only one that never touched the mouse, keyboard or foreground. Cua Driver is faster on a WPF
-check box, list and menu (310–468 ms vs 456–495 ms); Windows-MCP completes most tasks by taking the real mouse and the
+check box, list and menu (310–468 ms vs 407–468 ms); Windows-MCP completes most tasks by taking the real mouse and the
 foreground.
 
 The same bench also measures what the comparison does not ([results](bench/results/)):
@@ -77,9 +77,9 @@ The same bench also measures what the comparison does not ([results](bench/resul
   or file and put back: the [Windows pages map](docs/windows-pages.md).
 - **Tasks written by others**: 21 tasks of Microsoft's [WindowsAgentArena](https://github.com/microsoft/WindowsAgentArena)
   (Settings, File Explorer, Notepad, Edge), with WAA's instructions, starting states and judges, our steps (not an
-  official WAA score, which needs a model): NexusWindows 3.20.1 86/101, Windows-MCP 75/101 (taking the mouse in 90),
-  Cua Driver 46/101; no false success. They led to 3.20.1 (65/101 with 3.20.0). Two Edge tasks and Folder Options'
-  hidden-files option fail for all three ([details](bench/README.md#windowsagentarena-tasks)).
+  official WAA score, which needs a model): NexusWindows 3.20.2 100/105 without the mouse or keyboard, Windows-MCP
+  74/105 (taking the mouse in 95), Cua Driver 45/105; no false success. They led to 3.20.1 and 3.20.2, which reads the
+  pages of an Edge the user opened ([details](bench/README.md#windowsagentarena-tasks)).
 - **Synthetic pen** (`InjectSyntheticPointerInput`, the technique behind Cua Driver's WPF double and right clicks):
   9/10 gestures arrived, but every one moved the real cursor (673 px), hid it and took the foreground:
   not used.

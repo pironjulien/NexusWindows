@@ -34,7 +34,9 @@ internal sealed partial class NexusWindowsTool
         var roles = role is not null && Roles.TryGetValue(role, out var r) ? r : null;
         bool RoleOk(Shown e) => roles is null || roles.Contains(e.Role, StringComparer.OrdinalIgnoreCase);
         var exact = shown.Where(e => e.Name.Equals(name, StringComparison.Ordinal) && RoleOk(e)).ToList();
-        var pick = exact.Count > 0 ? exact[0] : shown.Where(e => e.Name.StartsWith(name, StringComparison.OrdinalIgnoreCase) && RoleOk(e)).ToList() is { Count: 1 } one ? one[0] : null;
+        // Several elements may carry the same full name (a group, its text and its switch): one name, one answer.
+        var pick = exact.Count > 0 ? exact[0] : shown.Where(e => e.Name.StartsWith(name, StringComparison.OrdinalIgnoreCase) && RoleOk(e)).ToList() is { Count: > 0 } some
+            && some.Select(e => e.Name).Distinct(StringComparer.Ordinal).Count() == 1 ? some[0] : null;
         if (pick is null) return roles is null ? name : $"{roles[0]}:{name}";
         return roles is null ? pick.Name : $"{pick.Role}:{pick.Name}";
     }
@@ -73,6 +75,7 @@ internal sealed partial class NexusWindowsTool
             // element was not there yet, look again and send it once more; a batch it refuses to chain (a paste then
             // Enter) is sent in two parts, as its refusal asks.
             var retried = new Dictionary<WStep, int>(ReferenceEqualityComparer.Instance);
+            var accords = new Dictionary<WStep, string>(ReferenceEqualityComparer.Instance);
             var limit = int.MaxValue;
             while (batch.Count > 0)
             {
@@ -88,7 +91,12 @@ internal sealed partial class NexusWindowsTool
                 var observation = (look.Structured?["observation"] ?? look.Structured?["observationId"])?.ToString()
                     ?? Regex.Match(look.Text, @"observation[""':= ]+([A-Za-z0-9_\-]+)").Groups[1].Value;
                 var sending = batch.Take(limit).ToList();
-                var arguments = new JsonObject { ["steps"] = new JsonArray([.. sending.Select(s => (JsonNode)Map(s, shown))]) };
+                var arguments = new JsonObject { ["steps"] = new JsonArray([.. sending.Select(s =>
+                {
+                    var mapped = Map(s, shown);
+                    if (accords.TryGetValue(s, out var token)) { mapped["confirm"] = true; mapped["accord"] = token; }
+                    return (JsonNode)mapped;
+                })]) };
                 if (observation.Length > 0) arguments["observation"] = observation;
                 else arguments["window"] = (long)target.Hwnd;
                 var act = await Call("act", arguments);
@@ -105,16 +113,24 @@ internal sealed partial class NexusWindowsTool
                 if (results.Count == 0) return false;
                 var last = results[^1];
                 var status = last?["status"]?.ToString() ?? "";
-                if (status is "failed" or "refused")
+                if (status is "failed" or "refused" or "confirmation-required")
                 {
                     var message = last?["message"]?.ToString() ?? "";
                     var failed = sending[results.Count - 1];
+                    // Its accord asked for a gesture the instruction itself orders: sent again with confirm and the token,
+                    // as its refusal says.
+                    if (failed is WClick { Authorized: true } && !accords.ContainsKey(failed) && Regex.Match(message, @"accord=""([^""]+)""") is { Success: true } accord)
+                    {
+                        accords[failed] = accord.Groups[1].Value;
+                        batch.RemoveRange(0, results.Count - 1);
+                        continue;
+                    }
                     // Twice at most, half a second apart: a pasted file or an opened page takes a moment to show.
                     if (retried.GetValueOrDefault(failed) < 2 && Regex.IsMatch(message, "absent from current observation|Semantic target count is 0|nothing was sent|no input sent|inspect again|look again"))
                     {
                         retried[failed] = retried.GetValueOrDefault(failed) + 1;
                         batch.RemoveRange(0, results.Count - 1);
-                        await Task.Delay(500);
+                        await Task.Delay(500 * retried[failed]);
                         continue;
                     }
                     return false;
