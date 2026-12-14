@@ -13,6 +13,8 @@
   action at the target point). Forcing a CDP port on Chromium apps or running apps in a separate session or desktop
   were tried and rejected; CDP is only for the AI apps' already-open ports, when the native path would risk the account.
 - Never send a second technique after a first one was sent for the same step (no double action).
+- Any new route that takes the foreground, the mouse or the keyboard, even briefly and as a fallback, needs Julien's
+  agreement before it is published; the bench always counts it (14/12/2026: 3.20.2 read Edge pages in front unasked).
 - The READMEs are the product's promise. Removing or rewriting code (an engine port, a dropped adapter) means checking
   every claim it backed, in all four READMEs and the cookbook: on 08/11/2026 ten promises (click proof, batch tally,
   scroll ranges, Codex dialog following...) were found lost since the 30/10 native port. Fix the code or the claim in

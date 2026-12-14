@@ -19,4 +19,19 @@ static class HandOff
     internal const string Then = "Only after the user's yes: repeat the refused step(s) with foreground:true (the engine waits for their hands to be off, then uses the real mouse/keyboard under the shared foreground token and gives the foreground back). Without a yes, stop: never retry otherwise.";
 
     internal static JsonObject Node(CultureInfo? culture = null) => new() { ["ask"] = Ask(culture), ["then"] = Then };
+
+    // A browser page that only a read in front makes readable (ChromiumReveal.cs, the user's decision of 14/12/2026):
+    // never done without asking. In Chrome without NexusBrowser the sentence offers both ways; NexusBrowser drives Chrome
+    // only, so for Edge it offers the read in front alone.
+    internal static string Browser(bool offerNexusBrowser, CultureInfo? culture = null) => (French(culture), offerNexusBrowser) switch
+    {
+        (true, true) => "Je ne peux pas lire cette page sans mettre le navigateur devant : installe NexusBrowser, ou laisse-moi mettre la fenêtre devant un instant. Pour la mettre devant, réponds oui, puis ne touche à rien jusqu'à ce que je te la rende.",
+        (true, false) => "Je ne peux pas lire cette page sans mettre le navigateur devant : tu me laisses mettre la fenêtre devant un instant ? Réponds oui, puis ne touche à rien jusqu'à ce que je te la rende.",
+        (false, true) => "I can't read this page without bringing the browser in front: install NexusBrowser, or let me bring the window in front for a moment. To bring it in front, say yes, then don't touch anything until I give it back.",
+        _ => "I can't read this page without bringing the browser in front: can you let me bring the window in front for a moment? Say yes, then don't touch anything until I give it back.",
+    };
+
+    internal const string BrowserThen = "Only after the user's yes: look at this window again with foreground:true (the engine waits for their hands to be off, brings the browser in front for one read, 600 ms at most, and gives their window back; the page then stays readable in the background). Without a yes, stop: never retry otherwise.";
+
+    internal static JsonObject BrowserNode(bool offerNexusBrowser, CultureInfo? culture = null) => new() { ["ask"] = Browser(offerNexusBrowser, culture), ["then"] = BrowserThen };
 }

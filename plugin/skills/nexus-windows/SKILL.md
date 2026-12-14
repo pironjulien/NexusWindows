@@ -121,6 +121,10 @@ code or create a second client for an ordinary task. A step is `kind` + its fiel
   me the PC for 10 seconds? ..."). Relay it word for word; only after the user's yes, repeat the refused steps with
   `foreground=true` (the engine waits for their hands to be off, uses the real mouse and keyboard under the shared
   foreground token, then gives the foreground back). Without a yes, stop.
+- A browser page not readable in the background (Edge, Chrome: only the toolbar listed): `look` says so. Chrome with
+  NexusBrowser installed: read and drive the page with NexusBrowser's `browser_*` tools. Otherwise relay `handOff.ask`
+  word for word; only after the user's yes, look again with `foreground=true` (one read with the browser in front,
+  their window given back at once). Never bring a browser forward without that yes.
 - Elevated windows (regedit, an administrator console, an elevated Task Manager): Windows keeps a non-elevated app
   from driving them. With NexusFree installed, the engine drives them through an elevated helper of its own, started
   on demand, with the same tools; without it, the step is refused and says so (never a hand-off: real input is

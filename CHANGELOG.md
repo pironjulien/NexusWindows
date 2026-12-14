@@ -11,6 +11,22 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.20.4] - 2026-12-14
+
+### Changed
+- A browser page is no longer read by bringing the browser in front on NexusWindows' own initiative: 3.20.2 did it
+  once per Edge process, for 130 to 190 ms, without asking, against the promise of never taking the user's
+  foreground. Edge 159 and Chrome build a page's accessibility only for a reader while the browser is in front, so
+  `look` now says when a page is not readable in the background: in Chrome with NexusBrowser installed (its native
+  messaging host `com.nexus.browser_auth` declared to Chrome, its manifest on disk), that the page is read with
+  NexusBrowser's tools; otherwise it gives `handOff.ask`, one sentence for the user (install NexusBrowser, for Chrome,
+  or let the AI bring the window in front for a moment). The read in front happens only when the AI looks again with
+  `foreground=true` after the user's yes: the engine waits for their hands to be off, reads with the browser in front
+  (600 ms at most) and gives their window back. The reveal of a covered browser window (a minimize and a restore
+  without activation, since 05/11) follows the same rule: Edge activates itself when restored, so it is part of that
+  agreed read and never done otherwise. Bench: the Edge tasks of the WindowsAgentArena suite, where the
+  bench gives no such yes, now fail for NexusWindows instead of passing with the foreground taken.
+
 ## [3.20.3] - 2026-12-14
 
 ### Fixed
@@ -1348,7 +1364,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.3...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.4...HEAD
+[3.20.4]: https://github.com/pironjulien/NexusWindows/compare/v3.20.3...v3.20.4
 [3.20.3]: https://github.com/pironjulien/NexusWindows/compare/v3.20.2...v3.20.3
 [3.20.2]: https://github.com/pironjulien/NexusWindows/compare/v3.20.1...v3.20.2
 [3.20.1]: https://github.com/pironjulien/NexusWindows/compare/v3.20.0...v3.20.1

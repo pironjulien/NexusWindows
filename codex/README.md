@@ -287,6 +287,15 @@ you leave me the PC for 10 seconds? ..."; in French « Je n'y arrive pas sans la
 secondes ? ... »). Only after the user's yes does the AI repeat the step with `foreground=true`; the engine then waits
 for the user's hands to be off, acts under the shared foreground token and gives the foreground back.
 
+A browser page that is not readable in the background (Edge 159 and Chrome build a page's accessibility only for a
+reader while the browser is in front) is never read by bringing the browser forward on the engine's own initiative.
+`look` says so: in Chrome with [NexusBrowser](https://github.com/pironjulien/NexusBrowser) installed (its native
+messaging host `com.nexus.browser_auth` declared to Chrome and its manifest on disk), that the page is read through
+NexusBrowser's tools; otherwise it returns `handOff.ask` ("I can't read this page without bringing the browser in
+front: ..."; NexusBrowser is offered for Chrome only, the browser it drives). Only after the user's yes does the AI
+look again with `foreground=true`: the engine waits for their hands to be off, brings the browser in front for one
+read (600 ms at most) and gives their window back; the page then stays readable in the background.
+
 ## Working alongside other agents
 
 The Codex profile runs next to the Claude and Antigravity profiles of the same engine and the other Nexus desktop

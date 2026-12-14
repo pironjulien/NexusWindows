@@ -10,7 +10,8 @@ using System.Runtime.InteropServices;
 // A window created behind the user's windows never rendered at all, even with a strip left visible (bench, 05/11): the
 // reveal is done whenever the page published nothing; covered, nothing changes on screen, a visible strip blinks once.
 // Its minimize/restore animation disabled, under the shared foreground token; Chrome may activate itself on the restore while the user has been
-// idle past the foreground lock timeout: the foreground is given back at once, as after a launch.
+// idle past the foreground lock timeout: the foreground is given back at once, as after a launch. Since 3.20.4 (the
+// user's decision of 14/12/2026) the reveal, like the read in front, happens only after the user's yes (foreground:true).
 static partial class ChromiumReveal
 {
     [LibraryImport("user32.dll")]
@@ -79,8 +80,12 @@ static partial class ChromiumReveal
         (Win32.FindWindowExW(hwnd, 0, "Chrome_RenderWidgetHostHWND", null) != 0 || Win32.FindWindowExW(hwnd, 0, "Intermediate D3D Window", null) != 0);
 
     // True when the window went through a minimize and a restore; the caller reads the document again.
+    // Edge activates itself when it is restored (the guard below gave the foreground back each time; WindowsAgentArena
+    // bench of 14/12/2026): a reveal is a passage in front too, so it is part of the read the user agreed to
+    // (look with foreground:true), never done on the engine's own initiative.
     public static bool TryReveal(nint hwnd)
     {
+        if (!frontReadAllowed) return false;
         var refusal = Refusal(Win32.IsWindowVisible(hwnd), Win32.IsIconic(hwnd), Win32.GetForegroundWindow() == hwnd,
             Win32.IsCloaked(hwnd), Covered(hwnd), Browsers.Contains(Program.ProcessName(Win32.ProcessOf(hwnd))) && BrowserWindow(hwnd));
         if (refusal != null) return false;
@@ -127,29 +132,51 @@ static partial class ChromiumReveal
     // every tool, whatever was asked of it in the background (MSAA, IAccessible2, UIA events, the window uncovered,
     // even SPI_SETSCREENREADER; Edge accessibility probe of 14/12/2026). In front for the length of one UIA request
     // (130 to 190 ms measured), the page came, and stayed readable in the background for the rest of the browser's life.
-    // So, once per browser process and only when the user is not using the keyboard or mouse: the window is brought in
-    // front under the shared foreground token, its tree is read until the page shows (600 ms at most), and the user's
-    // window is given back at once.
-    // Per browser process: when its accessibility was started, and whether the page then showed (once it did, never
-    // again for that process; after a miss, not before five minutes).
-    static readonly Dictionary<(uint Pid, string Birth), (DateTime At, bool Shown)> activated = new();
-    internal const int ActivationMs = 600, ActivationQuietMs = 300;
-    internal static bool ActivationDue(bool browser, bool foreground, bool minimized, bool cloaked, bool alreadyActivated, uint idleMs) =>
-        browser && !foreground && !minimized && !cloaked && !alreadyActivated && idleMs >= ActivationQuietMs;
+    // 3.20.2 did that by itself; the user's decision of 14/12/2026 is that the foreground is never taken without asking,
+    // even briefly: the look says the page is not readable in the background and gives the hand-off sentence
+    // (HandOff.Browser), and the read in front happens only when the AI asks for it again with foreground:true after the
+    // user's yes. Then the engine waits for the user's hands to be off, brings the window in front under the shared
+    // foreground token, reads until the page shows (600 ms at most) and gives the user's window back at once.
+    [ThreadStatic] static bool frontReadAllowed;
+    internal const int ActivationMs = 600, ActivationQuietMs = 1618, ActivationWaitMs = 8000;
+    internal static bool ActivationDue(bool allowed, bool browser, bool foreground, bool minimized, bool cloaked) =>
+        allowed && browser && !foreground && !minimized && !cloaked;
+
+    /// <summary>The read in front the user agreed to, for the calls made inside the scope (look with foreground:true).</summary>
+    internal static IDisposable AllowFrontRead() { var was = frontReadAllowed; frontReadAllowed = true; return new Restore(() => frontReadAllowed = was); }
+    sealed class Restore(Action undo) : IDisposable { public void Dispose() => undo(); }
+
+    /// <summary>A browser's top-level window (Chrome, Edge...).</summary>
+    internal static bool IsBrowserWindow(nint hwnd) => Browsers.Contains(Program.ProcessName(Win32.ProcessOf(hwnd))) && BrowserWindow(hwnd);
+
+    /// <summary>NexusBrowser installed: its native messaging host declared to Chrome for the user (the key its installer
+    /// writes, HKCU\Software\Google\Chrome\NativeMessagingHosts\com.nexus.browser_auth) and the manifest it names on disk.
+    /// NexusBrowser drives Chrome only.</summary>
+    internal static bool NexusBrowserInstalled()
+    {
+        try
+        {
+            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Google\Chrome\NativeMessagingHosts\com.nexus.browser_auth");
+            return key?.GetValue(null) is string manifest && manifest.Length > 0 && File.Exists(manifest);
+        }
+        catch (Exception error) when (error is System.Security.SecurityException or UnauthorizedAccessException or IOException) { return false; }
+    }
 
     public static bool TryActivateAccessibility(nint hwnd, Func<bool> pageShows)
     {
         var pid = Win32.ProcessOf(hwnd);
-        var birth = Program.ProcessStartedUtc(pid) ?? "";
-        var key = (pid, birth);
-        bool already;
-        lock (activated) already = birth.Length == 0 || activated.TryGetValue(key, out var last) && (last.Shown || DateTime.UtcNow - last.At < TimeSpan.FromMinutes(5));
-        var probe = Win32.Probe();
-        var idle = (uint)Environment.TickCount - probe.LastInput;
-        if (!ActivationDue(Browsers.Contains(Program.ProcessName(pid)) && BrowserWindow(hwnd), Win32.GetForegroundWindow() == hwnd, Win32.IsIconic(hwnd),
-            Win32.IsCloaked(hwnd), already, idle)) return false;
+        if (!ActivationDue(frontReadAllowed, IsBrowserWindow(hwnd), Win32.GetForegroundWindow() == hwnd, Win32.IsIconic(hwnd), Win32.IsCloaked(hwnd))) return false;
+        frontReadAllowed = false; // one read in front per agreement, whatever the look reads again after it
+        // The user said yes: their hands off first (as the standard hand-off), never in the middle of their typing.
+        var wait = Stopwatch.StartNew();
+        while ((uint)Environment.TickCount - Win32.Probe().LastInput < ActivationQuietMs)
+        {
+            EmergencyStop.ThrowIfStopped();
+            if (wait.ElapsedMilliseconds >= ActivationWaitMs) throw new JulienActiveException("Read in front deferred: the user is typing or moving the mouse; look again with foreground:true when their hands are off");
+            Thread.Sleep(50);
+        }
         ForegroundToken token;
-        try { token = ForegroundToken.Acquire("Chromium page accessibility (one UIA request in front)"); }
+        try { token = ForegroundToken.Acquire("Chromium page accessibility (one UIA request in front, agreed by the user)"); }
         catch (TimeoutException) { return false; }
         using (token)
         {
@@ -157,7 +184,6 @@ static partial class ChromiumReveal
             var noted = Win32.GetForegroundWindow();
             var input = Win32.Probe().LastInput;
             if (noted == 0 || noted == hwnd || Win32.ProcessOf(noted) == pid) return false;
-            lock (activated) activated[key] = (DateTime.UtcNow, false);
             var shown = false;
             var own = Win32.GetCurrentThreadId();
             var thread = Win32.GetWindowThreadProcessId(noted, out _);
@@ -174,7 +200,6 @@ static partial class ChromiumReveal
                 }
             }
             finally { ForegroundReturn.GiveBack(noted, hwnd, input); }
-            lock (activated) activated[key] = (DateTime.UtcNow, shown);
             return shown;
         }
     }

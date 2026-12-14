@@ -286,7 +286,10 @@ static partial class McpServer
         if (prior?.Id != target.Id) { state.RetainedFocus = null; state.Image = null; state.RegionImage = null; state.Pending = null; state.CurrentObservation = null; state.CurrentObservationId = null; }
         if (show == "none" && args["routine_info"] == null) return new JsonObject { ["content"] = new JsonArray(TextBlock("No observation requested; previous displayed indices retained.")) };
         state.CurrentObservation = null; state.CurrentObservationId = null;
-        var snapshot = InspectNative(state); var memory = LookMemory(state, target.Id, snapshot);
+        JsonObject snapshot;
+        // foreground:true: the read in front the user agreed to, for a browser page unreadable in the background.
+        using (Bool(args, "foreground") ? ChromiumReveal.AllowFrontRead() : null) snapshot = InspectNative(state);
+        var memory = LookMemory(state, target.Id, snapshot);
         PublishNativeIndices(state, snapshot, memory);
         var nativeCount = Elements(snapshot).Count;
         var minimized = Win32.IsIconic((nint)target.Id);
@@ -409,6 +412,23 @@ static partial class McpServer
         var text = $"window {target.Id} \"{target.Title}\" · observation {id}\n" + string.Join('\n', rendered);
         if (show is not ("none" or "image" or "text")) text += "\n" + Str(data, "summary");
         if (minimized) text += "\nWindow minimized: list only; restore explicitly before requesting an image.";
+        if (Str(snapshot, "publication") == "background-unreadable")
+        {
+            // Chrome with NexusBrowser installed: the page is read there, in the background. Otherwise the hand-off.
+            var chrome = Program.ProcessName((uint)target.Pid).Equals("chrome", StringComparison.OrdinalIgnoreCase);
+            if (chrome && ChromiumReveal.NexusBrowserInstalled())
+            {
+                data["pageReadBy"] = "NexusBrowser";
+                text += "\nThis page is not readable in the background (Chrome publishes it only to a reader in front). NexusBrowser is installed: read and drive this page with its browser_* tools.";
+            }
+            else
+            {
+                data["handOff"] = HandOff.BrowserNode(offerNexusBrowser: chrome);
+                text += "\nThis page is not readable in the background (" + (chrome ? "Chrome" : "the browser") + " publishes it only to a reader in front)" + (Bool(args, "foreground") ? "; the read in front did not show it either" : "")
+                    + ". Ask the user, word for word: «" + HandOff.Browser(chrome) + "» " + HandOff.BrowserThen;
+            }
+        }
+        else if (Str(snapshot, "publication") == "read-in-front") text += "\nRead in front with the user's agreement (foreground:true): the browser was in front for one read and the user's window was given back; the page stays readable in the background.";
         var note = state.Accords.Read($"window {target.Id} \"{target.Title}\"", text); if (note.Length > 0) text += "\n" + note;
         var content = new JsonArray(Str(args, "format") == "json" ? TextBlock(data) : TextBlock(text));
         if (shot != null && wantsImage)

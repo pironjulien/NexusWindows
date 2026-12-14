@@ -12,7 +12,7 @@ using System.Text.Json.Nodes;
 // - applies the common guardrails (GardeFous.cs), logs every action (Journal.cs) and drives Windows in process through Program.Execute.
 static partial class McpServer
 {
-    public const string Version = "3.20.3";
+    public const string Version = "3.20.4";
     static readonly string[] ModernProtocolVersions = ["2026-07-28"];
     static readonly string[] LegacyProtocolVersions = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
     const string ProtocolVersionMeta = "io.modelcontextprotocol/protocolVersion";
@@ -105,6 +105,7 @@ static partial class McpServer
                         ["region"] = new JsonObject { ["type"] = "array", ["items"] = new JsonObject { ["type"] = "number" }, ["minItems"] = 4, ["maxItems"] = 4 },
                         ["image"] = new JsonObject { ["type"] = "string" },
                         ["marks"] = new JsonObject { ["type"] = "string", ["enum"] = new JsonArray("none", "auto", "all") },
+                        ["foreground"] = new JsonObject { ["type"] = "boolean", ["description"] = "Only after the user's yes to the hand-off of a browser page not readable in the background: one read with the browser in front, the user's window given back at once" },
                     },
                 },
             },

@@ -200,12 +200,22 @@ unsafe sealed partial class ComUia
             () => GatedReadTreeOnce(hwnd, withPopups, publish: false), () => EmergencyStop.RemainingSeconds() > 0,
             () => chromiumWarmupClock.Elapsed.TotalMilliseconds, Thread.Sleep, () =>
             {
-                // A covered window is revealed (it renders its page again), then, if the page still publishes nothing,
-                // its accessibility is started by one UIA request in front (ChromiumReveal.TryActivateAccessibility).
-                var shownAgain = ChromiumReveal.TryReveal(hwnd);
-                var started = ChromiumReveal.TryActivateAccessibility(hwnd, () => { using var fresh = GatedReadTreeOnce(hwnd, withPopups, publish: false); return ChromiumContentWarmup.HasWebContent(fresh); });
-                return revealed = shownAgain || started;
+                // A covered window is revealed (it renders its page again, without coming in front).
+                return revealed = ChromiumReveal.TryReveal(hwnd);
             });
+        // Still no page in a browser's window: only a read in front starts it (ChromiumReveal.cs), and only when the user
+        // agreed to it (look with foreground:true); otherwise the look says the page is not readable in the background.
+        if (chromium && !ChromiumContentWarmup.HasWebContent(tree) && ChromiumReveal.IsBrowserWindow(hwnd))
+        {
+            if (ChromiumReveal.TryActivateAccessibility(hwnd, () => { using var fresh = GatedReadTreeOnce(hwnd, withPopups, publish: false); return ChromiumContentWarmup.HasWebContent(fresh); }))
+            {
+                tree.Dispose();
+                tree = GatedReadTreeOnce(hwnd, withPopups, publish: false);
+                if (ChromiumContentWarmup.HasWebContent(tree)) { LastPublication = "read-in-front"; return tree; }
+            }
+            LastPublication = "background-unreadable";
+            return tree;
+        }
         // The publication describes the tree returned, not only the first read: a page published by the warmup or after a
         // reveal of the covered window is no longer « no-document ».
         if (chromium && LastPublication == "no-document" && ChromiumContentWarmup.HasWebContent(tree)) LastPublication = revealed ? "revealed" : "requested";
