@@ -12,7 +12,7 @@ using System.Text.Json.Nodes;
 // - applies the common guardrails (GardeFous.cs), logs every action (Journal.cs) and drives Windows in process through Program.Execute.
 static partial class McpServer
 {
-    public const string Version = "3.19.0";
+    public const string Version = "3.19.1";
     static readonly string[] ModernProtocolVersions = ["2026-07-28"];
     static readonly string[] LegacyProtocolVersions = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
     const string ProtocolVersionMeta = "io.modelcontextprotocol/protocolVersion";
@@ -526,13 +526,15 @@ static partial class McpServer
         _ => name,
     };
 
-    static JsonObject CallTool(SessionState state, string rawName, JsonObject args, bool modern)
+    internal static JsonObject CallTool(SessionState state, string rawName, JsonObject args, bool modern)
     {
         GardeFous.CurrentAgent = state.Agent; // A tool payload never selects its agent/policy profile.
         if (args.ContainsKey("agent") || args.ContainsKey("profile") || args.ContainsKey("policyFile")) throw new ActionRefusedException("Agent profile and policy are fixed at startup; nothing was sent");
         if (state.Agent == "antigravity" && rawName == "computer_take_screenshot" && Bool(args, "full_screen")) { var screen = FullScreenNative(state, args); state.Repeats.Observed(0); return screen; }
         if (state.Agent == "antigravity") args = TranslateNativeAlias(rawName, args);
         var name = state.Agent == "antigravity" ? CanonicalNormalizeToolName(rawName) : rawName;
+        // Started inside an agent sandbox (Containment.cs): every tool but the logs says so, before anything is sent.
+        if (name != "logs" && Containment.Reason() is { } contained) throw new ActionRefusedException(contained);
         switch (name)
         {
             case "windows":

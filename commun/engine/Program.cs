@@ -77,6 +77,7 @@ static partial class Program
         if (args.Length == 4 && args[0] == "--elevated-worker") return Elevated.Worker(args);
         if (args.Length == 2 && args[0] == "--steam-startup-info") return Steam.WriteStartupInfo(args[1]); // bench child without a GUI
         if (args.Length == 1 && args[0] == "--migrate-routines") return McpServer.MigrateRoutines();
+        if (args.Length == 1 && args[0] == "--containment") return Containment.Command();
         // Declaration to the MCP clients (Registration.cs): installers and get.ps1, never a session.
         if (args.Length >= 2 && args[0] == "--register") return Registration.Command(args);
         // Earlier engine versions and leftovers (InstalledVersions.cs): installers, after recording the new version.

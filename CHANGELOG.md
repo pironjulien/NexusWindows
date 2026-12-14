@@ -11,6 +11,16 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.19.1] - 2026-12-14
+
+### Added
+- Started inside an agent sandbox, NexusWindows says so at every tool call (except `logs`) before anything is sent,
+  and how to start it instead. Measured with `codex sandbox` on Windows 11 26H2: Codex runs a sandboxed command on a
+  private desktop (`CodexSandboxDesktop-…`, and as `CodexSandboxOffline` in its "elevated" mode) where none of the
+  user's windows are, so an engine started there saw nothing. Codex starts NexusWindows as an MCP server from its
+  app-server, outside that sandbox (checked on the same PC: the user's account, session and desktop): nothing changes
+  there. `NexusWindows.exe --containment` prints the verdict.
+
 ## [3.19.0] - 2026-12-13
 
 Measured by three new suites of the sandbox bench ([`bench/`](bench/README.md)): elevated windows, a campaign over
@@ -1269,7 +1279,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.19.0...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.19.1...HEAD
+[3.19.1]: https://github.com/pironjulien/NexusWindows/compare/v3.19.0...v3.19.1
 [3.19.0]: https://github.com/pironjulien/NexusWindows/compare/v3.18.16...v3.19.0
 [3.18.16]: https://github.com/pironjulien/NexusWindows/compare/v3.18.15...v3.18.16
 [3.18.15]: https://github.com/pironjulien/NexusWindows/compare/v3.18.14...v3.18.15
