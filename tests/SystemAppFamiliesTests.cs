@@ -144,6 +144,18 @@ public class SystemAppFamiliesTests
     }
 
     [Fact]
+    public void File_Explorer_paste_goes_through_the_shell_only_for_its_own_paste_button()
+    {
+        // The label is the shell's own (shell32 string 31380), in the display language.
+        Assert.True(Explorer.PasteDue("CabinetWClass", "button", "Coller", "Coller"));
+        Assert.False(Explorer.PasteDue("CabinetWClass", "button", "Copier", "Coller"));   // another command
+        Assert.False(Explorer.PasteDue("Notepad", "button", "Coller", "Coller"));         // not File Explorer
+        Assert.False(Explorer.PasteDue("CabinetWClass", "menuitem", "Coller", "Coller")); // a context menu item: unchanged
+        Assert.False(Explorer.PasteDue("CabinetWClass", "button", "", ""));               // label unreadable: unchanged
+        Assert.False(string.IsNullOrEmpty(Explorer.PasteLabel()));
+    }
+
+    [Fact]
     public void Every_role_the_look_prints_qualifies_a_name()
     {
         // File Explorer's column header, shown as « splitbutton "Modifié le" » (WindowsAgentArena suite of 14/12/2026).

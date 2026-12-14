@@ -168,7 +168,8 @@ static partial class Program
             return ChromiumInput.WriteClaude(window, target, Text(request, op == "setValue" ? "value" : "text"), op == "setValue" || replaceText, quiet, () => InputStarted = true,
                 () => RevalidateClaudeTextTarget(window, target, request)).Outcome;
         }
-        if (op == "click" && request.TryGetProperty("count", out var count) && count.ValueKind == JsonValueKind.Number && count.GetInt32() == 2) return Open(window, target);
+        if (op == "click" && request.TryGetProperty("count", out var count) && count.ValueKind == JsonValueKind.Number && count.GetInt32() == 2)
+            return Explorer.TryOpenFolder(window, target.Role, target.Name, () => InputStarted = true) ?? Open(window, target);
         // Chromium (Chrome, Edge, Electron): editable surfaces and <select> through simulated activation (ChromiumInput.cs,
         // shared recipe of the bench of 21/10); the rest follows the techniques below.
         // A window already in the foreground: the usual paths (UIA selectOption, etc.; review of 22/10).
@@ -207,6 +208,7 @@ static partial class Program
         switch (op)
         {
             case "click":
+                if (Explorer.TryPaste(window, target.Role, target.Name, () => InputStarted = true) is { } pasted) return pasted;
                 if (framework == "Win32" && cls == "button") return ButtonClick(own);
                 // WinForms push button (drawn by the application: BS_OWNERDRAW, or BS_PUSHBUTTON): BN_CLICKED POSTED.
                 // UIA Invoke is synchronous: a button that opens a modal dialog blocks it until the dialog closes (shared

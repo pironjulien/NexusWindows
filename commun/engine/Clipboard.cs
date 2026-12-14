@@ -66,6 +66,31 @@ static partial class Clipboard
         try { return Marshal.PtrToStringUni(locked); } finally { GlobalUnlock(data); }
     }
 
+    /// <summary>The files on the clipboard and whether they were cut (Preferred DropEffect = move), read without
+    /// changing anything; null when it holds no files or private content.</summary>
+    internal static (List<string> Files, bool Cut)? FileDrop()
+    {
+        Open();
+        try
+        {
+            if (IsClipboardFormatAvailable(Exclude) || !IsClipboardFormatAvailable(CfHdrop) || GetClipboardData(CfHdrop) is not (var drop and not 0)) return null;
+            var files = new List<string>();
+            for (uint i = 0, count = DragQueryFileW(drop, 0xFFFFFFFF, null, 0); i < count; i++)
+            {
+                var buffer = new char[DragQueryFileW(drop, i, null, 0) + 1];
+                DragQueryFileW(drop, i, buffer, (uint)buffer.Length); files.Add(new string(buffer).TrimEnd('\0'));
+            }
+            var cut = false;
+            var effect = RegisterClipboardFormatW("Preferred DropEffect");
+            if (IsClipboardFormatAvailable(effect) && GetClipboardData(effect) is var data and not 0 && GlobalLock(data) is var locked and not 0)
+            {
+                try { cut = (Marshal.ReadInt32(locked) & 2) != 0 && (Marshal.ReadInt32(locked) & 1) == 0; } finally { GlobalUnlock(data); }
+            }
+            return files.Count == 0 ? null : (files, cut);
+        }
+        finally { CloseClipboard(); }
+    }
+
     public static JsonObject Read()
     {
         Open();

@@ -124,4 +124,91 @@ static partial class Explorer
     [LibraryImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool GetFileInformationByHandleEx(Microsoft.Win32.SafeHandles.SafeFileHandle handle, int infoClass, out FileIdInfo info, uint size);
+
+    // File Explorer's Paste, by the shell's own file operation (WindowsAgentArena suite of 14/12/2026): the command bar's
+    // Paste invoked through UI Automation made File Explorer bring itself and its progress window in front of the user's
+    // window; the same copy or move done by SHFileOperation, without its user interface, keeps the user's window in front
+    // (foreground probe, bench -Suite fgprobe). The button is the shell's own Paste (its label, shell32 string 31380, is in
+    // the display language), the clipboard holds files, the window shows one folder in one tab, and no name would
+    // collide; otherwise File Explorer's own Paste runs as before (it asks about conflicts itself).
+    const int PasteLabelId = 31380;
+    static string? pasteLabel;
+    [LibraryImport("kernel32.dll", EntryPoint = "LoadLibraryExW", StringMarshalling = StringMarshalling.Utf16)] private static partial nint LoadLibraryEx(string file, nint reserved, uint flags);
+    [LibraryImport("user32.dll", EntryPoint = "LoadStringW")] private static unsafe partial int LoadString(nint module, uint id, char* buffer, int length);
+    [LibraryImport("shell32.dll", EntryPoint = "SHFileOperationW")] private static unsafe partial int SHFileOperation(FileOp* operation);
+    [StructLayout(LayoutKind.Sequential)] unsafe struct FileOp { public nint Hwnd; public uint Func; public char* From; public char* To; public ushort Flags; public int Aborted; public nint Mappings; public char* Title; }
+
+    internal static unsafe string PasteLabel()
+    {
+        if (pasteLabel != null) return pasteLabel;
+        var module = LoadLibraryEx(Path.Combine(Environment.SystemDirectory, "shell32.dll"), 0, 0x22); // LOAD_LIBRARY_AS_DATAFILE | AS_IMAGE_RESOURCE
+        var buffer = stackalloc char[128];
+        var length = module == 0 ? 0 : LoadString(module, PasteLabelId, buffer, 128);
+        return pasteLabel = length > 0 ? new string(buffer, 0, length).Replace("&", "", StringComparison.Ordinal) : "";
+    }
+
+    internal static bool PasteDue(string windowClass, string role, string name, string label) =>
+        windowClass == "CabinetWClass" && role == "button" && label.Length > 0 && name == label;
+
+    internal static unsafe Outcome? TryPaste(nint window, string role, string name, Action inputStarted)
+    {
+        if (!PasteDue(Win32.ClassName(window), role, name, PasteLabel())) return null;
+        var drop = Clipboard.FileDrop();
+        if (drop is not { } clip) return null;
+        string? folder;
+        try { using var tab = SingleTab(window); folder = Current(tab); }
+        catch (Exception error) when (error is ActionRefusedException or BackgroundNotApplicableException or InvalidOperationException or COMException) { return null; }
+        if (folder is null || !Directory.Exists(folder)) return null;
+        var targets = new List<(string From, string To)>();
+        foreach (var file in clip.Files)
+        {
+            if (!File.Exists(file) && !Directory.Exists(file)) return null;
+            var to = Path.Combine(folder, Path.GetFileName(file.TrimEnd('\\')));
+            // A name already there, the same folder, or a folder pasted into itself: File Explorer decides (it asks).
+            if (File.Exists(to) || Directory.Exists(to) || string.Equals(Path.GetDirectoryName(file), folder.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)
+                || folder.StartsWith(file.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)) return null;
+            targets.Add((file, to));
+        }
+        var from = string.Concat(clip.Files.Select(f => f + "\0")) + "\0";
+        var into = folder + "\0\0";
+        inputStarted();
+        int result;
+        fixed (char* f = from) fixed (char* t = into)
+        {
+            var operation = new FileOp { Func = clip.Cut ? 1u : 2u, From = f, To = t, Flags = 0x0004 | 0x0010 | 0x0040 | 0x0200 | 0x0400 }; // FO_MOVE/FO_COPY; SILENT, NOCONFIRMATION, ALLOWUNDO, NOCONFIRMMKDIR, NOERRORUI
+            result = SHFileOperation(&operation);
+        }
+        var arrived = targets.All(p => File.Exists(p.To) || Directory.Exists(p.To)) && (!clip.Cut || targets.All(p => !File.Exists(p.From) && !Directory.Exists(p.From)));
+        if (result != 0 && !arrived) throw new InvalidOperationException($"The shell's file operation failed ({result}); outcome unknown, look before anything else");
+        return new Outcome("background:shell", $"SHFileOperation {(clip.Cut ? "move" : "copy")} of {targets.Count} item(s) into the folder shown (Paste)", arrived ? "applied" : "sent");
+    }
+
+    // A folder of the list opened (double click) by the shell: invoked through UI Automation, File Explorer brought
+    // itself in front (WindowsAgentArena suite of 14/12/2026). The item is found by the name the window shows among the
+    // folder's own items (« Bureau » is the Desktop folder), and only a folder on disk is opened this way.
+    internal static Outcome? TryOpenFolder(nint window, string role, string name, Action inputStarted)
+    {
+        if (Win32.ClassName(window) != "CabinetWClass" || role != "listitem" || name.Length == 0) return null;
+        string? path = null;
+        try
+        {
+            using var tab = SingleTab(window);
+            using var document = tab.GetObject("Document");
+            using var folder = document?.GetObject("Folder");
+            using var items = folder?.CallObject("Items");
+            if (items is null) return null;
+            var count = Convert.ToInt32(items.Get("Count"), System.Globalization.CultureInfo.InvariantCulture);
+            for (var i = 0; i < count && i < 5000; i++)
+            {
+                using var item = items.CallObject("Item", i);
+                if (item is null || item.Get("Name") as string != name) continue;
+                if (path != null) return null; // two items show that name: File Explorer decides
+                path = item.Get("Path") as string;
+            }
+        }
+        catch (Exception error) when (error is ActionRefusedException or BackgroundNotApplicableException or InvalidOperationException or COMException or InvalidCastException or FormatException) { return null; }
+        if (path is null || !Path.IsPathFullyQualified(path) || !Directory.Exists(path)) return null;
+        var opened = Navigate(window, path, inputStarted) as ExplorerNavigateJson;
+        return new Outcome("background:shell", "Navigate2 into the folder (double click: open)", opened?.effect == "verified" ? "applied" : opened?.effect ?? "sent");
+    }
 }
