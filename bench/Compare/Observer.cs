@@ -28,6 +28,10 @@ internal sealed unsafe class Observer : IDisposable
     int injectedMouse, injectedKeys;
     readonly List<string> foregroundChanges = [];
     readonly List<string> keyLog = [];
+    readonly List<string> marks = [];
+    /// <summary>Labels the bench put on the clock during the measure (what it was doing when).</summary>
+    public List<string> Marks { get { lock (marks) return [.. marks]; } }
+    public void Mark(string label) { lock (marks) marks.Add($"{clock.ElapsedMilliseconds} ms {label}"); }
     /// <summary>The injected key events of the last measure: time, virtual key, down or up, foreground window.</summary>
     public List<string> KeyLog { get { lock (keyLog) return [.. keyLog]; } }
     readonly Stopwatch clock = Stopwatch.StartNew();
@@ -106,6 +110,7 @@ internal sealed unsafe class Observer : IDisposable
         injectedMouse = 0;
         injectedKeys = 0;
         lock (keyLog) keyLog.Clear();
+        lock (marks) marks.Clear();
         maxDistance = 0;
         lock (foregroundChanges) foregroundChanges.Clear();
         measuring = true;

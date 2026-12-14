@@ -128,10 +128,11 @@ internal static class Runner
         environment["engineIntegrity"] = $"0x{Native.IntegrityOf(0):X}";
 
         // Other suites (README): the pen probe, and the Windows pages campaign (NexusWindows only).
-        if (options.Suite is "pen" or "pages" or "vdesk" or "chromium" or "edgea11y" or "fgprobe")
+        if (options.Suite is "pen" or "pages" or "vdesk" or "chromium" or "edgea11y" or "fgprobe" or "omnibox")
         {
             JsonObject output;
             if (options.Suite == "pen") output = PenProbe.Run(scene, observer, options.Rounds, Log);
+            else if (options.Suite == "omnibox") output = await OmniboxProbe.RunAsync(scene, observer, (tools.FirstOrDefault(t => t is NexusWindowsTool) ?? throw new InvalidOperationException("omnibox needs NexusWindows")).Client, options.Only ?? [], Log);
             else if (options.Suite == "fgprobe") output = FgProbe.Run(scene, observer, Path.Combine(options.Out, "work"), Log);
             else if (options.Suite == "edgea11y") output = await EdgeProbe.RunAsync(scene, observer, (tools.FirstOrDefault(t => t is NexusWindowsTool) ?? throw new InvalidOperationException("edgea11y needs NexusWindows")).Client, Path.Combine(options.Out, "work"), options.Only ?? [], Log);
             else if (options.Suite == "chromium") output = await ChromiumProbe.RunAsync(scene, observer, (tools.FirstOrDefault(t => t is NexusWindowsTool) ?? throw new InvalidOperationException("chromium needs NexusWindows")).Client, Path.Combine(options.Out, "work"), options.Rounds, Log);

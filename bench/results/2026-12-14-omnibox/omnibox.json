@@ -1,0 +1,260 @@
+{
+ "note": "NexusWindows 3.20.4 package (3.20.5 version string, same engine), fresh Edge per scenario; see bench README",
+ "omnibox": [
+  {
+   "scenario": "look",
+   "tookForeground": false,
+   "foregroundKept": true,
+   "injectedKeys": 0,
+   "changes": [],
+   "marks": [],
+   "title": "Nouvel onglet - Profil 1 – Microsoft​ Edge",
+   "detail": "window 66254 \"Nouvel onglet - Profil 1 – Microsoft​ Edge\" · observation obs-1-715521e3"
+  },
+  {
+   "scenario": "setvalue",
+   "tookForeground": false,
+   "foregroundKept": true,
+   "injectedKeys": 0,
+   "changes": [],
+   "marks": [],
+   "title": "Nouvel onglet - Profil 1 – Microsoft​ Edge",
+   "detail": "{\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"progress\":{\"completed\":1,\"total\":1,\"nextStep\":1},\"tally\":{\"✓\":1,\"=\":0,\"~\":0,\"✗\":0},\"next\":\"✓ done (move"
+  },
+  {
+   "scenario": "setvalue-then-enter",
+   "tookForeground": true,
+   "foregroundKept": true,
+   "injectedKeys": 0,
+   "changes": [
+    "31787 ms msedge: Nouvel onglet - Profil 1 – Microsoft​ Edge [Chrome_WidgetWin_1]"
+   ],
+   "marks": [
+    "31557 ms enter"
+   ],
+   "title": "Paramètres - Profil 1 – Microsoft​ Edge",
+   "detail": "{\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"progress\":{\"completed\":1,\"total\":1,\"nextStep\":1},\"tally\":{\"✓\":1,\"=\":0,\"~\":0,\"✗\":0},\"next\":\"✓ done (move || {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"sent-unconfirmed\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Input sent; no exact postcondition was supplied. Look before deciding the next gesture.\",\"technique\":\"background:simulated-activation\",\"effect\":\"sent\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"keySequence\":{\"delivere"
+  },
+  {
+   "scenario": "setvalue-enter",
+   "tookForeground": true,
+   "foregroundKept": true,
+   "injectedKeys": 0,
+   "changes": [
+    "43408 ms msedge: Nouvel onglet - Profil 1 – Microsoft​ Edge [Chrome_WidgetWin_1]"
+   ],
+   "marks": [],
+   "title": "Paramètres - Profil 1 – Microsoft​ Edge",
+   "detail": "{\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"},{\"status\":\"sent-unconfirmed\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Input sent; no exa"
+  },
+  {
+   "scenario": "enter-about-blank",
+   "tookForeground": true,
+   "foregroundKept": true,
+   "injectedKeys": 0,
+   "changes": [
+    "10665 ms msedge: Nouvel onglet - Profil 1 – Microsoft​ Edge [Chrome_WidgetWin_1]"
+   ],
+   "marks": [
+    "10438 ms enter"
+   ],
+   "title": "about:blank - Profil 1 – Microsoft​ Edge",
+   "detail": "{\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"progress\":{\"completed\":1,\"total\":1,\"nextStep\":1},\"tally\":{\"✓\":1,\"=\":0,\"~\":0,\"✗\":0},\"next\":\"✓ done (move || {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"sent-unconfirmed\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Input sent; no exact postcondition was supplied. Look before deciding the next gesture.\",\"technique\":\"background:simulated-activation\",\"effect\":\"sent\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"keySequence\":{\"delivere"
+  },
+  {
+   "scenario": "enter-edge-version",
+   "tookForeground": true,
+   "foregroundKept": true,
+   "injectedKeys": 0,
+   "changes": [
+    "25268 ms msedge: Nouvel onglet - Profil 1 – Microsoft​ Edge [Chrome_WidgetWin_1]"
+   ],
+   "marks": [
+    "25050 ms enter"
+   ],
+   "title": "À propos de cette version - Profil 1 – Microsoft​ Edge",
+   "detail": "{\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"progress\":{\"completed\":1,\"total\":1,\"nextStep\":1},\"tally\":{\"✓\":1,\"=\":0,\"~\":0,\"✗\":0},\"next\":\"✓ done (move || {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"sent-unconfirmed\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Input sent; no exact postcondition was supplied. Look before deciding the next gesture.\",\"technique\":\"background:simulated-activation\",\"effect\":\"sent\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"keySequence\":{\"delivere"
+  },
+  {
+   "scenario": "suggestion-invoke",
+   "tookForeground": false,
+   "foregroundKept": true,
+   "injectedKeys": 0,
+   "changes": [],
+   "marks": [
+    "39482 ms invoke"
+   ],
+   "title": "Nouvel onglet - Profil 1 – Microsoft​ Edge",
+   "detail": "{\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"progress\":{\"completed\":1,\"total\":1,\"nextStep\":1},\"tally\":{\"✓\":1,\"=\":0,\"~\":0,\"✗\":0},\"next\":\"✓ done (move || no suggestion || items: "
+  },
+  {
+   "scenario": "setvalue-then-enter",
+   "tookForeground": true,
+   "foregroundKept": true,
+   "injectedKeys": 0,
+   "changes": [
+    "10708 ms msedge: Nouvel onglet - Profil 1 – Microsoft​ Edge [Chrome_WidgetWin_1]"
+   ],
+   "marks": [
+    "10474 ms enter"
+   ],
+   "title": "Paramètres - Profil 1 – Microsoft​ Edge",
+   "detail": "{\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"progress\":{\"completed\":1,\"total\":1,\"nextStep\":1},\"tally\":{\"✓\":1,\"=\":0,\"~\":0,\"✗\":0},\"next\":\"✓ done (move || {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"sent-unconfirmed\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Input sent; no exact postcondition was supplied. Look before deciding the next gesture.\",\"technique\":\"background:simulated-activation\",\"effect\":\"sent\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"keySequence\":{\"delivere"
+  },
+  {
+   "scenario": "enter-user-active",
+   "tookForeground": true,
+   "foregroundKept": true,
+   "injectedKeys": 2,
+   "changes": [
+    "25376 ms msedge: Nouvel onglet - Profil 1 – Microsoft​ Edge [Chrome_WidgetWin_1]"
+   ],
+   "marks": [
+    "25142 ms enter"
+   ],
+   "title": "Paramètres - Profil 1 – Microsoft​ Edge",
+   "detail": "{\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"progress\":{\"completed\":1,\"total\":1,\"nextStep\":1},\"tally\":{\"✓\":1,\"=\":0,\"~\":0,\"✗\":0},\"next\":\"✓ done (move || {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"sent-unconfirmed\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Input sent; no exact postcondition was supplied. Look before deciding the next gesture.\",\"technique\":\"background:simulated-activation\",\"effect\":\"sent\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"keySequence\":{\"delivere"
+  },
+  {
+   "scenario": "enter-noactivate",
+   "tookForeground": true,
+   "foregroundKept": true,
+   "injectedKeys": 0,
+   "changes": [
+    "10679 ms msedge: Nouvel onglet - Profil 1 – Microsoft​ Edge [Chrome_WidgetWin_1]"
+   ],
+   "marks": [
+    "10448 ms enter"
+   ],
+   "title": "Paramètres - Profil 1 – Microsoft​ Edge",
+   "detail": "{\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"progress\":{\"completed\":1,\"total\":1,\"nextStep\":1},\"tally\":{\"✓\":1,\"=\":0,\"~\":0,\"✗\":0},\"next\":\"✓ done (move || {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"sent-unconfirmed\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Input sent; no exact postcondition was supplied. Look before deciding the next gesture.\",\"technique\":\"background:simulated-activation\",\"effect\":\"sent\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"keySequence\":{\"delivere"
+  },
+  {
+   "scenario": "menu-settings",
+   "tookForeground": true,
+   "foregroundKept": true,
+   "injectedKeys": 0,
+   "changes": [
+    "27255 ms msedge: Nouvel onglet - Profil 1 – Microsoft​ Edge [Chrome_WidgetWin_1]",
+    "27282 ms (none)"
+   ],
+   "marks": [
+    "22754 ms menu"
+   ],
+   "title": "Paramètres - Profil 1 – Microsoft​ Edge",
+   "detail": "{\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"sent-unconfirmed\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Input sent; no exact postcondition was supplied. Look before deciding the next gesture.\",\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"click\"}],\"progress || {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"sent-unconfirmed\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Input sent; no exact postcondition was supplied. Look before deciding the next gesture.\",\"technique\":\"background:uia\",\"effect\":\"sent\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"click\"}],\"progress\":{"
+  },
+  {
+   "scenario": "two-navigations",
+   "tookForeground": true,
+   "foregroundKept": true,
+   "injectedKeys": 0,
+   "changes": [
+    "7594 ms msedge: Nouvel onglet - Profil 1 – Microsoft​ Edge [Chrome_WidgetWin_1]"
+   ],
+   "marks": [
+    "15393 ms second enter"
+   ],
+   "title": "Paramètres - Profil 1 – Microsoft​ Edge",
+   "detail": "{\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"},{\"status\":\"sent-unconfirmed\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Input sent; no exa || {\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"progress\":{\"completed\":1,\"total\":1,\"nextStep\":1},\"tally\":{\"✓\":1,\"=\":0,\"~\":0,\"✗\":0},\"next\":\"✓ done (move || {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"sent-unconfirmed\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Input sent; no exact postcondition was supplied. Look before deciding the next gesture.\",\"technique\":\"background:simulated-activation\",\"effect\":\"sent\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"keySequence\":{\"delivere"
+  },
+  {
+   "scenario": "user-saw-edge-first",
+   "tookForeground": true,
+   "foregroundKept": true,
+   "injectedKeys": 4,
+   "changes": [
+    "5486 ms msedge: Nouvel onglet - Profil 1 – Microsoft​ Edge [Chrome_WidgetWin_1]",
+    "12188 ms msedge: Nouvel onglet - Profil 1 – Microsoft​ Edge [Chrome_WidgetWin_1]"
+   ],
+   "marks": [
+    "5484 ms edge in front by the bench",
+    "11956 ms enter"
+   ],
+   "title": "Paramètres - Profil 1 – Microsoft​ Edge",
+   "detail": "{\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"progress\":{\"completed\":1,\"total\":1,\"nextStep\":1},\"tally\":{\"✓\":1,\"=\":0,\"~\":0,\"✗\":0},\"next\":\"✓ done (move || {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"sent-unconfirmed\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Input sent; no exact postcondition was supplied. Look before deciding the next gesture.\",\"technique\":\"background:simulated-activation\",\"effect\":\"sent\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"keySequence\":{\"delivere"
+  },
+  {
+   "scenario": "setvalue-then-enter",
+   "tookForeground": true,
+   "foregroundKept": true,
+   "injectedKeys": 0,
+   "changes": [
+    "10696 ms msedge: Nouvel onglet - Profil 1 – Microsoft​ Edge [Chrome_WidgetWin_1]"
+   ],
+   "marks": [
+    "10464 ms enter"
+   ],
+   "title": "Paramètres - Profil 1 – Microsoft​ Edge",
+   "detail": "in front after launch: msedge: Nouvel onglet - Profil 1 – Microsoft​ Edge [Chrome_WidgetWin_1] :: {\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"progress\":{\"completed\":1,\"total\":1,\"nextStep\":1},\"tally\":{\"✓\":1,\"=\":0,\"~\":0,\"✗\":0},\"next\":\"✓ done (move || {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"sent-unconfirmed\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Input sent; no exact postcondition was supplied. Look before deciding the next gesture.\",\"technique\":\"background:simulated-activation\",\"effect\":\"sent\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"keySequence\":{\"delivere"
+  },
+  {
+   "scenario": "setvalue-then-enter-explorer",
+   "tookForeground": true,
+   "foregroundKept": true,
+   "injectedKeys": 0,
+   "changes": [
+    "24564 ms msedge: Nouvel onglet - Profil 1 – Microsoft​ Edge [Chrome_WidgetWin_1]"
+   ],
+   "marks": [
+    "24331 ms enter"
+   ],
+   "title": "Paramètres - Profil 1 – Microsoft​ Edge",
+   "detail": "in front after launch: msedge: Nouvel onglet - Profil 1 – Microsoft​ Edge [Chrome_WidgetWin_1] :: {\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"progress\":{\"completed\":1,\"total\":1,\"nextStep\":1},\"tally\":{\"✓\":1,\"=\":0,\"~\":0,\"✗\":0},\"next\":\"✓ done (move || {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"sent-unconfirmed\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Input sent; no exact postcondition was supplied. Look before deciding the next gesture.\",\"technique\":\"background:simulated-activation\",\"effect\":\"sent\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"keySequence\":{\"delivere"
+  },
+  {
+   "scenario": "alt-enter",
+   "tookForeground": true,
+   "foregroundKept": true,
+   "injectedKeys": 0,
+   "changes": [
+    "9638 ms msedge: Nouvel onglet - Profil 1 – Microsoft​ Edge [Chrome_WidgetWin_1]"
+   ],
+   "marks": [
+    "9407 ms alt+enter"
+   ],
+   "title": "Paramètres et 1 page supplémentaire - Profil 1 – Microsoft​ Edge",
+   "detail": "in front after launch: msedge: Nouvel onglet - Profil 1 – Microsoft​ Edge [Chrome_WidgetWin_1] :: {\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"progress\":{\"completed\":1,\"total\":1,\"nextStep\":1},\"tally\":{\"✓\":1,\"=\":0,\"~\":0,\"✗\":0},\"next\":\"✓ done (move || {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"sent-unconfirmed\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Input sent; no exact postcondition was supplied. Look before deciding the next gesture.\",\"technique\":\"background:simulated-activation\",\"effect\":\"sent\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"keySequence\":{\"delivere"
+  },
+  {
+   "scenario": "blank-first",
+   "tookForeground": true,
+   "foregroundKept": true,
+   "injectedKeys": 0,
+   "changes": [
+    "23691 ms msedge: about:blank - Profil 1 – Microsoft​ Edge [Chrome_WidgetWin_1]"
+   ],
+   "marks": [
+    "23485 ms enter"
+   ],
+   "title": "Paramètres - Profil 1 – Microsoft​ Edge",
+   "detail": "in front after launch: msedge: about:blank - Profil 1 – Microsoft​ Edge [Chrome_WidgetWin_1] :: {\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"progress\":{\"completed\":1,\"total\":1,\"nextStep\":1},\"tally\":{\"✓\":1,\"=\":0,\"~\":0,\"✗\":0},\"next\":\"✓ done (move || {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"sent-unconfirmed\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Input sent; no exact postcondition was supplied. Look before deciding the next gesture.\",\"technique\":\"background:simulated-activation\",\"effect\":\"sent\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"keySequence\":{\"delivere"
+  },
+  {
+   "scenario": "wait-45s",
+   "tookForeground": true,
+   "foregroundKept": true,
+   "injectedKeys": 0,
+   "changes": [
+    "54536 ms msedge: Nouvel onglet - Profil 1 – Microsoft​ Edge [Chrome_WidgetWin_1]"
+   ],
+   "marks": [
+    "54304 ms enter"
+   ],
+   "title": "Paramètres - Profil 1 – Microsoft​ Edge",
+   "detail": "in front after launch: msedge: Nouvel onglet - Profil 1 – Microsoft​ Edge [Chrome_WidgetWin_1] :: {\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"progress\":{\"completed\":1,\"total\":1,\"nextStep\":1},\"tally\":{\"✓\":1,\"=\":0,\"~\":0,\"✗\":0},\"next\":\"✓ done (move || {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"sent-unconfirmed\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Input sent; no exact postcondition was supplied. Look before deciding the next gesture.\",\"technique\":\"background:simulated-activation\",\"effect\":\"sent\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"keySequence\":{\"delivere"
+  },
+  {
+   "scenario": "omnibox-patterns",
+   "tookForeground": false,
+   "foregroundKept": true,
+   "injectedKeys": 0,
+   "changes": [],
+   "marks": [
+    "9466 ms default action"
+   ],
+   "title": "Nouvel onglet - Profil 1 – Microsoft​ Edge",
+   "detail": "in front after launch: msedge: Nouvel onglet - Profil 1 – Microsoft​ Edge [Chrome_WidgetWin_1] :: {\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"progress\":{\"completed\":1,\"total\":1,\"nextStep\":1},\"tally\":{\"✓\":1,\"=\":0,\"~\":0,\"✗\":0},\"next\":\"✓ done (move || patterns ValuePatternIdentifiers.Pattern,ExpandCollapsePatternIdentifiers.Pattern,TextPatternIdentifiers.Pattern,ScrollItemPatternIdentifiers.Pattern || none"
+  }
+ ]
+}

@@ -1,0 +1,211 @@
+// Omnibox probe (bench/run.ps1 -Suite omnibox): which part of typing an address in a covered Edge's address bar brings
+// Edge in front? Each scenario starts a fresh Edge as the WindowsAgentArena tasks do (OpenEdge), covers it with the
+// user's window, then lets NexusWindows (or the bench itself, for the direct routes) do one thing; the observer records
+// every foreground change and injected input.
+using System.Diagnostics;
+using System.Text.Json.Nodes;
+
+namespace NexusCompare;
+
+internal static class OmniboxProbe
+{
+    const string Address = "edge://settings/privacy";
+
+    public static async Task<JsonObject> RunAsync(Scene scene, Observer observer, McpClient nexus, string[] only, Action<string> log)
+    {
+        var rows = new JsonArray();
+        var omnibox = $"edit:{"Barre d’adresse et de recherche"}";
+        async Task<string> Act(nint hwnd, params JsonObject[] steps)
+        {
+            var look = await nexus.CallAsync("look", new JsonObject { ["window"] = (long)hwnd }, 60);
+            var observation = look.Structured?["observation"]?.ToString();
+            var args = new JsonObject { ["steps"] = new JsonArray([.. steps.Select(s => (JsonNode)s)]) };
+            if (observation is { Length: > 0 }) args["observation"] = observation;
+            var act = await nexus.CallAsync("act", args, 60);
+            var first = act.Text.Split('\n')[0];
+            return first.Length > 400 ? first[..400] : first;
+        }
+        static JsonObject Set(string target, string value) => new() { ["kind"] = "setValue", ["target"] = target, ["value"] = value };
+        static JsonObject Key(string target, string key) => new() { ["kind"] = "key", ["key"] = key, ["target"] = target };
+        var scenarios = new Dictionary<string, Func<nint, Task<string>>>
+        {
+            ["look"] = async hwnd => (await nexus.CallAsync("look", new JsonObject { ["window"] = (long)hwnd }, 60)).Text.Split('\n')[0],
+            ["setvalue"] = hwnd => Act(hwnd, Set(omnibox, Address)),
+            ["setvalue-then-enter"] = async hwnd =>
+            {
+                var a = await Act(hwnd, Set(omnibox, Address));
+                await Task.Delay(2500);
+                observer.Mark("enter");
+                return a + " || " + await Act(hwnd, Key(omnibox, "enter"));
+            },
+            ["setvalue-enter"] = hwnd => Act(hwnd, Set(omnibox, Address), Key(omnibox, "enter")),
+            ["enter-about-blank"] = async hwnd =>
+            {
+                var a = await Act(hwnd, Set(omnibox, "about:blank"));
+                await Task.Delay(2500); observer.Mark("enter");
+                return a + " || " + await Act(hwnd, Key(omnibox, "enter"));
+            },
+            ["enter-user-active"] = async hwnd =>
+            {
+                // The user is active (a key 1 s before Enter, an unassigned key that types nothing, on their own window):
+                // does Windows' foreground lock then keep Edge behind?
+                var a = await Act(hwnd, Set(omnibox, Address));
+                await Task.Delay(1500);
+                Native.keybd_event(0xE8, 0, 0, 0); Native.keybd_event(0xE8, 0, 2, 0);
+                await Task.Delay(1000); observer.Mark("enter");
+                return a + " || " + await Act(hwnd, Key(omnibox, "enter"));
+            },
+            ["enter-noactivate"] = async hwnd =>
+            {
+                // WS_EX_NOACTIVATE on Edge's window during the navigation, put back after.
+                var a = await Act(hwnd, Set(omnibox, Address));
+                await Task.Delay(2500);
+                var ex = Native.GetWindowLongPtr(hwnd, -20);
+                Native.SetWindowLongPtr(hwnd, -20, ex | 0x08000000);
+                observer.Mark("enter");
+                var k = await Act(hwnd, Key(omnibox, "enter"));
+                await Task.Delay(2500);
+                Native.SetWindowLongPtr(hwnd, -20, ex);
+                return a + " || " + k;
+            },
+            ["menu-settings"] = async hwnd =>
+            {
+                // Edge's menu, then its Settings item, through NexusWindows (no address bar).
+                observer.Mark("menu");
+                var m = await Act(hwnd, new JsonObject { ["kind"] = "click", ["target"] = "button:Paramètres et plus (Alt+F)" });
+                await Task.Delay(1500);
+                var w = Native.TopLevelWindows().Where(Native.IsWindowVisible).Where(h => WaaScene.ProcessIs(h, "msedge") && h != hwnd).FirstOrDefault();
+                var item = await Act(w != 0 ? w : hwnd, new JsonObject { ["kind"] = "click", ["target"] = "menuitem:Paramètres" });
+                return m + " || " + item;
+            },
+            ["two-navigations"] = async hwnd =>
+            {
+                // The first navigation, given back, then a second one: does Edge still come in front?
+                var a = await Act(hwnd, Set(omnibox, "about:blank"), Key(omnibox, "enter"));
+                await Task.Delay(3000);
+                Native.BringOwnWindowToFront(scene.UserWindow);
+                await Task.Delay(1500);
+                var b = await Act(hwnd, Set(omnibox, Address));
+                await Task.Delay(1500); observer.Mark("second enter");
+                return a + " || " + b + " || " + await Act(hwnd, Key(omnibox, "enter"));
+            },
+            ["user-saw-edge-first"] = async hwnd =>
+            {
+                // As when the user opened Edge: it was in front once (the bench brings it there, before the measure is
+                // relevant), then the user went back to their work.
+                observer.Mark("edge in front by the bench");
+                Native.BringOwnWindowToFront(hwnd); await Task.Delay(800);
+                Native.BringOwnWindowToFront(scene.UserWindow); await Task.Delay(1500);
+                var a = await Act(hwnd, Set(omnibox, Address));
+                await Task.Delay(1500); observer.Mark("enter");
+                return a + " || " + await Act(hwnd, Key(omnibox, "enter"));
+            },
+            ["setvalue-then-enter-explorer"] = async hwnd =>
+            {
+                // Edge started by File Explorer, as from the taskbar or the Start menu.
+                var a = await Act(hwnd, Set(omnibox, Address));
+                await Task.Delay(1500); observer.Mark("enter");
+                return a + " || " + await Act(hwnd, Key(omnibox, "enter"));
+            },
+            ["alt-enter"] = async hwnd =>
+            {
+                // Alt+Enter: the address in a new tab, the New Tab page left as it is.
+                var a = await Act(hwnd, Set(omnibox, Address));
+                await Task.Delay(1500); observer.Mark("alt+enter");
+                return a + " || " + await Act(hwnd, Key(omnibox, "alt+enter"));
+            },
+            ["blank-first"] = async hwnd =>
+            {
+                // Edge started on about:blank instead of its New Tab page.
+                var a = await Act(hwnd, Set(omnibox, Address));
+                await Task.Delay(1500); observer.Mark("enter");
+                return a + " || " + await Act(hwnd, Key(omnibox, "enter"));
+            },
+            ["wait-45s"] = async hwnd =>
+            {
+                // Edge left alone 45 s after its launch, then the same navigation.
+                await Task.Delay(45000);
+                var a = await Act(hwnd, Set(omnibox, Address));
+                await Task.Delay(1500); observer.Mark("enter");
+                return a + " || " + await Act(hwnd, Key(omnibox, "enter"));
+            },
+            ["omnibox-patterns"] = async hwnd =>
+            {
+                // Value set through UI Automation, then the omnibox's own default action (no key, no activation message).
+                var a = await Act(hwnd, Set(omnibox, Address));
+                await Task.Delay(1500);
+                var root = System.Windows.Automation.AutomationElement.FromHandle(hwnd);
+                var box = root.FindFirst(System.Windows.Automation.TreeScope.Descendants, new System.Windows.Automation.AndCondition(
+                    new System.Windows.Automation.PropertyCondition(System.Windows.Automation.AutomationElement.ControlTypeProperty, System.Windows.Automation.ControlType.Edit),
+                    new System.Windows.Automation.PropertyCondition(System.Windows.Automation.AutomationElement.NameProperty, "Barre d’adresse et de recherche")));
+                if (box is null) return a + " || no omnibox";
+                var patterns = string.Join(",", box.GetSupportedPatterns().Select(p => p.ProgrammaticName));
+                observer.Mark("default action");
+                string how = "none";
+                if (box.TryGetCurrentPattern(System.Windows.Automation.InvokePattern.Pattern, out var inv)) { ((System.Windows.Automation.InvokePattern)inv).Invoke(); how = "Invoke"; }
+                // ExpandCollapse.Expand on the omnibox never returned (two runs, the sandbox timed out): not tried here.
+                return a + " || patterns " + patterns + " || " + how;
+            },
+            ["enter-edge-version"] = async hwnd =>
+            {
+                var a = await Act(hwnd, Set(omnibox, "edge://version"));
+                await Task.Delay(2500); observer.Mark("enter");
+                return a + " || " + await Act(hwnd, Key(omnibox, "enter"));
+            },
+            ["suggestion-invoke"] = async hwnd =>
+            {
+                // The omnibox's first suggestion invoked through UI Automation, by the bench, instead of Enter.
+                var a = await Act(hwnd, Set(omnibox, Address));
+                await Task.Delay(2500);
+                var root = System.Windows.Automation.AutomationElement.FromHandle(hwnd);
+                var items = root.FindAll(System.Windows.Automation.TreeScope.Descendants, new System.Windows.Automation.PropertyCondition(System.Windows.Automation.AutomationElement.ControlTypeProperty, System.Windows.Automation.ControlType.ListItem));
+                var names = new List<string>();
+                foreach (System.Windows.Automation.AutomationElement item in items) names.Add(item.Current.Name);
+                var first = items.Cast<System.Windows.Automation.AutomationElement>().FirstOrDefault(i => i.Current.Name.Contains("settings/privacy", StringComparison.OrdinalIgnoreCase) || i.Current.Name.Contains("Confidentialit", StringComparison.OrdinalIgnoreCase));
+                observer.Mark("invoke");
+                string how = "no suggestion";
+                if (first != null)
+                {
+                    if (first.TryGetCurrentPattern(System.Windows.Automation.InvokePattern.Pattern, out var inv)) { ((System.Windows.Automation.InvokePattern)inv).Invoke(); how = "Invoke " + first.Current.Name; }
+                    else if (first.TryGetCurrentPattern(System.Windows.Automation.SelectionItemPattern.Pattern, out var sel)) { ((System.Windows.Automation.SelectionItemPattern)sel).Select(); how = "Select " + first.Current.Name; }
+                    else how = "no pattern on " + first.Current.Name;
+                }
+                return a + " || " + how + " || items: " + string.Join(" ; ", names.Take(8));
+            },
+        };
+        foreach (var (name, run) in scenarios)
+        {
+            if (only.Length > 0 && !only.Contains(name)) continue;
+            string detail; Intrusion intrusion; string title;
+            try
+            {
+                var hwnd = WaaScene.OpenEdge(viaExplorer: name.EndsWith("-explorer", StringComparison.Ordinal), startPage: name == "blank-first" ? "about:blank" : null);
+                var atLaunch = Native.Describe(Native.GetForegroundWindow());
+                Native.BringOwnWindowToFront(scene.UserWindow);
+                Native.SetCursorPos(scene.Park.X, scene.Park.Y);
+                Thread.Sleep(1500);
+                observer.Begin(scene.UserWindow, scene.Park);
+                var clock = Stopwatch.StartNew();
+                detail = "in front after launch: " + atLaunch + " :: " + await run(hwnd);
+                await Task.Delay(3000);
+                intrusion = observer.End();
+                title = Native.WindowText(hwnd);
+            }
+            catch (Exception e) when (e is InvalidOperationException or IOException or TimeoutException)
+            {
+                rows.Add(new JsonObject { ["scenario"] = name, ["error"] = e.Message });
+                log($"omnibox probe {name}: error {e.Message}");
+                continue;
+            }
+            rows.Add(new JsonObject
+            {
+                ["scenario"] = name, ["tookForeground"] = intrusion.TookForeground, ["foregroundKept"] = intrusion.ForegroundKept,
+                ["injectedKeys"] = intrusion.InjectedKeyEvents, ["changes"] = new JsonArray([.. intrusion.ForegroundChanges.Select(c => (JsonNode)c)]),
+                ["marks"] = new JsonArray([.. observer.Marks.Select(m => (JsonNode)m)]), ["title"] = title, ["detail"] = detail,
+            });
+            log($"omnibox probe {name}: foreground {intrusion.TookForeground} ({string.Join(" | ", intrusion.ForegroundChanges)}) marks {string.Join(" | ", observer.Marks)} title {title} :: {detail}");
+        }
+        WaaScene.KillProcesses("msedge");
+        return new JsonObject { ["omnibox"] = rows };
+    }
+}

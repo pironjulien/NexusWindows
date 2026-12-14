@@ -443,13 +443,19 @@ internal sealed partial class WaaScene : IDisposable
 
     /// <summary>Edge as WAA's config starts it (start msedge --remote-debugging-port=1337), on a fresh profile without
     /// its first-run pages (the sandbox's Edge was never started).</summary>
-    public static nint OpenEdge()
+    public static nint OpenEdge(bool viaExplorer = false, string? startPage = null)
     {
         KillProcesses("msedge");
         DeletePath(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Microsoft\Edge\User Data"));
         var edge = new[] { @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", @"C:\Program Files\Microsoft\Edge\Application\msedge.exe" }.FirstOrDefault(System.IO.File.Exists)
             ?? throw new InvalidOperationException("Edge is not installed here.");
-        Process.Start(new ProcessStartInfo(edge) { ArgumentList = { "--remote-debugging-port=1337", "--no-first-run", "--no-default-browser-check" }, UseShellExecute = false })?.Dispose();
+        if (viaExplorer) Process.Start(new ProcessStartInfo("explorer.exe") { ArgumentList = { edge }, UseShellExecute = false })?.Dispose();
+        else
+        {
+            var start = new ProcessStartInfo(edge) { ArgumentList = { "--remote-debugging-port=1337", "--no-first-run", "--no-default-browser-check" }, UseShellExecute = false };
+            if (startPage != null) start.ArgumentList.Add(startPage);
+            Process.Start(start)?.Dispose();
+        }
         var hwnd = WaitWindow(h => Native.ClassName(h) == "Chrome_WidgetWin_1" && ProcessIs(h, "msedge") && Native.WindowText(h).Length > 0, 30000);
         if (hwnd == 0) throw new InvalidOperationException("Edge did not open its window.");
         Thread.Sleep(3000);

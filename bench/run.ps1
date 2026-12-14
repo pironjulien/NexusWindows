@@ -15,7 +15,7 @@ param(
     # compare (the three tools on the tasks), elevated (NexusWindows at medium integrity against the apps, elevated in
     # the guest, with NexusFree installed there), pages (the Windows pages campaign of pages.json), pen (the pen probe),
     # waa (the WindowsAgentArena tasks of waa.json and Compare/WaaTasks.cs, the three tools).
-    [ValidateSet('compare', 'elevated', 'pages', 'pen', 'vdesk', 'chromium', 'waa', 'edgea11y', 'fgprobe')][string]$Suite = 'compare',
+    [ValidateSet('compare', 'elevated', 'pages', 'pen', 'vdesk', 'chromium', 'waa', 'edgea11y', 'fgprobe', 'omnibox')][string]$Suite = 'compare',
     # pages: only these page ids (prefixes) or categories, comma-separated.
     [string]$Only = '',
     # pages: NexusWindows at medium integrity too (the elevated route on administrator tools).
@@ -24,7 +24,7 @@ param(
     [switch]$Together
 )
 if ($Suite -eq 'elevated') { $Tools = 'nexuswindows-medium' }
-if ($Suite -in 'pages', 'pen', 'vdesk', 'chromium', 'edgea11y', 'fgprobe') { $Tools = if ($Medium) { 'nexuswindows-medium' } else { 'nexuswindows' } }
+if ($Suite -in 'pages', 'pen', 'vdesk', 'chromium', 'edgea11y', 'fgprobe', 'omnibox') { $Tools = if ($Medium) { 'nexuswindows-medium' } else { 'nexuswindows' } }
 $ErrorActionPreference = 'Stop'
 if (-not $Results) { $Results = Join-Path $PSScriptRoot ('results\' + (Get-Date -Format 'yyyy-MM-dd') + $(if ($Suite -ne 'compare') { "-$Suite" })) }
 # WindowsAgentArena: one fresh sandbox per tool, then one report. In a shared sandbox a tool runs in the state the

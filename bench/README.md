@@ -105,6 +105,7 @@ No tool is allowed its shell, PowerShell, registry or file tools: the bench comp
 | `chromium` | Edge's page through its UI Automation tree versus OCR | A page with 25 known strings and a 120-item list in Edge, covered; recall of NexusWindows' `look`, opened by the user versus by `launch`, and Windows OCR on the window's pixels (needs an OCR language, absent from the sandbox image) |
 | `waa` | The three tools on tasks and judges written by others: [WindowsAgentArena](#windowsagentarena-tasks) | WAA's own evaluators, ported to C# (below) |
 | `fgprobe` | Which gestures bring File Explorer or Notepad in front, and does a direct route (shell verbs, SHFileOperation, WM_COMMAND) keep the user's window there? | The observer, per technique applied by the bench (its own process holds the foreground right, so only a route that still keeps the foreground there is a finding: SHFileOperation without its UI) |
+| `omnibox` | Which part of going to an address in a covered Edge brings Edge in front, and does another route avoid it? | Per scenario (`-Only`), a fresh Edge, NexusWindows or the bench typing the address and opening it; the observer, with marks at each gesture ([results](results/2026-12-14-omnibox/omnibox.json)) |
 | `edgea11y` | What makes the page of an Edge opened by the user, and covered, readable through UI Automation without taking anything? | Per technique (`-Only`), a fresh Edge on the Chromium probe page; NexusWindows' look counts its 25 known strings; the observer |
 | `pen` | Does a synthetic pen tap (`InjectSyntheticPointerInput`, `POINTER_FEEDBACK_NONE`, no `AttachThreadInput`) give a WPF window a double click or a context menu without touching the cursor, foreground or screen? | The WPF lab's own events (double click, context menu, how the input arrived); the observer; the cursor's visibility sampled every 5 ms |
 
@@ -179,7 +180,13 @@ tasks fail (0/15), as the bench gives no yes to the hand-off. With that yes (`-O
 again with `foreground=true` when the look asks for it), the Edge tasks give
 [10/15](results/2026-12-14-waa-nexuswindows-3.20.4-user-agrees/summary.md) (the largest font size, whose page
 section stays empty until a reveal done by an act, fails). Edge still comes forward once in each Edge trial with or
-without that yes, while the address bar is filled and Enter sent: not explained yet.
+without that yes. The [`omnibox` probe](results/2026-12-14-omnibox/omnibox.json) traced it: filling the address bar
+never does it; the first navigation of a freshly started Edge does, about 220 ms after it starts, by any route (Enter,
+Alt+Enter in a new tab, the Settings menu item), from the New Tab page or from about:blank, Edge started by the bench
+or by File Explorer, after 45 s or right after a key of the user; the next navigation in the same Edge does not.
+Keeping Edge's simulated activation through the navigation, `WS_EX_NOACTIVATE` on its window and the omnibox's own UI
+Automation patterns (Value, ExpandCollapse, Text; no Invoke, and Expand never returned) gave no route that avoids it.
+NexusWindows gives the foreground back each time.
 
 NexusWindows passes every other task 5 out of 5 but one: Folder Options' "show hidden files" option, a radio button
 drawn in a Win32 tree, which no tool passes (NexusWindows asks for the foreground there). "Took the foreground" counts
