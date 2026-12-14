@@ -332,7 +332,7 @@ internal sealed class Scene : IDisposable
             try
             {
                 var c = element.Current;
-                lines.Add($"{new string(' ', depth * 2)}{c.ControlType.ProgrammaticName.Replace("ControlType.", "", StringComparison.Ordinal)} \"{c.Name}\" id={c.AutomationId}");
+                lines.Add($"{new string(' ', depth * 2)}{c.ControlType?.ProgrammaticName.Replace("ControlType.", "", StringComparison.Ordinal) ?? "?"} \"{c.Name}\" id={c.AutomationId}");
                 var child = TreeWalker.ControlViewWalker.GetFirstChild(element);
                 while (child is not null)
                 {
@@ -340,7 +340,7 @@ internal sealed class Scene : IDisposable
                     child = TreeWalker.ControlViewWalker.GetNextSibling(child);
                 }
             }
-            catch (ElementNotAvailableException) { }
+            catch (Exception error) when (error is ElementNotAvailableException or InvalidOperationException or System.Runtime.InteropServices.COMException) { }
         }
         try { Walk(AutomationElement.FromHandle(hwnd), 0); }
         catch (ElementNotAvailableException) { lines.Add("(window gone)"); }

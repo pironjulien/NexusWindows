@@ -58,7 +58,17 @@ try {
     if ($run.Tasks) { $arguments += @('--tasks', $run.Tasks) }
     if ($run.Suite -and $run.Suite -ne 'elevated') { $arguments += @('--suite', $run.Suite) }
     if ($run.Suite -eq 'pages') { $arguments += @('--catalog', (Join-Path $in 'pages.json')) }
+    if ($run.Suite -eq 'waa') { $arguments += @('--waa-files', (Join-Path $in 'waa')) }
     if ($run.Only) { $arguments += @('--only', $run.Only) }
+    # Windows' own logon task rgnupdt.exe opens a console window shortly after logon (both release-gate runs of 3.20.1
+    # counted it as a foreground change in their first minute): the bench starts once it is gone (60 s at most).
+    $settle = [Diagnostics.Stopwatch]::StartNew(); $seen = $false
+    while ($settle.Elapsed.TotalSeconds -lt 60) {
+        $running = [bool](Get-Process rgnupdt -ErrorAction SilentlyContinue)
+        if ($running) { $seen = $true } elseif ($seen -or $settle.Elapsed.TotalSeconds -ge 45) { break }
+        Start-Sleep -Milliseconds 500
+    }
+    Write-Phase "logon settled after $([int]$settle.Elapsed.TotalSeconds) s (rgnupdt seen: $seen)"
     Write-Phase ('bench: ' + ($arguments -join ' '))
     $bench = Start-Process -FilePath "$tools\Compare\NexusCompare.exe" -ArgumentList $arguments -PassThru -Wait
     Write-Phase "bench exit $($bench.ExitCode)"

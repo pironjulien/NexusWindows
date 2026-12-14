@@ -29,16 +29,26 @@ internal abstract class BenchTool : IAsyncDisposable
     {
         var watch = System.Diagnostics.Stopwatch.StartNew();
         var result = await Client.CallAsync(tool, arguments);
-        transcript.Add($"> {tool} {arguments.ToJsonString()} ({watch.ElapsedMilliseconds} ms)\n< {(result.IsError ? "[error] " : "")}{Clip(result.Text, 1500)}{(result.HasImage ? " [image]" : "")}");
+        transcript.Add($"> {tool} {arguments.ToJsonString()} ({watch.ElapsedMilliseconds} ms)\n< {(result.IsError ? "[error] " : "")}{Clip(result.Text, 4000)}{(result.HasImage ? " [image]" : "")}");
         return result;
     }
 
-    public async Task<ToolRun> RunAsync(BenchTask task, Target target)
+    public Task<ToolRun> RunAsync(BenchTask task, Target target) => RunWithAsync(() => RunCoreAsync(task, target));
+
+    /// <summary>A WindowsAgentArena task (Waa.cs): the bench's steps, carried out the way this tool is used.</summary>
+    public Task<ToolRun> RunPlanAsync(WaaRun run) => RunWithAsync(() => RunPlanCoreAsync(run));
+
+    protected abstract Task<string> RunPlanCoreAsync(WaaRun run);
+
+    /// <summary>Notes a line of the bench's own in the transcript (a window it designated, a step it skipped).</summary>
+    protected void Note(string line) => transcript.Add("bench: " + line);
+
+    async Task<ToolRun> RunWithAsync(Func<Task<string>> core)
     {
         transcript.Clear();
         Client.Calls = 0;
         string claim;
-        try { claim = await RunCoreAsync(task, target); }
+        try { claim = await core(); }
         catch (BenchAdapterException error)
         {
             transcript.Add("adapter: " + error.Message);
@@ -72,7 +82,7 @@ internal sealed class BenchAdapterException(string message) : Exception(message)
 
 /// <summary>NexusWindows: look at the window (covered or minimized, never brought forward), then one act with every
 /// step of the task, each proved by the engine before the next (✓ verified, = already done, ~ unknown, ✗ failed).</summary>
-internal sealed class NexusWindowsTool(string executable, bool medium = false) : BenchTool
+internal sealed partial class NexusWindowsTool(string executable, bool medium = false) : BenchTool
 {
     // medium: the engine started below the apps' integrity level (elevated suite: the apps stand for elevated windows).
     public override string Name => medium ? "NexusWindows (medium)" : "NexusWindows";
@@ -205,10 +215,21 @@ internal sealed partial class CuaTool(string executable) : BenchTool
                 if (label is not null) again["element_token"] = fresh.FirstOrDefault(e => e.Role == label.Role && e.Label == label.Label)?.Token ?? label.Token;
                 r = await Call(tool, again);
             }
-            if (r.IsError && r.Text.Contains("background_unavailable", StringComparison.OrdinalIgnoreCase))
+            if (r.IsError && (r.Text.Contains("background_unavailable", StringComparison.OrdinalIgnoreCase) || r.Text.Contains("delivery_mode:\"foreground\"", StringComparison.Ordinal)))
             {
                 var again = (JsonObject)args.DeepClone();
                 again["delivery_mode"] = "foreground";
+                r = await Call(tool, again);
+            }
+            // It refuses a control that is not enabled yet (File Explorer's Paste just after Cut) and asks for a new read:
+            // read again, then act on the same element once more (twice at most).
+            var same = lastState?.FirstOrDefault(e => e.Token == args["element_token"]?.ToString());
+            for (var wait = 0; wait < 2 && r.IsError && r.Text.Contains("Snapshot again", StringComparison.Ordinal) && args["element_token"] is not null && lastTarget is not null; wait++)
+            {
+                await Task.Delay(500);
+                var fresh = await State(lastTarget);
+                var again = (JsonObject)args.DeepClone();
+                if (same is not null) again["element_token"] = fresh.FirstOrDefault(e => e.Role == same.Role && e.Label == same.Label)?.Token ?? same.Token;
                 r = await Call(tool, again);
             }
             if (r.IsError) return Claims.Failed;

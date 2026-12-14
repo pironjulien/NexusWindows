@@ -36,6 +36,14 @@ internal static class Program
                 File.WriteAllText(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, "summary.md"), Report.Markdown(results));
                 return 0;
             }
+            case "waa-report":
+            {
+                // Rewrites the summary of a WindowsAgentArena run from its raw trials.
+                var path = args[1];
+                var results = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+                File.WriteAllText(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, "summary.md"), WaaSuite.Summary(results));
+                return 0;
+            }
             case "pages-report":
                 return PagesReport.Run(args[1], args[2], args[3], args.Length > 4 ? args[4] : null);
             case "run":
@@ -44,7 +52,8 @@ internal static class Program
                     Option("--nexus", ""), Option("--cua", ""), Option("--wmcp", ""), Option("--notepad", @"C:\Windows\System32\notepad.exe"), Option("--calculator", "true") == "true",
                     Option("--tools", "nexuswindows,cua,windows-mcp").Split(',', StringSplitOptions.RemoveEmptyEntries),
                     Option("--tasks", "").Split(',', StringSplitOptions.RemoveEmptyEntries),
-                    Option("--suite", "compare"), Option("--catalog", ""), Option("--only", "").Split(',', StringSplitOptions.RemoveEmptyEntries))).GetAwaiter().GetResult();
+                    Option("--suite", "compare"), Option("--catalog", ""), Option("--only", "").Split(',', StringSplitOptions.RemoveEmptyEntries),
+                    Option("--waa-files", ""))).GetAwaiter().GetResult();
             default:
                 Console.Error.WriteLine("unknown command " + args[0]);
                 return 2;
@@ -52,7 +61,7 @@ internal static class Program
     }
 }
 
-internal sealed record RunOptions(string Out, int Rounds, string Nexus, string Cua, string WindowsMcp, string Notepad, bool Calculator, string[] Tools, string[] Tasks, string Suite = "compare", string Catalog = "", string[]? Only = null);
+internal sealed record RunOptions(string Out, int Rounds, string Nexus, string Cua, string WindowsMcp, string Notepad, bool Calculator, string[] Tools, string[] Tasks, string Suite = "compare", string Catalog = "", string[]? Only = null, string WaaFiles = "");
 
 internal static class Runner
 {
@@ -82,6 +91,14 @@ internal static class Runner
             ["rounds"] = options.Rounds,
             ["inSandbox"] = Environment.UserName.Equals("WDAGUtilityAccount", StringComparison.OrdinalIgnoreCase),
         };
+        // The WindowsAgentArena suite (Waa.cs) has its own scene: its tasks bring their own windows.
+        if (options.Suite == "waa")
+        {
+            var waaTools = new List<BenchTool>();
+            environment["tools"] = await StartToolsAsync(options, waaTools, Log);
+            environment["suite"] = options.Suite;
+            return await WaaSuite.RunAsync(options, environment, waaTools, Log);
+        }
         using var scene = new Scene(Path.Combine(options.Out, "work"), options.Notepad, options.Calculator);
         foreach (var (app, hwnd) in scene.Windows()) Scene.DumpTree(hwnd, Path.Combine(options.Out, $"uia-{app}.txt"));
         Native.BringOwnWindowToFront(scene.UserWindow);
@@ -99,32 +116,7 @@ internal static class Runner
         using var observer = new Observer();
 
         var tools = new List<BenchTool>();
-        var toolInfo = new JsonObject();
-        foreach (var name in options.Tools)
-        {
-            BenchTool tool = name switch
-            {
-                "nexuswindows" => new NexusWindowsTool(options.Nexus),
-                "nexuswindows-medium" => new NexusWindowsTool(options.Nexus, medium: true),
-                "cua" => new CuaTool(options.Cua),
-                "windows-mcp" => new WindowsMcpTool(options.WindowsMcp, ["-I", "-m", "windows_mcp", "serve"]),
-                _ => throw new ArgumentException("unknown tool " + name),
-            };
-            try
-            {
-                await tool.StartAsync();
-                tools.Add(tool);
-                toolInfo[tool.Name] = new JsonObject { ["server"] = tool.Client.ServerName, ["version"] = tool.Client.ServerVersion, ["tools"] = tool.Client.Tools.Count, ["integrity"] = $"0x{Native.IntegrityOf((uint)tool.Client.ProcessId):X}" };
-                File.WriteAllText(Path.Combine(options.Out, $"tools-{name}.json"), tool.Client.Tools.ToJsonString(Indented));
-                Log($"{tool.Name} started: {tool.Client.ServerName} {tool.Client.ServerVersion}, {tool.Client.Tools.Count} tools");
-            }
-            catch (Exception error) when (error is IOException or InvalidOperationException or OperationCanceledException or System.ComponentModel.Win32Exception)
-            {
-                toolInfo[tool.Name] = new JsonObject { ["error"] = error.Message };
-                Log($"{tool.Name} did not start: {error.Message}");
-                await tool.DisposeAsync();
-            }
-        }
+        var toolInfo = await StartToolsAsync(options, tools, Log);
         environment["tools"] = toolInfo;
         environment["suite"] = options.Suite;
         environment["engineIntegrity"] = $"0x{Native.IntegrityOf(0):X}";
@@ -204,6 +196,38 @@ internal static class Runner
         File.WriteAllText(Path.Combine(options.Out, "summary.md"), Report.Markdown(results));
         Log("done");
         return 0;
+    }
+
+    /// <summary>Starts the MCP servers of the tools named in the options; a tool that does not start is recorded, not fatal.</summary>
+    static async Task<JsonObject> StartToolsAsync(RunOptions options, List<BenchTool> tools, Action<string> Log)
+    {
+        var toolInfo = new JsonObject();
+        foreach (var name in options.Tools)
+        {
+            BenchTool tool = name switch
+            {
+                "nexuswindows" => new NexusWindowsTool(options.Nexus),
+                "nexuswindows-medium" => new NexusWindowsTool(options.Nexus, medium: true),
+                "cua" => new CuaTool(options.Cua),
+                "windows-mcp" => new WindowsMcpTool(options.WindowsMcp, ["-I", "-m", "windows_mcp", "serve"]),
+                _ => throw new ArgumentException("unknown tool " + name),
+            };
+            try
+            {
+                await tool.StartAsync();
+                tools.Add(tool);
+                toolInfo[tool.Name] = new JsonObject { ["server"] = tool.Client.ServerName, ["version"] = tool.Client.ServerVersion, ["tools"] = tool.Client.Tools.Count, ["integrity"] = $"0x{Native.IntegrityOf((uint)tool.Client.ProcessId):X}" };
+                File.WriteAllText(Path.Combine(options.Out, $"tools-{name}.json"), tool.Client.Tools.ToJsonString(Indented));
+                Log($"{tool.Name} started: {tool.Client.ServerName} {tool.Client.ServerVersion}, {tool.Client.Tools.Count} tools");
+            }
+            catch (Exception error) when (error is IOException or InvalidOperationException or OperationCanceledException or System.ComponentModel.Win32Exception)
+            {
+                toolInfo[tool.Name] = new JsonObject { ["error"] = error.Message };
+                Log($"{tool.Name} did not start: {error.Message}");
+                await tool.DisposeAsync();
+            }
+        }
+        return toolInfo;
     }
 
     static async Task RunTrialAsync(Scene scene, Observer observer, BenchTool tool, BenchTask task, int round, JsonObject trial)

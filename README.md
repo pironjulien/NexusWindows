@@ -75,6 +75,11 @@ The same bench also measures what the comparison does not ([results](bench/resul
 - **Every Windows page**: 252 Settings pages, Control Panel applets, MMC consoles, system tools, Explorer and
   properties dialogs and common dialogs, opened, read and, for 14 of them, a setting changed, checked in the registry
   or file and put back: the [Windows pages map](docs/windows-pages.md).
+- **Tasks written by others**: 21 tasks of Microsoft's [WindowsAgentArena](https://github.com/microsoft/WindowsAgentArena)
+  (Settings, File Explorer, Notepad, Edge), with WAA's instructions, starting states and judges, our steps (not an
+  official WAA score, which needs a model): NexusWindows 3.20.1 86/101, Windows-MCP 75/101 (taking the mouse in 90),
+  Cua Driver 46/101; no false success. They led to 3.20.1 (65/101 with 3.20.0). Two Edge tasks and Folder Options'
+  hidden-files option fail for all three ([details](bench/README.md#windowsagentarena-tasks)).
 - **Synthetic pen** (`InjectSyntheticPointerInput`, the technique behind Cua Driver's WPF double and right clicks):
   9/10 gestures arrived, but every one moved the real cursor (673 px), hid it and took the foreground:
   not used.

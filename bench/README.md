@@ -6,20 +6,23 @@ foreground.
 
 | Tool | Version | Started as |
 |---|---|---|
-| [NexusWindows](https://github.com/pironjulien/NexusWindows) | 3.20.0 (`NexusWindows-win-x64.zip`, built locally from the release commit; its SHA-256 is in `local-nexuswindows.json`) | `engine\NexusWindows.exe --mcp --agent claude` |
+| [NexusWindows](https://github.com/pironjulien/NexusWindows) | 3.20.0 (`NexusWindows-win-x64.zip` of the release); 3.20.1 measured before its release from the package built locally (`-NexusZip`, SHA-256 in `local-nexuswindows.json`) | `engine\NexusWindows.exe --mcp --agent claude` |
 | [Cua Driver](https://github.com/trycua/cua) (cua-driver-rs) | 0.73.7 (`cua-driver-rs-0.73.7-windows-x86_64-binary.zip`) | `cua-driver.exe mcp` |
 | [Windows-MCP](https://github.com/CursorTouch/Windows-MCP) | 0.9.1 (PyPI, Python 3.14.8, dependencies locked in `windows-mcp.lock`) | `python -I -m windows_mcp serve` |
 
 Exact URLs and SHA-256 of every download are in [`versions.json`](versions.json); `run.ps1` refuses a file that does
 not match. (Windows-MCP's MCP handshake reports the version of FastMCP, 4.2.6, not of the package.)
 
-Latest run: [`results/2026-12-14-nexuswindows-3.20.0/summary.md`](results/2026-12-14-nexuswindows-3.20.0/summary.md)
-(raw trials in `results.json`). Earlier runs are kept: [3.19.1](results/2026-12-14-nexuswindows-3.19.1/summary.md),
+Latest run: [`results/2026-12-14-nexuswindows-3.20.1/summary.md`](results/2026-12-14-nexuswindows-3.20.1/summary.md)
+(NexusWindows alone, the release gate of 3.20.1; raw trials in `results.json`). Earlier runs are kept:
+[3.20.0](results/2026-12-14-nexuswindows-3.20.0/summary.md) (the three tools), [3.19.1](results/2026-12-14-nexuswindows-3.19.1/summary.md),
 [3.19.0](results/2026-12-14-nexuswindows-3.19.0/summary.md), [3.18.16](results/2026-12-13-nexuswindows-3.18.16/summary.md),
 and the first one, [3.18.13](results/2026-12-13-nexuswindows-3.18.13/summary.md), whose Notepad failure and
 unconfirmed menus led to 3.18.16. Other suites (below): [elevated windows](results/2026-12-14-elevated/) (before with
 3.18.16, after with 3.19.0), [Windows pages](results/2026-12-14-pages/), the [pen probe](results/2026-12-14-pen/pen.json),
-the [virtual desktop probe](results/2026-12-14-vdesk/vdesk.json) and [Chromium UIA versus OCR](results/2026-12-14-chromium/chromium.json).
+the [virtual desktop probe](results/2026-12-14-vdesk/vdesk.json), [Chromium UIA versus OCR](results/2026-12-14-chromium/chromium.json)
+and the [WindowsAgentArena tasks](#windowsagentarena-tasks) ([3.20.1](results/2026-12-14-waa-nexuswindows-3.20.1/summary.md),
+[3.20.0 and the other two tools](results/2026-12-14-waa-nexuswindows-3.20.0/summary.md)).
 
 ## Method
 
@@ -97,10 +100,77 @@ No tool is allowed its shell, PowerShell, registry or file tools: the bench comp
 | `pages` | What does NexusWindows do on every Windows page? | [`pages.json`](pages.json): each page opened (`launch`, or the bench when only a gesture opens it), read (`look`), and for the pages with a representative setting, changed with `act`, checked by the registry value or file attribute it writes, then put back with `act`. The hosting program's manifest says whether it runs elevated on a PC with UAC. `-Medium` runs the engine at medium integrity (the elevated route) |
 | `vdesk` | Could the agent's windows live on a second virtual desktop of the user's session, out of sight? | How the desktop is made (no documented API: the user's Win+Ctrl+D switches their view), whether another process's window can be moved with the documented `IVirtualDesktopManager`, then the WPF lab moves itself there and NexusWindows reads, captures and drives it (lab judge, observer) |
 | `chromium` | Edge's page through its UI Automation tree versus OCR | A page with 25 known strings and a 120-item list in Edge, covered; recall of NexusWindows' `look`, opened by the user versus by `launch`, and Windows OCR on the window's pixels (needs an OCR language, absent from the sandbox image) |
+| `waa` | The three tools on tasks and judges written by others: [WindowsAgentArena](#windowsagentarena-tasks) | WAA's own evaluators, ported to C# (below) |
 | `pen` | Does a synthetic pen tap (`InjectSyntheticPointerInput`, `POINTER_FEEDBACK_NONE`, no `AttachThreadInput`) give a WPF window a double click or a context menu without touching the cursor, foreground or screen? | The WPF lab's own events (double click, context menu, how the input arrived); the observer; the cursor's visibility sampled every 5 ms |
 
 `NexusCompare pages-report <pages.json> pages.json ..\docs [<medium pages.json>]` writes the
 [Windows pages map](../docs/windows-pages.md) from a pages run.
+
+## WindowsAgentArena tasks
+
+`run.ps1 -Suite waa` puts the bar where others set it: 21 tasks of
+[WindowsAgentArena](https://github.com/microsoft/WindowsAgentArena) (Microsoft, MIT licence, commit
+[`eb220c4`](https://github.com/microsoft/WindowsAgentArena/tree/eb220c4dcf64babefc1bfc287edda91ab04132ed)), with the
+same sandbox, the same three tools, the same deterministic driver and the same observer of the mouse, keyboard and
+foreground as the comparison.
+
+**What comes from WAA, what is ours.** Each task keeps WAA's instruction word for word, its starting state (the files
+and folders its config downloads or creates, the registry values it sets, the window it opens) and, above all, its
+judge: each evaluator (getter and metric) is ported to C# in [`Compare/WaaTasks.cs`](Compare/WaaTasks.cs), with a
+link to the original, and reads the real state as WAA does (files, registry, File Explorer's own UI Automation tree,
+Edge's preferences). **The steps are ours**: written once per task by element names and roles
+([`Compare/WaaTasks.cs`](Compare/WaaTasks.cs)), each tool carries them out its own way
+([`Compare/WaaDrivers.cs`](Compare/WaaDrivers.cs)). WAA scores a model acting as the agent: with no model here, **this
+is not an official WAA score**. It measures whether each tool can carry out a known path on tasks and judges it did
+not choose.
+
+The files WAA's configs download (from `rogeriobonatti/winarenafiles`, pinned to a commit) are fetched on the host and
+checked against their SHA-256 in [`waa.json`](waa.json); the sandbox stays offline.
+
+Adaptations, each recorded per task in `results.json` (`adaptation`):
+
+- Where WAA's config opens nothing and leaves opening the app to the agent, the bench opens it (Settings on its home
+  page, File Explorer, Notepad), covered by the user's window as in the comparison: launching is not measured.
+- Judges that read the foreground window (WAA activates it first) read the window of the folder instead; names that
+  WAA reads in English are compared through what they stand for (the time zone through its id, File Explorer's
+  "Shell Folder View" through its automation id), the sandbox's Windows being French.
+- Starting states that would leave the task already done are set back (a picture as the desktop background, File
+  Explorer in icons view, automatic time zone off).
+- Notepad is the host's classic Notepad, lent to the sandbox as in the comparison; Edge starts on a fresh profile with
+  WAA's `--remote-debugging-port=1337` and `--no-first-run`.
+- In File Explorer the steps use the command bar (Cut, Paste, Delete, Rename, the Up button) as a person with a mouse
+  does, rather than keyboard shortcuts.
+
+Results ([summary](results/2026-12-14-waa-nexuswindows-3.20.1/summary.md); before the fixes it led to:
+[3.20.0](results/2026-12-14-waa-nexuswindows-3.20.0/summary.md)), 5 rounds:
+
+| Tool | Real effect | False success | Took the mouse | Injected keys | Took the foreground | Foreground not given back | Median time |
+|---|---|---|---|---|---|---|---|
+| NexusWindows 3.20.1 | 86/101 | 0 | 0 | 0 | 70 | 0 | 4.4 s |
+| NexusWindows 3.20.0 | 65/101 | 0 | 0 | 5 | 65 | 25 | 4.5 s |
+| Cua Driver 0.73.7 | 46/101 | 0 | 0 | 10 | 55 | 28 | 2.5 s |
+| Windows-MCP 0.9.1 | 75/101 | 0 | 90 | 45 | 101 | 90 | 3.6 s |
+
+101 valid trials per tool: rounds 2 to 5 of `settings-notifications-off` are left out (invalid) for all three, because
+Settings kept showing notifications off after round 1 although the bench set `ToastEnabled` back to 1. NexusWindows
+3.20.1 still fails Folder Options' hidden-files option (a radio button drawn in a Win32 tree, which asks for the
+foreground) and the two Edge tasks; no tool passes those three. Edge's settings pages publish nothing to UI Automation
+here (Edge opened by the bench, covered), for Windows-MCP too although it brings Edge forward. "Took the foreground"
+counts any window coming in front during the trial, even for an instant: File Explorer activates itself when its
+command bar opens a menu or a copy, Notepad when Save As opens; 3.20.1 sends it back behind (0 left in front, 25
+with 3.20.0). Times are longer than in the comparison: a task is several steps, often across pages and dialogs.
+
+Retained and set aside (WAA has 154 tasks):
+
+| WAA app | Tasks | Retained | Why the others are set aside |
+|---|---|---|---|
+| Settings | 5 | 3: notifications off, Pacific time zone, Storage Sense weekly | Solid desktop background: the sandbox's Windows is not activated, so Personalization is locked. Night light: WAA's judge decodes fixed byte positions of an undocumented binary registry value (CloudStore) |
+| File Explorer | 19 | 14 | Zip archive: WAA's judge reads `DownloadssBackup.zip` (typo) and compares it with `DocumentsBackup.zip`, so no run can pass. 7-Zip archive: needs 7-Zip, not provided. Photo tags, library, sharing with a new local account: not written yet |
+| Notepad | 2 | 2 | |
+| Edge | 13 | 2: Do Not Track, DuckDuckGo | Five need a web page (bookmark, desktop shortcut, PWA, Amazon cookies, history over real sites). Six other settings pages (profile name, data cleared on close, font size, download folder, enhanced security, home page) go through the same Settings pages as the two retained, which no tool could read here (below): not repeated |
+| Clock, Calculator, Paint | 10 | 0 | Store apps absent from Windows Sandbox, whose packages cannot be installed offline (their framework packages refuse registration from a folder) |
+| Chrome | 17 | 0 | Google Chrome, a third-party browser, is not provided |
+| VS Code, VLC, LibreOffice Calc and Writer | 88 | 0 | Can be provided offline (zip or MSI checked by SHA-256), not done in this pass: each needs its own steps and judges; VS Code, an Electron app, has the same unreadable page as Edge |
 
 ## Run it
 

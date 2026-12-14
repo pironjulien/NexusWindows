@@ -13,8 +13,9 @@ param(
     # is recorded in the results instead of being checked against versions.json.
     [string]$NexusZip = '',
     # compare (the three tools on the tasks), elevated (NexusWindows at medium integrity against the apps, elevated in
-    # the guest, with NexusFree installed there), pages (the Windows pages campaign of pages.json), pen (the pen probe).
-    [ValidateSet('compare', 'elevated', 'pages', 'pen', 'vdesk', 'chromium')][string]$Suite = 'compare',
+    # the guest, with NexusFree installed there), pages (the Windows pages campaign of pages.json), pen (the pen probe),
+    # waa (the WindowsAgentArena tasks of waa.json and Compare/WaaTasks.cs, the three tools).
+    [ValidateSet('compare', 'elevated', 'pages', 'pen', 'vdesk', 'chromium', 'waa')][string]$Suite = 'compare',
     # pages: only these page ids (prefixes) or categories, comma-separated.
     [string]$Only = '',
     # pages: NexusWindows at medium integrity too (the elevated route on administrator tools).
@@ -74,6 +75,21 @@ if (Test-Path "$env:SystemRoot\System32\notepad.exe") {
     }
 }
 Copy-Item (Join-Path $PSScriptRoot 'pages.json') $in -Force
+# The WindowsAgentArena suite: the files its task configs download, fetched here (the sandbox has no network) from
+# URLs pinned to a commit and checked against waa.json.
+$waaFiles = Join-Path $in 'waa'
+if ($Suite -eq 'waa') {
+    $waa = Get-Content -Raw (Join-Path $PSScriptRoot 'waa.json') | ConvertFrom-Json
+    $cache = Join-Path $Stage 'downloads\waa'
+    New-Item -ItemType Directory -Force $waaFiles, $cache | Out-Null
+    foreach ($item in $waa.files.items) {
+        $file = Join-Path $cache $item.as
+        if (-not (Test-Path $file)) { Invoke-WebRequest -Uri ($waa.files.base + $item.path) -OutFile $file }
+        $hash = (Get-FileHash -Algorithm SHA256 $file).Hash
+        if ($hash -ne $item.sha256.ToUpperInvariant()) { throw "WAA file $($item.as) does not match waa.json ($hash)." }
+        Copy-Item $file (Join-Path $waaFiles $item.as) -Force
+    }
+}
 # The elevated route needs NexusFree in the guest: this PC's installed release of it, installed there by guest.ps1.
 $free = Join-Path $in 'nexusfree'
 if (Test-Path $free) { Remove-Item -Recurse -Force $free }
@@ -177,6 +193,7 @@ foreach ($file in 'results.json', 'summary.md', "$Suite.json", 'pages.jsonl', 'p
     if (Test-Path (Join-Path $out "run\$file")) { Copy-Item (Join-Path $out "run\$file") $Results -Force }
 }
 if (Test-Path (Join-Path $out 'run\pages')) { Copy-Item -Recurse (Join-Path $out 'run\pages') $Results -Force }
+if (Test-Path (Join-Path $out 'run\waa-uia')) { Copy-Item -Recurse (Join-Path $out 'run\waa-uia') $Results -Force }
 Get-ChildItem (Join-Path $out 'run') -Filter 'tools-*.json' | Copy-Item -Destination $Results -Force
 Get-ChildItem (Join-Path $out 'run') -Filter 'logs-*.txt' | Copy-Item -Destination $Results -Force
 Copy-Item (Join-Path $PSScriptRoot 'versions.json') $Results -Force

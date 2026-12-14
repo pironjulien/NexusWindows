@@ -1,0 +1,88 @@
+{
+  "waa": {
+    "repository": "https://github.com/microsoft/WindowsAgentArena",
+    "commit": "eb220c4dcf64babefc1bfc287edda91ab04132ed",
+    "license": "MIT"
+  },
+  "files": {
+    "note": "Files WAA's task configs download (and its gold files), fetched on the host by run.ps1 and checked against their SHA-256; the sandbox has no network.",
+    "base": "https://raw.githubusercontent.com/rogeriobonatti/winarenafiles/2b8a27c3b561381e6f25cada0f97a8fd5ed95a75/",
+    "items": [
+      {
+        "as": "7c70e16b-SampleText.txt",
+        "path": "task_files/file_explorer/7c70e16b-e14f-4baa-b046-3e022b2d0305-WOS/config/SampleText.txt",
+        "sha256": "95a2f1edb08a76120b82cec7c93ca477618639f04beac7d2aeba2dc039d43715"
+      },
+      {
+        "as": "e27984c7-secret.txt",
+        "path": "task_files/file_explorer/e27984c7-968c-48d7-b2c3-6e45cdcc5249-WOS/config/secret.txt",
+        "sha256": "cacf492d616bd4d8b6aae754ecfe3e9f6f34a31629b0946a2677b708ceebcfba"
+      },
+      {
+        "as": "b8ab0ae1-SampleText.txt",
+        "path": "task_files/file_explorer/b8ab0ae1-d2b4-4e6f-b609-df7d76b456d7-WOS/config/SampleText.txt",
+        "sha256": "95a2f1edb08a76120b82cec7c93ca477618639f04beac7d2aeba2dc039d43715"
+      },
+      {
+        "as": "0c9dda13-Doc01.docx",
+        "path": "task_files/file_explorer/0c9dda13-428c-492b-900b-f48562111f93-WOS/config/Doc01.docx",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "as": "0c9dda13-Doc02.docx",
+        "path": "task_files/file_explorer/0c9dda13-428c-492b-900b-f48562111f93-WOS/config/Doc02.docx",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "as": "ac46b5cb-SampleText.txt",
+        "path": "task_files/file_explorer/ac46b5cb-616a-46e0-b287-9628fd0dab06-WOS/config/SampleText.txt",
+        "sha256": "95a2f1edb08a76120b82cec7c93ca477618639f04beac7d2aeba2dc039d43715"
+      },
+      {
+        "as": "f934d80d-SampleText.txt",
+        "path": "task_files/file_explorer/f934d80d-84d2-4b46-953c-89f77b5a709a-WOS/config/SampleText.txt",
+        "sha256": "95a2f1edb08a76120b82cec7c93ca477618639f04beac7d2aeba2dc039d43715"
+      },
+      {
+        "as": "016c9a9d-cs-black-000.png",
+        "path": "task_files/file_explorer/016c9a9d-f2b9-4428-8fdb-f74f4439ece6-WOS/config/cs-black-000.png",
+        "sha256": "71e18b0143704fc6db87349651d51b0a55590e332db9b0bdf4a9c4beb1576391"
+      },
+      {
+        "as": "016c9a9d-cs-gray-7f7f7f.png",
+        "path": "task_files/file_explorer/016c9a9d-f2b9-4428-8fdb-f74f4439ece6-WOS/config/cs-gray-7f7f7f.png",
+        "sha256": "d37cccaa92c3245fb5316e4f32bf132c8ab04e4e3fce53b15338a5c2d700fd8c"
+      },
+      {
+        "as": "016c9a9d-cs-white-fff.png",
+        "path": "task_files/file_explorer/016c9a9d-f2b9-4428-8fdb-f74f4439ece6-WOS/config/cs-white-fff.png",
+        "sha256": "a16e0c65d052dfad95684a22a0da00fb1c61d8b8ac905f6cb2790d70e78ab076"
+      },
+      {
+        "as": "2d292a2d-SampleText.txt",
+        "path": "task_files/file_explorer/2d292a2d-686b-4e72-80f7-af6c232b1258-WOS/config/SampleText.txt",
+        "sha256": "95a2f1edb08a76120b82cec7c93ca477618639f04beac7d2aeba2dc039d43715"
+      },
+      {
+        "as": "2d292a2d-solarsystem.docx",
+        "path": "task_files/file_explorer/2d292a2d-686b-4e72-80f7-af6c232b1258-WOS/config/The%20Wonders%20of%20Our%20Solar%20System.docx",
+        "sha256": "a96e3aa014225bf45d74ac43493598e02523900657ebc4cd5781e6cf7f8a51cf"
+      },
+      {
+        "as": "366de66e-draft.txt",
+        "path": "task_files/notepad/366de66e-cbae-4d72-b042-26390db2b145-WOS/eval/draft.txt",
+        "sha256": "fc6f50fbceffdc50e2f7bb20bf1b308a10cd876c9e97e9c512785f6eeb6fb4c8"
+      },
+      {
+        "as": "a7d4b6c5-largefile.txt",
+        "path": "task_files/notepad/a7d4b6c5-569b-452e-9e1d-ffdb3d431d15-WOS/config/largefile.txt",
+        "sha256": "f077be90ec7d39ba5641107f8094a5823e8ed7fb7ba3b1751870402805b942ca"
+      },
+      {
+        "as": "a7d4b6c5-example_count_gold.txt",
+        "path": "task_files/notepad/a7d4b6c5-569b-452e-9e1d-ffdb3d431d15-WOS/eval/example_count_gold.txt",
+        "sha256": "785f3ec7eb32f30b90cd0fcf3657d388b5ff4297f2f9716ff66e9b69c05ddd09"
+      }
+    ]
+  }
+}
