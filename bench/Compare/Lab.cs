@@ -201,6 +201,15 @@ internal static class WpfLab
                     log.Write("reset");
                     handled = true;
                 }
+                // Virtual desktop probe (VirtualDesktopProbe.cs): the lab moves its own window to the desktop whose id
+                // the bench wrote next to its log, with the documented API (only a process's own windows).
+                if (message == (int)Native.WmApp + 2)
+                {
+                    var target = Guid.Parse(File.ReadAllText(logPath + ".desktop").Trim());
+                    var hr = VirtualDesktops.Move(hwnd, target);
+                    log.Write("desktop", $"0x{hr:X8}");
+                    handled = true;
+                }
                 return 0;
             });
         };

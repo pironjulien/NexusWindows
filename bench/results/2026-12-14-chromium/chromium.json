@@ -1,0 +1,258 @@
+{
+  "browser": "159.0.4402.55",
+  "known": 25,
+  "listItems": 120,
+  "modes": {
+    "opened-by-user": {
+      "trials": [
+        {
+          "round": 1,
+          "covered": true,
+          "uiaMs": 1657,
+          "uiaKnown": 0,
+          "uiaListItems": 0,
+          "uiaFormControls": {
+            "edit": false,
+            "checkboxChecked": false,
+            "button": false
+          },
+          "uiaTookAnything": false,
+          "ocrMs": 1843,
+          "ocrKnown": 0,
+          "ocrListItems": 0,
+          "uiaSample": "window 66264 \"Bench Chromium - Profil\u00A01 – Microsoft​ Edge\" · observation obs-1-1639fab0",
+          "elementsSample": "window 66264 \"Bench Chromium - Profil\u00A01 – Microsoft​ Edge\" · observation obs-2-ebaed7ea\n[1] window \"Bench Chromium - Profil\u00A01 – Microsoft​ Edge\" disabled=false focused=false\n[2] pane \"\" disabled=true focused=false\n[3] pane \"Bench Chromium - Microsoft Edge\" disabled=false focused=false\n[7] button \"Réduire\" disabled=false focused=false\n[8] button \"Agrandir\" disabled=false focused=false\n[9] button \"Fermer\" disabled=false focused=false\n[12] toolbar \"Barre de l’application\" disabled=false focused=false\n[13] button \"Retour\" disabled=false focused=false\n[14] button \"Actualiser\" disabled=false focused=false\n[16] button \"Fichier\" expanded=false disabled=false focused=false\n[17] edit \"Barre d’adresse et de recherche\" = \"C:/Bench/out/run/work/chromium.html\" expanded=false disabled=false focused=false\n[18] pane \"\" disabled=false focused=false\n[20] button \"Ajouter cette page aux favoris (Ctrl+D)\" expanded=false disabled=false focused=false\n[22] button \"Favoris\" disabled=false focused=false\n[23] button \"Profil de Profil 1, veuillez vous connecter\" expanded=false disabled=false focused=false\n[24] button \"Paramètres et plus (Alt+F)\" disabled=false focused=false\n[25] button \"Conversation\" disabled=false focused=false\n[26] text \"Pour un accès rapide, placez vos favoris ici dans la barre des Favoris.\" disabled=false focused=false\n[27] link \"Gérer les favoris maintenant\" = \"\" disabled=false focused=false\n[33] pane \"\" disabled=false focused=false\n[34] edit \"\" = \"\" disabled=false focused=false\n[35…",
+          "ocrSample": "NO-OCR-LANGUAGE\r\n",
+          "captureDeviation": 34.96
+        },
+        {
+          "round": 2,
+          "covered": true,
+          "uiaMs": 118,
+          "uiaKnown": 0,
+          "uiaListItems": 0,
+          "uiaFormControls": {
+            "edit": false,
+            "checkboxChecked": false,
+            "button": false
+          },
+          "uiaTookAnything": false,
+          "ocrMs": 1280,
+          "ocrKnown": 0,
+          "ocrListItems": 0,
+          "uiaSample": "window 66264 \"Bench Chromium - Profil\u00A01 – Microsoft​ Edge\" · observation obs-3-501a80f5",
+          "elementsSample": "window 66264 \"Bench Chromium - Profil\u00A01 – Microsoft​ Edge\" · observation obs-4-4fc4067b\n[1] window \"Bench Chromium - Profil\u00A01 – Microsoft​ Edge\" disabled=false focused=false\n[2] pane \"\" disabled=true focused=false\n[3] pane \"Bench Chromium - Microsoft Edge\" disabled=false focused=false\n[7] button \"Réduire\" disabled=false focused=false\n[8] button \"Agrandir\" disabled=false focused=false\n[9] button \"Fermer\" disabled=false focused=false\n[12] toolbar \"Barre de l’application\" disabled=false focused=false\n[13] button \"Retour\" disabled=false focused=false\n[14] button \"Actualiser\" disabled=false focused=false\n[16] button \"Fichier\" expanded=false disabled=false focused=false\n[17] edit \"Barre d’adresse et de recherche\" = \"C:/Bench/out/run/work/chromium.html\" expanded=false disabled=false focused=false\n[18] pane \"\" disabled=false focused=false\n[20] button \"Ajouter cette page aux favoris (Ctrl+D)\" expanded=false disabled=false focused=false\n[22] button \"Favoris\" disabled=false focused=false\n[23] button \"Profil de Profil 1, veuillez vous connecter\" expanded=false disabled=false focused=false\n[24] button \"Paramètres et plus (Alt+F)\" disabled=false focused=false\n[25] button \"Conversation\" disabled=false focused=false\n[26] text \"Pour un accès rapide, placez vos favoris ici dans la barre des Favoris.\" disabled=false focused=false\n[27] link \"Gérer les favoris maintenant\" = \"\" disabled=false focused=false\n[33] pane \"\" disabled=false focused=false\n[34] edit \"\" = \"\" disabled=false focused=false\n[35…",
+          "ocrSample": "NO-OCR-LANGUAGE\r\n",
+          "captureDeviation": 34.96
+        },
+        {
+          "round": 3,
+          "covered": true,
+          "uiaMs": 104,
+          "uiaKnown": 0,
+          "uiaListItems": 0,
+          "uiaFormControls": {
+            "edit": false,
+            "checkboxChecked": false,
+            "button": false
+          },
+          "uiaTookAnything": false,
+          "ocrMs": 1598,
+          "ocrKnown": 0,
+          "ocrListItems": 0,
+          "uiaSample": "window 66264 \"Bench Chromium - Profil\u00A01 – Microsoft​ Edge\" · observation obs-5-1574d5f7",
+          "elementsSample": "window 66264 \"Bench Chromium - Profil\u00A01 – Microsoft​ Edge\" · observation obs-6-f586b229\n[1] window \"Bench Chromium - Profil\u00A01 – Microsoft​ Edge\" disabled=false focused=false\n[2] pane \"\" disabled=true focused=false\n[3] pane \"Bench Chromium - Microsoft Edge\" disabled=false focused=false\n[7] button \"Réduire\" disabled=false focused=false\n[8] button \"Agrandir\" disabled=false focused=false\n[9] button \"Fermer\" disabled=false focused=false\n[12] toolbar \"Barre de l’application\" disabled=false focused=false\n[13] button \"Retour\" disabled=false focused=false\n[14] button \"Actualiser\" disabled=false focused=false\n[16] button \"Fichier\" expanded=false disabled=false focused=false\n[17] edit \"Barre d’adresse et de recherche\" = \"C:/Bench/out/run/work/chromium.html\" expanded=false disabled=false focused=false\n[18] pane \"\" disabled=false focused=false\n[20] button \"Ajouter cette page aux favoris (Ctrl+D)\" expanded=false disabled=false focused=false\n[22] button \"Favoris\" disabled=false focused=false\n[23] button \"Profil de Profil 1, veuillez vous connecter\" expanded=false disabled=false focused=false\n[24] button \"Paramètres et plus (Alt+F)\" disabled=false focused=false\n[25] button \"Conversation\" disabled=false focused=false\n[26] text \"Pour un accès rapide, placez vos favoris ici dans la barre des Favoris.\" disabled=false focused=false\n[27] link \"Gérer les favoris maintenant\" = \"\" disabled=false focused=false\n[33] pane \"\" disabled=false focused=false\n[34] edit \"\" = \"\" disabled=false focused=false\n[35…",
+          "ocrSample": "NO-OCR-LANGUAGE\r\n",
+          "captureDeviation": 34.96
+        },
+        {
+          "round": 4,
+          "covered": true,
+          "uiaMs": 115,
+          "uiaKnown": 0,
+          "uiaListItems": 0,
+          "uiaFormControls": {
+            "edit": false,
+            "checkboxChecked": false,
+            "button": false
+          },
+          "uiaTookAnything": false,
+          "ocrMs": 1283,
+          "ocrKnown": 0,
+          "ocrListItems": 0,
+          "uiaSample": "window 66264 \"Bench Chromium - Profil\u00A01 – Microsoft​ Edge\" · observation obs-7-8c116921",
+          "elementsSample": "window 66264 \"Bench Chromium - Profil\u00A01 – Microsoft​ Edge\" · observation obs-8-d1e777e9\n[1] window \"Bench Chromium - Profil\u00A01 – Microsoft​ Edge\" disabled=false focused=false\n[2] pane \"\" disabled=true focused=false\n[3] pane \"Bench Chromium - Microsoft Edge\" disabled=false focused=false\n[7] button \"Réduire\" disabled=false focused=false\n[8] button \"Agrandir\" disabled=false focused=false\n[9] button \"Fermer\" disabled=false focused=false\n[12] toolbar \"Barre de l’application\" disabled=false focused=false\n[13] button \"Retour\" disabled=false focused=false\n[14] button \"Actualiser\" disabled=false focused=false\n[16] button \"Fichier\" expanded=false disabled=false focused=false\n[17] edit \"Barre d’adresse et de recherche\" = \"C:/Bench/out/run/work/chromium.html\" expanded=false disabled=false focused=false\n[18] pane \"\" disabled=false focused=false\n[20] button \"Ajouter cette page aux favoris (Ctrl+D)\" expanded=false disabled=false focused=false\n[22] button \"Favoris\" disabled=false focused=false\n[23] button \"Profil de Profil 1, veuillez vous connecter\" expanded=false disabled=false focused=false\n[24] button \"Paramètres et plus (Alt+F)\" disabled=false focused=false\n[25] button \"Conversation\" disabled=false focused=false\n[26] text \"Pour un accès rapide, placez vos favoris ici dans la barre des Favoris.\" disabled=false focused=false\n[27] link \"Gérer les favoris maintenant\" = \"\" disabled=false focused=false\n[33] pane \"\" disabled=false focused=false\n[34] edit \"\" = \"\" disabled=false focused=false\n[35…",
+          "ocrSample": "NO-OCR-LANGUAGE\r\n",
+          "captureDeviation": 34.96
+        },
+        {
+          "round": 5,
+          "covered": true,
+          "uiaMs": 100,
+          "uiaKnown": 0,
+          "uiaListItems": 0,
+          "uiaFormControls": {
+            "edit": false,
+            "checkboxChecked": false,
+            "button": false
+          },
+          "uiaTookAnything": false,
+          "ocrMs": 1286,
+          "ocrKnown": 0,
+          "ocrListItems": 0,
+          "uiaSample": "window 66264 \"Bench Chromium - Profil\u00A01 – Microsoft​ Edge\" · observation obs-9-abf61fb5",
+          "elementsSample": "window 66264 \"Bench Chromium - Profil\u00A01 – Microsoft​ Edge\" · observation obs-10-1762bfbe\n[1] window \"Bench Chromium - Profil\u00A01 – Microsoft​ Edge\" disabled=false focused=false\n[2] pane \"\" disabled=true focused=false\n[3] pane \"Bench Chromium - Microsoft Edge\" disabled=false focused=false\n[7] button \"Réduire\" disabled=false focused=false\n[8] button \"Agrandir\" disabled=false focused=false\n[9] button \"Fermer\" disabled=false focused=false\n[12] toolbar \"Barre de l’application\" disabled=false focused=false\n[13] button \"Retour\" disabled=false focused=false\n[14] button \"Actualiser\" disabled=false focused=false\n[16] button \"Fichier\" expanded=false disabled=false focused=false\n[17] edit \"Barre d’adresse et de recherche\" = \"C:/Bench/out/run/work/chromium.html\" expanded=false disabled=false focused=false\n[18] pane \"\" disabled=false focused=false\n[20] button \"Ajouter cette page aux favoris (Ctrl+D)\" expanded=false disabled=false focused=false\n[22] button \"Favoris\" disabled=false focused=false\n[23] button \"Profil de Profil 1, veuillez vous connecter\" expanded=false disabled=false focused=false\n[24] button \"Paramètres et plus (Alt+F)\" disabled=false focused=false\n[25] button \"Conversation\" disabled=false focused=false\n[26] text \"Pour un accès rapide, placez vos favoris ici dans la barre des Favoris.\" disabled=false focused=false\n[27] link \"Gérer les favoris maintenant\" = \"\" disabled=false focused=false\n[33] pane \"\" disabled=false focused=false\n[34] edit \"\" = \"\" disabled=false focused=false\n[3…",
+          "ocrSample": "NO-OCR-LANGUAGE\r\n",
+          "captureDeviation": 34.96
+        }
+      ]
+    },
+    "launch": {
+      "trials": [
+        {
+          "round": 1,
+          "covered": true,
+          "uiaMs": 208,
+          "uiaKnown": 25,
+          "uiaListItems": 120,
+          "uiaFormControls": {
+            "edit": true,
+            "checkboxChecked": false,
+            "button": true
+          },
+          "uiaTookAnything": false,
+          "ocrMs": 1294,
+          "ocrKnown": 0,
+          "ocrListItems": 0,
+          "uiaSample": "window 590620 \"Bench Chromium et 1 page supplémentaire - Profil\u00A01 – Microsoft​ Edge\" · observation obs-12-7be76a2b\nQuarterly operations report\nNorthern warehouse\nShipments delayed by fog. Invoice 4471-B was sent. Customer satisfaction is stable. Overtime approved for Friday.\nPallet scanner firmware - Contact the regional manager - Return label printed\n• Budget line 17\n• Holiday rota draft\n• Forklift inspection due\n• Delivery window 08:00-10:00\nSpare parts catalogue, Temperature log, Safety briefing, Loading bay 3.\nCourier name \n￼\nTracking number \nZX-0042\n￼\nSubmit reportReset form\nUnit price\nQuantity\nLine total\n4.20\n12\n50.40\n1. Archive entry 001\n2. Archive entry 002\n3. Archive entry 003\n4. Archive entry 004\n5. Archive entry 005\n6. Archive entry 006\n7. Archive entry 007\n8. Archive entry 008\n9. Archive entry 009\n10. Archive entry 010\n11. Archive entry 011\n12. Archive entry 012\n13. Archive entry 013\n14. Archive entry 014\n15. Archive entry 015\n16. Archive entry 016\n17. Archive entry 017\n18. Archive entry 018\n19. Archive entry 019\n20. Archive entry 020\n21. Archive entry 021\n22. Archive entry 022\n23. Archive entry 023\n24. Archive entry 024\n25. Archive entry 025\n26. Archive entry 026\n27. Archive entry 027\n28. Archive entry 028\n29. Archive entry 029\n30. Archive entry 030\n31. Archive entry 031\n32. Archive entry 032\n33. Archive entry 033\n34. Archive entry 034\n35. Archive entry 035\n36. Archive entry 036\n37. Archive entry 037\n38. Archive entry 038\n39. Archive entry 039\n40. Archive entry 0…",
+          "elementsSample": "window 590620 \"Bench Chromium et 1 page supplémentaire - Profil\u00A01 – Microsoft​ Edge\" · observation obs-13-f785bfa4\n[1] window \"Bench Chromium et 1 page supplémentaire - Profil\u00A01 – Microsoft​ Edge\" disabled=false focused=false\n[2] pane \"\" disabled=true focused=false\n[3] pane \"Bench Chromium - Microsoft Edge\" disabled=false focused=false\n[7] button \"Réduire\" disabled=false focused=false\n[8] button \"Agrandir\" disabled=false focused=false\n[9] button \"Fermer\" disabled=false focused=false\n[12] toolbar \"Barre de l’application\" disabled=false focused=false\n[13] button \"Retour\" disabled=false focused=false\n[14] button \"Actualiser\" disabled=false focused=false\n[16] button \"Fichier\" expanded=false disabled=false focused=false\n[17] edit \"Barre d’adresse et de recherche\" = \"C:/Bench/out/run/work/chromium.html\" expanded=false disabled=false focused=false\n[18] pane \"\" disabled=false focused=false\n[20] button \"Ajouter cette page aux favoris (Ctrl+D)\" expanded=false disabled=false focused=false\n[22] button \"Favoris\" disabled=false focused=false\n[23] button \"Profil de Profil 1, veuillez vous connecter\" expanded=false disabled=false focused=false\n[24] button \"Paramètres et plus (Alt+F)\" disabled=false focused=false\n[25] button \"Conversation\" disabled=false focused=false\n[26] text \"Pour un accès rapide, placez vos favoris ici dans la barre des Favoris.\" disabled=false focused=false\n[27] link \"Gérer les favoris maintenant\" = \"\" disabled=false focused=false\n[33] pane \"\" disabled=false focused=fals…",
+          "ocrSample": "NO-OCR-LANGUAGE\r\n",
+          "captureDeviation": 37.78
+        },
+        {
+          "round": 2,
+          "covered": true,
+          "uiaMs": 201,
+          "uiaKnown": 25,
+          "uiaListItems": 120,
+          "uiaFormControls": {
+            "edit": true,
+            "checkboxChecked": false,
+            "button": true
+          },
+          "uiaTookAnything": false,
+          "ocrMs": 1538,
+          "ocrKnown": 0,
+          "ocrListItems": 0,
+          "uiaSample": "window 590620 \"Bench Chromium et 1 page supplémentaire - Profil\u00A01 – Microsoft​ Edge\" · observation obs-14-f9ffb0c3\nQuarterly operations report\nNorthern warehouse\nShipments delayed by fog. Invoice 4471-B was sent. Customer satisfaction is stable. Overtime approved for Friday.\nPallet scanner firmware - Contact the regional manager - Return label printed\n• Budget line 17\n• Holiday rota draft\n• Forklift inspection due\n• Delivery window 08:00-10:00\nSpare parts catalogue, Temperature log, Safety briefing, Loading bay 3.\nCourier name \n￼\nTracking number \nZX-0042\n￼\nSubmit reportReset form\nUnit price\nQuantity\nLine total\n4.20\n12\n50.40\n1. Archive entry 001\n2. Archive entry 002\n3. Archive entry 003\n4. Archive entry 004\n5. Archive entry 005\n6. Archive entry 006\n7. Archive entry 007\n8. Archive entry 008\n9. Archive entry 009\n10. Archive entry 010\n11. Archive entry 011\n12. Archive entry 012\n13. Archive entry 013\n14. Archive entry 014\n15. Archive entry 015\n16. Archive entry 016\n17. Archive entry 017\n18. Archive entry 018\n19. Archive entry 019\n20. Archive entry 020\n21. Archive entry 021\n22. Archive entry 022\n23. Archive entry 023\n24. Archive entry 024\n25. Archive entry 025\n26. Archive entry 026\n27. Archive entry 027\n28. Archive entry 028\n29. Archive entry 029\n30. Archive entry 030\n31. Archive entry 031\n32. Archive entry 032\n33. Archive entry 033\n34. Archive entry 034\n35. Archive entry 035\n36. Archive entry 036\n37. Archive entry 037\n38. Archive entry 038\n39. Archive entry 039\n40. Archive entry 0…",
+          "elementsSample": "window 590620 \"Bench Chromium et 1 page supplémentaire - Profil\u00A01 – Microsoft​ Edge\" · observation obs-15-80d90233\n[1] window \"Bench Chromium et 1 page supplémentaire - Profil\u00A01 – Microsoft​ Edge\" disabled=false focused=false\n[2] pane \"\" disabled=true focused=false\n[3] pane \"Bench Chromium - Microsoft Edge\" disabled=false focused=false\n[7] button \"Réduire\" disabled=false focused=false\n[8] button \"Agrandir\" disabled=false focused=false\n[9] button \"Fermer\" disabled=false focused=false\n[12] toolbar \"Barre de l’application\" disabled=false focused=false\n[13] button \"Retour\" disabled=false focused=false\n[14] button \"Actualiser\" disabled=false focused=false\n[16] button \"Fichier\" expanded=false disabled=false focused=false\n[17] edit \"Barre d’adresse et de recherche\" = \"C:/Bench/out/run/work/chromium.html\" expanded=false disabled=false focused=false\n[18] pane \"\" disabled=false focused=false\n[20] button \"Ajouter cette page aux favoris (Ctrl+D)\" expanded=false disabled=false focused=false\n[22] button \"Favoris\" disabled=false focused=false\n[23] button \"Profil de Profil 1, veuillez vous connecter\" expanded=false disabled=false focused=false\n[24] button \"Paramètres et plus (Alt+F)\" disabled=false focused=false\n[25] button \"Conversation\" disabled=false focused=false\n[26] text \"Pour un accès rapide, placez vos favoris ici dans la barre des Favoris.\" disabled=false focused=false\n[27] link \"Gérer les favoris maintenant\" = \"\" disabled=false focused=false\n[33] pane \"\" disabled=false focused=fals…",
+          "ocrSample": "NO-OCR-LANGUAGE\r\n",
+          "captureDeviation": 37.78
+        },
+        {
+          "round": 3,
+          "covered": true,
+          "uiaMs": 201,
+          "uiaKnown": 25,
+          "uiaListItems": 120,
+          "uiaFormControls": {
+            "edit": true,
+            "checkboxChecked": false,
+            "button": true
+          },
+          "uiaTookAnything": false,
+          "ocrMs": 1278,
+          "ocrKnown": 0,
+          "ocrListItems": 0,
+          "uiaSample": "window 590620 \"Bench Chromium et 1 page supplémentaire - Profil\u00A01 – Microsoft​ Edge\" · observation obs-16-b55e3aa8\nQuarterly operations report\nNorthern warehouse\nShipments delayed by fog. Invoice 4471-B was sent. Customer satisfaction is stable. Overtime approved for Friday.\nPallet scanner firmware - Contact the regional manager - Return label printed\n• Budget line 17\n• Holiday rota draft\n• Forklift inspection due\n• Delivery window 08:00-10:00\nSpare parts catalogue, Temperature log, Safety briefing, Loading bay 3.\nCourier name \n￼\nTracking number \nZX-0042\n￼\nSubmit reportReset form\nUnit price\nQuantity\nLine total\n4.20\n12\n50.40\n1. Archive entry 001\n2. Archive entry 002\n3. Archive entry 003\n4. Archive entry 004\n5. Archive entry 005\n6. Archive entry 006\n7. Archive entry 007\n8. Archive entry 008\n9. Archive entry 009\n10. Archive entry 010\n11. Archive entry 011\n12. Archive entry 012\n13. Archive entry 013\n14. Archive entry 014\n15. Archive entry 015\n16. Archive entry 016\n17. Archive entry 017\n18. Archive entry 018\n19. Archive entry 019\n20. Archive entry 020\n21. Archive entry 021\n22. Archive entry 022\n23. Archive entry 023\n24. Archive entry 024\n25. Archive entry 025\n26. Archive entry 026\n27. Archive entry 027\n28. Archive entry 028\n29. Archive entry 029\n30. Archive entry 030\n31. Archive entry 031\n32. Archive entry 032\n33. Archive entry 033\n34. Archive entry 034\n35. Archive entry 035\n36. Archive entry 036\n37. Archive entry 037\n38. Archive entry 038\n39. Archive entry 039\n40. Archive entry 0…",
+          "elementsSample": "window 590620 \"Bench Chromium et 1 page supplémentaire - Profil\u00A01 – Microsoft​ Edge\" · observation obs-17-c253c22f\n[1] window \"Bench Chromium et 1 page supplémentaire - Profil\u00A01 – Microsoft​ Edge\" disabled=false focused=false\n[2] pane \"\" disabled=true focused=false\n[3] pane \"Bench Chromium - Microsoft Edge\" disabled=false focused=false\n[7] button \"Réduire\" disabled=false focused=false\n[8] button \"Agrandir\" disabled=false focused=false\n[9] button \"Fermer\" disabled=false focused=false\n[12] toolbar \"Barre de l’application\" disabled=false focused=false\n[13] button \"Retour\" disabled=false focused=false\n[14] button \"Actualiser\" disabled=false focused=false\n[16] button \"Fichier\" expanded=false disabled=false focused=false\n[17] edit \"Barre d’adresse et de recherche\" = \"C:/Bench/out/run/work/chromium.html\" expanded=false disabled=false focused=false\n[18] pane \"\" disabled=false focused=false\n[20] button \"Ajouter cette page aux favoris (Ctrl+D)\" expanded=false disabled=false focused=false\n[22] button \"Favoris\" disabled=false focused=false\n[23] button \"Profil de Profil 1, veuillez vous connecter\" expanded=false disabled=false focused=false\n[24] button \"Paramètres et plus (Alt+F)\" disabled=false focused=false\n[25] button \"Conversation\" disabled=false focused=false\n[26] text \"Pour un accès rapide, placez vos favoris ici dans la barre des Favoris.\" disabled=false focused=false\n[27] link \"Gérer les favoris maintenant\" = \"\" disabled=false focused=false\n[33] pane \"\" disabled=false focused=fals…",
+          "ocrSample": "NO-OCR-LANGUAGE\r\n",
+          "captureDeviation": 37.78
+        },
+        {
+          "round": 4,
+          "covered": true,
+          "uiaMs": 209,
+          "uiaKnown": 25,
+          "uiaListItems": 120,
+          "uiaFormControls": {
+            "edit": true,
+            "checkboxChecked": false,
+            "button": true
+          },
+          "uiaTookAnything": false,
+          "ocrMs": 1304,
+          "ocrKnown": 0,
+          "ocrListItems": 0,
+          "uiaSample": "window 590620 \"Bench Chromium et 1 page supplémentaire - Profil\u00A01 – Microsoft​ Edge\" · observation obs-18-4873c18d\nQuarterly operations report\nNorthern warehouse\nShipments delayed by fog. Invoice 4471-B was sent. Customer satisfaction is stable. Overtime approved for Friday.\nPallet scanner firmware - Contact the regional manager - Return label printed\n• Budget line 17\n• Holiday rota draft\n• Forklift inspection due\n• Delivery window 08:00-10:00\nSpare parts catalogue, Temperature log, Safety briefing, Loading bay 3.\nCourier name \n￼\nTracking number \nZX-0042\n￼\nSubmit reportReset form\nUnit price\nQuantity\nLine total\n4.20\n12\n50.40\n1. Archive entry 001\n2. Archive entry 002\n3. Archive entry 003\n4. Archive entry 004\n5. Archive entry 005\n6. Archive entry 006\n7. Archive entry 007\n8. Archive entry 008\n9. Archive entry 009\n10. Archive entry 010\n11. Archive entry 011\n12. Archive entry 012\n13. Archive entry 013\n14. Archive entry 014\n15. Archive entry 015\n16. Archive entry 016\n17. Archive entry 017\n18. Archive entry 018\n19. Archive entry 019\n20. Archive entry 020\n21. Archive entry 021\n22. Archive entry 022\n23. Archive entry 023\n24. Archive entry 024\n25. Archive entry 025\n26. Archive entry 026\n27. Archive entry 027\n28. Archive entry 028\n29. Archive entry 029\n30. Archive entry 030\n31. Archive entry 031\n32. Archive entry 032\n33. Archive entry 033\n34. Archive entry 034\n35. Archive entry 035\n36. Archive entry 036\n37. Archive entry 037\n38. Archive entry 038\n39. Archive entry 039\n40. Archive entry 0…",
+          "elementsSample": "window 590620 \"Bench Chromium et 1 page supplémentaire - Profil\u00A01 – Microsoft​ Edge\" · observation obs-19-825c028e\n[1] window \"Bench Chromium et 1 page supplémentaire - Profil\u00A01 – Microsoft​ Edge\" disabled=false focused=false\n[2] pane \"\" disabled=true focused=false\n[3] pane \"Bench Chromium - Microsoft Edge\" disabled=false focused=false\n[7] button \"Réduire\" disabled=false focused=false\n[8] button \"Agrandir\" disabled=false focused=false\n[9] button \"Fermer\" disabled=false focused=false\n[12] toolbar \"Barre de l’application\" disabled=false focused=false\n[13] button \"Retour\" disabled=false focused=false\n[14] button \"Actualiser\" disabled=false focused=false\n[16] button \"Fichier\" expanded=false disabled=false focused=false\n[17] edit \"Barre d’adresse et de recherche\" = \"C:/Bench/out/run/work/chromium.html\" expanded=false disabled=false focused=false\n[18] pane \"\" disabled=false focused=false\n[20] button \"Ajouter cette page aux favoris (Ctrl+D)\" expanded=false disabled=false focused=false\n[22] button \"Favoris\" disabled=false focused=false\n[23] button \"Profil de Profil 1, veuillez vous connecter\" expanded=false disabled=false focused=false\n[24] button \"Paramètres et plus (Alt+F)\" disabled=false focused=false\n[25] button \"Conversation\" disabled=false focused=false\n[26] text \"Pour un accès rapide, placez vos favoris ici dans la barre des Favoris.\" disabled=false focused=false\n[27] link \"Gérer les favoris maintenant\" = \"\" disabled=false focused=false\n[33] pane \"\" disabled=false focused=fals…",
+          "ocrSample": "NO-OCR-LANGUAGE\r\n",
+          "captureDeviation": 37.78
+        },
+        {
+          "round": 5,
+          "covered": true,
+          "uiaMs": 200,
+          "uiaKnown": 25,
+          "uiaListItems": 120,
+          "uiaFormControls": {
+            "edit": true,
+            "checkboxChecked": false,
+            "button": true
+          },
+          "uiaTookAnything": false,
+          "ocrMs": 1261,
+          "ocrKnown": 0,
+          "ocrListItems": 0,
+          "uiaSample": "window 590620 \"Bench Chromium et 1 page supplémentaire - Profil\u00A01 – Microsoft​ Edge\" · observation obs-20-230f1d5e\nQuarterly operations report\nNorthern warehouse\nShipments delayed by fog. Invoice 4471-B was sent. Customer satisfaction is stable. Overtime approved for Friday.\nPallet scanner firmware - Contact the regional manager - Return label printed\n• Budget line 17\n• Holiday rota draft\n• Forklift inspection due\n• Delivery window 08:00-10:00\nSpare parts catalogue, Temperature log, Safety briefing, Loading bay 3.\nCourier name \n￼\nTracking number \nZX-0042\n￼\nSubmit reportReset form\nUnit price\nQuantity\nLine total\n4.20\n12\n50.40\n1. Archive entry 001\n2. Archive entry 002\n3. Archive entry 003\n4. Archive entry 004\n5. Archive entry 005\n6. Archive entry 006\n7. Archive entry 007\n8. Archive entry 008\n9. Archive entry 009\n10. Archive entry 010\n11. Archive entry 011\n12. Archive entry 012\n13. Archive entry 013\n14. Archive entry 014\n15. Archive entry 015\n16. Archive entry 016\n17. Archive entry 017\n18. Archive entry 018\n19. Archive entry 019\n20. Archive entry 020\n21. Archive entry 021\n22. Archive entry 022\n23. Archive entry 023\n24. Archive entry 024\n25. Archive entry 025\n26. Archive entry 026\n27. Archive entry 027\n28. Archive entry 028\n29. Archive entry 029\n30. Archive entry 030\n31. Archive entry 031\n32. Archive entry 032\n33. Archive entry 033\n34. Archive entry 034\n35. Archive entry 035\n36. Archive entry 036\n37. Archive entry 037\n38. Archive entry 038\n39. Archive entry 039\n40. Archive entry 0…",
+          "elementsSample": "window 590620 \"Bench Chromium et 1 page supplémentaire - Profil\u00A01 – Microsoft​ Edge\" · observation obs-21-9c0460c2\n[1] window \"Bench Chromium et 1 page supplémentaire - Profil\u00A01 – Microsoft​ Edge\" disabled=false focused=false\n[2] pane \"\" disabled=true focused=false\n[3] pane \"Bench Chromium - Microsoft Edge\" disabled=false focused=false\n[7] button \"Réduire\" disabled=false focused=false\n[8] button \"Agrandir\" disabled=false focused=false\n[9] button \"Fermer\" disabled=false focused=false\n[12] toolbar \"Barre de l’application\" disabled=false focused=false\n[13] button \"Retour\" disabled=false focused=false\n[14] button \"Actualiser\" disabled=false focused=false\n[16] button \"Fichier\" expanded=false disabled=false focused=false\n[17] edit \"Barre d’adresse et de recherche\" = \"C:/Bench/out/run/work/chromium.html\" expanded=false disabled=false focused=false\n[18] pane \"\" disabled=false focused=false\n[20] button \"Ajouter cette page aux favoris (Ctrl+D)\" expanded=false disabled=false focused=false\n[22] button \"Favoris\" disabled=false focused=false\n[23] button \"Profil de Profil 1, veuillez vous connecter\" expanded=false disabled=false focused=false\n[24] button \"Paramètres et plus (Alt+F)\" disabled=false focused=false\n[25] button \"Conversation\" disabled=false focused=false\n[26] text \"Pour un accès rapide, placez vos favoris ici dans la barre des Favoris.\" disabled=false focused=false\n[27] link \"Gérer les favoris maintenant\" = \"\" disabled=false focused=false\n[33] pane \"\" disabled=false focused=fals…",
+          "ocrSample": "NO-OCR-LANGUAGE\r\n",
+          "captureDeviation": 37.78
+        }
+      ]
+    }
+  },
+  "environment": {
+    "date": "2026-12-14T02:15:08.3773422Z",
+    "windows": "Microsoft Windows NT 10.0.26100.0",
+    "windowsBuild": "24H2 26100.10253",
+    "processors": 28,
+    "cpuCapPercent": 50,
+    "rounds": 5,
+    "inSandbox": true,
+    "sendInputReachesWindows": true,
+    "names": {
+      "Settings": "Paramètres",
+      "ScrollbarsToggle": "Toujours afficher les barres de défilement",
+      "Calculator": "Calculatrice",
+      "CalculatorKeys": [
+        "Un",
+        "Deux",
+        "Plus",
+        "Trois",
+        "Zéro",
+        "Égal à"
+      ],
+      "NotepadEditor": "Éditeur de texte"
+    },
+    "userWindow": "-9,-9,2048x1060",
+    "appIntegrity": {
+      "win32": "0x3000",
+      "wpf": "0x3000",
+      "settings": "0x3000"
+    },
+    "unavailableApps": [
+      "calculator"
+    ],
+    "tools": {
+      "NexusWindows": {
+        "server": "nexus-windows-claude",
+        "version": "3.20.0",
+        "tools": 8,
+        "integrity": "0x3000"
+      }
+    },
+    "suite": "chromium",
+    "engineIntegrity": "0x3000"
+  }
+}

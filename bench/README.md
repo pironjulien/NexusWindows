@@ -18,7 +18,8 @@ Latest run: [`results/2026-12-14-nexuswindows-3.20.0/summary.md`](results/2026-1
 [3.19.0](results/2026-12-14-nexuswindows-3.19.0/summary.md), [3.18.16](results/2026-12-13-nexuswindows-3.18.16/summary.md),
 and the first one, [3.18.13](results/2026-12-13-nexuswindows-3.18.13/summary.md), whose Notepad failure and
 unconfirmed menus led to 3.18.16. Other suites (below): [elevated windows](results/2026-12-14-elevated/) (before with
-3.18.16, after with 3.19.0), [Windows pages](results/2026-12-14-pages/) and the [pen probe](results/2026-12-14-pen/pen.json).
+3.18.16, after with 3.19.0), [Windows pages](results/2026-12-14-pages/), the [pen probe](results/2026-12-14-pen/pen.json),
+the [virtual desktop probe](results/2026-12-14-vdesk/vdesk.json) and [Chromium UIA versus OCR](results/2026-12-14-chromium/chromium.json).
 
 ## Method
 
@@ -94,6 +95,8 @@ No tool is allowed its shell, PowerShell, registry or file tools: the bench comp
 |---|---|---|
 | `elevated` | Can NexusWindows drive windows above its own integrity level (an administrator tool on a PC with UAC)? | The same tasks and judges as the comparison, with the engine started at **medium** integrity while every app of the guest runs elevated (Windows Sandbox signs its user in with UAC off), and NexusFree installed in the guest as a person would install it |
 | `pages` | What does NexusWindows do on every Windows page? | [`pages.json`](pages.json): each page opened (`launch`, or the bench when only a gesture opens it), read (`look`), and for the pages with a representative setting, changed with `act`, checked by the registry value or file attribute it writes, then put back with `act`. The hosting program's manifest says whether it runs elevated on a PC with UAC. `-Medium` runs the engine at medium integrity (the elevated route) |
+| `vdesk` | Could the agent's windows live on a second virtual desktop of the user's session, out of sight? | How the desktop is made (no documented API: the user's Win+Ctrl+D switches their view), whether another process's window can be moved with the documented `IVirtualDesktopManager`, then the WPF lab moves itself there and NexusWindows reads, captures and drives it (lab judge, observer) |
+| `chromium` | Edge's page through its UI Automation tree versus OCR | A page with 25 known strings and a 120-item list in Edge, covered; recall of NexusWindows' `look`, opened by the user versus by `launch`, and Windows OCR on the window's pixels (needs an OCR language, absent from the sandbox image) |
 | `pen` | Does a synthetic pen tap (`InjectSyntheticPointerInput`, `POINTER_FEEDBACK_NONE`, no `AttachThreadInput`) give a WPF window a double click or a context menu without touching the cursor, foreground or screen? | The WPF lab's own events (double click, context menu, how the input arrived); the observer; the cursor's visibility sampled every 5 ms |
 
 `NexusCompare pages-report <pages.json> pages.json ..\docs [<medium pages.json>]` writes the

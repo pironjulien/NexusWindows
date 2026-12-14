@@ -1,0 +1,141 @@
+{
+  "userDesktop": "b0c0df40-fb82-47e6-85b3-c0c1b4e7fa9c",
+  "createRoute": "Win+Ctrl+D (the user's shortcut): no documented API creates a desktop",
+  "createSwitchedTheUsersView": true,
+  "createMs": 3355,
+  "workDesktop": "7031c34d-1db8-4f9b-bf36-5a99430cc5df",
+  "backOnUserDesktop": true,
+  "moveOtherProcessHr": "0x80070005",
+  "otherProcessMoved": false,
+  "selfMove": "0x00000000",
+  "labOnWorkDesktop": true,
+  "labOnCurrentDesktop": false,
+  "platformUiaReadsOption": true,
+  "platformPrintWindowDeviation": 71.84,
+  "cloaked": true,
+  "trials": [
+    {
+      "round": 1,
+      "readMs": 15,
+      "readOk": false,
+      "captureMs": 2,
+      "captureOk": false,
+      "captureAnswer": "No window matches \"262706\"; list windows",
+      "actMs": 1,
+      "claim": "failed",
+      "effect": false,
+      "tookMouse": false,
+      "tookKeyboard": false,
+      "tookForeground": false,
+      "userStillOnTheirDesktop": true,
+      "labStillOnWorkDesktop": true
+    },
+    {
+      "round": 2,
+      "readMs": 2,
+      "readOk": false,
+      "captureMs": 2,
+      "captureOk": false,
+      "captureAnswer": "No window matches \"262706\"; list windows",
+      "actMs": 0,
+      "claim": "failed",
+      "effect": false,
+      "tookMouse": false,
+      "tookKeyboard": false,
+      "tookForeground": false,
+      "userStillOnTheirDesktop": true,
+      "labStillOnWorkDesktop": true
+    },
+    {
+      "round": 3,
+      "readMs": 2,
+      "readOk": false,
+      "captureMs": 2,
+      "captureOk": false,
+      "captureAnswer": "No window matches \"262706\"; list windows",
+      "actMs": 1,
+      "claim": "failed",
+      "effect": false,
+      "tookMouse": false,
+      "tookKeyboard": false,
+      "tookForeground": false,
+      "userStillOnTheirDesktop": true,
+      "labStillOnWorkDesktop": true
+    },
+    {
+      "round": 4,
+      "readMs": 2,
+      "readOk": false,
+      "captureMs": 1,
+      "captureOk": false,
+      "captureAnswer": "No window matches \"262706\"; list windows",
+      "actMs": 2,
+      "claim": "failed",
+      "effect": false,
+      "tookMouse": false,
+      "tookKeyboard": false,
+      "tookForeground": false,
+      "userStillOnTheirDesktop": true,
+      "labStillOnWorkDesktop": true
+    },
+    {
+      "round": 5,
+      "readMs": 2,
+      "readOk": false,
+      "captureMs": 1,
+      "captureOk": false,
+      "captureAnswer": "No window matches \"262706\"; list windows",
+      "actMs": 0,
+      "claim": "failed",
+      "effect": false,
+      "tookMouse": false,
+      "tookKeyboard": false,
+      "tookForeground": false,
+      "userStillOnTheirDesktop": true,
+      "labStillOnWorkDesktop": true
+    }
+  ],
+  "environment": {
+    "date": "2026-12-14T00:52:21.2865642Z",
+    "windows": "Microsoft Windows NT 10.0.26100.0",
+    "windowsBuild": "24H2 26100.10253",
+    "processors": 28,
+    "cpuCapPercent": 50,
+    "rounds": 5,
+    "inSandbox": true,
+    "sendInputReachesWindows": true,
+    "names": {
+      "Settings": "Paramètres",
+      "ScrollbarsToggle": "Toujours afficher les barres de défilement",
+      "Calculator": "Calculatrice",
+      "CalculatorKeys": [
+        "Un",
+        "Deux",
+        "Plus",
+        "Trois",
+        "Zéro",
+        "Égal à"
+      ],
+      "NotepadEditor": "Éditeur de texte"
+    },
+    "userWindow": "-9,-9,2048x1060",
+    "appIntegrity": {
+      "win32": "0x3000",
+      "wpf": "0x3000",
+      "settings": "0x3000"
+    },
+    "unavailableApps": [
+      "calculator"
+    ],
+    "tools": {
+      "NexusWindows": {
+        "server": "nexus-windows-claude",
+        "version": "3.20.0",
+        "tools": 8,
+        "integrity": "0x3000"
+      }
+    },
+    "suite": "vdesk",
+    "engineIntegrity": "0x3000"
+  }
+}
