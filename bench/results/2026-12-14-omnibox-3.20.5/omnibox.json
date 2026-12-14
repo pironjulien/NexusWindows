@@ -1,0 +1,317 @@
+{
+  "omnibox": [
+    {
+      "scenario": "look",
+      "tookForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [],
+      "title": "Nouvel onglet - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1] :: window 66254 \"Nouvel onglet - Profil\u00A01 – Microsoft​ Edge\" · observation obs-1-27769418"
+    },
+    {
+      "scenario": "setvalue",
+      "tookForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [],
+      "title": "Nouvel onglet - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1] :: success {\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"pro"
+    },
+    {
+      "scenario": "setvalue-then-enter",
+      "tookForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "31682 ms enter"
+      ],
+      "title": "Nouvel onglet - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1] :: success {\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"pro || [handOff] failed {\"status\":\"failed\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"refused\",\"mark\":\"✗\",\"verified\":null,\"success\":false,\"message\":\"Needs the foreground: the first background input in this Chromium or Electron process lets it come in front once (Windows' launch right to the foreground); its next in"
+    },
+    {
+      "scenario": "setvalue-enter",
+      "tookForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [],
+      "title": "Nouvel onglet - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1] :: [handOff] failed {\"status\":\"failed\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"},{\"sta"
+    },
+    {
+      "scenario": "enter-about-blank",
+      "tookForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "57103 ms enter"
+      ],
+      "title": "Nouvel onglet - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1] :: success {\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"pro || [handOff] failed {\"status\":\"failed\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"refused\",\"mark\":\"✗\",\"verified\":null,\"success\":false,\"message\":\"Needs the foreground: the first background input in this Chromium or Electron process lets it come in front once (Windows' launch right to the foreground); its next in"
+    },
+    {
+      "scenario": "enter-user-active",
+      "tookForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 2,
+      "changes": [],
+      "marks": [
+        "70989 ms enter"
+      ],
+      "title": "Nouvel onglet - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1] :: success {\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"pro || [handOff] failed {\"status\":\"failed\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"refused\",\"mark\":\"✗\",\"verified\":null,\"success\":false,\"message\":\"Needs the foreground: the first background input in this Chromium or Electron process lets it come in front once (Windows' launch right to the foreground); its next in"
+    },
+    {
+      "scenario": "enter-noactivate",
+      "tookForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "84884 ms enter"
+      ],
+      "title": "Nouvel onglet - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1] :: success {\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"pro || [handOff] failed {\"status\":\"failed\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"refused\",\"mark\":\"✗\",\"verified\":null,\"success\":false,\"message\":\"Needs the foreground: the first background input in this Chromium or Electron process lets it come in front once (Windows' launch right to the foreground); its next in"
+    },
+    {
+      "scenario": "menu-settings",
+      "tookForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "96434 ms menu"
+      ],
+      "title": "Nouvel onglet - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1] :: unverified {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"sent-unconfirmed\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Input sent; no exact postcondition was supplied. Look before deciding the next gesture.\",\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\" || [handOff] failed {\"status\":\"failed\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"refused\",\"mark\":\"✗\",\"verified\":null,\"success\":false,\"message\":\"Needs the foreground: the first gesture of this kind in this Chromium or Electron process lets it come in front once (Windows' launch right to the foreground); its nex"
+    },
+    {
+      "scenario": "two-navigations",
+      "tookForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "119489 ms second enter"
+      ],
+      "title": "Nouvel onglet - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1] :: [handOff] failed {\"status\":\"failed\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"},{\"sta || success {\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"pro || [handOff] failed {\"status\":\"failed\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"refused\",\"mark\":\"✗\",\"verified\":null,\"success\":false,\"message\":\"Needs the foreground: the first background input in this Chromium or Electron process lets it come in front once (Windows' launch right to the foreground); its next in"
+    },
+    {
+      "scenario": "user-saw-edge-first",
+      "tookForeground": true,
+      "foregroundKept": true,
+      "injectedKeys": 4,
+      "changes": [
+        "128547 ms msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1]"
+      ],
+      "marks": [
+        "128544 ms edge in front by the bench",
+        "134880 ms enter"
+      ],
+      "title": "Nouvel onglet - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1] :: success {\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"pro || [handOff] failed {\"status\":\"failed\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"refused\",\"mark\":\"✗\",\"verified\":null,\"success\":false,\"message\":\"Needs the foreground: the first background input in this Chromium or Electron process lets it come in front once (Windows' launch right to the foreground); its next in"
+    },
+    {
+      "scenario": "setvalue-then-enter-explorer",
+      "tookForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "148129 ms enter"
+      ],
+      "title": "Nouvel onglet - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1] :: success {\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"pro || [handOff] failed {\"status\":\"failed\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"refused\",\"mark\":\"✗\",\"verified\":null,\"success\":false,\"message\":\"Needs the foreground: the first background input in this Chromium or Electron process lets it come in front once (Windows' launch right to the foreground); its next in"
+    },
+    {
+      "scenario": "alt-enter",
+      "tookForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "161005 ms alt+enter"
+      ],
+      "title": "Nouvel onglet - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1] :: success {\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"pro || [handOff] failed {\"status\":\"failed\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"refused\",\"mark\":\"✗\",\"verified\":null,\"success\":false,\"message\":\"Needs the foreground: the first background input in this Chromium or Electron process lets it come in front once (Windows' launch right to the foreground); its next in"
+    },
+    {
+      "scenario": "blank-first",
+      "tookForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "173859 ms enter"
+      ],
+      "title": "about:blank - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: msedge: about:blank - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1] :: success {\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"pro || [handOff] failed {\"status\":\"failed\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"refused\",\"mark\":\"✗\",\"verified\":null,\"success\":false,\"message\":\"Needs the foreground: the first background input in this Chromium or Electron process lets it come in front once (Windows' launch right to the foreground); its next in"
+    },
+    {
+      "scenario": "wait-45s",
+      "tookForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "231708 ms enter"
+      ],
+      "title": "Nouvel onglet - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1] :: success {\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"pro || [handOff] failed {\"status\":\"failed\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"refused\",\"mark\":\"✗\",\"verified\":null,\"success\":false,\"message\":\"Needs the foreground: the first background input in this Chromium or Electron process lets it come in front once (Windows' launch right to the foreground); its next in"
+    },
+    {
+      "scenario": "omnibox-patterns",
+      "tookForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "244775 ms default action"
+      ],
+      "title": "Nouvel onglet - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1] :: success {\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"pro || patterns ValuePatternIdentifiers.Pattern,ExpandCollapsePatternIdentifiers.Pattern,TextPatternIdentifiers.Pattern,ScrollItemPatternIdentifiers.Pattern || none"
+    },
+    {
+      "scenario": "launch-on-url",
+      "tookForeground": true,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [
+        "250180 ms msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1]"
+      ],
+      "marks": [
+        "249422 ms launch",
+        "257527 ms second address"
+      ],
+      "title": "Nouvel onglet - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: {\"ok\":true,\"opened\":true,\"via\":\"executable\",\"route\":\"explorer\",\"windows\":[{\"id\":1442488,\"app\":\"process:C:\\\\Program Files (x86)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe\",\"title\":\"Nouvel onglet - Profil\\u00A01 – Microsoft​ Edge\",\"pid\":7512,\"processStartedUtc\":\"2026-12-14T22:26:19.2203247Z\",\"shared\":false}],\"foregroundReturned\":\"not-taken\",\"notes\":[],\"observation\":{\"ok\":true,\"processId\":7512,\"processStartedUtc\":\"2026-12-14T22:26:19.2203247Z\",\"contentProcessId\":7512,\"contentProcessStartedUtc\":\"2026-12-14T22:26:19.2203247Z\",\"app\":\"process:C:\\\\Program Files (x86)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe\",\"revision\":\"f365fa52755ea8e9bdc4b600eb429fe3f4f628d93f2ef93bd84e97dbf003957f\",\"treeMs\":249,\"publication\":\"requested\",\"storeResume\":{\"Requested\":false,\"Status\":\"not-packaged\",\"StateAfter\":null},\"storeContentReady\":null,\"frame\":{\"left\":21,\"top\":13,\"width\":981,\"height\":1010},\"accessibility\":{\"focused_element\":\"39 document Nouvel onglet\"},\"elements\":[{\"index\":1,\"role\":\"window\",\"name\":\"Nouvel onglet - Profil\\u00A01 – Microsoft​ Edge\",\"bounds\":[13,13,997,1018]},{\"index\":2,\"role\":\"pane\",\"disabled\":true,\"bounds\":[22,13,1,1],\"parent\":1},{\"index\":3,\"role\":\"pane\",\"name\":\"Nouvel onglet - Microsoft Edge\",\"bounds\":[23,13,980,1010],\"parent\":1},{\"index\":7,\"role\":\"button\",\"name\":\"Réduire\",\"automationId\":\"view_2\",\"invoke\":true,\"bounds\":[830,14,58,49],\"parent\":6},{\"index\":8,\"role\":\"button\",\"name\":\"Agrandir\",\"automationId\":\"view_3\",\"invoke\":true,\"bounds\":[888,14,58,49],\"parent\":6},{\"index\":9,\"role\":\"button\",\"name\":\"Fermer\",\"automationId\":\"view_7\",\"invoke\":true,\"bounds\":[945,14,58,49],\"parent\":6},{\"index\":12,\"role\":\"toolbar\",\"name\":\"Barre de l’application\",\"automationId\":\"view_1000\",\"bounds\":[23,63,980,50],\"parent\":11},{\"index\":13,\"role\":\"button\",\"name\":\"Retour\",\"automationId\":\"view_1001\",\"disabled\":true,\"invoke\":true,\"bounds\":[28,68,40,40],\"parent\":12},{\"index\":14,\"role\":\"button\",\"name\":\"Actualiser\",\"automationId\":\"view_1003\",\"invoke\":true,\"bounds\":[73,68,40,40],\"parent\":12},{\"index\":16,\"role\":\"image\",\"name\":\"Icône de recherche\",\"automationId\":\"view_1015\",\"expanded\":false,\"actions\":[\"Expand\"],\"bounds\":[123,73,30,30],\"parent\":15},{\"index\":17,\"role\":\"edit\",\"name\":\"Barre d’adresse et de recherche\",\"automationId\":\"view_1017\",\"description\":\"Rechercher ou entrer une adresse web\",\"value\":\"\",\"expanded\":false,\"focused\":true,\"actions\":[\"Expand\"],\"bounds\":[153,73,540,30],\"parent\":15},{\"index\":18,\"role\":\"pane\",\"parent\":15},{\"index\":19,\"role\":\"pane\",\"parent\":15},{\"index\":21,\"role\":\"button\",\"name\":\"Favoris\",\"automationId\":\"view_1007\",\"bounds\":[718,68,40,40],\"parent\":20},{\"index\":22,\"role\":\"button\",\"name\":\"Profil de Profil 1, veuillez vous connecter\",\"automationId\":\"view_1009\",\"expanded\":false,\"actions\":[\"Expand\"],\"bounds\":[763,68,40,40],\"parent\":12},{\"index\":23,\"role\":\"button\",\"name\":\"Paramètres et plus (Alt+F)\",\"automationId\":\"view_1011\",\"bounds\":[808,68,40,40],\"parent\":12},{\"index\":24,\"role\":\"button\",\"name\":\"Conversation\",\"automationId\":\"view_1082\",\"bounds\":[853,68,145,40],\"parent\":12},{\"index\":25,\"role\":\"toolbar\",\"name\":\"Barre des Favoris\",\"automationId\":\"view_1041\",\"bounds\":[23,113,980,40],\"parent\":11},{\"index\":26,\"role\":\"toolbar\",\"name\":\"Groupes d’onglets enregistrés\",\"bounds\":[30,115,40,35],\"parent\":25},{\"index\":27,\"role\":\"button\",\"name\":\"Groupes d’onglets\",\"expanded\":false,\"actions\":[\"Expand\"],\"bounds\":[30,115,35,35],\"parent\":26},{\"index\":28,\"role\":\"button\",\"name\":\"Importer les favoris\",\"invoke\":true,\"bounds\":[83,115,178,35],\"parent\":25},{\"index\":29,\"role\":\"separator\",\"name\":\"Séparateur\",\"bounds\":[260,115,23,35],\"parent\":25},{\"index\":31,\"role\":\"text\",\"name\":\"Pour un accès rapide, placez vos favoris ici dans la barre des Favoris.\",\"bounds\":[290,115,524,35],\"parent\":30},{\"index\":32,\"role\":\"link\",\"name\":\"Gérer les favoris maintenant\",\"value\":\"\",\"invoke\":true,\"bounds\":[819,115,129,35],\"parent\":30},{\"index\":38,\"role\":\"pane\",\"parent\":37},{\"index\":39,\"role\":\"document\",\"name\":\"Nouvel onglet\",\"automationId\":\"RootWebArea\",\"value\":\"chrome-search://local-ntp/local-ntp.html\",\"focused\":true,\"bounds\":[28,155,970,863],\"parent\":37},{\"index\":40,\"role\":\"button\",\"name\":\"Applications\",\"automationId\":\"waffle\",\"description\":\"Applications\",\"expanded\":false,\"actions\":[\"Expand\"],\"bounds\":[55,161,51,51],\"parent\":39},{\"index\":41,\"role\":\"button\",\"name\":\"Paramètres\",\"automationId\":\"settings\",\"description\":\"Paramètres\",\"expanded\":false,\"actions\":[\"Expand\"],\"bounds\":[915,161,51,51],\"parent\":39},{\"index\":42,\"role\":\"edit\",\"name\":\"Rechercher ou entrer une adresse web\",\"automationId\":\"fakebox\",\"value\":\"\",\"bounds\":[263,284,500,58],\"parent\":39},{\"index\":43,\"role\":\"link\",\"name\":\"Office\",\"description\":\"Office\",\"value\":\"https://www.office.com/\",\"invoke\":true,\"bounds\":[463,381,100,76],\"parent\":39},{\"index\":44,\"role\":\"edit\",\"value\":\"\",\"parent\":35},{\"index\":45,\"role\":\"tab\",\"name\":\"Barre d’onglets\",\"bounds\":[25,13,805,52],\"parent\":10},{\"index\":46,\"role\":\"button\",\"name\":\"Onglets de recherche\",\"automationId\":\"view_1055\",\"expanded\":false,\"actions\":[\"Expand\"],\"bounds\":[28,13,40,45],\"parent\":45},{\"index\":47,\"role\":\"pane\",\"automationId\":\"view_25\",\"bounds\":[63,13,320,52],\"parent\":45},{\"index\":48,\"role\":\"tab\",\"bounds\":[63,13,320,52],\"parent\":47},{\"index\":49,\"role\":\"tab\",\"name\":\"Nouvel onglet\",\"automationId\":\"view_24\",\"selected\":true,\"bounds\":[63,13,320,52],\"parent\":48},{\"index\":50,\"role\":\"button\",\"name\":\"Fermer l'onglet\",\"automationId\":\"view_27\",\"invoke\":true,\"bounds\":[343,28,20,20],\"parent\":49},{\"index\":53,\"role\":\"pane\",\"parent\":52},{\"index\":54,\"role\":\"pane\",\"parent\":51},{\"index\":55,\"role\":\"pane\",\"bounds\":[63,13,320,52],\"parent\":47},{\"index\":56,\"role\":\"button\",\"name\":\"Nouvel onglet\",\"automationId\":\"view_28\",\"invoke\":true,\"bounds\":[378,13,40,52],\"parent\":45},{\"index\":57,\"role\":\"pane\",\"bounds\":[418,13,413,52],\"parent\":45},{\"index\":58,\"role\":\"pane\",\"bounds\":[23,13,980,1010],\"parent\":4}],\"observation\":\"obs-53-8596f58d\",\"window\":1442488,\"hwnd\":1442488,\"title\":\"Nouvel onglet - Profil\\u00A01 – Microsoft​ Edge\",\"routines\":[],\"summary\":\"43 of 58 element(s) listed; 15 empty container(s) hidden; full tree and document text with detail=\\\"full\\\".\"},\"status\":\"opened\"} || Nouvel onglet - Profil\u00A01 – Microsoft​ Edge || [handOff] failed {\"status\":\"failed\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"},{\"sta"
+    },
+    {
+      "scenario": "setvalue-then-escape",
+      "tookForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "272084 ms escape"
+      ],
+      "title": "Nouvel onglet - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1] :: success {\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"pro || [handOff] failed {\"status\":\"failed\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"refused\",\"mark\":\"✗\",\"verified\":null,\"success\":false,\"message\":\"Needs the foreground: the first background input in this Chromium or Electron process lets it come in front once (Windows' launch right to the foreground); its next in"
+    },
+    {
+      "scenario": "setvalue-then-look",
+      "tookForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "286010 ms look"
+      ],
+      "title": "Nouvel onglet - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1] :: success {\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"pro || window 1245972 \"Nouvel onglet - Profil\u00A01 – Microsoft​ Edge\" · observation obs-62-dafdbd67"
+    },
+    {
+      "scenario": "two-escapes",
+      "tookForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "294553 ms first escape",
+        "300705 ms second escape",
+        "302848 ms enter"
+      ],
+      "title": "Nouvel onglet - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1] :: [handOff] failed {\"status\":\"failed\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"refused\",\"mark\":\"✗\",\"verified\":null,\"success\":false,\"message\":\"Needs the foreground: the first background input in this Chromium or Electron process lets it come in front once (Windows' launch right to the foreground); its next in || [handOff] failed {\"status\":\"failed\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"refused\",\"mark\":\"✗\",\"verified\":null,\"success\":false,\"message\":\"Needs the foreground: the first background input in this Chromium or Electron process lets it come in front once (Windows' launch right to the foreground); its next in || [handOff] failed {\"status\":\"failed\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"},{\"sta"
+    },
+    {
+      "scenario": "agreed-then-background",
+      "tookForeground": true,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [
+        "316395 ms msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1]"
+      ],
+      "marks": [
+        "312615 ms escape refused",
+        "316295 ms escape with the yes",
+        "323076 ms address and enter in the background"
+      ],
+      "title": "Paramètres - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1] :: [handOff] failed {\"status\":\"failed\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"refused\",\"mark\":\"✗\",\"verified\":null,\"success\":false,\"message\":\"Needs the foreground: the first background input in this Chromium or Electron process lets it come in front once (Windows' launch right to the foreground); its next in || unverified {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"sent-unconfirmed\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Input sent; no exact postcondition was supplied. Look before deciding the next gesture.\",\"technique\":\"background:simulated-activation\",\"effect\":\"sent\",\"fo [firstActivation done] || unverified {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"},{"
+    },
+    {
+      "scenario": "enter-edge-version",
+      "tookForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "337597 ms enter"
+      ],
+      "title": "Nouvel onglet - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1] :: success {\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"pro || [handOff] failed {\"status\":\"failed\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"refused\",\"mark\":\"✗\",\"verified\":null,\"success\":false,\"message\":\"Needs the foreground: the first background input in this Chromium or Electron process lets it come in front once (Windows' launch right to the foreground); its next in"
+    },
+    {
+      "scenario": "suggestion-invoke",
+      "tookForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "351735 ms invoke"
+      ],
+      "title": "Nouvel onglet - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1] :: success {\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"pro || no suggestion || items: "
+    }
+  ],
+  "environment": {
+    "date": "2026-12-14T22:22:04.1290162Z",
+    "windows": "Microsoft Windows NT 10.0.26100.0",
+    "windowsBuild": "24H2 26100.10253",
+    "processors": 28,
+    "cpuCapPercent": 50,
+    "rounds": 5,
+    "inSandbox": true,
+    "sendInputReachesWindows": true,
+    "names": {
+      "Settings": "Paramètres",
+      "ScrollbarsToggle": "Toujours afficher les barres de défilement",
+      "Calculator": "Calculatrice",
+      "CalculatorKeys": [
+        "Un",
+        "Deux",
+        "Plus",
+        "Trois",
+        "Zéro",
+        "Égal à"
+      ],
+      "NotepadEditor": "Éditeur de texte"
+    },
+    "userWindow": "-9,-9,2048x1060",
+    "appIntegrity": {
+      "win32": "0x3000",
+      "wpf": "0x3000",
+      "settings": "0x3000"
+    },
+    "unavailableApps": [
+      "calculator"
+    ],
+    "tools": {
+      "NexusWindows": {
+        "server": "nexus-windows-claude",
+        "version": "3.20.5",
+        "tools": 8,
+        "integrity": "0x3000"
+      }
+    },
+    "suite": "omnibox",
+    "engineIntegrity": "0x3000"
+  }
+}

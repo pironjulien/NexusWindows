@@ -154,11 +154,13 @@ Adaptations, each recorded per task in `results.json` (`adaptation`):
 Results, 21 tasks, 5 rounds, 105 trials per line. NexusWindows' versions are measured alone, one run each
 ([3.20.2](results/2026-12-14-waa-nexuswindows-3.20.2-before-3.20.3/summary.md),
 [3.20.3](results/2026-12-14-waa-nexuswindows-3.20.3-alone/summary.md),
-[3.20.4](results/2026-12-14-waa-nexuswindows-3.20.4/summary.md)); the two other tools come from the
+[3.20.4](results/2026-12-14-waa-nexuswindows-3.20.4/summary.md),
+[3.20.5](results/2026-12-14-waa-nexuswindows-3.20.5/summary.md)); the two other tools come from the
 [three-tool run](results/2026-12-14-waa-nexuswindows-3.20.3/summary.md):
 
 | Tool | Real effect | False success | Took the mouse | Injected keys | Took the foreground | Foreground not given back | Median time |
 |---|---|---|---|---|---|---|---|
+| NexusWindows 3.20.5 | 85/105 | 0 | 0 | 0 | 55 | 0 | 4.6 s |
 | NexusWindows 3.20.4 | 85/105 | 0 | 0 | 0 | 70 | 0 | 4.5 s |
 | NexusWindows 3.20.3 | 100/105 | 0 | 0 | 0 | 70 | 0 | 4.4 s |
 | NexusWindows 3.20.2 | 100/105 | 0 | 0 | 0 | 75 | 0 | 4.8 s |
@@ -187,7 +189,15 @@ Settings menu), and never again for the next ones in the same process; a value s
 needs no activation, never does it. The engine already knew it (a process's first activation can use its launch right
 to the foreground) and gives the foreground back at once. Edge started by the bench or by File Explorer, after 45 s
 or right after an injected key, keeps that right; holding the activation longer, `WS_EX_NOACTIVATE` and the omnibox's
-UI Automation patterns (no Invoke; Expand never returned) did not avoid it. NexusWindows gives the foreground back each time.
+UI Automation patterns (no Invoke; Expand never returned) did not avoid it. Since 3.20.5 that first activation (and a
+menu item of such a process, Edge's « Paramètres », which did the same) waits for the user's yes: the hand-off before
+anything is sent, once per process. Edge no longer comes in front in any WindowsAgentArena trial (0/15, against 15/15
+with 3.20.4), and the [omnibox probe again](results/2026-12-14-omnibox-3.20.5/omnibox.json) shows no unrequested
+passage: the hand-off where a key needs the activation, nothing where UI Automation sets the address bar, and one
+passage only after the yes, the next navigation staying in the background. One remains, not an input: Edge launched
+by `launch` comes in front about 1 s after its window appears, and `launch` does not give the user's window back then
+(an open issue; the scenario where the bench itself shows Edge first is the bench's own gesture). The summaries count the hand-offs per
+task (`handOffs` in each trial): with 3.20.5, none outside the Edge tasks.
 
 NexusWindows passes every other task 5 out of 5 but one: Folder Options' "show hidden files" option, a radio button
 drawn in a Win32 tree, which no tool passes (NexusWindows asks for the foreground there). "Took the foreground" counts

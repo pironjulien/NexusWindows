@@ -15,15 +15,19 @@ internal static class OmniboxProbe
     {
         var rows = new JsonArray();
         var omnibox = $"edit:{"Barre d’adresse et de recherche"}";
-        async Task<string> Act(nint hwnd, params JsonObject[] steps)
+        Task<string> Act(nint hwnd, params JsonObject[] steps) => ActWith(hwnd, false, steps);
+        async Task<string> ActWith(nint hwnd, bool foreground, params JsonObject[] steps)
         {
             var look = await nexus.CallAsync("look", new JsonObject { ["window"] = (long)hwnd }, 60);
             var observation = look.Structured?["observation"]?.ToString();
             var args = new JsonObject { ["steps"] = new JsonArray([.. steps.Select(s => (JsonNode)s)]) };
+            if (foreground) args["foreground"] = true;
             if (observation is { Length: > 0 }) args["observation"] = observation;
             var act = await nexus.CallAsync("act", args, 60);
             var first = act.Text.Split('\n')[0];
-            return first.Length > 400 ? first[..400] : first;
+            var handOff = act.Text.Contains("\"handOff\"", StringComparison.Ordinal) ? "[handOff] " : "";
+            var status = System.Text.RegularExpressions.Regex.Match(first, "\"status\":\"(\\w+)\"").Groups[1].Value;
+            return handOff + status + " " + (first.Length > 300 ? first[..300] : first) + (act.Structured?["firstActivation"] is { } fa ? " [firstActivation " + fa + "]" : "");
         }
         static JsonObject Set(string target, string value) => new() { ["kind"] = "setValue", ["target"] = target, ["value"] = value };
         static JsonObject Key(string target, string key) => new() { ["kind"] = "key", ["key"] = key, ["target"] = target };
@@ -184,6 +188,19 @@ internal static class OmniboxProbe
                 await Task.Delay(1500); observer.Mark("second escape");
                 var b = await Act(hwnd, Key(omnibox, "escape"));
                 await Task.Delay(1500); observer.Mark("enter");
+                var c = await Act(hwnd, Set(omnibox, Address), Key(omnibox, "enter"));
+                return a + " || " + b + " || " + c;
+            },
+            ["agreed-then-background"] = async hwnd =>
+            {
+                // The hand-off, the user's yes (foreground:true), then the next inputs in the background.
+                observer.Mark("escape refused");
+                var a = await Act(hwnd, Key(omnibox, "escape"));
+                await Task.Delay(1500); observer.Mark("escape with the yes");
+                var b = await ActWith(hwnd, true, Key(omnibox, "escape"));
+                await Task.Delay(2500);
+                Native.BringOwnWindowToFront(scene.UserWindow);
+                await Task.Delay(1500); observer.Mark("address and enter in the background");
                 var c = await Act(hwnd, Set(omnibox, Address), Key(omnibox, "enter"));
                 return a + " || " + b + " || " + c;
             },

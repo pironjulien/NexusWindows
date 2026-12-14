@@ -1,0 +1,1 @@
+{"version":"3.20.5","pid":1740,"status":["Server nexus-windows 3.20.5, pid 1740, session cf0e627434fe: native common engine","Emergency stop: 0 s remaining","Records: source call = one MCP call (app, version, session, cause of a failure), kept 30 days; source journal = one gesture of the shared journal. Typed text, screen text and authorization values are omitted."],"records":[]}

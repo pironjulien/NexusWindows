@@ -130,6 +130,11 @@ internal static class WaaSuite
         _ => step.ToString() ?? "",
     };
 
+    /// <summary>The tool's answers in a transcript that hand off to the user: NexusWindows' handOff (act) or its look's
+    /// "Ask the user, word for word" (a browser page).</summary>
+    internal static int HandOffs(string transcript) =>
+        transcript.Split("\n> ").Count(block => block.Contains("\"handOff\"", StringComparison.Ordinal) || block.Contains("Ask the user, word for word", StringComparison.Ordinal));
+
     public static string Summary(JsonObject results)
     {
         var text = new System.Text.StringBuilder();
@@ -139,6 +144,20 @@ internal static class WaaSuite
         foreach (var task in (results["tasks"] as JsonArray)?.OfType<JsonObject>() ?? [])
             text.AppendLine(CultureInfo.InvariantCulture, $"| `{task["id"]}` | [{task["waaId"]}]({task["source"]}) | {task["instruction"]?.ToString().Replace("|", "\\|", StringComparison.Ordinal)} |");
         text.AppendLine();
+        // The hand-offs a tool returned (its answer asks the user to let it take the foreground): they must stay rare.
+        var trials = (results["trials"] as JsonArray)?.OfType<JsonObject>().Where(t => t["status"]?.ToString() == "valid").ToList() ?? [];
+        if (trials.Any(t => t["handOffs"] != null))
+        {
+            text.AppendLine("## Hand-offs").AppendLine().AppendLine("Answers that ask the user to let the tool take the foreground (counted in each trial's transcript).").AppendLine();
+            text.AppendLine("| Tool | Trials with a hand-off | Hand-offs | By task |").AppendLine("|---|---|---|---|");
+            foreach (var tool in trials.GroupBy(t => t["tool"]?.ToString() ?? ""))
+            {
+                int Count(JsonObject t) => t["handOffs"]?.GetValue<int>() ?? 0;
+                var byTask = string.Join(", ", tool.GroupBy(t => t["task"]?.ToString()).Where(g => g.Sum(Count) > 0).Select(g => $"{g.Key} {g.Sum(Count)}"));
+                text.AppendLine(CultureInfo.InvariantCulture, $"| {tool.Key} | {tool.Count(t => Count(t) > 0)}/{tool.Count()} | {tool.Sum(Count)} | {(byTask.Length > 0 ? byTask : "none")} |");
+            }
+            text.AppendLine();
+        }
         text.Append(Report.Markdown(results).Replace("# NexusCompare summary", "## Results", StringComparison.Ordinal).Replace("## By tool", "### By tool", StringComparison.Ordinal).Replace("## By task", "### By task", StringComparison.Ordinal));
         return text.ToString();
     }
@@ -204,6 +223,7 @@ internal static class WaaSuite
         trial["injectedKeys"] = new JsonArray([.. observer.KeyLog.Select(k => (JsonNode?)k)]);
         trial["judge"] = verdict.Detail;
         trial["transcript"] = result.Transcript;
+        trial["handOffs"] = HandOffs(result.Transcript);
         if (!verdict.Effect && Native.IsWindow(hwnd))
         {
             Scene.DumpTree(hwnd, Path.Combine(dumps, $"{label}-{dumpIndex}-failed.txt"));
