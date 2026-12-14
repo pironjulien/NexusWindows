@@ -112,6 +112,7 @@ static class Routines
     {
         if (expect == null) throw new InvalidOperationException("An explicit postcondition is required");
         if (expect["all"] is JsonArray all && expect.Count == 1 && all.Count > 0) { foreach (var e in all) ValidateExpectation(e as JsonObject); return; }
+        if (expect["file"] != null || expect["newFileIn"] != null) { FileExpectation.Validate(expect); return; }
         if (expect["text"] is JsonValue text && text.TryGetValue<string>(out var t) && t.Length > 0 && expect.All(k => k.Key is "text" or "gone")) return;
         ValidateSelector(expect["selector"] as JsonObject);
         var allowed = new HashSet<string>(StringComparer.Ordinal) { "selector", "exists", "field", "equals", "includes" };

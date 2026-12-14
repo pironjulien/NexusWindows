@@ -59,12 +59,12 @@ measure the mouse, keyboard and foreground ([method and raw data](bench/README.m
 
 | | Real effect | Mouse taken | Keys injected | Foreground taken | Median time |
 |---|---|---|---|---|---|
-| NexusWindows 3.19.0 | 60/60 | 0 | 0 | 0 | 432 ms |
-| Cua Driver 0.73.7 | 50/60 | 0 | 12 | 25 | 561 ms |
-| Windows-MCP 0.9.1 | 56/60 | 57 | 15 | 59 | 1032 ms |
+| NexusWindows 3.20.0 | 60/60 | 0 | 0 | 0 | 436 ms |
+| Cua Driver 0.73.7 | 50/60 | 0 | 12 | 25 | 511 ms |
+| Windows-MCP 0.9.1 | 55/60 | 57 | 15 | 59 | 1099 ms |
 
 NexusWindows is the only one that never touched the mouse, keyboard or foreground. Cua Driver is faster on a WPF
-check box, list and menu (313–466 ms vs 431–498 ms); Windows-MCP completes most tasks by taking the real mouse and the
+check box, list and menu (310–468 ms vs 456–495 ms); Windows-MCP completes most tasks by taking the real mouse and the
 foreground.
 
 The same bench also measures what the comparison does not ([results](bench/results/)):

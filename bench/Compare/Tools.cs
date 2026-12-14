@@ -76,6 +76,8 @@ internal sealed class NexusWindowsTool(string executable, bool medium = false) :
 {
     // medium: the engine started below the apps' integrity level (elevated suite: the apps stand for elevated windows).
     public override string Name => medium ? "NexusWindows (medium)" : "NexusWindows";
+    // The file postcondition exists from 3.20.0: older engines get the plain Ctrl+S, as before.
+    bool FileExpect => Version.TryParse(Client.ServerVersion, out var v) && v >= new Version(3, 20, 0);
 
     public override async Task StartAsync() => client = medium
         ? await McpClient.StartMediumAsync(executable, ["--mcp", "--agent", "claude"])
@@ -100,7 +102,9 @@ internal sealed class NexusWindowsTool(string executable, bool medium = false) :
             TaskKind.Select => [Step(("kind", "click"), ("target", "Bravo"))],
             TaskKind.Menu => [Step(("kind", "menu"), ("path", "File > Action"))],
             TaskKind.Click => [Step(("kind", "click"), ("target", "Validate"))],
-            TaskKind.NotepadTypeSave => [Step(("kind", "typeText"), ("target", Scene.Names.NotepadEditor), ("text", target.Value)), Step(("kind", "key"), ("key", "ctrl+s"))],
+            // Since 3.20.0 the save is proved by the file on disk (expect file), as the tool's description tells an agent.
+            TaskKind.NotepadTypeSave => [Step(("kind", "typeText"), ("target", Scene.Names.NotepadEditor), ("text", target.Value)),
+                FileExpect ? Step(("kind", "key"), ("key", "ctrl+s"), ("expect", new JsonObject { ["file"] = target.FilePath })) : Step(("kind", "key"), ("key", "ctrl+s"))],
             TaskKind.CalculatorAdd => [.. Scene.Names.CalculatorKeys.Select(n => Step(("kind", "click"), ("target", n)))],
             TaskKind.SettingsToggle => [Step(("kind", target.Expected ? "check" : "uncheck"), ("target", Scene.Names.ScrollbarsToggle))],
             _ => throw new BenchAdapterException("no steps for " + task.Kind),

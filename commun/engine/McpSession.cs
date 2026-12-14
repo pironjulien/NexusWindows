@@ -358,6 +358,12 @@ static partial class McpServer
     internal static JsonObject NormalizeExpectation(JsonObject snapshot, JsonObject original)
     {
         if (original["all"] is JsonArray all) return new JsonObject { ["all"] = new JsonArray(all.OfType<JsonObject>().Select(e => (JsonNode)NormalizeExpectation(snapshot, e)).ToArray()) };
+        // A file on disk (FileExpectation.cs): stamped with the moment the gesture begins.
+        if (original["file"] != null || original["newFileIn"] != null)
+        {
+            var onDisk = original.DeepClone().AsObject(); onDisk.Remove("sinceTicks"); onDisk.Remove("before");
+            FileExpectation.Validate(onDisk); FileExpectation.Stamp(onDisk); return onDisk;
+        }
         if (original["selector"] != null || original["text"] != null) { Routines.ValidateExpectation(original); return original.DeepClone().AsObject(); }
         if (original["title"] != null || original["title_contains"] != null) return original.DeepClone().AsObject();
         var converted = original["element"] != null && (original["field"] != null || original["equals"] != null || original["includes"] != null)
@@ -391,6 +397,7 @@ static partial class McpServer
     internal static bool ExpectationHolds(SessionState state, JsonObject snapshot, JsonObject expect, bool ocr = false)
     {
         if (expect["all"] is JsonArray all) return all.OfType<JsonObject>().All(e => ExpectationHolds(state, snapshot, e, ocr));
+        if (expect["file"] != null || expect["newFileIn"] != null) return FileExpectation.Holds(expect);
         if (expect["text"] is JsonValue text)
         {
             var wanted = text.GetValue<string>();
@@ -467,7 +474,7 @@ static partial class McpServer
                     : Str(outcome, "mechanism") == Program.CommandHandled ? HandledProof : "The clicked control's own state changed and was read back";
                 return StepResult("verified", "✓", true, true, proof, outcome);
             }
-            var timer = Stopwatch.StartNew(); var timeout = Math.Clamp(Number(step, "timeoutMs", 1618), 0, 30000);
+            var timer = Stopwatch.StartNew(); var timeout = Math.Clamp(Number(step, "timeoutMs", FileExpectation.Applies(expect) ? FileExpectation.DefaultTimeoutMs : 1618), 0, 30000);
             while (true)
             {
                 if (ExpectationHolds(state, after, expect, ocr: true)) return StepResult("verified", "✓", true, true, AppendedNote(step, before), outcome);

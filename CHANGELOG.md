@@ -11,6 +11,16 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.20.0] - 2026-12-14
+
+### Added
+- A Save, Export or Download step can be proved by the file on disk instead of a dialog that closes:
+  `expect:{file:"<absolute path>"}` holds once that file was written after the gesture began and is complete (size
+  and write time unchanged over 300 ms, no writer left); `expect:{newFileIn:"<absolute folder>"}` once a new complete
+  file appeared there, partial downloads (`.crdownload`, `.part`, `.tmp`…) set aside. Only file metadata is read.
+  Such a step waits up to 10 s by default. Bench: Notepad's Ctrl+S, `~` (sent, unconfirmed) until now, is verified
+  by the saved file.
+
 ## [3.19.1] - 2026-12-14
 
 ### Added
@@ -1279,7 +1289,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.19.1...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.0...HEAD
+[3.20.0]: https://github.com/pironjulien/NexusWindows/compare/v3.19.1...v3.20.0
 [3.19.1]: https://github.com/pironjulien/NexusWindows/compare/v3.19.0...v3.19.1
 [3.19.0]: https://github.com/pironjulien/NexusWindows/compare/v3.18.16...v3.19.0
 [3.18.16]: https://github.com/pironjulien/NexusWindows/compare/v3.18.15...v3.18.16

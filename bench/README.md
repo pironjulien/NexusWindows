@@ -6,15 +6,16 @@ foreground.
 
 | Tool | Version | Started as |
 |---|---|---|
-| [NexusWindows](https://github.com/pironjulien/NexusWindows) | 3.19.0 (`NexusWindows-win-x64.zip`, built locally from the release commit; its SHA-256 is in `local-nexuswindows.json`) | `engine\NexusWindows.exe --mcp --agent claude` |
+| [NexusWindows](https://github.com/pironjulien/NexusWindows) | 3.20.0 (`NexusWindows-win-x64.zip`, built locally from the release commit; its SHA-256 is in `local-nexuswindows.json`) | `engine\NexusWindows.exe --mcp --agent claude` |
 | [Cua Driver](https://github.com/trycua/cua) (cua-driver-rs) | 0.73.7 (`cua-driver-rs-0.73.7-windows-x86_64-binary.zip`) | `cua-driver.exe mcp` |
 | [Windows-MCP](https://github.com/CursorTouch/Windows-MCP) | 0.9.1 (PyPI, Python 3.14.8, dependencies locked in `windows-mcp.lock`) | `python -I -m windows_mcp serve` |
 
 Exact URLs and SHA-256 of every download are in [`versions.json`](versions.json); `run.ps1` refuses a file that does
 not match. (Windows-MCP's MCP handshake reports the version of FastMCP, 4.2.6, not of the package.)
 
-Latest run: [`results/2026-12-14-nexuswindows-3.19.0/summary.md`](results/2026-12-14-nexuswindows-3.19.0/summary.md)
-(raw trials in `results.json`). Earlier runs are kept: [3.18.16](results/2026-12-13-nexuswindows-3.18.16/summary.md),
+Latest run: [`results/2026-12-14-nexuswindows-3.20.0/summary.md`](results/2026-12-14-nexuswindows-3.20.0/summary.md)
+(raw trials in `results.json`). Earlier runs are kept: [3.19.1](results/2026-12-14-nexuswindows-3.19.1/summary.md),
+[3.19.0](results/2026-12-14-nexuswindows-3.19.0/summary.md), [3.18.16](results/2026-12-13-nexuswindows-3.18.16/summary.md),
 and the first one, [3.18.13](results/2026-12-13-nexuswindows-3.18.13/summary.md), whose Notepad failure and
 unconfirmed menus led to 3.18.16. Other suites (below): [elevated windows](results/2026-12-14-elevated/) (before with
 3.18.16, after with 3.19.0), [Windows pages](results/2026-12-14-pages/) and the [pen probe](results/2026-12-14-pen/pen.json).
@@ -72,7 +73,8 @@ the sandbox image has Calculator.
 ## Adapters
 
 - **NexusWindows**: `look` the window (by id, never brought forward), then one `act` with the task's steps by visible
-  name (`setValue`, `check`, `select`, `menu`, `click`, `typeText` + `key`). Claim from the engine's per-step marks.
+  name (`setValue`, `check`, `select`, `menu`, `click`, `typeText` + `key`; from 3.20.0 the Ctrl+S carries
+  `expect:{file}`, the saved document). Claim from the engine's per-step marks.
 - **Cua Driver**: `get_window_state` of the target (pid + window id), then one action per element token with its
   default background delivery (`set_value`, `click`, `invoke_menu`, `type_text`, `hotkey`). Check boxes and toggles
   are clicked only when their state differs.

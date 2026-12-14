@@ -365,7 +365,7 @@
               "expect": {
                 "type": "object",
                 "additionalProperties": false,
-                "description": "Postcondition proving the effect: {selector, field: \"value\"|\"name\"|\"checked\"|\"selected\"|\"expanded\"|\"focused\", equals} (or includes for text), on a state the action changes (never something already true); exists: false proves an element is gone.",
+                "description": "Postcondition proving the effect: {selector, field: \"value\"|\"name\"|\"checked\"|\"selected\"|\"expanded\"|\"focused\", equals} (or includes for text), on a state the action changes (never something already true); exists: false proves an element is gone; {file: absolute path} proves a file written on disk after the gesture and complete (Save, Export), {newFileIn: folder} a new complete file there (Download).",
                 "properties": {
                   "selector": {
                     "type": "object",
@@ -411,6 +411,14 @@
                   },
                   "exists": {
                     "type": "boolean"
+                  },
+                  "file": {
+                    "type": "string",
+                    "description": "Absolute path of a file the gesture writes (Save, Export): holds once written after the gesture and complete"
+                  },
+                  "newFileIn": {
+                    "type": "string",
+                    "description": "Absolute folder where the gesture creates a new file (Download): holds once a new complete file is there"
                   }
                 }
               },
