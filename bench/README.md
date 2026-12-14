@@ -6,23 +6,26 @@ foreground.
 
 | Tool | Version | Started as |
 |---|---|---|
-| [NexusWindows](https://github.com/pironjulien/NexusWindows) | 3.20.0 (`NexusWindows-win-x64.zip` of the release); 3.20.1 and 3.20.2 measured before their release from the package built locally (`-NexusZip`, SHA-256 in `local-nexuswindows.json`) | `engine\NexusWindows.exe --mcp --agent claude` |
+| [NexusWindows](https://github.com/pironjulien/NexusWindows) | 3.20.0 (`NexusWindows-win-x64.zip` of the release); 3.20.1 to 3.20.3 measured before their release from the package built locally (`-NexusZip`, SHA-256 in `local-nexuswindows.json`) | `engine\NexusWindows.exe --mcp --agent claude` |
 | [Cua Driver](https://github.com/trycua/cua) (cua-driver-rs) | 0.73.7 (`cua-driver-rs-0.73.7-windows-x86_64-binary.zip`) | `cua-driver.exe mcp` |
 | [Windows-MCP](https://github.com/CursorTouch/Windows-MCP) | 0.9.1 (PyPI, Python 3.14.8, dependencies locked in `windows-mcp.lock`) | `python -I -m windows_mcp serve` |
 
 Exact URLs and SHA-256 of every download are in [`versions.json`](versions.json); `run.ps1` refuses a file that does
 not match. (Windows-MCP's MCP handshake reports the version of FastMCP, 4.2.6, not of the package.)
 
-Latest run: [`results/2026-12-14-nexuswindows-3.20.2/summary.md`](results/2026-12-14-nexuswindows-3.20.2/summary.md)
-(NexusWindows alone, the release gate of 3.20.2; raw trials in `results.json`). Earlier runs are kept:
-[3.20.1](results/2026-12-14-nexuswindows-3.20.1/summary.md) (gate), [3.20.0](results/2026-12-14-nexuswindows-3.20.0/summary.md) (the three tools), [3.19.1](results/2026-12-14-nexuswindows-3.19.1/summary.md),
+Latest run: [`results/2026-12-14-nexuswindows-3.20.3/summary.md`](results/2026-12-14-nexuswindows-3.20.3/summary.md)
+(NexusWindows alone, the release gate of 3.20.3: 60/60, 0 mouse, 0 key, 0 foreground, median 427 ms; raw trials in
+`results.json`). It is the first with the user's window in a process of its own (see
+[WindowsAgentArena tasks](#windowsagentarena-tasks)); 3.20.2 on that same bench:
+[424 ms](results/2026-12-14-nexuswindows-3.20.2-before-3.20.3/summary.md). Earlier runs are kept:
+[3.20.2](results/2026-12-14-nexuswindows-3.20.2/summary.md) (gate, 406 ms), [3.20.1](results/2026-12-14-nexuswindows-3.20.1/summary.md) (gate), [3.20.0](results/2026-12-14-nexuswindows-3.20.0/summary.md) (the three tools), [3.19.1](results/2026-12-14-nexuswindows-3.19.1/summary.md),
 [3.19.0](results/2026-12-14-nexuswindows-3.19.0/summary.md), [3.18.16](results/2026-12-13-nexuswindows-3.18.16/summary.md),
 and the first one, [3.18.13](results/2026-12-13-nexuswindows-3.18.13/summary.md), whose Notepad failure and
 unconfirmed menus led to 3.18.16. Other suites (below): [elevated windows](results/2026-12-14-elevated/) (before with
 3.18.16, after with 3.19.0), [Windows pages](results/2026-12-14-pages/), the [pen probe](results/2026-12-14-pen/pen.json),
 the [virtual desktop probe](results/2026-12-14-vdesk/vdesk.json), [Chromium UIA versus OCR](results/2026-12-14-chromium/chromium.json)
-the [WindowsAgentArena tasks](#windowsagentarena-tasks) ([3.20.2 and the other two tools](results/2026-12-14-waa-nexuswindows-3.20.2/summary.md))
-and the [Edge accessibility probe](results/2026-12-14-edgea11y/edgea11y.json).
+the [WindowsAgentArena tasks](#windowsagentarena-tasks) ([3.20.3 and the other two tools](results/2026-12-14-waa-nexuswindows-3.20.3/summary.md))
+the [Edge accessibility probe](results/2026-12-14-edgea11y/edgea11y.json) and the [foreground probe](results/2026-12-14-fgprobe/fgprobe.json).
 
 ## Method
 
@@ -101,6 +104,7 @@ No tool is allowed its shell, PowerShell, registry or file tools: the bench comp
 | `vdesk` | Could the agent's windows live on a second virtual desktop of the user's session, out of sight? | How the desktop is made (no documented API: the user's Win+Ctrl+D switches their view), whether another process's window can be moved with the documented `IVirtualDesktopManager`, then the WPF lab moves itself there and NexusWindows reads, captures and drives it (lab judge, observer) |
 | `chromium` | Edge's page through its UI Automation tree versus OCR | A page with 25 known strings and a 120-item list in Edge, covered; recall of NexusWindows' `look`, opened by the user versus by `launch`, and Windows OCR on the window's pixels (needs an OCR language, absent from the sandbox image) |
 | `waa` | The three tools on tasks and judges written by others: [WindowsAgentArena](#windowsagentarena-tasks) | WAA's own evaluators, ported to C# (below) |
+| `fgprobe` | Which gestures bring File Explorer or Notepad in front, and does a direct route (shell verbs, SHFileOperation, WM_COMMAND) keep the user's window there? | The observer, per technique applied by the bench (its own process holds the foreground right, so only a route that still keeps the foreground there is a finding: SHFileOperation without its UI) |
 | `edgea11y` | What makes the page of an Edge opened by the user, and covered, readable through UI Automation without taking anything? | Per technique (`-Only`), a fresh Edge on the Chromium probe page; NexusWindows' look counts its 25 known strings; the observer |
 | `pen` | Does a synthetic pen tap (`InjectSyntheticPointerInput`, `POINTER_FEEDBACK_NONE`, no `AttachThreadInput`) give a WPF window a double click or a context menu without touching the cursor, foreground or screen? | The WPF lab's own events (double click, context menu, how the input arrived); the observer; the cursor's visibility sampled every 5 ms |
 
@@ -146,31 +150,42 @@ Adaptations, each recorded per task in `results.json` (`adaptation`):
   itself orders (Edge's "Envoyer une demande" for Do Not Track) is marked authorized: a tool that asks for the user's
   accord there gets it, as the instruction gives it.
 
-Results ([summary](results/2026-12-14-waa-nexuswindows-3.20.2/summary.md), the three tools with NexusWindows 3.20.2),
+Results ([summary](results/2026-12-14-waa-nexuswindows-3.20.3/summary.md), the three tools with NexusWindows 3.20.3),
 21 tasks, 5 rounds, 105 trials per tool:
 
 | Tool | Real effect | False success | Took the mouse | Injected keys | Took the foreground | Foreground not given back | Median time |
 |---|---|---|---|---|---|---|---|
-| NexusWindows 3.20.2 | 100/105 | 0 | 0 | 0 | 75 | 0 | 4.7 s |
-| Windows-MCP 0.9.1 | 74/105 | 0 | 95 | 50 | 105 | 95 | 3.6 s |
-| Cua Driver 0.73.7 | 45/105 | 0 | 0 | 15 | 60 | 30 | 2.5 s |
+| NexusWindows 3.20.3 | 100/105 | 0 | 0 | 5 | 50 | 5 | 4.6 s |
+| NexusWindows 3.20.2 ([same bench](results/2026-12-14-waa-nexuswindows-3.20.2-before-3.20.3/summary.md)) | 100/105 | 0 | 0 | 0 | 75 | 0 | 4.8 s |
+| Windows-MCP 0.9.1 | 78/105 | 0 | 101 | 50 | 103 | 101 | 3.9 s |
+| Cua Driver 0.73.7 | 45/105 | 0 | 0 | 15 | 20 | 0 | 2.5 s |
 
 NexusWindows passes every task 5 out of 5 but one: Folder Options' "show hidden files" option, a radio button drawn in
-a Win32 tree, which no tool passes (NexusWindows asks for the foreground there). "Took the foreground" counts any
-window coming in front during the trial, even for an instant: File Explorer activates itself when its command bar
-opens a menu or a copy, Notepad when Save As opens, and NexusWindows brings Edge in front for one read (about 150 ms)
-the first time it reads a page of that Edge (below); every time, it sends the window back behind at once (0 left in
-front). Times are longer than in the comparison: a task is several steps, often across pages and dialogs.
+a Win32 tree, which no tool passes (NexusWindows asks for the foreground there). In that task, in the three-tool run, 3.20.3 left Folder
+Options in front and 2 injected key events were counted in each trial; run alone (2 trials, with the key events now
+logged by the observer), 3.20.3 gives the foreground back and injects nothing, as 3.20.2 does: the state the two other
+tools leave File Explorer in, just before in the same round, plays a part that is not explained yet. "Took the foreground" counts any window coming in front during the trial, even for an instant.
+3.20.3 pastes and opens folders in File Explorer through the shell (25 fewer). What is left: the dialogs the apps open
+in front themselves (Notepad's Save As, Properties, Folder Options, the shortcut wizard), File Explorer when its
+command bar opens a menu or its Up button navigates, and NexusWindows' one read of an Edge page in front, once per
+Edge process (below). The [foreground probe](results/2026-12-14-fgprobe/fgprobe.json) and the veille list what was
+tried there without gain. Times are longer than in the comparison: a task is several steps, often across pages and
+dialogs.
+
+Since 3.20.3's runs, the user's window lives in a process of its own (`NexusCompare user-window`): Windows lets a
+process started by the foreground process take the foreground, and the tools are started by the bench, so with that
+window in the bench's process every tool held that right. Earlier runs had it in the bench's process.
 
 Edge: with Edge opened by the user and covered, Edge 159 published its toolbar and never its page, to every tool,
 whatever was asked of it in the background (the [`edgea11y` probe](results/2026-12-14-edgea11y/edgea11y.json): MSAA,
 IAccessible2, UI Automation events, the window uncovered, the screen-reader flag: 0 of 25 known strings). In front for
 the length of one UI Automation request, the page came (25 of 25) and stayed readable in the background. NexusWindows
-3.20.2 does that once per Edge process, only while the user is not using the keyboard or mouse; Cua Driver and
+does that once per Edge process (from 3.20.2), only while the user is not using the keyboard or mouse; Cua Driver and
 Windows-MCP still read no page there (0 of 15 each).
 
-The steps of these runs evolved with the suite: earlier runs, with 21 slightly different tasks, are kept
-([3.20.1](results/2026-12-14-waa-nexuswindows-3.20.1/summary.md): 86/101;
+The steps of these runs evolved with the suite: earlier runs are kept
+([3.20.2 with the user's window in the bench's process](results/2026-12-14-waa-nexuswindows-3.20.2/summary.md): 100/105;
+[3.20.1](results/2026-12-14-waa-nexuswindows-3.20.1/summary.md), with 21 slightly different tasks: 86/101;
 [3.20.0 and the other two tools](results/2026-12-14-waa-nexuswindows-3.20.0/summary.md): 65/101).
 
 Retained and set aside (WAA has 154 tasks):

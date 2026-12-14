@@ -27,7 +27,12 @@ internal sealed unsafe class Observer : IDisposable
     volatile bool measuring;
     int injectedMouse, injectedKeys;
     readonly List<string> foregroundChanges = [];
+    readonly List<string> keyLog = [];
+    /// <summary>The injected key events of the last measure: time, virtual key, down or up, foreground window.</summary>
+    public List<string> KeyLog { get { lock (keyLog) return [.. keyLog]; } }
     readonly Stopwatch clock = Stopwatch.StartNew();
+    /// <summary>Milliseconds on the clock the foreground changes are stamped with.</summary>
+    public long ElapsedMs => clock.ElapsedMilliseconds;
     NativePoint park;
     double maxDistance;
     nint userWindow;
@@ -75,7 +80,12 @@ internal sealed unsafe class Observer : IDisposable
     {
         var self = current;
         if (code >= 0 && self is { measuring: true } && (((KeyboardHookData*)lParam)->Flags & 0x10) != 0)
+        {
             Interlocked.Increment(ref self.injectedKeys);
+            var data = (KeyboardHookData*)lParam;
+            var entry = $"{self.clock.ElapsedMilliseconds} ms vk 0x{data->VirtualKey:X2} {((data->Flags & 0x80) != 0 ? "up" : "down")} in {Native.Describe(Native.GetForegroundWindow())}";
+            lock (self.keyLog) self.keyLog.Add(entry);
+        }
         return Native.CallNextHookEx(0, code, wParam, lParam);
     }
 
@@ -95,6 +105,7 @@ internal sealed unsafe class Observer : IDisposable
         park = parkedAt;
         injectedMouse = 0;
         injectedKeys = 0;
+        lock (keyLog) keyLog.Clear();
         maxDistance = 0;
         lock (foregroundChanges) foregroundChanges.Clear();
         measuring = true;

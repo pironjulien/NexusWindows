@@ -71,6 +71,8 @@ internal static unsafe partial class Native
     [LibraryImport("user32.dll", EntryPoint = "SendMessageTimeoutW")] public static partial nint SendMessageTimeout(nint hwnd, uint message, nint wParam, nint lParam, uint flags, uint timeout, out nint result);
     [LibraryImport("user32.dll")][return: MarshalAs(UnmanagedType.Bool)] private static partial bool EnumWindows(delegate* unmanaged<nint, nint, int> callback, nint parameter);
     [LibraryImport("user32.dll")] public static partial nint GetDlgItem(nint parent, int id);
+    [LibraryImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] public static partial nint GetWindowLongPtr(nint hwnd, int index);
+    [LibraryImport("user32.dll", EntryPoint = "SetWindowLongPtrW")] public static partial nint SetWindowLongPtr(nint hwnd, int index, nint value);
     [LibraryImport("user32.dll")] public static partial nint GetWindow(nint hwnd, uint command);
     [LibraryImport("user32.dll")] public static partial uint SendInput(uint count, MouseInput* inputs, int size);
     [LibraryImport("user32.dll")] public static partial void keybd_event(byte key, byte scan, uint flags, nint extra);

@@ -62,6 +62,7 @@ internal sealed class Scene : IDisposable
     int counter;
 
     public nint UserWindow => cover.Hwnd;
+    public CoverWindow Cover => cover;
     public NativePoint Park { get; }
     public List<string> Unavailable { get; } = [];
     public int LabRestarts { get; private set; }
@@ -394,53 +395,63 @@ internal sealed class Scene : IDisposable
     }
 }
 
-/// <summary>The person's own work: a maximized window of the bench that holds the foreground during every trial.</summary>
+/// <summary>The person's own work: a maximized window that holds the foreground during every trial. It lives in a
+/// process of its own (NexusCompare user-window): Windows lets a process started by the foreground process take the
+/// foreground, and the tools are started by the bench, so with this window in the bench's own process every tool held
+/// that right, which the person's real foreground app never gives them (foreground probe of 14/12/2026).</summary>
 internal sealed unsafe class CoverWindow : IDisposable
 {
-    readonly Thread thread;
-    uint threadId;
-    public nint Hwnd { get; private set; }
+    readonly System.Diagnostics.Process process;
+    public nint Hwnd { get; }
 
     public CoverWindow()
     {
-        using var ready = new ManualResetEventSlim();
-        thread = new Thread(() =>
-        {
-            threadId = Native.GetCurrentThreadId();
-            var instance = Native.GetModuleHandle(0);
-            fixed (char* name = "NexusCompareUserWindow")
-            {
-                var windowClass = new WindowClass { Procedure = &Procedure, Instance = instance, ClassName = name, Background = 6, Cursor = Native.LoadCursor(0, 32512) };
-                Native.RegisterClass(windowClass);
-            }
-            Hwnd = Native.CreateWindowEx(0, "NexusCompareUserWindow", "User's own work (bench cover window)", 0x00CF0000, 0, 0, 800, 600, 0, 0, instance, 0);
-            Native.ShowWindow(Hwnd, Native.SwMaximize);
-            ready.Set();
-            while (Native.GetMessage(out var message, 0, 0, 0) > 0)
-            {
-                Native.TranslateMessage(message);
-                Native.DispatchMessage(message);
-            }
-        }) { IsBackground = true, Name = "user window" };
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        ready.Wait();
+        var self = Environment.ProcessPath ?? throw new InvalidOperationException("No process path.");
+        process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(self) { ArgumentList = { "user-window" }, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardInput = true })
+            ?? throw new InvalidOperationException("The user window did not start.");
+        var line = process.StandardOutput.ReadLine() ?? throw new InvalidOperationException("The user window did not report its handle.");
+        Hwnd = nint.Parse(line, System.Globalization.CultureInfo.InvariantCulture);
         Native.BringOwnWindowToFront(Hwnd);
     }
 
-    static int clicks;
-    public static int Clicks => Volatile.Read(ref clicks);
+    /// <summary>Left clicks the window received (kept by its process in GWLP_USERDATA).</summary>
+    public int Clicks => (int)Native.GetWindowLongPtr(Hwnd, -21);
+
+    /// <summary>The user window's own process: creates the window, prints its handle, runs until its input closes.</summary>
+    public static int Run()
+    {
+        var instance = Native.GetModuleHandle(0);
+        fixed (char* name = "NexusCompareUserWindow")
+        {
+            var windowClass = new WindowClass { Procedure = &Procedure, Instance = instance, ClassName = name, Background = 6, Cursor = Native.LoadCursor(0, 32512) };
+            Native.RegisterClass(windowClass);
+        }
+        var hwnd = Native.CreateWindowEx(0, "NexusCompareUserWindow", "User's own work (bench cover window)", 0x00CF0000, 0, 0, 800, 600, 0, 0, instance, 0);
+        Native.ShowWindow(hwnd, Native.SwMaximize);
+        var thread = Native.GetCurrentThreadId();
+        // The bench closes our input when it ends: the window ends with it.
+        new Thread(() => { try { Console.In.ReadToEnd(); } catch (IOException) { } Native.PostThreadMessage(thread, 0x0012, 0, 0); }) { IsBackground = true }.Start();
+        Console.Out.WriteLine(((long)hwnd).ToString(System.Globalization.CultureInfo.InvariantCulture));
+        Console.Out.Flush();
+        while (Native.GetMessage(out var message, 0, 0, 0) > 0)
+        {
+            Native.TranslateMessage(message);
+            Native.DispatchMessage(message);
+        }
+        return 0;
+    }
 
     [UnmanagedCallersOnly]
     static nint Procedure(nint hwnd, uint message, nint wParam, nint lParam)
     {
-        if (message == 0x0201) Interlocked.Increment(ref clicks); // WM_LBUTTONDOWN
+        if (message == 0x0201) Native.SetWindowLongPtr(hwnd, -21, Native.GetWindowLongPtr(hwnd, -21) + 1); // WM_LBUTTONDOWN
         return Native.DefWindowProc(hwnd, message, wParam, lParam);
     }
 
     public void Dispose()
     {
-        if (threadId != 0) Native.PostThreadMessage(threadId, 0x0012, 0, 0);
-        thread.Join(2000);
+        try { process.StandardInput.Close(); if (!process.WaitForExit(3000)) process.Kill(); }
+        catch (Exception error) when (error is InvalidOperationException or IOException or System.ComponentModel.Win32Exception) { }
+        process.Dispose();
     }
 }

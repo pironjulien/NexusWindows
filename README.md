@@ -77,9 +77,10 @@ The same bench also measures what the comparison does not ([results](bench/resul
   or file and put back: the [Windows pages map](docs/windows-pages.md).
 - **Tasks written by others**: 21 tasks of Microsoft's [WindowsAgentArena](https://github.com/microsoft/WindowsAgentArena)
   (Settings, File Explorer, Notepad, Edge), with WAA's instructions, starting states and judges, our steps (not an
-  official WAA score, which needs a model): NexusWindows 3.20.2 100/105 without the mouse or keyboard, Windows-MCP
-  74/105 (taking the mouse in 95), Cua Driver 45/105; no false success. They led to 3.20.1 and 3.20.2, which reads the
-  pages of an Edge the user opened ([details](bench/README.md#windowsagentarena-tasks)).
+  official WAA score, which needs a model): NexusWindows 3.20.3 100/105 without the mouse, Windows-MCP 78/105 (taking
+  the mouse in 101), Cua Driver 45/105; no false success. They led to 3.20.1 to 3.20.3: Edge's pages read when the
+  user opened Edge, File Explorer's paste and folders opened through the shell
+  ([details](bench/README.md#windowsagentarena-tasks)).
 - **Synthetic pen** (`InjectSyntheticPointerInput`, the technique behind Cua Driver's WPF double and right clicks):
   9/10 gestures arrived, but every one moved the real cursor (673 px), hid it and took the foreground:
   not used.

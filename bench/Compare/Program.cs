@@ -25,6 +25,8 @@ internal static class Program
         int Int(string name, int fallback) => int.Parse(Option(name, fallback.ToString(CultureInfo.InvariantCulture)), CultureInfo.InvariantCulture);
         switch (args[0])
         {
+            case "user-window":
+                return CoverWindow.Run();
             case "lab":
                 return args[1] == "wpf"
                     ? WpfLab.Run(Option("--log", "lab.jsonl"), Int("--x", 0), Int("--y", 0))
@@ -103,10 +105,10 @@ internal static class Runner
         foreach (var (app, hwnd) in scene.Windows()) Scene.DumpTree(hwnd, Path.Combine(options.Out, $"uia-{app}.txt"));
         Native.BringOwnWindowToFront(scene.UserWindow);
         Native.SetCursorPos(scene.Park.X, scene.Park.Y);
-        var before = CoverWindow.Clicks;
+        var before = scene.Cover.Clicks;
         var sent = Native.ClickHere();
         Thread.Sleep(500);
-        environment["sendInputReachesWindows"] = sent == 2 && CoverWindow.Clicks > before;
+        environment["sendInputReachesWindows"] = sent == 2 && scene.Cover.Clicks > before;
         environment["names"] = JsonSerializer.SerializeToNode(Scene.Names);
         Native.GetWindowRect(scene.UserWindow, out var screen);
         environment["userWindow"] = screen.ToString();
@@ -122,10 +124,11 @@ internal static class Runner
         environment["engineIntegrity"] = $"0x{Native.IntegrityOf(0):X}";
 
         // Other suites (README): the pen probe, and the Windows pages campaign (NexusWindows only).
-        if (options.Suite is "pen" or "pages" or "vdesk" or "chromium" or "edgea11y")
+        if (options.Suite is "pen" or "pages" or "vdesk" or "chromium" or "edgea11y" or "fgprobe")
         {
             JsonObject output;
             if (options.Suite == "pen") output = PenProbe.Run(scene, observer, options.Rounds, Log);
+            else if (options.Suite == "fgprobe") output = FgProbe.Run(scene, observer, Path.Combine(options.Out, "work"), Log);
             else if (options.Suite == "edgea11y") output = await EdgeProbe.RunAsync(scene, observer, (tools.FirstOrDefault(t => t is NexusWindowsTool) ?? throw new InvalidOperationException("edgea11y needs NexusWindows")).Client, Path.Combine(options.Out, "work"), options.Only ?? [], Log);
             else if (options.Suite == "chromium") output = await ChromiumProbe.RunAsync(scene, observer, (tools.FirstOrDefault(t => t is NexusWindowsTool) ?? throw new InvalidOperationException("chromium needs NexusWindows")).Client, Path.Combine(options.Out, "work"), options.Rounds, Log);
             else if (options.Suite == "vdesk") output = await VirtualDesktopProbe.RunAsync(scene, observer, (tools.FirstOrDefault(t => t is NexusWindowsTool) ?? throw new InvalidOperationException("vdesk needs NexusWindows")).Client, options.Rounds, Log);

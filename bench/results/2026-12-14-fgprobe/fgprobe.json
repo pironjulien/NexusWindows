@@ -1,0 +1,187 @@
+{
+  "rows": [
+    {
+      "scenario": "paste",
+      "technique": "uia-invoke-coller",
+      "effect": true,
+      "tookForeground": true,
+      "foregroundKept": false,
+      "changes": [
+        "4617 ms explorer: Documents : Explorateur de fichiers [CabinetWClass]",
+        "4660 ms explorer: Progression [OperationStatusWindow]"
+      ],
+      "detail": "invoked"
+    },
+    {
+      "scenario": "paste",
+      "technique": "shell-verb-paste",
+      "effect": true,
+      "tookForeground": true,
+      "foregroundKept": true,
+      "changes": [
+        "11286 ms NexusCompare: Progression [OperationStatusWindow]"
+      ],
+      "detail": "FolderItem.InvokeVerb(paste) in the bench's process"
+    },
+    {
+      "scenario": "paste",
+      "technique": "properties",
+      "effect": true,
+      "tookForeground": false,
+      "foregroundKept": true,
+      "changes": [],
+      "detail": "accel '' access '' help 'Coller le contenu du Presse-papiers à l’emplacement actuel.' id '' class 'AppBarButton' framework 'XAML' parent id 'FileExplorerCommandBar' parent class 'ApplicationBar'"
+    },
+    {
+      "scenario": "paste",
+      "technique": "shfileoperation-no-ui",
+      "effect": true,
+      "tookForeground": false,
+      "foregroundKept": true,
+      "changes": [],
+      "detail": "SHFileOperation move, result 0"
+    },
+    {
+      "scenario": "navigate",
+      "technique": "shell-navigate2-parent",
+      "effect": true,
+      "tookForeground": true,
+      "foregroundKept": true,
+      "changes": [
+        "32147 ms explorer: Documents : Explorateur de fichiers [CabinetWClass]"
+      ],
+      "detail": "Navigate2(profile)"
+    },
+    {
+      "scenario": "navigate",
+      "technique": "uia-invoke-up",
+      "effect": true,
+      "tookForeground": true,
+      "foregroundKept": false,
+      "changes": [
+        "38407 ms explorer: Documents : Explorateur de fichiers [CabinetWClass]"
+      ],
+      "detail": "invoked"
+    },
+    {
+      "scenario": "select",
+      "technique": "uia-select-item",
+      "effect": true,
+      "tookForeground": true,
+      "foregroundKept": false,
+      "changes": [
+        "44973 ms explorer: Documents : Explorateur de fichiers [CabinetWClass]"
+      ],
+      "detail": "selected"
+    },
+    {
+      "scenario": "cut",
+      "technique": "uia-invoke-couper",
+      "effect": true,
+      "tookForeground": true,
+      "foregroundKept": false,
+      "changes": [
+        "51539 ms explorer: Documents : Explorateur de fichiers [CabinetWClass]"
+      ],
+      "detail": "invoked"
+    },
+    {
+      "scenario": "overflow-menu",
+      "technique": "uia-invoke",
+      "effect": true,
+      "tookForeground": true,
+      "foregroundKept": false,
+      "changes": [
+        "58221 ms explorer: Documents : Explorateur de fichiers [CabinetWClass]"
+      ],
+      "detail": "invoked"
+    },
+    {
+      "scenario": "overflow-menu",
+      "technique": "uia-expand",
+      "effect": false,
+      "tookForeground": false,
+      "foregroundKept": true,
+      "changes": [],
+      "detail": "no ExpandCollapse"
+    },
+    {
+      "scenario": "restore",
+      "technique": "shell-verb-undelete",
+      "effect": true,
+      "tookForeground": true,
+      "foregroundKept": true,
+      "changes": [
+        "71737 ms NexusCompare: Progression [OperationStatusWindow]"
+      ],
+      "detail": "FolderItem.InvokeVerb(undelete)"
+    },
+    {
+      "scenario": "save-as",
+      "technique": "wm-command-save",
+      "effect": true,
+      "tookForeground": true,
+      "foregroundKept": false,
+      "changes": [
+        "78092 ms notepad: Enregistrer sous [#32770]"
+      ],
+      "detail": "WM_COMMAND IDM_SAVE posted"
+    },
+    {
+      "scenario": "save-as",
+      "technique": "wm-command-saveas",
+      "effect": true,
+      "tookForeground": true,
+      "foregroundKept": false,
+      "changes": [
+        "83368 ms notepad: Enregistrer sous [#32770]"
+      ],
+      "detail": "WM_COMMAND IDM_SAVEAS posted"
+    }
+  ],
+  "foregroundLockTimeoutRegistry": "200000",
+  "foregroundLockTimeoutSpi": 2147483647,
+  "environment": {
+    "date": "2026-12-14T15:14:12.9962729Z",
+    "windows": "Microsoft Windows NT 10.0.26100.0",
+    "windowsBuild": "24H2 26100.10253",
+    "processors": 28,
+    "cpuCapPercent": 50,
+    "rounds": 5,
+    "inSandbox": true,
+    "sendInputReachesWindows": true,
+    "names": {
+      "Settings": "Paramètres",
+      "ScrollbarsToggle": "Toujours afficher les barres de défilement",
+      "Calculator": "Calculatrice",
+      "CalculatorKeys": [
+        "Un",
+        "Deux",
+        "Plus",
+        "Trois",
+        "Zéro",
+        "Égal à"
+      ],
+      "NotepadEditor": "Éditeur de texte"
+    },
+    "userWindow": "-9,-9,2048x1060",
+    "appIntegrity": {
+      "win32": "0x3000",
+      "wpf": "0x3000",
+      "settings": "0x3000"
+    },
+    "unavailableApps": [
+      "calculator"
+    ],
+    "tools": {
+      "NexusWindows": {
+        "server": "nexus-windows-claude",
+        "version": "3.20.3",
+        "tools": 8,
+        "integrity": "0x3000"
+      }
+    },
+    "suite": "fgprobe",
+    "engineIntegrity": "0x3000"
+  }
+}

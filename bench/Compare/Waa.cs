@@ -163,6 +163,7 @@ internal static class WaaSuite
             return WaaScene.TargetOf(found);
         }
         observer.Begin(scene.UserWindow, scene.Park);
+        trial["observerStartMs"] = observer.ElapsedMs;
         var watch = Stopwatch.StartNew();
         ToolRun result;
         var timedOut = false;
@@ -200,6 +201,7 @@ internal static class WaaSuite
         trial["cursorBackAtPark"] = intrusion.CursorBackAtPark;
         trial["foregroundChanges"] = new JsonArray([.. intrusion.ForegroundChanges.Select(c => (JsonNode)c)]);
         trial["foregroundAtEnd"] = intrusion.ForegroundAtEnd;
+        trial["injectedKeys"] = new JsonArray([.. observer.KeyLog.Select(k => (JsonNode?)k)]);
         trial["judge"] = verdict.Detail;
         trial["transcript"] = result.Transcript;
         if (!verdict.Effect && Native.IsWindow(hwnd))
