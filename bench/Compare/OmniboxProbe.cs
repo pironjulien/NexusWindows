@@ -146,6 +146,47 @@ internal static class OmniboxProbe
                 // ExpandCollapse.Expand on the omnibox never returned (two runs, the sandbox timed out): not tried here.
                 return a + " || patterns " + patterns + " || " + how;
             },
+            ["launch-on-url"] = async _ =>
+            {
+                // Edge not running: NexusWindows launches it directly on the address, then the task goes on in the page
+                // and with a second address through the address bar.
+                observer.Mark("launch");
+                var edge = new[] { @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", @"C:\Program Files\Microsoft\Edge\Application\msedge.exe" }.First(File.Exists);
+                var launched = await nexus.CallAsync("launch", new JsonObject { ["app"] = edge, ["args"] = "--no-first-run --no-default-browser-check " + Address }, 90);
+                await Task.Delay(4000);
+                var hwnd = WaaScene.WaitWindow(h => Native.ClassName(h) == "Chrome_WidgetWin_1" && WaaScene.ProcessIs(h, "msedge") && Native.WindowText(h).Length > 0, 15000);
+                if (hwnd == 0) return "no Edge window :: " + launched.Text.Split('\n')[0];
+                Native.BringOwnWindowToFront(scene.UserWindow);
+                await Task.Delay(1500);
+                observer.Mark("second address");
+                var b = await Act(hwnd, Set(omnibox, "edge://settings/appearance"), Key(omnibox, "enter"));
+                return launched.Text.Split('\n')[0] + " || " + Native.WindowText(hwnd) + " || " + b;
+            },
+            ["setvalue-then-escape"] = async hwnd =>
+            {
+                var a = await Act(hwnd, Set(omnibox, Address));
+                await Task.Delay(2500); observer.Mark("escape");
+                return a + " || " + await Act(hwnd, Key(omnibox, "escape"));
+            },
+            ["setvalue-then-look"] = async hwnd =>
+            {
+                var a = await Act(hwnd, Set(omnibox, Address));
+                await Task.Delay(2500); observer.Mark("look");
+                return a + " || " + (await nexus.CallAsync("look", new JsonObject { ["window"] = (long)hwnd }, 60)).Text.Split('\n')[0];
+            },
+            ["two-escapes"] = async hwnd =>
+            {
+                // NexusWindows' first simulated activation in this Edge (Escape, no navigation), then a second one.
+                observer.Mark("first escape");
+                var a = await Act(hwnd, Key(omnibox, "escape"));
+                await Task.Delay(2500);
+                Native.BringOwnWindowToFront(scene.UserWindow);
+                await Task.Delay(1500); observer.Mark("second escape");
+                var b = await Act(hwnd, Key(omnibox, "escape"));
+                await Task.Delay(1500); observer.Mark("enter");
+                var c = await Act(hwnd, Set(omnibox, Address), Key(omnibox, "enter"));
+                return a + " || " + b + " || " + c;
+            },
             ["enter-edge-version"] = async hwnd =>
             {
                 var a = await Act(hwnd, Set(omnibox, "edge://version"));
@@ -179,7 +220,9 @@ internal static class OmniboxProbe
             string detail; Intrusion intrusion; string title;
             try
             {
-                var hwnd = WaaScene.OpenEdge(viaExplorer: name.EndsWith("-explorer", StringComparison.Ordinal), startPage: name == "blank-first" ? "about:blank" : null);
+                var launching = name.StartsWith("launch-", StringComparison.Ordinal);
+                if (launching) { WaaScene.KillProcesses("msedge"); WaaScene.DeletePath(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Microsoft\Edge\User Data")); }
+                var hwnd = launching ? 0 : WaaScene.OpenEdge(viaExplorer: name.EndsWith("-explorer", StringComparison.Ordinal), startPage: name == "blank-first" ? "about:blank" : null);
                 var atLaunch = Native.Describe(Native.GetForegroundWindow());
                 Native.BringOwnWindowToFront(scene.UserWindow);
                 Native.SetCursorPos(scene.Park.X, scene.Park.Y);
@@ -189,6 +232,7 @@ internal static class OmniboxProbe
                 detail = "in front after launch: " + atLaunch + " :: " + await run(hwnd);
                 await Task.Delay(3000);
                 intrusion = observer.End();
+                if (hwnd == 0) hwnd = WaaScene.WaitWindow(h => Native.ClassName(h) == "Chrome_WidgetWin_1" && WaaScene.ProcessIs(h, "msedge") && Native.WindowText(h).Length > 0, 1000);
                 title = Native.WindowText(hwnd);
             }
             catch (Exception e) when (e is InvalidOperationException or IOException or TimeoutException)
