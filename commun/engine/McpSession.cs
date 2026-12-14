@@ -586,6 +586,10 @@ static partial class McpServer
         var kind = Str(step, "kind");
         var triggers = new List<JsonObject>();
         if (step["ocrTarget"] is JsonObject ocrTrigger && kind is "click" or "drag" or "secondary") triggers.Add(ocrTrigger);
+        // A switch flipped (an element with a checked state, as check/uncheck aim at) changes a setting and sends nothing:
+        // Edge's « Envoyer des demandes « Ne pas me suivre » » switch was refused as a send (WindowsAgentArena suite of
+        // 14/12/2026). Flipped back as easily, it is no irreversible action either.
+        var settingSwitch = target != null && kind == "click" && target["checked"] is JsonValue && Str(step["expect"], "field") == "checked";
         if (target != null && kind is "click" or "secondary" or "drag")
         {
             triggers.Add(target);
@@ -627,6 +631,7 @@ static partial class McpServer
         var outward = new List<string>();
         foreach (var label in triggers.Select(t => Str(t, "name")).Distinct(StringComparer.Ordinal))
         {
+            if (settingSwitch && label == Str(target, "name")) continue;
             if (GardeFous.OutwardWord(label, context).Length > 0) outward.Add(label);
             else if (GardeFous.ConfirmWord(label, context).Length > 0 && !Bool(step, "confirm")) throw new NativeConfirmationException($"Irreversible action \"{label}\": nothing sent; confirm:true requires the user's explicit order");
         }

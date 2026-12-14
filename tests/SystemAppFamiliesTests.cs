@@ -131,6 +131,19 @@ public class SystemAppFamiliesTests
     }
 
     [Fact]
+    public void A_browser_page_accessibility_is_started_once_and_only_while_the_user_is_idle()
+    {
+        // Edge accessibility probe of 14/12/2026: one UIA request with the browser in front starts its pages' accessibility.
+        Assert.True(ChromiumReveal.ActivationDue(browser: true, foreground: false, minimized: false, cloaked: false, alreadyActivated: false, idleMs: 1000));
+        Assert.False(ChromiumReveal.ActivationDue(true, false, false, false, false, idleMs: 100)); // the user is typing or moving the mouse
+        Assert.False(ChromiumReveal.ActivationDue(true, false, false, false, alreadyActivated: true, 1000)); // once per browser process
+        Assert.False(ChromiumReveal.ActivationDue(true, foreground: true, false, false, false, 1000)); // already in front: nothing to start
+        Assert.False(ChromiumReveal.ActivationDue(true, false, minimized: true, false, false, 1000)); // minimized by the user: left alone
+        Assert.False(ChromiumReveal.ActivationDue(true, false, false, cloaked: true, false, 1000)); // on another virtual desktop
+        Assert.False(ChromiumReveal.ActivationDue(browser: false, false, false, false, false, 1000)); // an Electron app or a dialog
+    }
+
+    [Fact]
     public void Every_role_the_look_prints_qualifies_a_name()
     {
         // File Explorer's column header, shown as « splitbutton "Modifié le" » (WindowsAgentArena suite of 14/12/2026).

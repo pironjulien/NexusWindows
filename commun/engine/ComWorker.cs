@@ -300,6 +300,8 @@ static partial class ComWorker
             : InvokeOnce(p), () => null),
         "default" => WithPattern<Outcome?>(element, ComUia.LegacyIAccessiblePatternId, p => { BeforeAct(); ComUia.CallSlot(p, 4); return new(Uia, "LegacyIAccessible.DoDefaultAction", "sent"); }, () => null),
         "select" => WithPattern<Outcome?>(element, ComUia.SelectionItemPatternId, p => Select(p), () => null),
+        // A button that only opens its popup (Edge's settings select-trigger, aria-haspopup): clicked means expanded.
+        "expand" => WithPattern<Outcome?>(element, ComUia.ExpandCollapsePatternId, p => { BeforeAct(); ComUia.CallSlot(p, 3); return new(Uia, "ExpandCollapse.Expand (button opening its popup)", EffectAfterCall(ComUia.ReadInt(p, 5) != 0)); }, () => null),
         _ => null,
     });
     static Outcome InvokeOnce(nint pattern) { BeforeAct(); ComUia.CallSlot(pattern, 3); return new(Uia, "Invoke", "sent"); }

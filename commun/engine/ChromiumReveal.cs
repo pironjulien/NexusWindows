@@ -73,7 +73,10 @@ static partial class ChromiumReveal
 
     // A browser window that hosts pages: top level (a dialog of Chrome, owned by its window, is never minimized) with a page
     // host child (Chrome_RenderWidgetHostHWND).
-    static bool BrowserWindow(nint hwnd) => Win32.GetWindow(hwnd, Win32.GW_OWNER) == 0 && Win32.FindWindowExW(hwnd, 0, "Chrome_RenderWidgetHostHWND", null) != 0;
+    // Edge 159 has no Chrome_RenderWidgetHostHWND child any more, only its "Intermediate D3D Window" (Edge accessibility
+    // probe of 14/12/2026: the reveal had stopped applying to Edge).
+    static bool BrowserWindow(nint hwnd) => Win32.GetWindow(hwnd, Win32.GW_OWNER) == 0 &&
+        (Win32.FindWindowExW(hwnd, 0, "Chrome_RenderWidgetHostHWND", null) != 0 || Win32.FindWindowExW(hwnd, 0, "Intermediate D3D Window", null) != 0);
 
     // True when the window went through a minimize and a restore; the caller reads the document again.
     public static bool TryReveal(nint hwnd)
@@ -116,6 +119,63 @@ static partial class ChromiumReveal
             }
             finally { DwmSetWindowAttribute(hwnd, DWMWA_TRANSITIONS_FORCEDISABLED, ref off, sizeof(int)); }
             return true;
+        }
+    }
+
+    // Edge 159 (and Chromium with it) builds its pages' accessibility only once a UI Automation client asks while the
+    // browser is the foreground window: a covered Edge opened by the user published its toolbar and never its page, to
+    // every tool, whatever was asked of it in the background (MSAA, IAccessible2, UIA events, the window uncovered,
+    // even SPI_SETSCREENREADER; Edge accessibility probe of 14/12/2026). In front for the length of one UIA request
+    // (130 to 190 ms measured), the page came, and stayed readable in the background for the rest of the browser's life.
+    // So, once per browser process and only when the user is not using the keyboard or mouse: the window is brought in
+    // front under the shared foreground token, its tree is read until the page shows (600 ms at most), and the user's
+    // window is given back at once.
+    // Per browser process: when its accessibility was started, and whether the page then showed (once it did, never
+    // again for that process; after a miss, not before five minutes).
+    static readonly Dictionary<(uint Pid, string Birth), (DateTime At, bool Shown)> activated = new();
+    internal const int ActivationMs = 600, ActivationQuietMs = 300;
+    internal static bool ActivationDue(bool browser, bool foreground, bool minimized, bool cloaked, bool alreadyActivated, uint idleMs) =>
+        browser && !foreground && !minimized && !cloaked && !alreadyActivated && idleMs >= ActivationQuietMs;
+
+    public static bool TryActivateAccessibility(nint hwnd, Func<bool> pageShows)
+    {
+        var pid = Win32.ProcessOf(hwnd);
+        var birth = Program.ProcessStartedUtc(pid) ?? "";
+        var key = (pid, birth);
+        bool already;
+        lock (activated) already = birth.Length == 0 || activated.TryGetValue(key, out var last) && (last.Shown || DateTime.UtcNow - last.At < TimeSpan.FromMinutes(5));
+        var probe = Win32.Probe();
+        var idle = (uint)Environment.TickCount - probe.LastInput;
+        if (!ActivationDue(Browsers.Contains(Program.ProcessName(pid)) && BrowserWindow(hwnd), Win32.GetForegroundWindow() == hwnd, Win32.IsIconic(hwnd),
+            Win32.IsCloaked(hwnd), already, idle)) return false;
+        ForegroundToken token;
+        try { token = ForegroundToken.Acquire("Chromium page accessibility (one UIA request in front)"); }
+        catch (TimeoutException) { return false; }
+        using (token)
+        {
+            EmergencyStop.ThrowIfStopped();
+            var noted = Win32.GetForegroundWindow();
+            var input = Win32.Probe().LastInput;
+            if (noted == 0 || noted == hwnd || Win32.ProcessOf(noted) == pid) return false;
+            lock (activated) activated[key] = (DateTime.UtcNow, false);
+            var shown = false;
+            var own = Win32.GetCurrentThreadId();
+            var thread = Win32.GetWindowThreadProcessId(noted, out _);
+            var attached = thread != 0 && thread != own && Win32.AttachThreadInput(own, thread, true);
+            try { Win32.BringWindowToTop(hwnd); Win32.SetForegroundWindow(hwnd); }
+            finally { if (attached) Win32.AttachThreadInput(own, thread, false); }
+            try
+            {
+                var timer = Stopwatch.StartNew();
+                while (timer.ElapsedMilliseconds < ActivationMs && Win32.Probe().LastInput == input)
+                {
+                    if (pageShows()) { shown = true; break; }
+                    Thread.Sleep(30);
+                }
+            }
+            finally { ForegroundReturn.GiveBack(noted, hwnd, input); }
+            lock (activated) activated[key] = (DateTime.UtcNow, shown);
+            return shown;
         }
     }
 }

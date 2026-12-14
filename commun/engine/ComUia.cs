@@ -198,7 +198,14 @@ unsafe sealed partial class ComUia
         var revealed = false;
         var tree = chromiumWarmup.Read(initial, chromium, identity, () => ChromiumIdentity(hwnd),
             () => GatedReadTreeOnce(hwnd, withPopups, publish: false), () => EmergencyStop.RemainingSeconds() > 0,
-            () => chromiumWarmupClock.Elapsed.TotalMilliseconds, Thread.Sleep, () => revealed = ChromiumReveal.TryReveal(hwnd));
+            () => chromiumWarmupClock.Elapsed.TotalMilliseconds, Thread.Sleep, () =>
+            {
+                // A covered window is revealed (it renders its page again), then, if the page still publishes nothing,
+                // its accessibility is started by one UIA request in front (ChromiumReveal.TryActivateAccessibility).
+                var shownAgain = ChromiumReveal.TryReveal(hwnd);
+                var started = ChromiumReveal.TryActivateAccessibility(hwnd, () => { using var fresh = GatedReadTreeOnce(hwnd, withPopups, publish: false); return ChromiumContentWarmup.HasWebContent(fresh); });
+                return revealed = shownAgain || started;
+            });
         // The publication describes the tree returned, not only the first read: a page published by the warmup or after a
         // reveal of the covered window is no longer « no-document ».
         if (chromium && LastPublication == "no-document" && ChromiumContentWarmup.HasWebContent(tree)) LastPublication = revealed ? "revealed" : "requested";

@@ -762,7 +762,8 @@ static partial class Program
             .Where(p => p != "invoke" || invoke).ToArray();
         // A checkbox is toggled (Toggle); a button is invoked; a list item is selected.
         string[] order = role is "checkbox" ? ["toggle", "invoke"] :
-            role is "radio" or "listitem" or "tab" or "treeitem" ? ["select", "invoke", "toggle"] : ["invoke", "toggle", "select"];
+            role is "radio" or "listitem" or "tab" or "treeitem" ? ["select", "invoke", "toggle"] :
+            role is "button" ? ["invoke", "toggle", "select", "expand"] : ["invoke", "toggle", "select"];
         return order.Where(p => (p != "invoke" || invoke) && (p != "select" || select)).ToArray();
     }
     static Outcome UiaSetValue(nint window, Node target, string value) =>

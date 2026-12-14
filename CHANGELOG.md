@@ -11,6 +11,23 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.20.2] - 2026-12-14
+
+### Fixed
+- Edge's pages are readable when the user opened Edge and it is covered. Edge 159 builds a page's accessibility only
+  once a UI Automation client asks while the browser is in front: in the background it published its toolbar and never
+  its page, to every tool, whatever was asked (MSAA, IAccessible2, UI Automation events, the window uncovered, the
+  screen-reader flag; Edge accessibility probe, `bench/run.ps1 -Suite edgea11y`). Once per browser process, while the
+  user is not using the keyboard or mouse, NexusWindows brings the window in front for one read (130 to 190 ms
+  measured) and gives the user's window back; the pages then stay readable in the background.
+- The reveal of a covered Chromium window (minimize and restore without activation) applies to Edge again: Edge 159 no
+  longer has the page host child window it looked for. A target absent from a covered Chromium page is looked for again
+  after one reveal (Edge's « Polices » settings page published an empty group until then).
+- A button that only opens its popup (Edge's settings select menus) is clicked by expanding it, where the click asked
+  for the foreground.
+- A settings switch whose name holds an outward word (« Envoyer des demandes « Ne pas me suivre » ») is flipped without
+  the accord reserved for sending: a switch sends nothing and is flipped back as easily.
+
 ## [3.20.1] - 2026-12-14
 
 ### Fixed
@@ -1320,7 +1337,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.1...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.2...HEAD
+[3.20.2]: https://github.com/pironjulien/NexusWindows/compare/v3.20.1...v3.20.2
 [3.20.1]: https://github.com/pironjulien/NexusWindows/compare/v3.20.0...v3.20.1
 [3.20.0]: https://github.com/pironjulien/NexusWindows/compare/v3.19.1...v3.20.0
 [3.19.1]: https://github.com/pironjulien/NexusWindows/compare/v3.19.0...v3.19.1

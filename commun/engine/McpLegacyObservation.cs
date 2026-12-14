@@ -452,6 +452,16 @@ static partial class McpServer
         if (selector == null) return before;
         // A shown index keeps its observed identity: an off-screen one (long web page) is scrolled into view like a named target.
         var already = step["observedIdentity"] != null ? [StepTarget(before, step, selector)] : FindNative(before, selector);
+        // A covered Chromium page does not lay out what an earlier step brought (Chrome's occlusion: Edge's « Polices »
+        // settings page published an empty group, WindowsAgentArena suite of 14/12/2026): shown once without activation
+        // (ChromiumReveal), then read again before the target is called absent.
+        if (already.Count == 0 && state.BoundWindow is { } bound && ChromiumInput.IsChromium((nint)bound.Id) && ChromiumReveal.TryReveal((nint)bound.Id))
+        {
+            for (var wait = Stopwatch.StartNew(); already.Count == 0 && wait.ElapsedMilliseconds < 1500; Thread.Sleep(150))
+            {
+                before = InspectNative(state); already = FindNative(before, selector);
+            }
+        }
         if (already.Count > 1 && ByIntent(already, Str(step, "futureIntent")) is { } meant)
         {
             // The step names it by its exact selector from now on, so the gesture and its proof aim at that one.
