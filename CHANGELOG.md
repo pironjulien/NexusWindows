@@ -11,6 +11,21 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.20.9] - 2026-12-15
+
+### Fixed
+- A click on a dialog's OK (or Cancel, Close, Yes...) that closes the dialog is reported ✓, verified by the closure
+  itself: the window the click was sent to existed and its handle is destroyed afterwards. It was reported « ~ Window no
+  longer exists » (the read after the click found no window), although the dialog had done what was asked. A
+  postcondition is still judged when it can be without the window (a file on disk, an element or a text that must be
+  gone); one that needs the closed window (a value, a title, a text shown) leaves the step « ~ » and says the window
+  closed. Only a click or a menu command is proved by a closure, never text, a key or a scroll.
+- `commun/package.ps1` started from Windows PowerShell 5.1 runs again under PowerShell 7 by itself, with the same
+  parameters, and says so; without PowerShell 7 it says how to install it.
+- `commun/package.ps1` with a reused `-Out` folder no longer fails at `SHA256SUMS.txt`: the previous run's packages and
+  checksums are removed before the build (a failed build never leaves an older package behind), and `SHA256SUMS.txt`
+  lists exactly the files the run wrote, hashed before the file is written (`commun/package-output.ps1`).
+
 ## [3.20.8] - 2026-12-15
 
 ### Changed
@@ -1427,7 +1442,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.8...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.9...HEAD
+[3.20.9]: https://github.com/pironjulien/NexusWindows/compare/v3.20.8...v3.20.9
 [3.20.8]: https://github.com/pironjulien/NexusWindows/compare/v3.20.7...v3.20.8
 [3.20.7]: https://github.com/pironjulien/NexusWindows/compare/v3.20.6...v3.20.7
 [3.20.6]: https://github.com/pironjulien/NexusWindows/compare/v3.20.5...v3.20.6

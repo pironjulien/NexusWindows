@@ -8,11 +8,29 @@
 [CmdletBinding()]
 param([Parameter(Mandatory)] [string]$Version, [Parameter(Mandatory)] [string]$Out, [string[]]$Runtimes = @('win-x64', 'win-arm64'), [switch]$NoMcpb)
 $ErrorActionPreference = 'Stop'
+# A relative -Out is the caller's folder, whichever PowerShell runs the build.
+$Out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out)
+# The build needs PowerShell 7 (15/12/2026: started from Windows PowerShell 5.1 it failed). From Windows PowerShell it
+# runs again, with the same parameters, under PowerShell 7 (pwsh), and says so.
+if ($PSVersionTable.PSVersion.Major -lt 7) {
+    $pwsh = Get-Command pwsh -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $pwsh) { throw "commun/package.ps1 needs PowerShell 7 (pwsh), not found: install it (winget install Microsoft.PowerShell) and run it again." }
+    Write-Host "commun/package.ps1: Windows PowerShell $($PSVersionTable.PSVersion) started it; it runs again under PowerShell 7 ($($pwsh.Source))."
+    function Quote([string]$text) { "'" + $text.Replace("'", "''") + "'" }
+    $call = "& $(Quote $PSCommandPath) -Version $(Quote $Version) -Out $(Quote $Out) -Runtimes @($(($Runtimes | ForEach-Object { Quote $_ }) -join ', '))"
+    if ($NoMcpb) { $call += ' -NoMcpb' }
+    & $pwsh.Source -NoProfile -NoLogo -NonInteractive -ExecutionPolicy Bypass -EncodedCommand ([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes("$call; exit `$LASTEXITCODE")))
+    exit $LASTEXITCODE
+}
 Add-Type -AssemblyName System.IO.Compression.FileSystem
+. (Join-Path $PSScriptRoot 'package-output.ps1')
 $root =Split-Path -Parent $PSScriptRoot
 $work = Join-Path $env:USERPROFILE ".nexus\build\nexuswindows\package\$([guid]::NewGuid().ToString('N'))"
 New-Item -ItemType Directory -Force -Path $Out | Out-Null
 $Out = (Resolve-Path -LiteralPath $Out).Path
+# A reused folder: the previous run's packages and checksums are removed first (package-output.ps1).
+Clear-PackageOutput -Out $Out
+$written = [Collections.Generic.List[string]]::new()
 # Native AOT finds the C++ linker through vswhere, which is not on PATH outside a developer prompt.
 $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer'
 if (Test-Path -LiteralPath $vswhere) { $env:PATH = "$env:PATH;$vswhere" }
@@ -42,8 +60,8 @@ try {
         if ($managed) { throw "The engine was not compiled ahead of time ($rid): $($managed -join ', ')." }
         [IO.File]::WriteAllText((Join-Path $stage 'source.json'), $stamp)
         $zip = Join-Path $Out "NexusWindows-$rid.zip"
-        if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip }
         [IO.Compression.ZipFile]::CreateFromDirectory($stage, $zip, [IO.Compression.CompressionLevel]::Optimal, $false)
+        $written.Add($zip)
     }
     if (-not $NoMcpb) {
         foreach ($rid in $Runtimes) {
@@ -63,13 +81,13 @@ try {
             if (-not $manifest.author.name -or $manifest.server.type -ne 'binary' -or -not $manifest.server.mcp_config.command) { throw 'claude/mcpb/manifest.json: author, binary server or command missing.' }
             if (-not (Test-Path -LiteralPath (Join-Path $mcpb $manifest.server.entry_point) -PathType Leaf)) { throw "The extension has no $($manifest.server.entry_point)." }
             $file = Join-Path $Out $name
-            if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file }
             [IO.Compression.ZipFile]::CreateFromDirectory($mcpb, $file, [IO.Compression.CompressionLevel]::Optimal, $false)
+            $written.Add($file)
         }
     }
     Copy-Item (Join-Path $root 'get.ps1') $Out
+    $written.Add((Join-Path $Out 'get.ps1'))
 } finally {
     Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
 }
-Get-ChildItem -LiteralPath $Out -File | ForEach-Object { '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $_.Name } |
-    Where-Object { $_ -notmatch '  SHA256SUMS\.txt$' } | Set-Content (Join-Path $Out 'SHA256SUMS.txt') -Encoding utf8NoBOM
+Write-PackageChecksums -Out $Out -Files $written

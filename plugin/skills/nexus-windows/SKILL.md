@@ -65,6 +65,8 @@ code or create a second client for an ordinary task. A step is `kind` + its fiel
    - `status`, `technique`, `foregroundTaken` and `progress` report what happened. Use the returned observation
      for the next action; `~` or a failed/refused step requires a fresh look before deciding what remains.
    - "no visible effect" without a check: do not replay blindly, `look` first.
+   - A click that closes its own window (a dialog's OK) is ✓ by the closure (window handle destroyed); an `expect` on
+     that window can no longer be read and stays `~`: check the effect in the window that remains.
    - The same batch sent again to the same window, with no `look` of it in between and the window unchanged since
      that batch, is refused (nothing sent): look, then send only the steps still needed or adapt the batch. A changed
      window (next page, new value) lets it through; `repeat=true` repeats on purpose a batch that was verified (✓),

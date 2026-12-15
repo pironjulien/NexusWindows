@@ -495,8 +495,10 @@ static partial class McpServer
         // This flag belongs to the gesture, not to Program.Execute's per-request bit: later reads reset that bit.
         try
         {
+            if (error == null && ClosedAfterGesture(state, step, outcome) is { } closedFirst) return closedFirst;
             if (NativeResultWithoutProofRead(step, outcome, error) is { } unproved) return unproved;
-            var after = InspectNative(state);
+            var after = ReadOrClosed(state, step, outcome, out var closed);
+            if (closed != null) return closed;
             if (step["expect"] is not JsonObject expect)
             {
                 var proof = !SelfProvedClick(step, outcome) ? "Chosen container's scroll offset changed and was read back"
@@ -509,13 +511,61 @@ static partial class McpServer
             {
                 if (ExpectationHolds(state, after, expect, ocr: true)) return StepResult("verified", "✓", true, true, AppendedNote(step, before), outcome);
                 if (timer.ElapsedMilliseconds >= timeout) return StepResult("unmet", "~", false, false, "Postcondition not observed; no automatic replay", outcome);
-                EmergencyStop.ThrowIfStopped(); Thread.Sleep(50); after = InspectNative(state);
+                EmergencyStop.ThrowIfStopped(); Thread.Sleep(50); after = ReadOrClosed(state, step, outcome, out closed);
+                if (closed != null) return closed;
             }
         }
         catch (Exception e) when (inputEverSent)
         {
             return StepResult(e is EmergencyStopException or JulienActiveException ? "interrupted" : "unknown", "~", null, false, error ?? e.Message, outcome);
         }
+    }
+    // A click on OK (or Cancel, Close, Yes...) closes its dialog: the window read back afterwards no longer exists. Until
+    // 3.20.8 that read failed and the step was reported "~ Window no longer exists" although the dialog had done what was
+    // asked (bench of 15/12/2026, Folder Options' OK). The closure is now read back itself: the window the gesture was
+    // sent to existed (the request checked it) and its handle is destroyed after it. A click or menu command that closes
+    // its window is verified by that closure; a postcondition is still judged when it can be without the window (a file
+    // on disk, an element or a text that must be gone), otherwise the step stays "~" and says the window closed.
+    static JsonObject ReadOrClosed(SessionState state, JsonObject step, JsonObject? outcome, out JsonObject? closed)
+    {
+        closed = null;
+        try { return InspectNative(state); }
+        catch (Exception e) when (e is not (EmergencyStopException or JulienActiveException) && ClosedAfterGesture(state, step, outcome) is { } gone)
+        {
+            closed = gone; return new JsonObject();
+        }
+    }
+    static JsonObject? ClosedAfterGesture(SessionState state, JsonObject step, JsonObject? outcome) =>
+        state.BoundWindow is { } window ? ClosedWindowProof(step, outcome, (nint)window.Id) : null;
+    internal const string ClosedProof = "The window closed after the gesture: its handle was destroyed (read back)";
+    internal static JsonObject? ClosedWindowProof(JsonObject step, JsonObject? outcome, nint window)
+    {
+        if (outcome == null || window == 0 || Str(step, "kind") is not ("click" or "menu") || Str(outcome, "effect") == "none" || Win32.IsWindow(window)) return null;
+        if (step["expect"] is not JsonObject expect) return StepResult("verified", "✓", true, true, ClosedProof, outcome);
+        var timer = Stopwatch.StartNew();
+        var timeout = Math.Clamp(Number(step, "timeoutMs", FileExpectation.Applies(expect) ? FileExpectation.DefaultTimeoutMs : 1618), 0, 30000);
+        while (true)
+        {
+            var holds = ExpectationWithoutWindow(expect);
+            if (holds == null) return StepResult("unknown", "~", null, false, ClosedProof + "; its postcondition named that window and can no longer be read", outcome);
+            if (holds == true) return StepResult("verified", "✓", true, true, ClosedProof + "; postcondition read back", outcome);
+            if (timer.ElapsedMilliseconds >= timeout) return StepResult("unmet", "~", false, false, ClosedProof + "; postcondition not observed; no automatic replay", outcome);
+            EmergencyStop.ThrowIfStopped(); Thread.Sleep(50);
+        }
+    }
+    // A postcondition judged without the closed window: a file on disk, or an element or a text that must be gone (a
+    // destroyed window shows nothing). Null when any part needs to read the window (a value, a title, a text shown).
+    internal static bool? ExpectationWithoutWindow(JsonObject expect)
+    {
+        if (expect["all"] is JsonArray all)
+        {
+            var parts = all.OfType<JsonObject>().Select(ExpectationWithoutWindow).ToList();
+            return parts.Any(p => p == null) ? null : parts.All(p => p == true);
+        }
+        if (expect["file"] != null || expect["newFileIn"] != null) return FileExpectation.Holds(expect);
+        if (expect["text"] != null && Bool(expect, "gone")) return true;
+        if (expect["selector"] != null && expect["exists"] != null && !Bool(expect, "exists")) return true;
+        return null;
     }
     // type without replace:true into a field that already held text: verified, and said plainly (04/11, Chrome's address bar).
     internal static string? AppendedNote(JsonObject step, JsonObject before)
