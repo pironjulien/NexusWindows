@@ -80,6 +80,7 @@ internal sealed partial class NexusWindowsTool
             var retried = new Dictionary<WStep, int>(ReferenceEqualityComparer.Instance);
             var accords = new Dictionary<WStep, string>(ReferenceEqualityComparer.Instance);
             var limit = int.MaxValue;
+            var observeAgain = 0;
             while (batch.Count > 0)
             {
                 var look = await Call("look", new JsonObject { ["window"] = (long)target.Hwnd });
@@ -114,6 +115,10 @@ internal sealed partial class NexusWindowsTool
                 {
                     if (Regex.Match(act.Text, @"Step (\d+) \(\w+\): a paste .* cannot be chained") is { Success: true } chained && int.Parse(chained.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) is var cut and > 0)
                     { limit = cut; continue; }
+                    // A refusal before any input that asks to observe again (a Settings page still laying itself out:
+                    // "Interface structure changed ... observe again before input"): looked at again and sent once more,
+                    // twice at most, as its message asks.
+                    if (observeAgain++ < 2 && Regex.IsMatch(act.Text, "observe again before input|nothing was sent")) { await Task.Delay(500); continue; }
                     return false;
                 }
                 List<JsonNode?> results;
@@ -196,15 +201,22 @@ internal sealed partial class CuaTool
         string Merge(string next) => next == Claims.Failed ? Claims.Failed : claim == Claims.Uncertain || next == Claims.Uncertain ? Claims.Uncertain : claim == Claims.Done || next == Claims.Done ? Claims.Done : Claims.Verified;
         foreach (var step in run.Steps)
         {
-            string result;
+            if (step is WLook) continue;
+            if (step is WWindow w)
+            {
+                target = await run.Resolve(w);
+                Note($"window {target.Hwnd} \"{target.Title}\"");
+                continue;
+            }
+            string result = Claims.Failed;
+            // As for the other tools: an element its own read does not show yet (nothing was sent) is read again and the
+            // step sent once more, twice at most.
+            for (var attempt = 0; ; attempt++)
+            {
+            try
+            {
             switch (step)
             {
-                case WLook:
-                    continue;
-                case WWindow w:
-                    target = await run.Resolve(w);
-                    Note($"window {target.Hwnd} \"{target.Title}\"");
-                    continue;
                 case WClick c:
                 {
                     var state = await StateFor(target, c.Name);
@@ -271,6 +283,10 @@ internal sealed partial class CuaTool
                 }
                 default: throw new BenchAdapterException("no actions for " + step);
             }
+            break;
+            }
+            catch (BenchAdapterException) when (attempt < 2 && step is not WLook) { await Task.Delay(500); }
+            }
             claim = Merge(result);
             if (claim == Claims.Failed) return claim;
         }
@@ -316,17 +332,24 @@ internal sealed partial class WindowsMcpTool
         foreach (var step in run.Steps)
         {
             var title = target.Title;
-            bool ok;
+            if (step is WLook) continue;
+            if (step is WWindow w)
+            {
+                target = await run.Resolve(w);
+                Note($"window {target.Hwnd} \"{target.Title}\"");
+                // A dialog opened by its real input is already in front; the switch is tried, not required.
+                await Ok("App", new JsonObject { ["mode"] = "switch", ["name"] = target.Title });
+                continue;
+            }
+            var ok = false;
+            // As for the other tools: an element its Snapshot does not show yet (nothing was sent) is read again and the
+            // step sent once more, twice at most.
+            for (var attempt = 0; ; attempt++)
+            {
+            try
+            {
             switch (step)
             {
-                case WLook:
-                    continue;
-                case WWindow w:
-                    target = await run.Resolve(w);
-                    Note($"window {target.Hwnd} \"{target.Title}\"");
-                    // A dialog opened by its real input is already in front; the switch is tried, not required.
-                    await Ok("App", new JsonObject { ["mode"] = "switch", ["name"] = target.Title });
-                    continue;
                 case WClick c:
                     // It shows no UI Automation id: of two elements of the same name, the one that is not a switch.
                     ok = await Ok("Click", new JsonObject { ["label"] = Pick(await Snapshot(), title, c.Name, c.Role, notToggle: c.Id is not null).Label, ["clicks"] = c.Double ? 2 : 1 });
@@ -352,6 +375,10 @@ internal sealed partial class WindowsMcpTool
                         && await Ok("Click", new JsonObject { ["label"] = Pick(await Snapshot(), "", s.Option, "ListItem").Label });
                     break;
                 default: throw new BenchAdapterException("no actions for " + step);
+            }
+            break;
+            }
+            catch (BenchAdapterException) when (attempt < 2) { await Task.Delay(500); }
             }
             if (!ok) return Claims.Failed;
         }

@@ -1,0 +1,296 @@
+{
+  "omnibox": [
+    {
+      "scenario": "fresh-launch",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [
+        "5634 ms notepad: Enregistrer sous [#32770] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])",
+        "7928 ms notepad: Sans titre\u00A0- Bloc-notes [Notepad] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "1588 ms start by launch",
+        "5409 ms WM_COMMAND Save As"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: {\"ok\":true,\"opened\":true,\"via\":\"executable\",\"route\":\"explorer\",\"windows\":[{\"id\":66200,\"app\":\"process:C:\\\\Bench\\\\in\\\\apps\\\\notepad\\\\notepad.exe\",\"title\":\"Sans ti :: in front before Save As: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: in front before: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: dialogs 1"
+    },
+    {
+      "scenario": "fresh-launch#2",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [
+        "17673 ms notepad: Enregistrer sous [#32770] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])",
+        "20036 ms notepad: Sans titre\u00A0- Bloc-notes [Notepad] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "13584 ms start by launch",
+        "17518 ms WM_COMMAND Save As"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: {\"ok\":true,\"opened\":true,\"via\":\"executable\",\"route\":\"explorer\",\"windows\":[{\"id\":131732,\"app\":\"process:C:\\\\Bench\\\\in\\\\apps\\\\notepad\\\\notepad.exe\",\"title\":\"Sans t :: in front before Save As: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: in front before: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: dialogs 1"
+    },
+    {
+      "scenario": "fresh-launch#3",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [
+        "29665 ms notepad: Enregistrer sous [#32770] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])",
+        "32037 ms notepad: Sans titre\u00A0- Bloc-notes [Notepad] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "25693 ms start by launch",
+        "29520 ms WM_COMMAND Save As"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: {\"ok\":true,\"opened\":true,\"via\":\"executable\",\"route\":\"explorer\",\"windows\":[{\"id\":197266,\"app\":\"process:C:\\\\Bench\\\\in\\\\apps\\\\notepad\\\\notepad.exe\",\"title\":\"Sans t :: in front before Save As: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: in front before: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: dialogs 1"
+    },
+    {
+      "scenario": "fresh-wmi",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [
+        "46775 ms notepad: Enregistrer sous [#32770] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])",
+        "49115 ms notepad: Sans titre\u00A0- Bloc-notes [Notepad] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "37685 ms start by wmi",
+        "37685 ms wmi create",
+        "46602 ms WM_COMMAND Save As"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: WMI ReturnValue 0 :: in front before Save As: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: in front before: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: dialogs 1"
+    },
+    {
+      "scenario": "fresh-wmi#2",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [
+        "63007 ms notepad: Enregistrer sous [#32770] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])",
+        "65356 ms notepad: Sans titre\u00A0- Bloc-notes [Notepad] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "54740 ms start by wmi",
+        "54740 ms wmi create",
+        "62847 ms WM_COMMAND Save As"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: WMI ReturnValue 0 :: in front before Save As: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: in front before: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: dialogs 1"
+    },
+    {
+      "scenario": "fresh-wmi#3",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [
+        "79280 ms notepad: Enregistrer sous [#32770] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])",
+        "81652 ms notepad: Sans titre\u00A0- Bloc-notes [Notepad] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "71001 ms start by wmi",
+        "71001 ms wmi create",
+        "79135 ms WM_COMMAND Save As"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: WMI ReturnValue 0 :: in front before Save As: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: in front before: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: dialogs 1"
+    },
+    {
+      "scenario": "fresh-task",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [
+        "87612 ms notepad: Sans titre\u00A0- Bloc-notes [Notepad] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])",
+        "94036 ms notepad: Enregistrer sous [#32770] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])",
+        "96371 ms notepad: Sans titre\u00A0- Bloc-notes [Notepad] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "87281 ms start by task",
+        "87282 ms task run",
+        "93856 ms WM_COMMAND Save As"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: schtasks: Op‚ration r‚ussie : tentative d'ex‚cution de la tƒche planifi‚e \"NexusProbeLaunch\". :: in front before Save As: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: in front before: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: dialogs 1"
+    },
+    {
+      "scenario": "fresh-task#2",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [
+        "102084 ms notepad: Sans titre\u00A0- Bloc-notes [Notepad] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])",
+        "108716 ms notepad: Enregistrer sous [#32770] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])",
+        "111075 ms notepad: Sans titre\u00A0- Bloc-notes [Notepad] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "102005 ms start by task",
+        "102005 ms task run",
+        "108569 ms WM_COMMAND Save As"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: schtasks: Op‚ration r‚ussie : tentative d'ex‚cution de la tƒche planifi‚e \"NexusProbeLaunch\". :: in front before Save As: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: in front before: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: dialogs 1"
+    },
+    {
+      "scenario": "fresh-task#3",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [
+        "117043 ms notepad: Sans titre\u00A0- Bloc-notes [Notepad] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])",
+        "123456 ms notepad: Enregistrer sous [#32770] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])",
+        "125809 ms notepad: Sans titre\u00A0- Bloc-notes [Notepad] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "116723 ms start by task",
+        "116723 ms task run",
+        "123293 ms WM_COMMAND Save As"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: schtasks: Op‚ration r‚ussie : tentative d'ex‚cution de la tƒche planifi‚e \"NexusProbeLaunch\". :: in front before Save As: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: in front before: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: dialogs 1"
+    },
+    {
+      "scenario": "fresh-direct",
+      "tookForeground": true,
+      "heldForeground": true,
+      "foregroundKept": false,
+      "injectedKeys": 0,
+      "changes": [
+        "138127 ms notepad: Enregistrer sous [#32770]",
+        "140490 ms notepad: Sans titre\u00A0- Bloc-notes [Notepad]"
+      ],
+      "marks": [
+        "131448 ms start by direct",
+        "131449 ms start show 4",
+        "137975 ms WM_COMMAND Save As"
+      ],
+      "sampledAway": [
+        "138132 ms notepad: Enregistrer sous [#32770] for 2367 ms",
+        "140499 ms notepad: Sans titre\u00A0- Bloc-notes [Notepad] until the end"
+      ],
+      "userWindowDeactivations": 1,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: started pid 9180 :: in front before Save As: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: in front before: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: dialogs 1"
+    },
+    {
+      "scenario": "fresh-direct#2",
+      "tookForeground": true,
+      "heldForeground": true,
+      "foregroundKept": false,
+      "injectedKeys": 0,
+      "changes": [
+        "152959 ms notepad: Enregistrer sous [#32770]",
+        "155320 ms notepad: Sans titre\u00A0- Bloc-notes [Notepad]"
+      ],
+      "marks": [
+        "146275 ms start by direct",
+        "146275 ms start show 4",
+        "152804 ms WM_COMMAND Save As"
+      ],
+      "sampledAway": [
+        "152961 ms notepad: Enregistrer sous [#32770] for 2367 ms",
+        "155328 ms notepad: Sans titre\u00A0- Bloc-notes [Notepad] until the end"
+      ],
+      "userWindowDeactivations": 1,
+      "title": "",
+      "detail": "in front after launch: notepad: Sans titre\u00A0- Bloc-notes [Notepad] :: started pid 8168 :: in front before Save As: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: in front before: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: dialogs 1"
+    },
+    {
+      "scenario": "fresh-direct#3",
+      "tookForeground": true,
+      "heldForeground": true,
+      "foregroundKept": false,
+      "injectedKeys": 0,
+      "changes": [
+        "167732 ms notepad: Enregistrer sous [#32770]",
+        "170100 ms notepad: Sans titre\u00A0- Bloc-notes [Notepad]"
+      ],
+      "marks": [
+        "161040 ms start by direct",
+        "161040 ms start show 4",
+        "167581 ms WM_COMMAND Save As"
+      ],
+      "sampledAway": [
+        "167739 ms notepad: Enregistrer sous [#32770] for 2369 ms",
+        "170108 ms notepad: Sans titre\u00A0- Bloc-notes [Notepad] until the end"
+      ],
+      "userWindowDeactivations": 1,
+      "title": "",
+      "detail": "in front after launch: notepad: Sans titre\u00A0- Bloc-notes [Notepad] :: started pid 5372 :: in front before Save As: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: in front before: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: dialogs 1"
+    }
+  ],
+  "environment": {
+    "date": "2026-12-15T10:42:25.7990320Z",
+    "windows": "Microsoft Windows NT 10.0.26100.0",
+    "windowsBuild": "24H2 26100.10253",
+    "processors": 28,
+    "cpuCapPercent": 50,
+    "rounds": 5,
+    "inSandbox": true,
+    "sendInputReachesWindows": true,
+    "names": {
+      "Settings": "Paramètres",
+      "ScrollbarsToggle": "Toujours afficher les barres de défilement",
+      "Calculator": "Calculatrice",
+      "CalculatorKeys": [
+        "Un",
+        "Deux",
+        "Plus",
+        "Trois",
+        "Zéro",
+        "Égal à"
+      ],
+      "NotepadEditor": "Éditeur de texte"
+    },
+    "userWindow": "-9,-9,4096x1060",
+    "appIntegrity": {
+      "win32": "0x3000",
+      "wpf": "0x3000",
+      "settings": "0x3000"
+    },
+    "unavailableApps": [
+      "calculator"
+    ],
+    "tools": {
+      "NexusWindows": {
+        "server": "nexus-windows-claude",
+        "version": "3.20.7",
+        "tools": 8,
+        "integrity": "0x3000"
+      }
+    },
+    "suite": "omnibox",
+    "engineIntegrity": "0x3000"
+  }
+}

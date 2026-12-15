@@ -60,6 +60,7 @@ try {
     if ($run.Suite -eq 'pages') { $arguments += @('--catalog', (Join-Path $in 'pages.json')) }
     if ($run.Suite -eq 'waa') { $arguments += @('--waa-files', (Join-Path $in 'waa')) }
     if ($run.Only) { $arguments += @('--only', $run.Only) }
+    if ($run.WaaStart) { $arguments += @('--waa-start', $run.WaaStart) }
     # Windows' own logon task rgnupdt.exe opens a console window shortly after logon (both release-gate runs of 3.20.1
     # counted it as a foreground change in their first minute): the bench starts once it is gone (60 s at most).
     $settle = [Diagnostics.Stopwatch]::StartNew(); $seen = $false

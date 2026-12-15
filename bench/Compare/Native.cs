@@ -66,6 +66,8 @@ internal static unsafe partial class Native
     public static partial bool CreateLaunchProcess(string? application, char[] commandLine, nint processAttributes, nint threadAttributes,
         [MarshalAs(UnmanagedType.Bool)] bool inherit, uint flags, nint environment, string? directory, ref LaunchStartupInfo startup, out LaunchProcessInformation information);
     [LibraryImport("kernel32.dll", EntryPoint = "CloseHandle")][return: MarshalAs(UnmanagedType.Bool)] public static partial bool CloseLaunchHandle(nint handle);
+    [LibraryImport("user32.dll", SetLastError = true)][return: MarshalAs(UnmanagedType.Bool)] public static partial bool AttachThreadInput(uint attach, uint to, [MarshalAs(UnmanagedType.Bool)] bool doAttach);
+    [LibraryImport("user32.dll", SetLastError = true)][return: MarshalAs(UnmanagedType.Bool)] public static partial bool LockSetForegroundWindow(uint code);
     [LibraryImport("user32.dll")] public static partial nint GetForegroundWindow();
     [LibraryImport("user32.dll")][return: MarshalAs(UnmanagedType.Bool)] public static partial bool SetForegroundWindow(nint hwnd);
     [LibraryImport("user32.dll")][return: MarshalAs(UnmanagedType.Bool)] public static partial bool GetCursorPos(out NativePoint point);
@@ -95,6 +97,7 @@ internal static unsafe partial class Native
     [LibraryImport("user32.dll")] public static partial nint SetWinEventHook(uint min, uint max, nint module, delegate* unmanaged<nint, uint, nint, int, int, uint, uint, void> procedure, uint process, uint thread, uint flags);
     [LibraryImport("user32.dll")][return: MarshalAs(UnmanagedType.Bool)] public static partial bool UnhookWinEvent(nint hook);
     [LibraryImport("user32.dll", EntryPoint = "GetMessageW")] public static partial int GetMessage(out NativeMessage message, nint hwnd, uint min, uint max);
+    [LibraryImport("user32.dll", EntryPoint = "PeekMessageW")][return: MarshalAs(UnmanagedType.Bool)] public static partial bool PeekMessage(out NativeMessage message, nint hwnd, uint min, uint max, uint remove);
     [LibraryImport("user32.dll")][return: MarshalAs(UnmanagedType.Bool)] public static partial bool TranslateMessage(in NativeMessage message);
     [LibraryImport("user32.dll", EntryPoint = "DispatchMessageW")] public static partial nint DispatchMessage(in NativeMessage message);
     [LibraryImport("user32.dll", EntryPoint = "PostThreadMessageW")][return: MarshalAs(UnmanagedType.Bool)] public static partial bool PostThreadMessage(uint thread, uint message, nint wParam, nint lParam);
@@ -159,6 +162,20 @@ internal static unsafe partial class Native
     }
 
     /// <summary>Top-level windows in z-order (topmost first).</summary>
+    [LibraryImport("user32.dll")][return: MarshalAs(UnmanagedType.Bool)] private static partial bool EnumChildWindows(nint parent, delegate* unmanaged<nint, nint, int> callback, nint state);
+    /// <summary>The child windows of a window, all levels.</summary>
+    public static List<nint> ChildWindows(nint parent)
+    {
+        lock (typeof(Native))
+        {
+            enumerated = [];
+            EnumChildWindows(parent, &EnumCallback, 0);
+            var result = enumerated;
+            enumerated = null;
+            return result;
+        }
+    }
+
     public static List<nint> TopLevelWindows()
     {
         lock (typeof(Native))

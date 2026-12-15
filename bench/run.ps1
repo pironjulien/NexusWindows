@@ -12,6 +12,9 @@ param(
     # A NexusWindows package built locally (commun/package.ps1), to measure a change before its release; its SHA-256
     # is recorded in the results instead of being checked against versions.json.
     [string]$NexusZip = '',
+    # Measure a -NexusZip that is not built from this working tree (an older release, on purpose): recorded in the
+    # results. Without it the package must carry this tree's source stamp (Test-NexusPackage.ps1).
+    [switch]$AllowOtherSource,
     # compare (the three tools on the tasks), elevated (NexusWindows at medium integrity against the apps, elevated in
     # the guest, with NexusFree installed there), pages (the Windows pages campaign of pages.json), pen (the pen probe),
     # waa (the WindowsAgentArena tasks of waa.json and Compare/WaaTasks.cs, the three tools).
@@ -20,11 +23,20 @@ param(
     [string]$Only = '',
     # pages: NexusWindows at medium integrity too (the elevated route on administrator tools).
     [switch]$Medium,
+    # NexusWindows with a normal user's token (no Administrators group), as a non-elevated AI app runs it on a PC with UAC
+    # (the sandbox runs everything else elevated): waa, omnibox.
+    [switch]$NormalUser,
+    # waa: how each task's application starts. bench: the bench starts it (Process.Start, as before 15/12/2026; the
+    # bench's own Alt presses give it a right to the foreground no real start gives). nexus: NexusWindows' launch starts
+    # it (Notepad, File Explorer, Settings; NexusWindows only). user: the bench starts it, then the user types in their
+    # own window before the task, as on a PC in use (Windows then takes back the application's right to the foreground).
+    [ValidateSet('bench', 'nexus', 'user')][string]$WaaStart = 'bench',
     # waa: the tools share one sandbox (before 15/12/2026). By default each tool gets a fresh sandbox of its own.
     [switch]$Together
 )
 if ($Suite -eq 'elevated') { $Tools = 'nexuswindows-medium' }
 if ($Suite -in 'pages', 'pen', 'vdesk', 'chromium', 'edgea11y', 'fgprobe', 'omnibox') { $Tools = if ($Medium) { 'nexuswindows-medium' } else { 'nexuswindows' } }
+if ($NormalUser) { $Tools = 'nexuswindows-user' }
 $ErrorActionPreference = 'Stop'
 if (-not $Results) { $Results = Join-Path $PSScriptRoot ('results\' + (Get-Date -Format 'yyyy-MM-dd') + $(if ($Suite -ne 'compare') { "-$Suite" })) }
 # WindowsAgentArena: one fresh sandbox per tool, then one report. In a shared sandbox a tool runs in the state the
@@ -36,8 +48,8 @@ if ($Suite -eq 'waa' -and -not $Together -and ($Tools -split ',').Count -gt 1) {
     $parts = @()
     foreach ($tool in $Tools -split ',') {
         $part = Join-Path $Results "tool-$tool"
-        $arguments = @{ Rounds = $Rounds; Tools = $tool; Tasks = $Tasks; Stage = $Stage; Results = $part; TimeoutMinutes = $TimeoutMinutes; Suite = 'waa'; Only = $Only }
-        if ($NexusZip) { $arguments.NexusZip = $NexusZip }
+        $arguments = @{ Rounds = $Rounds; Tools = $tool; Tasks = $Tasks; Stage = $Stage; Results = $part; TimeoutMinutes = $TimeoutMinutes; Suite = 'waa'; Only = $Only; WaaStart = $WaaStart }
+        if ($NexusZip) { $arguments.NexusZip = $NexusZip; $arguments.AllowOtherSource = $AllowOtherSource }
         & $PSCommandPath @arguments
         $parts += $part
     }
@@ -55,6 +67,8 @@ if ($Suite -eq 'waa' -and -not $Together -and ($Tools -split ',').Count -gt 1) {
     return
 }
 $versions = Get-Content -Raw (Join-Path $PSScriptRoot 'versions.json') | ConvertFrom-Json
+# A local package is measured only if it is built from this working tree (or -AllowOtherSource says otherwise).
+$measuredNexus = if ($NexusZip) { & (Join-Path $PSScriptRoot 'Test-NexusPackage.ps1') -Zip $NexusZip -AllowOtherSource:$AllowOtherSource }
 $wsb = (Get-Command wsb.exe -ErrorAction SilentlyContinue).Source
 if (-not $wsb) { throw 'Windows Sandbox (wsb.exe) is not available: enable the "Windows Sandbox" optional feature.' }
 if (@((& $wsb list --raw | ConvertFrom-Json).WindowsSandboxEnvironments).Count -gt 0) { throw 'A Windows Sandbox is already running; it was left untouched.' }
@@ -127,7 +141,7 @@ if ($Tools -like '*medium*') {
     if (-not $release) { throw 'The elevated route needs NexusFree installed on this PC (its release is lent to the guest).' }
     Copy-Item -Recurse $release.FullName $free
 }
-@{ Rounds = $Rounds; Tools = $Tools; Tasks = $Tasks; Python = $python; Suite = $Suite; Only = $Only } | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $in 'run.json')
+@{ Rounds = $Rounds; Tools = $Tools; Tasks = $Tasks; Python = $python; Suite = $Suite; Only = $Only; WaaStart = $WaaStart } | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $in 'run.json')
 
 # 2. A fresh sandbox: no network, no clipboard sharing, read-only inputs, one writable output folder.
 $out = Join-Path $Stage ('out-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
@@ -234,6 +248,12 @@ if (Test-Path (Join-Path $out 'run\waa-uia')) { Copy-Item -Recurse (Join-Path $o
 Get-ChildItem (Join-Path $out 'run') -Filter 'tools-*.json' | Copy-Item -Destination $Results -Force
 Get-ChildItem (Join-Path $out 'run') -Filter 'logs-*.txt' | Copy-Item -Destination $Results -Force
 Copy-Item (Join-Path $PSScriptRoot 'versions.json') $Results -Force
+if ($measuredNexus) {
+    # The package actually measured: its commit, whether its sources had uncommitted changes, their hash, its SHA-256.
+    $copy = Get-Content -Raw (Join-Path $Results 'versions.json') | ConvertFrom-Json
+    $copy | Add-Member -NotePropertyName nexuswindowsMeasured -NotePropertyValue ($measuredNexus | ConvertFrom-Json) -Force
+    $copy | ConvertTo-Json -Depth 10 | Set-Content -Encoding utf8 (Join-Path $Results 'versions.json')
+}
 if ($localNexus) { @{ NexusWindowsLocalPackageSha256 = $localNexus } | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $Results 'local-nexuswindows.json') }
 @{ ForegroundSamples = $samples; SandboxWindowInFront = $sandboxInFront } | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $Results 'host.json')
 if ($sandboxInFront) { Write-Warning "A sandbox window was in front of the host desktop in $sandboxInFront of $samples samples." }

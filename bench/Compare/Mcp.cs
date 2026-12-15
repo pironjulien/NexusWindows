@@ -41,10 +41,10 @@ internal sealed class McpClient : IAsyncDisposable
     }
 
     /// <summary>The same server started at medium integrity (Native.StartMedium): the elevated suite.</summary>
-    public static async Task<McpClient> StartMediumAsync(string executable, IEnumerable<string> arguments)
+    public static async Task<McpClient> StartMediumAsync(string executable, IEnumerable<string> arguments, bool normalUser = false)
     {
         var line = "\"" + executable + "\" " + string.Join(' ', arguments.Select(a => a.Contains(' ') ? "\"" + a + "\"" : a));
-        var (pid, stdin, stdout, stderr) = Native.StartMedium(line, Path.GetDirectoryName(executable));
+        var (pid, stdin, stdout, stderr) = Native.StartMedium(line, Path.GetDirectoryName(executable), normalUser);
         var process = Process.GetProcessById((int)pid);
         var client = new McpClient(process, new StreamWriter(stdin, new UTF8Encoding(false)) { AutoFlush = true }, new StreamReader(stdout, new UTF8Encoding(false)));
         _ = Task.Run(async () =>

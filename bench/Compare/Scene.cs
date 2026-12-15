@@ -432,14 +432,61 @@ internal sealed unsafe class CoverWindow : IDisposable
         var hwnd = Native.CreateWindowEx(0, "NexusCompareUserWindow", "User's own work (bench cover window)", 0x00CF0000, 0, 0, 800, 600, 0, 0, instance, 0);
         Native.ShowWindow(hwnd, Native.SwMaximize);
         var thread = Native.GetCurrentThreadId();
-        // The bench closes our input when it ends: the window ends with it.
-        new Thread(() => { try { Console.In.ReadToEnd(); } catch (IOException) { } Native.PostThreadMessage(thread, 0x0012, 0, 0); }) { IsBackground = true }.Start();
+        // The bench closes our input when it ends: the window ends with it. Before that, a line on the input is a gesture
+        // of the user's own application (the foreground lock scenarios of the omnibox bench): "spawn" starts a program of
+        // ours that opens its window and asks for the foreground (an application the user's app starts), "own" opens a
+        // second window of this application and brings it in front.
+        new Thread(() =>
+        {
+            try
+            {
+                while (Console.In.ReadLine() is { } line)
+                {
+                    if (line == "spawn") System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!) { ArgumentList = { "fg-probe" }, UseShellExecute = false })?.Dispose();
+                    else if (line == "own") Native.PostThreadMessage(thread, 0x8001 /* WM_APP + 1 */, 0, 0);
+                }
+            }
+            catch (IOException) { }
+            Native.PostThreadMessage(thread, 0x0012, 0, 0);
+        }) { IsBackground = true }.Start();
         Console.Out.WriteLine(((long)hwnd).ToString(System.Globalization.CultureInfo.InvariantCulture));
         Console.Out.Flush();
         while (Native.GetMessage(out var message, 0, 0, 0) > 0)
         {
+            if (message.Message == 0x8001)
+            {
+                var second = Native.CreateWindowEx(0, "NexusCompareUserWindow", "User's own second window", 0x00CF0000, 200, 200, 500, 300, 0, 0, instance, 0);
+                Native.ShowWindow(second, Native.SwShowNormal);
+                Native.SetForegroundWindow(second);
+                continue;
+            }
             Native.TranslateMessage(message);
             Native.DispatchMessage(message);
+        }
+        return 0;
+    }
+
+    /// <summary>Asks the user's application to make a gesture of its own ("spawn", "own": see Run).</summary>
+    public void Send(string line) { process.StandardInput.WriteLine(line); process.StandardInput.Flush(); }
+
+    /// <summary>A program started by the user's application: opens its window and asks for the foreground, then ends
+    /// after a few seconds.</summary>
+    public static int Probe()
+    {
+        var instance = Native.GetModuleHandle(0);
+        fixed (char* name = "NexusCompareProbeWindow")
+        {
+            var windowClass = new WindowClass { Procedure = &Procedure, Instance = instance, ClassName = name, Background = 6, Cursor = Native.LoadCursor(0, 32512) };
+            Native.RegisterClass(windowClass);
+        }
+        var hwnd = Native.CreateWindowEx(0, "NexusCompareProbeWindow", "Started by the user's application", 0x00CF0000, 260, 260, 500, 300, 0, 0, instance, 0);
+        Native.ShowWindow(hwnd, Native.SwShowNormal);
+        Native.SetForegroundWindow(hwnd);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        while (clock.ElapsedMilliseconds < 6000)
+        {
+            while (Native.PeekMessage(out var message, 0, 0, 0, 1)) { Native.TranslateMessage(message); Native.DispatchMessage(message); }
+            Thread.Sleep(20);
         }
         return 0;
     }

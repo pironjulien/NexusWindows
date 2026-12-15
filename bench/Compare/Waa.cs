@@ -59,7 +59,8 @@ internal static class WaaSuite
     public static async Task<int> RunAsync(RunOptions options, JsonObject environment, List<BenchTool> tools, Action<string> log)
     {
         AppDomain.CurrentDomain.UnhandledException += (_, e) => log("unhandled: " + e.ExceptionObject);
-        using var scene = new WaaScene(Path.Combine(options.Out, "work"), options.WaaFiles, options.Notepad);
+        using var scene = new WaaScene(Path.Combine(options.Out, "work"), options.WaaFiles, options.Notepad) { StartMode = options.WaaStart };
+        environment["waaStart"] = options.WaaStart;
         var all = WaaTasks.All(scene);
         var tasks = all.Where(t => options.Tasks.Length == 0 || options.Tasks.Contains(t.Id)).ToList();
         using var observer = new Observer();
@@ -67,9 +68,12 @@ internal static class WaaSuite
         var raw = Path.Combine(options.Out, "trials.jsonl");
         var dumps = Path.Combine(options.Out, "waa-uia");
         Directory.CreateDirectory(dumps);
-        for (var round = 1; round <= options.Rounds; round++)
+        var coverStreak = new CoverStreak();
+        string? aborted = null;
+        for (var round = 1; round <= options.Rounds && aborted == null; round++)
             foreach (var task in tasks)
             {
+                if (aborted != null) break;
                 var shift = (round + tasks.IndexOf(task)) % Math.Max(1, tools.Count);
                 foreach (var tool in tools.Skip(shift).Concat(tools.Take(shift)))
                 {
@@ -88,6 +92,12 @@ internal static class WaaSuite
                     trials.Add(trial);
                     File.AppendAllText(raw, trial.ToJsonString() + Environment.NewLine);
                     log($"round {round} {task.Id} {tool.Name}: {trial["status"]} effect={trial["effect"]} claim={trial["claim"]} {trial["ms"]} ms calls={trial["calls"]}");
+                    if (coverStreak.Stop(trial["status"]?.ToString() == "invalid" ? trial["detail"]?.ToString() : null))
+                    {
+                        aborted = coverStreak.Reason;
+                        log(aborted);
+                        break;
+                    }
                 }
             }
         foreach (var tool in tools)
@@ -99,6 +109,7 @@ internal static class WaaSuite
             await tool.DisposeAsync();
         }
         environment["waaCommit"] = Commit;
+        if (aborted != null) environment["aborted"] = aborted;
         environment["names"] = JsonSerializer.SerializeToNode(new { scene.Profile, Documents = WaaScene.ShellName(scene.Documents), Desktop = WaaScene.ShellName(scene.Desktop), Downloads = WaaScene.ShellName(scene.Downloads) });
         var results = new JsonObject
         {
@@ -165,9 +176,25 @@ internal static class WaaSuite
     static async Task RunTrialAsync(WaaScene scene, Observer observer, BenchTool tool, WaaTask task, int round, JsonObject trial, string dumps)
     {
         scene.Clean();
-        var hwnd = task.Setup(scene);
+        // How the application starts (RunOptions.WaaStart): by the bench, by NexusWindows' launch, or by the bench with the
+        // user typing in their own window before the task.
+        WaaScene.Launch = scene.StartMode == "nexus" && tool is NexusWindowsTool nexusTool
+            ? (target, args) => nexusTool.Client.CallAsync("launch", new JsonObject { ["app"] = target, ["args"] = args, ["then"] = "none" }, 60).GetAwaiter().GetResult()
+            : null;
+        nint hwnd;
+        try { hwnd = task.Setup(scene); }
+        finally { WaaScene.Launch = null; }
+        trial["start"] = scene.StartMode == "nexus" && (tool is not NexusWindowsTool || task.App == "edge") ? "bench" : scene.StartMode;
         var start = WaaScene.TargetOf(hwnd);
         scene.Cover(hwnd);
+        trial["foregroundBeforeCover"] = scene.ForegroundBeforeCover;
+        if (scene.StartMode == "user")
+        {
+            // The user types in their own window (an unassigned key, VK 0xE8, which types nothing): on a PC in use, the
+            // application started before then has no right to the foreground left.
+            Native.keybd_event(0xE8, 0, 0, 0); Native.keybd_event(0xE8, 0, 2, 0);
+            Thread.Sleep(300);
+        }
         var placement = scene.Placement(hwnd);
         trial["placement"] = placement;
         var dumpIndex = 0;
@@ -250,6 +277,8 @@ internal sealed partial class WaaScene : IDisposable
     readonly string work;
     public string Files { get; }
     public string NotepadExe { get; }
+    /// <summary>bench, nexus or user (RunOptions.WaaStart).</summary>
+    public string StartMode { get; init; } = "bench";
     public string Profile { get; } = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
     public string Documents => Path.Combine(Profile, "Documents");
     public string Desktop => Path.Combine(Profile, "Desktop");
@@ -315,11 +344,20 @@ internal sealed partial class WaaScene : IDisposable
 
     /// <summary>Puts the window back to a fixed place, then the user's window takes the foreground back over it and the
     /// cursor is parked: the trial starts with the app covered, as in the rest of the bench.</summary>
+    /// <summary>What the foreground was just before the last Cover: the application took it at its start, and the bench
+    /// then pressed Alt to give the user's window the foreground back (that Alt reaches the application).</summary>
+    public string ForegroundBeforeCover { get; private set; } = "";
+
     public void Cover(nint hwnd)
     {
         if (Native.IsIconic(hwnd)) Native.ShowWindow(hwnd, Native.SwShowNoActivate);
         Native.SetWindowPos(hwnd, 0, 120, 60, 1100, 760, 0x0010 | 0x0004 | 0x0200);
         Thread.Sleep(500);
+        var front = Native.GetForegroundWindow();
+        ForegroundBeforeCover = front == cover.Hwnd ? "user" : Native.Describe(front);
+        // An application shown without activation (NexusWindows' launch) stays above the user's window that kept the
+        // foreground: it goes under it, without activation.
+        if (front == cover.Hwnd) Native.SetWindowPos(hwnd, 1 /* HWND_BOTTOM */, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010);
         if (!Native.BringOwnWindowToFront(cover.Hwnd)) throw new InvalidOperationException("The user window could not take the foreground back.");
         Native.SetCursorPos(Park.X, Park.Y);
         Thread.Sleep(400);
@@ -358,12 +396,20 @@ internal sealed partial class WaaScene : IDisposable
     // ---- Apps --------------------------------------------------------------------------------------------------
 
     /// <summary>A new File Explorer window on a folder (explorer.exe, as WAA's "launch explorer &lt;folder&gt;").</summary>
+    /// <summary>The start mode "nexus": the task's application is started by NexusWindows' launch (target, arguments).</summary>
+    public static Action<string, string>? Launch { get; set; }
+
     public static nint OpenExplorer(string? folder)
     {
         var before = Native.TopLevelWindows().Where(h => Native.ClassName(h) == "CabinetWClass").ToHashSet();
-        var start = new ProcessStartInfo("explorer.exe") { UseShellExecute = false };
-        if (folder is not null) start.ArgumentList.Add(folder);
-        Process.Start(start)?.Dispose();
+        // explorer.exe with the folder, as WAA's « launch explorer <folder> », started by NexusWindows' launch.
+        if (Launch is { } launch) launch("explorer.exe", folder is null ? "" : "\"" + folder + "\"");
+        else
+        {
+            var start = new ProcessStartInfo("explorer.exe") { UseShellExecute = false };
+            if (folder is not null) start.ArgumentList.Add(folder);
+            Process.Start(start)?.Dispose();
+        }
         var hwnd = WaitWindow(h => Native.ClassName(h) == "CabinetWClass", 20000, before);
         if (hwnd == 0) throw new InvalidOperationException("File Explorer did not open " + (folder ?? "its home"));
         Thread.Sleep(1500);
@@ -374,7 +420,8 @@ internal sealed partial class WaaScene : IDisposable
     public static nint OpenSettings(string uri)
     {
         KillProcesses("SystemSettings");
-        Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true });
+        if (Launch is { } launch) launch(uri, "");
+        else Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true });
         var hwnd = WaitWindow(h => Native.WindowText(h) == Scene.Names.Settings && Native.ClassName(h) == "ApplicationFrameWindow", 25000);
         if (hwnd == 0) throw new InvalidOperationException("Settings did not open " + uri);
         Thread.Sleep(2500);
@@ -384,10 +431,20 @@ internal sealed partial class WaaScene : IDisposable
     /// <summary>Notepad (the host's classic Notepad, lent to the sandbox by run.ps1), on a new document or a file.</summary>
     public nint OpenNotepad(string? file = null)
     {
-        var start = new ProcessStartInfo(NotepadExe) { UseShellExecute = false };
-        if (file is not null) start.ArgumentList.Add(file);
-        using var process = Process.Start(start) ?? throw new InvalidOperationException("Notepad did not start.");
-        var hwnd = WaitWindow(h => Native.ClassName(h) == "Notepad" && Native.ProcessOf(h) == (uint)process.Id, 20000);
+        nint hwnd;
+        if (Launch is { } launch)
+        {
+            var before = Native.TopLevelWindows().Where(h => Native.ClassName(h) == "Notepad").ToHashSet();
+            launch(NotepadExe, file is null ? "" : "\"" + file + "\"");
+            hwnd = WaitWindow(h => Native.ClassName(h) == "Notepad", 20000, before);
+        }
+        else
+        {
+            var start = new ProcessStartInfo(NotepadExe) { UseShellExecute = false };
+            if (file is not null) start.ArgumentList.Add(file);
+            using var process = Process.Start(start) ?? throw new InvalidOperationException("Notepad did not start.");
+            hwnd = WaitWindow(h => Native.ClassName(h) == "Notepad" && Native.ProcessOf(h) == (uint)process.Id, 20000);
+        }
         if (hwnd == 0) throw new InvalidOperationException("Notepad did not open its window.");
         Thread.Sleep(800);
         return hwnd;

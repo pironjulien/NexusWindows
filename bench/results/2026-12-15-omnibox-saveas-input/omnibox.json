@@ -1,0 +1,209 @@
+{
+  "omnibox": [
+    {
+      "scenario": "saveas-cmd-noalt-input",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 2,
+      "changes": [
+        "3805 ms notepad: Enregistrer sous [#32770] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])",
+        "6067 ms notepad: Sans titre\u00A0- Bloc-notes [Notepad] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "3556 ms WM_COMMAND Save As"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "Sans titre\u00A0- Bloc-notes",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: in front before: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: dialogs 1"
+    },
+    {
+      "scenario": "saveas-cmd-noalt-input#2",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 2,
+      "changes": [
+        "12746 ms notepad: Enregistrer sous [#32770] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])",
+        "15112 ms notepad: Sans titre\u00A0- Bloc-notes [Notepad] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "12594 ms WM_COMMAND Save As"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "Sans titre\u00A0- Bloc-notes",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: in front before: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: dialogs 1"
+    },
+    {
+      "scenario": "saveas-cmd-noalt-input#3",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 2,
+      "changes": [
+        "22040 ms notepad: Enregistrer sous [#32770] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])",
+        "24388 ms notepad: Sans titre\u00A0- Bloc-notes [Notepad] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "21883 ms WM_COMMAND Save As"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "Sans titre\u00A0- Bloc-notes",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: in front before: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: dialogs 1"
+    },
+    {
+      "scenario": "saveas-engine-noalt-input",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 2,
+      "changes": [
+        "31562 ms notepad: Enregistrer sous [#32770] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])",
+        "35557 ms notepad: *Sans titre\u00A0- Bloc-notes [Notepad] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "31121 ms type and ctrl+s"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "*Sans titre\u00A0- Bloc-notes",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] ::  :: unverified {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:messages\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"typeTex"
+    },
+    {
+      "scenario": "saveas-engine-noalt-input#2",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 2,
+      "changes": [
+        "42691 ms notepad: Enregistrer sous [#32770] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])",
+        "46644 ms notepad: *Sans titre\u00A0- Bloc-notes [Notepad] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "42306 ms type and ctrl+s"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "*Sans titre\u00A0- Bloc-notes",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] ::  :: unverified {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:messages\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"typeTex"
+    },
+    {
+      "scenario": "saveas-engine-noalt-input#3",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 2,
+      "changes": [
+        "53547 ms notepad: Enregistrer sous [#32770] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])",
+        "57905 ms notepad: *Sans titre\u00A0- Bloc-notes [Notepad] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "53170 ms type and ctrl+s"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "*Sans titre\u00A0- Bloc-notes",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] ::  :: unverified {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:messages\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"typeTex"
+    },
+    {
+      "scenario": "saveas-engine-input",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 2,
+      "changes": [
+        "64920 ms notepad: Enregistrer sous [#32770] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])",
+        "69257 ms notepad: *Sans titre\u00A0- Bloc-notes [Notepad] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "64531 ms type and ctrl+s"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "*Sans titre\u00A0- Bloc-notes",
+      "detail": "in front after launch: notepad: Sans titre\u00A0- Bloc-notes [Notepad] ::  :: unverified {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:messages\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"typeTex"
+    },
+    {
+      "scenario": "saveas-engine-input#2",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 2,
+      "changes": [
+        "76285 ms notepad: Enregistrer sous [#32770] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])",
+        "80711 ms notepad: *Sans titre\u00A0- Bloc-notes [Notepad] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "75907 ms type and ctrl+s"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "*Sans titre\u00A0- Bloc-notes",
+      "detail": "in front after launch: notepad: Sans titre\u00A0- Bloc-notes [Notepad] ::  :: unverified {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:messages\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"typeTex"
+    },
+    {
+      "scenario": "saveas-engine-input#3",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 2,
+      "changes": [
+        "87730 ms notepad: Enregistrer sous [#32770] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])",
+        "92088 ms notepad: *Sans titre\u00A0- Bloc-notes [Notepad] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "87362 ms type and ctrl+s"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "*Sans titre\u00A0- Bloc-notes",
+      "detail": "in front after launch: notepad: Sans titre\u00A0- Bloc-notes [Notepad] ::  :: unverified {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:messages\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"typeTex"
+    }
+  ],
+  "environment": {
+    "date": "2026-12-15T10:39:22.5605919Z",
+    "windows": "Microsoft Windows NT 10.0.26100.0",
+    "windowsBuild": "24H2 26100.10253",
+    "processors": 28,
+    "cpuCapPercent": 50,
+    "rounds": 5,
+    "inSandbox": true,
+    "sendInputReachesWindows": true,
+    "names": {
+      "Settings": "Paramètres",
+      "ScrollbarsToggle": "Toujours afficher les barres de défilement",
+      "Calculator": "Calculatrice",
+      "CalculatorKeys": [
+        "Un",
+        "Deux",
+        "Plus",
+        "Trois",
+        "Zéro",
+        "Égal à"
+      ],
+      "NotepadEditor": "Éditeur de texte"
+    },
+    "userWindow": "-9,-9,4096x1060",
+    "appIntegrity": {
+      "win32": "0x3000",
+      "wpf": "0x3000",
+      "settings": "0x3000"
+    },
+    "unavailableApps": [
+      "calculator"
+    ],
+    "tools": {
+      "NexusWindows": {
+        "server": "nexus-windows-claude",
+        "version": "3.20.7",
+        "tools": 8,
+        "integrity": "0x3000"
+      }
+    },
+    "suite": "omnibox",
+    "engineIntegrity": "0x3000"
+  }
+}

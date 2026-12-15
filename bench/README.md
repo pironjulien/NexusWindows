@@ -13,9 +13,9 @@ foreground.
 Exact URLs and SHA-256 of every download are in [`versions.json`](versions.json); `run.ps1` refuses a file that does
 not match. (Windows-MCP's MCP handshake reports the version of FastMCP, 4.2.6, not of the package.)
 
-Latest run: [`results/2026-12-15-nexuswindows-3.20.6/summary.md`](results/2026-12-15-nexuswindows-3.20.6/summary.md)
-(NexusWindows alone, the release gate of 3.20.6: 60/60, 0 mouse, 0 key, 0 foreground, median 420 ms; raw trials in
-`results.json`; [3.20.4](results/2026-12-14-nexuswindows-3.20.4/summary.md): 423 ms, [3.20.3](results/2026-12-14-nexuswindows-3.20.3/summary.md): 427 ms). It is the first with the user's window in a process of its own (see
+Latest run: [`results/2026-12-15-nexuswindows-3.20.7-guard/summary.md`](results/2026-12-15-nexuswindows-3.20.7-guard/summary.md)
+(NexusWindows alone, the release gate of 3.20.7: 60/60, 0 mouse, 0 key, 0 foreground, median 411 ms; raw trials in
+`results.json`; [3.20.6](results/2026-12-15-nexuswindows-3.20.6/summary.md): 420 ms, [3.20.4](results/2026-12-14-nexuswindows-3.20.4/summary.md): 423 ms, [3.20.3](results/2026-12-14-nexuswindows-3.20.3/summary.md): 427 ms). It is the first with the user's window in a process of its own (see
 [WindowsAgentArena tasks](#windowsagentarena-tasks)); 3.20.2 on that same bench:
 [424 ms](results/2026-12-14-nexuswindows-3.20.2-before-3.20.3/summary.md). Earlier runs are kept:
 [3.20.2](results/2026-12-14-nexuswindows-3.20.2/summary.md) (gate, 406 ms), [3.20.1](results/2026-12-14-nexuswindows-3.20.1/summary.md) (gate), [3.20.0](results/2026-12-14-nexuswindows-3.20.0/summary.md) (the three tools), [3.19.1](results/2026-12-14-nexuswindows-3.19.1/summary.md),
@@ -156,11 +156,13 @@ Results, 21 tasks, 5 rounds, 105 trials per line. NexusWindows' versions are mea
 [3.20.3](results/2026-12-14-waa-nexuswindows-3.20.3-alone/summary.md),
 [3.20.4](results/2026-12-14-waa-nexuswindows-3.20.4/summary.md),
 [3.20.5](results/2026-12-14-waa-nexuswindows-3.20.5/summary.md),
-[3.20.6](results/2026-12-15-waa-nexuswindows-3.20.6/summary.md)); the two other tools come from the
+[3.20.6](results/2026-12-15-waa-nexuswindows-3.20.6/summary.md), 3.20.7 in two start modes below); the two other tools come from the
 [three-tool run](results/2026-12-14-waa-nexuswindows-3.20.3/summary.md):
 
 | Tool | Real effect | False success | Took the mouse | Injected keys | Took the foreground | Foreground not given back | Median time |
 |---|---|---|---|---|---|---|---|
+| NexusWindows 3.20.7, started by `launch` | 85/105 | 0 | 0 | 0 | 36 (0 truly held) | 0 | 4.4 s |
+| NexusWindows 3.20.7, user typing first | 85/105 | 0 | 0 | 0 | 55 (0 truly held) | 0 | 4.7 s |
 | NexusWindows 3.20.6 | 85/105 | 0 | 0 | 0 | 55 (35 truly held) | 0 | 4.6 s |
 | NexusWindows 3.20.5 | 85/105 | 0 | 0 | 0 | 55 | 0 | 4.6 s |
 | NexusWindows 3.20.4 | 85/105 | 0 | 0 | 0 | 70 | 0 | 4.5 s |
@@ -206,6 +208,28 @@ foreground event for the new Edge or Electron window while the foreground stays 
 where the bench itself puts Edge in front for a moment, is counted (activation lost once, Edge read in front 721 ms).
 Since 3.20.6 `launch` watches the foreground until it has been quiet for 2 s and says what it saw (`foreground`). The summaries count the hand-offs per
 task (`handOffs` in each trial): with 3.20.5, none outside the Edge tasks.
+
+Since 3.20.7's runs the trials say how each application started (`-WaaStart`), counted apart: `bench` (the bench
+starts it, as before; the bench's own Alt presses give it a right to the foreground no real start gives), `nexus`
+(NexusWindows' `launch` starts Notepad, File Explorer and Settings) and `user` (the bench starts it, then the user types
+in their own window before the task, as on a PC in use). That right explained most of the foreground passages counted
+until then: Notepad's Save As came in front 3 times of 3 when the bench started Notepad, and never when `launch`, Windows'
+process service or a scheduled task did, nor once the user had typed in their window
+([routes](results/2026-12-15-omnibox-fresh-routes/omnibox.json), [user input](results/2026-12-15-omnibox-saveas-input/omnibox.json)).
+With 3.20.7 ([nexus](results/2026-12-15-waa-nexuswindows-3.20.7-start-nexus-guard/summary.md),
+[user](results/2026-12-15-waa-nexuswindows-3.20.7-start-user-guard2/summary.md)): no window truly held the foreground
+in either mode; Folder Options' "show hidden files", an item of a Win32 tree out of view, asks for the user's hand
+instead of being scrolled (its UI Automation proxy took the focus and Windows left the dialog in front).
+
+A step the window was not ready for is read again and sent once more, twice at most, for the three tools alike: since
+15/12/2026, when NexusWindows refuses it before any input and asks to observe again (a Settings page still laying itself
+out), and when Cua Driver's or Windows-MCP's own read does not show its element yet (nothing was sent either). A step
+that may have been sent is never sent again.
+
+`-NexusZip` measures a package only if it carries this working tree's source stamp (`Test-NexusPackage.ps1`: the hash of
+the engine's sources, committed or not, written by `commun\package.ps1`); `-AllowOtherSource` measures an older release
+on purpose. The package measured is written into the results' `versions.json` (`nexuswindowsMeasured`): on 15/12/2026 a
+package build that failed beside a test run left the previous package in place, and a whole verification measured it.
 
 NexusWindows passes every other task 5 out of 5 but one: Folder Options' "show hidden files" option, a radio button
 drawn in a Win32 tree, which no tool passes (NexusWindows asks for the foreground there). "Took the foreground" counts
@@ -253,7 +277,8 @@ Windows 11 24H2 or later with Windows Sandbox enabled, the .NET SDK pinned in `.
 pwsh bench\run.ps1 -Rounds 5
 ```
 
-`-NexusZip <package.zip>` measures a NexusWindows package built locally (`commun\package.ps1`) before its release.
+`-NexusZip <package.zip>` measures a NexusWindows package built locally (`commun\package.ps1`) before its release,
+only if it is built from this working tree (`-AllowOtherSource` for an older release).
 
 It downloads and checks the three tools, publishes the bench, starts the sandbox, waits, stops it, and writes
 `bench\results\<date>\` (`results.json` with every trial and the tools' full answers, `summary.md`, each tool's own

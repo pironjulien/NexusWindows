@@ -466,6 +466,34 @@ static partial class McpServer
         var found = (current["lines"] as JsonArray ?? new()).OfType<JsonObject>().Where(line => Str(line, "text") == Str(observed, "name") && Number(line, "left") == left && Number(line, "top") == top && Number(line, "width") == bounds[2]!.GetValue<double>() && Number(line, "height") == bounds[3]!.GetValue<double>()).ToList();
         if (found.Count != 1) throw new ActionRefusedException("The observed OCR text moved, changed or became ambiguous; no input sent");
     }
+    // Any item of a Win32 tree view (SysTreeView32) in a dialog box, out of view: its UI Automation proxy brings it into
+    // view by taking the focus, and Windows then put the dialog in front and left it there, after an injected key (VK 0xB9)
+    // NexusWindows did not send (Folder Options' « Afficher les fichiers, dossiers et lecteurs cachés », WindowsAgentArena,
+    // 15/12/2026, 5 trials of 5 in both start modes). Nothing is scrolled: the hand-off, before any input. Decided by the
+    // control's class, never by its label. A direct route (the tree's own messages) is left for a later version: Space
+    // sent to the tree closed Folder Options without applying the option.
+    // The tree view is the element's own window, the window its MSAA runtime id names (UI Automation's proxy ids are
+    // [.., 42, hwnd, ..]), or that of one of its ancestors ("ancestors": indices in the same observation).
+    internal static nint TreeViewOf(JsonObject element, JsonObject? observation = null)
+    {
+        static bool IsTree(long hwnd) => hwnd != 0 && Win32.ClassName((nint)hwnd).Equals("SysTreeView32", StringComparison.OrdinalIgnoreCase);
+        static long Long(JsonNode? node) => node is JsonValue v ? v.TryGetValue<long>(out var l) ? l : v.TryGetValue<int>(out var i) ? i : v.TryGetValue<double>(out var d) ? (long)d : 0 : 0;
+        if (Long(element["nativeWindow"]) is var native && IsTree(native)) return (nint)native;
+        if (element["runtimeId"] is JsonArray id)
+        {
+            var parts = id.Select(Long).ToArray();
+            for (var k = 0; k + 1 < parts.Length; k++) if (parts[k] == 42 && IsTree(parts[k + 1])) return (nint)parts[k + 1];
+        }
+        if (element["ancestors"] is JsonArray ancestors && observation?["elements"] is JsonArray all)
+        {
+            var byIndex = all.OfType<JsonObject>().Where(e => e["index"] != null).GroupBy(e => (long)Number(e, "index")).ToDictionary(g => g.Key, g => g.First());
+            foreach (var a in ancestors.Reverse())
+                if (byIndex.TryGetValue(Long(a), out var node) && Long(node["nativeWindow"]) is var hwnd && IsTree(hwnd)) return (nint)hwnd;
+        }
+        return 0;
+    }
+    internal static bool ScrollTakesForeground(JsonObject element, JsonObject? observation = null) =>
+        TreeViewOf(element, observation) is var tree and not 0 && Win32.ClassName(Win32.GetAncestor(tree, Win32.GA_ROOT)) == "#32770";
     static JsonObject PrepareNativeTarget(SessionState state, JsonObject step, JsonObject before, Action beforeInput)
     {
         if (step["ocrTarget"] != null) return before;
@@ -496,6 +524,8 @@ static partial class McpServer
         if (already.Count == 1 && Bool(already[0], "visible")) return before;
         if (already.Count == 1)
         {
+            if (state.Interaction == null && ScrollTakesForeground(already[0], before))
+                throw new ForegroundNeededException("this item of a Win32 tree in a dialog box is out of view, and bringing it into view would take the foreground", briefLease: false);
             var scroll = NativeRequest(state, "secondary"); scroll["selector"] = SelectorOf(already[0]); scroll["action"] = "ScrollIntoView"; AddIdentity(scroll, already[0], before);
             var entered = false;
             try

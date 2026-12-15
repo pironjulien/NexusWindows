@@ -18,5 +18,7 @@
     <Using Include="Xunit" />
     <ProjectReference Include="..\commun\engine\NexusWindows.Engine.csproj" />
     <ProjectReference Include="..\commun\launcher\NexusWindows.Launcher.csproj" />
+    <!-- The bench's own logic that needs no sandbox (bench/Compare is a WPF program run inside Windows Sandbox). -->
+    <Compile Include="..\bench\Compare\CoverStreak.cs" Link="Bench\CoverStreak.cs" />
   </ItemGroup>
 </Project>

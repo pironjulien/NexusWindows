@@ -27,6 +27,8 @@ internal static class Program
         {
             case "user-window":
                 return CoverWindow.Run();
+            case "fg-probe":
+                return CoverWindow.Probe();
             case "lab":
                 return args[1] == "wpf"
                     ? WpfLab.Run(Option("--log", "lab.jsonl"), Int("--x", 0), Int("--y", 0))
@@ -55,7 +57,7 @@ internal static class Program
                     Option("--tools", "nexuswindows,cua,windows-mcp").Split(',', StringSplitOptions.RemoveEmptyEntries),
                     Option("--tasks", "").Split(',', StringSplitOptions.RemoveEmptyEntries),
                     Option("--suite", "compare"), Option("--catalog", ""), Option("--only", "").Split(',', StringSplitOptions.RemoveEmptyEntries),
-                    Option("--waa-files", ""))).GetAwaiter().GetResult();
+                    Option("--waa-files", ""), Option("--waa-start", "bench"))).GetAwaiter().GetResult();
             default:
                 Console.Error.WriteLine("unknown command " + args[0]);
                 return 2;
@@ -63,7 +65,7 @@ internal static class Program
     }
 }
 
-internal sealed record RunOptions(string Out, int Rounds, string Nexus, string Cua, string WindowsMcp, string Notepad, bool Calculator, string[] Tools, string[] Tasks, string Suite = "compare", string Catalog = "", string[]? Only = null, string WaaFiles = "");
+internal sealed record RunOptions(string Out, int Rounds, string Nexus, string Cua, string WindowsMcp, string Notepad, bool Calculator, string[] Tools, string[] Tasks, string Suite = "compare", string Catalog = "", string[]? Only = null, string WaaFiles = "", string WaaStart = "bench");
 
 internal static class Runner
 {
@@ -217,6 +219,7 @@ internal static class Runner
             {
                 "nexuswindows" => new NexusWindowsTool(options.Nexus),
                 "nexuswindows-medium" => new NexusWindowsTool(options.Nexus, medium: true),
+                "nexuswindows-user" => new NexusWindowsTool(options.Nexus, normalUser: true),
                 "cua" => new CuaTool(options.Cua),
                 "windows-mcp" => new WindowsMcpTool(options.WindowsMcp, ["-I", "-m", "windows_mcp", "serve"]),
                 _ => throw new ArgumentException("unknown tool " + name),

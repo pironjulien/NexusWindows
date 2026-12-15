@@ -11,6 +11,22 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.20.7] - 2026-12-15
+
+### Changed
+- An item of a Win32 tree view (SysTreeView32) in a dialog box that is out of view is no longer scrolled into view in the
+  background: its UI Automation proxy did it by taking the focus, and Windows then put the dialog in front and left it
+  there after an injected key NexusWindows did not send (Folder Options' « Afficher les fichiers, dossiers et lecteurs
+  cachés », WindowsAgentArena, 5 trials of 5). NexusWindows now asks for the user's hand (the standard hand-off) before
+  anything is sent; decided by the control's class, never by its label. File Explorer's navigation pane, a tree outside
+  a dialog box, still scrolls in the background.
+
+### Fixed
+- `look(window="screen")` on a desktop that is not drawn (a remote session whose client is minimized or disconnected,
+  no foreground window) answered "Desktop BitBlt failed", an engine error; it now answers, as for a locked session,
+  "Secure or unavailable input desktop: no screenshot taken". A failed BitBlt on a local desktop that is drawn stays an
+  error, with its code.
+
 ## [3.20.6] - 2026-12-15
 
 ### Changed
@@ -1393,7 +1409,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.6...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.7...HEAD
+[3.20.7]: https://github.com/pironjulien/NexusWindows/compare/v3.20.6...v3.20.7
 [3.20.6]: https://github.com/pironjulien/NexusWindows/compare/v3.20.5...v3.20.6
 [3.20.5]: https://github.com/pironjulien/NexusWindows/compare/v3.20.4...v3.20.5
 [3.20.4]: https://github.com/pironjulien/NexusWindows/compare/v3.20.3...v3.20.4

@@ -16,6 +16,9 @@ $Out = (Resolve-Path -LiteralPath $Out).Path
 # Native AOT finds the C++ linker through vswhere, which is not on PATH outside a developer prompt.
 $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer'
 if (Test-Path -LiteralPath $vswhere) { $env:PATH = "$env:PATH;$vswhere" }
+# The sources this package is built from (source-stamp.ps1), taken before the build: bench/run.ps1 measures a package
+# only if they are still those of the working tree.
+$stamp = & (Join-Path $PSScriptRoot 'source-stamp.ps1') -Root $root
 try {
     foreach ($rid in $Runtimes) {
         $stage = Join-Path $work $rid
@@ -37,6 +40,7 @@ try {
         if ($actual -ne $Version) { throw "The engine says version $actual, not $Version." }
         $managed = @('NexusWindows.dll', 'NexusWindows.deps.json', 'NexusWindows.runtimeconfig.json' | Where-Object { Test-Path -LiteralPath (Join-Path $engine $_) })
         if ($managed) { throw "The engine was not compiled ahead of time ($rid): $($managed -join ', ')." }
+        [IO.File]::WriteAllText((Join-Path $stage 'source.json'), $stamp)
         $zip = Join-Path $Out "NexusWindows-$rid.zip"
         if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip }
         [IO.Compression.ZipFile]::CreateFromDirectory($stage, $zip, [IO.Compression.CompressionLevel]::Optimal, $false)

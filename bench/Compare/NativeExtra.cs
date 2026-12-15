@@ -102,13 +102,25 @@ internal static unsafe partial class Native
     /// <summary>Starts a program at MEDIUM integrity (this account's token, its integrity lowered), with its standard
     /// streams redirected: what a non-elevated AI app runs on a PC with UAC, here inside a sandbox where everything else
     /// runs elevated. Lowering one's own token needs no privilege.</summary>
-    public static (uint Pid, Stream Input, Stream Output, Stream Error) StartMedium(string commandLine, string? directory = null)
+    [LibraryImport("advapi32.dll", SetLastError = true)][return: MarshalAs(UnmanagedType.Bool)] private static partial bool SaferCreateLevel(uint scope, uint level, uint openFlags, out nint handle, nint reserved);
+    [LibraryImport("advapi32.dll", SetLastError = true)][return: MarshalAs(UnmanagedType.Bool)] private static partial bool SaferComputeTokenFromLevel(nint level, nint inToken, out nint outToken, uint flags, nint reserved);
+    [LibraryImport("advapi32.dll")][return: MarshalAs(UnmanagedType.Bool)] private static partial bool SaferCloseLevel(nint level);
+
+    /// <summary>normalUser: a token without the Administrators group (Windows' "normal user" safer level), as a
+    /// non-elevated AI app runs on a PC with UAC: Environment.IsPrivilegedProcess is false in it.</summary>
+    public static (uint Pid, Stream Input, Stream Output, Stream Error) StartMedium(string commandLine, string? directory = null, bool normalUser = false)
     {
         if (!OpenProcessToken(GetCurrentProcess(), 0x0002 | 0x0008 | 0x0001 | 0x0080 | 0x0100, out var own)) throw new InvalidOperationException("OpenProcessToken " + Marshal.GetLastWin32Error());
         nint token = 0, sid = 0;
         try
         {
-            if (!DuplicateTokenEx(own, 0x02000000, 0, 2, 1, out token)) throw new InvalidOperationException("DuplicateTokenEx " + Marshal.GetLastWin32Error());
+            if (normalUser)
+            {
+                if (!SaferCreateLevel(2 /* SAFER_SCOPEID_USER */, 0x20000 /* SAFER_LEVELID_NORMALUSER */, 1, out var level, 0)) throw new InvalidOperationException("SaferCreateLevel " + Marshal.GetLastWin32Error());
+                try { if (!SaferComputeTokenFromLevel(level, 0, out token, 0, 0)) throw new InvalidOperationException("SaferComputeTokenFromLevel " + Marshal.GetLastWin32Error()); }
+                finally { SaferCloseLevel(level); }
+            }
+            else if (!DuplicateTokenEx(own, 0x02000000, 0, 2, 1, out token)) throw new InvalidOperationException("DuplicateTokenEx " + Marshal.GetLastWin32Error());
             if (!ConvertStringSidToSidW("S-1-16-8192", out sid)) throw new InvalidOperationException("medium SID");
             var label = new MandatoryLabel { Sid = sid, Attributes = 0x20 };
             if (!SetTokenInformation(token, 25, &label, sizeof(MandatoryLabel) + Marshal.ReadByte(sid + 1) * 4 + 8)) throw new InvalidOperationException("SetTokenInformation " + Marshal.GetLastWin32Error());

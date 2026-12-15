@@ -82,15 +82,15 @@ internal sealed class BenchAdapterException(string message) : Exception(message)
 
 /// <summary>NexusWindows: look at the window (covered or minimized, never brought forward), then one act with every
 /// step of the task, each proved by the engine before the next (✓ verified, = already done, ~ unknown, ✗ failed).</summary>
-internal sealed partial class NexusWindowsTool(string executable, bool medium = false) : BenchTool
+internal sealed partial class NexusWindowsTool(string executable, bool medium = false, bool normalUser = false) : BenchTool
 {
     // medium: the engine started below the apps' integrity level (elevated suite: the apps stand for elevated windows).
-    public override string Name => medium ? "NexusWindows (medium)" : "NexusWindows";
+    public override string Name => normalUser ? "NexusWindows (normal user)" : medium ? "NexusWindows (medium)" : "NexusWindows";
     // The file postcondition exists from 3.20.0: older engines get the plain Ctrl+S, as before.
     bool FileExpect => Version.TryParse(Client.ServerVersion, out var v) && v >= new Version(3, 20, 0);
 
-    public override async Task StartAsync() => client = medium
-        ? await McpClient.StartMediumAsync(executable, ["--mcp", "--agent", "claude"])
+    public override async Task StartAsync() => client = medium || normalUser
+        ? await McpClient.StartMediumAsync(executable, ["--mcp", "--agent", "claude"], normalUser)
         : await McpClient.StartAsync(executable, ["--mcp", "--agent", "claude"]);
 
     protected override async Task<string> RunCoreAsync(BenchTask task, Target target)

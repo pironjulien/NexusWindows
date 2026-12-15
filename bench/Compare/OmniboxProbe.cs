@@ -71,6 +71,253 @@ internal static class OmniboxProbe
             Thread.Sleep(5000);
             return "schtasks: " + output.Trim();
         }
+        async Task<string> SaveAs(nint hwnd, bool? attached)
+        {
+            string lockResult = "";
+            if (attached is { } attach) lockResult = "lock " + ForegroundLock(true, attach) + " ";
+            observer.Mark("type and ctrl+s");
+            var a = await Act(hwnd, new JsonObject { ["kind"] = "typeText", ["target"] = "Éditeur de texte", ["text"] = "x" }, new JsonObject { ["kind"] = "key", ["key"] = "ctrl+s" });
+            await Task.Delay(2500);
+            if (attached is { } again) lockResult += "unlock " + ForegroundLock(false, again);
+            var pid = Native.ProcessOf(hwnd);
+            foreach (var dialog in Native.TopLevelWindows().Where(h => Native.ClassName(h) == "#32770" && Native.ProcessOf(h) == pid)) Native.PostMessage(dialog, Native.WmClose, 0, 0);
+            return lockResult + " :: " + a;
+        }
+        // The user's gesture, then whether its window came in front (within 2 s); the window is closed afterwards.
+        string Gesture(string what)
+        {
+            observer.Mark("user gesture " + what);
+            Func<nint, bool> match;
+            if (what == "winr")
+            {
+                Native.keybd_event(0x5B, 0, 0, 0); Native.keybd_event(0x52, 0, 0, 0); Native.keybd_event(0x52, 0, 2, 0); Native.keybd_event(0x5B, 0, 2, 0);
+                match = h => Native.ClassName(h) == "#32770" && WaaScene.ProcessIs(h, "explorer");
+            }
+            else
+            {
+                scene.Cover.Send(what);
+                match = what == "own" ? h => Native.WindowText(h) == "User's own second window" : h => Native.ClassName(h) == "NexusCompareProbeWindow";
+            }
+            var clock = Stopwatch.StartNew(); nint seen = 0;
+            while (clock.ElapsedMilliseconds < 2000)
+            {
+                var front = Native.GetForegroundWindow();
+                if (front != 0 && match(Win32Root(front))) return "front: True after " + clock.ElapsedMilliseconds + " ms" + Close(Win32Root(front));
+                seen = Native.TopLevelWindows().FirstOrDefault(h => Native.IsWindowVisible(h) && match(h));
+                Thread.Sleep(20);
+            }
+            return "front: False (" + (seen == 0 ? "window not shown" : "shown behind") + ", in front: " + Native.Describe(Native.GetForegroundWindow()) + ")" + Close(seen);
+            static nint Win32Root(nint h) => h;
+            static string Close(nint h) { if (h != 0) Native.PostMessage(h, Native.WmClose, 0, 0); return ""; }
+        }
+        async Task<string> UserGesture(bool? locked, string what)
+        {
+            var result = locked == true ? "lock " + ForegroundLock(true, false) + " :: " : "";
+            try { result += Gesture(what); }
+            finally { if (locked == true) result += " :: unlock " + ForegroundLock(false, false); }
+            await Task.Delay(1500);
+            Native.BringOwnWindowToFront(scene.UserWindow);
+            return result;
+        }
+        static string LockMarker() => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nexus", "foreground-lock.pid");
+        // A real act (type, then Ctrl+S: Save As opens) and the user's gesture as soon as the engine's lock is set.
+        async Task<string> UserGestureDuringAct(nint hwnd, string what)
+        {
+            var act = Act(hwnd, new JsonObject { ["kind"] = "typeText", ["target"] = "Éditeur de texte", ["text"] = "x" }, new JsonObject { ["kind"] = "key", ["key"] = "ctrl+s" });
+            var clock = Stopwatch.StartNew();
+            while (!File.Exists(LockMarker()) && !act.IsCompleted && clock.ElapsedMilliseconds < 10000) await Task.Delay(5);
+            var during = File.Exists(LockMarker());
+            var gesture = Gesture(what);
+            var a = await act;
+            await Task.Delay(1500);
+            foreach (var dialog in Native.TopLevelWindows().Where(h => Native.ClassName(h) == "#32770" && Native.ProcessOf(h) == Native.ProcessOf(hwnd))) Native.PostMessage(dialog, Native.WmClose, 0, 0);
+            Native.BringOwnWindowToFront(scene.UserWindow);
+            return "lock seen during the act: " + during + " :: " + gesture + " :: " + (a.Length > 200 ? a[..200] : a);
+        }
+        // The engine killed while its act holds the lock: is the lock left (the user's own spawned program then stays
+        // behind), and does the next engine release it at its start?
+        async Task<string> EngineKilledDuringAct(nint hwnd)
+        {
+            var engines = Process.GetProcessesByName("NexusWindows");
+            var exe = engines.Select(p => { try { return p.MainModule?.FileName; } catch (System.ComponentModel.Win32Exception) { return null; } }).FirstOrDefault(f => f != null && f.Contains("engine", StringComparison.OrdinalIgnoreCase))
+                ?? engines.Select(p => { try { return p.MainModule?.FileName; } catch (System.ComponentModel.Win32Exception) { return null; } }).FirstOrDefault(f => f != null);
+            var act = Act(hwnd, new JsonObject { ["kind"] = "typeText", ["target"] = "Éditeur de texte", ["text"] = "x" }, new JsonObject { ["kind"] = "key", ["key"] = "ctrl+s" });
+            var clock = Stopwatch.StartNew();
+            while (!File.Exists(LockMarker()) && clock.ElapsedMilliseconds < 10000) await Task.Delay(5);
+            var during = File.Exists(LockMarker());
+            observer.Mark("engine killed");
+            foreach (var engine in Process.GetProcessesByName("NexusWindows")) { try { engine.Kill(true); engine.WaitForExit(5000); } catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { } finally { engine.Dispose(); } }
+            try { await act; } catch (Exception e) when (e is not OutOfMemoryException) { }
+            var markerLeft = File.Exists(LockMarker());
+            var afterKill = Gesture("spawn");
+            await Task.Delay(1500);
+            Native.BringOwnWindowToFront(scene.UserWindow);
+            string recovery = "no engine path";
+            if (exe != null)
+            {
+                using var next = Process.Start(new ProcessStartInfo(exe) { ArgumentList = { "--mcp", "--agent", "claude" }, UseShellExecute = false, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true })!;
+                await Task.Delay(3000);
+                recovery = "next engine started; marker left after its start: " + File.Exists(LockMarker());
+                try { next.Kill(true); } catch (InvalidOperationException) { }
+            }
+            var afterRecovery = Gesture("spawn");
+            foreach (var dialog in Native.TopLevelWindows().Where(h => Native.ClassName(h) == "#32770" && Native.ProcessOf(h) == Native.ProcessOf(hwnd))) Native.PostMessage(dialog, Native.WmClose, 0, 0);
+            Native.BringOwnWindowToFront(scene.UserWindow);
+            return $"lock seen during the act: {during} :: marker left after the kill: {markerLeft} :: user's program after the kill: {afterKill} :: {recovery} :: user's program after recovery: {afterRecovery}";
+        }
+        async Task<string> FolderOptions(bool space, bool tvm = false)
+        {
+            const string key = @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced";
+            Microsoft.Win32.Registry.SetValue(key, "Hidden", 2, Microsoft.Win32.RegistryValueKind.DWord);
+            foreach (var old in Native.TopLevelWindows().Where(h => Native.ClassName(h) == "#32770" && Native.WindowText(h).StartsWith("Options d", StringComparison.Ordinal) && WaaScene.ProcessIs(h, "explorer"))) Native.PostMessage(old, Native.WmClose, 0, 0);
+            Process.Start(new ProcessStartInfo("rundll32.exe", "shell32.dll,Options_RunDLL 7") { UseShellExecute = false })?.Dispose();
+            var dialog = WaaScene.WaitWindow(h => Native.ClassName(h) == "#32770" && Native.WindowText(h).StartsWith("Options d", StringComparison.Ordinal) && WaaScene.ProcessIs(h, "explorer"), 15000);
+            if (dialog == 0) return "Folder Options did not open";
+            await Task.Delay(1500);
+            // The user's window back in front, then the user types in it (their input, not the dialog's).
+            Native.BringOwnWindowToFront(scene.UserWindow);
+            await Task.Delay(300);
+            Native.keybd_event(0xE8, 0, 0, 0); Native.keybd_event(0xE8, 0, 2, 0);
+            await Task.Delay(500);
+            observer.End(); observer.Begin(scene.UserWindow, scene.Park); // the measure starts here, after the bench's own gestures
+            var root = System.Windows.Automation.AutomationElement.FromHandle(dialog);
+            var item = root.FindFirst(System.Windows.Automation.TreeScope.Descendants, new System.Windows.Automation.PropertyCondition(System.Windows.Automation.AutomationElement.NameProperty, "Afficher les fichiers, dossiers et lecteurs cachés"));
+            if (item == null) return "option not found";
+            var patterns = string.Join(",", item.GetSupportedPatterns().Select(p => p.ProgrammaticName));
+            string how;
+            observer.Mark("select");
+            var tree = (nint)item.Current.NativeWindowHandle;
+            if (tree == 0) tree = FindChild(dialog, "SysTreeView32");
+            if (tvm)
+            {
+                // UIA_LegacyIAccessibleChildIdPropertyId (30091); the managed client has no LegacyIAccessible pattern.
+                var property = System.Windows.Automation.AutomationProperty.LookupById(30091);
+                var raw = property != null ? item.GetCurrentPropertyValue(property, true) : null;
+                var childId = raw is int id ? id : -1;
+                var hItem = childId > 0 ? Native.SendMessage(tree, 0x112A /* TVM_MAPACCIDTOHTREEITEM */, childId, 0) : 0;
+                var selected = hItem != 0 ? Native.SendMessage(tree, 0x110B /* TVM_SELECTITEM */, 9 /* TVGN_CARET */, hItem) : 0;
+                how = $"childId {childId} hItem {hItem} TVM_SELECTITEM {selected}";
+            }
+            else if (item.TryGetCurrentPattern(System.Windows.Automation.SelectionItemPattern.Pattern, out var sel)) { ((System.Windows.Automation.SelectionItemPattern)sel).Select(); how = "Select"; }
+            else how = "no SelectionItem";
+            await Task.Delay(600);
+            if (space && tree != 0)
+            {
+                observer.Mark("space");
+                Native.PostMessage(tree, 0x0100, 0x20, 0x00390001); Native.PostMessage(tree, 0x0101, 0x20, unchecked((nint)0xC0390001));
+                await Task.Delay(600);
+                var ok = FindChild(dialog, "Button", "OK");
+                observer.Mark("ok");
+                if (ok != 0) Native.PostMessage(ok, 0x00F5 /* BM_CLICK */, 0, 0);
+                await Task.Delay(1500);
+            }
+            var state = "?";
+            try { state = item.TryGetCurrentPattern(System.Windows.Automation.SelectionItemPattern.Pattern, out var s2) ? "selected " + ((System.Windows.Automation.SelectionItemPattern)s2).Current.IsSelected : "?"; } catch (System.Windows.Automation.ElementNotAvailableException) { state = "gone"; }
+            var hidden = Microsoft.Win32.Registry.GetValue(key, "Hidden", null);
+            foreach (var d in Native.TopLevelWindows().Where(h => h == dialog)) Native.PostMessage(d, Native.WmClose, 0, 0);
+            return $"patterns {patterns} :: {how} :: item {state} :: Hidden = {hidden} :: tree {tree}";
+        }
+        async Task<string> FolderOptionsNexus()
+        {
+            const string key = @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced";
+            Microsoft.Win32.Registry.SetValue(key, "Hidden", 2, Microsoft.Win32.RegistryValueKind.DWord);
+            Process.Start(new ProcessStartInfo("rundll32.exe", "shell32.dll,Options_RunDLL 7") { UseShellExecute = false })?.Dispose();
+            var dialog = WaaScene.WaitWindow(h => Native.ClassName(h) == "#32770" && Native.WindowText(h).StartsWith("Options d", StringComparison.Ordinal) && WaaScene.ProcessIs(h, "explorer"), 15000);
+            if (dialog == 0) return "Folder Options did not open";
+            await Task.Delay(1500);
+            Native.BringOwnWindowToFront(scene.UserWindow);
+            await Task.Delay(300);
+            Native.keybd_event(0xE8, 0, 0, 0); Native.keybd_event(0xE8, 0, 2, 0);
+            await Task.Delay(500);
+            observer.End(); observer.Begin(scene.UserWindow, scene.Park);
+            var look = await nexus.CallAsync("look", new JsonObject { ["window"] = (long)dialog, ["detail"] = "full" }, 60);
+            var elements = look.Structured?["observation"] is JsonObject o && o["elements"] is JsonArray a ? a : look.Structured?["elements"] as JsonArray;
+            var dump = new List<string>();
+            var byIndex = elements?.OfType<JsonObject>().Where(e => e["index"] != null).GroupBy(e => e["index"]!.ToString()).ToDictionary(g => g.Key, g => g.First()) ?? [];
+            var radio = elements?.OfType<JsonObject>().FirstOrDefault(e => (e["name"]?.ToString() ?? "").StartsWith("Afficher les fichiers, dossiers et lecteurs", StringComparison.Ordinal));
+            for (var e = radio; e != null && dump.Count < 6; e = e["parent"] != null && byIndex.TryGetValue(e["parent"]!.ToString(), out var p) ? p : null) dump.Add(e.ToJsonString());
+            var observation = look.Structured?["observation"]?.ToString();
+            observer.Mark("click");
+            var args = new JsonObject { ["steps"] = new JsonArray(new JsonObject { ["kind"] = "click", ["target"] = "radio:Afficher les fichiers, dossiers et lecteurs cachés" }, new JsonObject { ["kind"] = "click", ["target"] = "button:OK" }) };
+            if (observation is { Length: > 0 }) args["observation"] = observation; else args["window"] = (long)dialog;
+            var act = await nexus.CallAsync("act", args, 60);
+            await Task.Delay(1500);
+            var hidden = Microsoft.Win32.Registry.GetValue(key, "Hidden", null);
+            foreach (var d in Native.TopLevelWindows().Where(h => h == dialog)) Native.PostMessage(d, Native.WmClose, 0, 0);
+            return "structured: " + (look.Structured?.ToJsonString() is { } js ? js[..Math.Min(300, js.Length)] : "none") + " :: chain: " + string.Join(" <- ", dump) + " :: act: " + act.Text.Split('\n')[0] + " :: Hidden = " + hidden;
+        }
+        static nint FindChild(nint parent, string cls, string? text = null)
+        {
+            nint found = 0;
+            foreach (var child in Native.ChildWindows(parent))
+                if (Native.ClassName(child) == cls && (text == null || Native.WindowText(child) == text)) { found = child; break; }
+            return found;
+        }
+        async Task<string> FreshSaveAs(string route)
+        {
+            WaaScene.KillProcesses("notepad");
+            var exe = new[] { @"C:\Bench\in\apps\notepad\notepad.exe", @"C:\Windows\System32\notepad.exe" }.First(File.Exists);
+            observer.Mark("start by " + route);
+            string how = route switch
+            {
+                "launch" => (await nexus.CallAsync("launch", new JsonObject { ["app"] = exe, ["then"] = "none" }, 60)).Text.Split('\n')[0] is var line ? line[..Math.Min(160, line.Length)] : "",
+                "wmi" => StartWmi(exe, "", 4),
+                "task" => StartTask(exe, ""),
+                _ => StartDirect(exe, "", 4),
+            };
+            var hwnd = WaaScene.WaitWindow(h => Native.ClassName(h) == "Notepad", 15000);
+            if (hwnd == 0) return "no Notepad window :: " + how;
+            await Task.Delay(1500);
+            var front = Native.Describe(Native.GetForegroundWindow());
+            return how + " :: in front before Save As: " + front + " :: " + await SaveAsCommand(hwnd, 0);
+        }
+        void UserKey()
+        {
+            if (Native.GetForegroundWindow() != scene.UserWindow) throw new InvalidOperationException("The user's window is not in front for the user's key.");
+            Native.keybd_event(0xE8, 0, 0, 0); Native.keybd_event(0xE8, 0, 2, 0);
+            Thread.Sleep(300);
+        }
+        async Task<string> SaveAsCommand(nint hwnd, int idleMs)
+        {
+            var before = Native.Describe(Native.GetForegroundWindow());
+            if (idleMs > 0) await Task.Delay(idleMs);
+            observer.Mark("WM_COMMAND Save As");
+            Native.PostMessage(hwnd, 0x0111 /* WM_COMMAND */, 4 /* File > Save As */, 0);
+            await Task.Delay(2500);
+            var pid = Native.ProcessOf(hwnd);
+            var dialogs = Native.TopLevelWindows().Where(h => Native.ClassName(h) == "#32770" && Native.ProcessOf(h) == pid).ToList();
+            foreach (var dialog in dialogs) Native.PostMessage(dialog, Native.WmClose, 0, 0);
+            return "in front before: " + before + " :: dialogs " + dialogs.Count;
+        }
+        static string ForegroundLock(bool lockIt, bool attach)
+        {
+            var thread = Native.GetWindowThreadProcessId(Native.GetForegroundWindow(), out _);
+            var own = Native.GetCurrentThreadId();
+            var attached = attach && Native.AttachThreadInput(own, thread, true);
+            try
+            {
+                var ok = Native.LockSetForegroundWindow(lockIt ? 1u : 2u);
+                return ok + (ok ? "" : " error " + System.Runtime.InteropServices.Marshal.GetLastWin32Error()) + (attach ? attached ? " attached" : " not attached" : "");
+            }
+            finally { if (attached) Native.AttachThreadInput(own, thread, false); }
+        }
+        static nint OpenNotepad(bool quiet = false)
+        {
+            WaaScene.KillProcesses("notepad");
+            var exe = new[] { @"C:\Bench\in\apps\notepad\notepad.exe", @"C:\Windows\System32\notepad.exe" }.First(File.Exists);
+            uint pid;
+            if (quiet)
+            {
+                var startup = new Native.LaunchStartupInfo { cb = System.Runtime.InteropServices.Marshal.SizeOf<Native.LaunchStartupInfo>(), dwFlags = 1, wShowWindow = 4 };
+                if (!Native.CreateLaunchProcess(null, ("\"" + exe + "\"\0").ToCharArray(), 0, 0, false, 0, 0, null, ref startup, out var info)) throw new InvalidOperationException("Notepad did not start.");
+                Native.CloseLaunchHandle(info.hThread); Native.CloseLaunchHandle(info.hProcess); pid = (uint)info.dwProcessId;
+            }
+            else { using var process = Process.Start(new ProcessStartInfo(exe) { UseShellExecute = false })!; pid = (uint)process.Id; }
+            var hwnd = WaaScene.WaitWindow(h => Native.ClassName(h) == "Notepad" && Native.ProcessOf(h) == pid, 20000);
+            if (hwnd == 0) throw new InvalidOperationException("Notepad did not open.");
+            Thread.Sleep(1500);
+            return hwnd;
+        }
         static nint OpenChrome()
         {
             const string exe = @"C:\Bench\chrome\chrome.exe";
@@ -295,6 +542,13 @@ internal static class OmniboxProbe
                 await Task.Delay(2500); observer.Mark("enter");
                 return a + " || " + await Act(hwnd, Key("edit:" + omniboxName, "enter"));
             },
+            // dialog-*: classic Notepad started by the bench and covered, then NexusWindows types and presses Ctrl+S: Save As
+            // comes in front (WAA's notepad tasks). "-locked": the foreground lock (LockSetForegroundWindow) set for the
+            // gesture by a process that is not in front, attached to the foreground thread's input; "-lock-alone": same
+            // without the attachment.
+            ["dialog-saveas"] = hwnd => SaveAs(hwnd, null),
+            ["dialog-saveas-locked"] = hwnd => SaveAs(hwnd, true),
+            ["dialog-saveas-lock-alone"] = hwnd => SaveAs(hwnd, false),
             ["setvalue-then-escape"] = async hwnd =>
             {
                 var a = await Act(hwnd, Set(omnibox, Address));
@@ -359,9 +613,55 @@ internal static class OmniboxProbe
                 }
                 return a + " || " + how + " || items: " + string.Join(" ; ", names.Take(8));
             },
+            // lock-*: Windows' foreground lock (NexusWindows 3.20.7 holds it during an act) must never stop the user. While
+            // it is held (by the bench, as the engine does, or by a real act), the user's own gestures must bring their
+            // window in front: Win+R, a program their application starts, a second window of their application.
+            // "front: True" is the expected answer. The engine killed during an act must not leave the lock behind.
+            // saveas-*: what lets Notepad's Save As take the foreground? "-cmd": the bench posts File > Save As
+            // (WM_COMMAND) itself, no NexusWindows; "-noalt": Notepad started without activation, so the bench never presses
+            // Alt to give the user's window the foreground back (Alt lets the next SetForegroundWindow through);
+            // "-idle": the same after 205 s without any input (Windows' foreground lock timeout is 200 s).
+            ["saveas-cmd"] = hwnd => SaveAsCommand(hwnd, 0),
+            ["saveas-cmd-noalt"] = hwnd => SaveAsCommand(hwnd, 0),
+            ["saveas-engine-noalt"] = hwnd => SaveAs(hwnd, null),
+            ["saveas-zz-cmd-noalt-idle"] = hwnd => SaveAsCommand(hwnd, 205_000),
+            // "-input": the user types in their own window (an unassigned key, VK 0xE8, which types nothing) after the
+            // application started and before the dialog: does the user's input take the application's right away?
+            ["saveas-cmd-noalt-input"] = hwnd => { UserKey(); return SaveAsCommand(hwnd, 0); },
+            ["saveas-engine-noalt-input"] = hwnd => { UserKey(); return SaveAs(hwnd, null); },
+            ["saveas-engine-input"] = hwnd => { UserKey(); return SaveAs(hwnd, null); },
+            // fresh-*: Notepad started now by one route (NexusWindows' launch, Windows' process service WMI, the task
+            // scheduler, the bench's own CreateProcess), without activation, then File > Save As posted by the bench: which
+            // route leaves the new process no right to bring its dialog in front?
+            // folderopts-*: Folder Options' « Afficher les fichiers, dossiers et lecteurs cachés » (a radio button drawn in
+            // the Advanced settings tree, out of view), set by the bench as NexusWindows would without the foreground:
+            // UI Automation SelectionItem.Select on the item (the tree view selects it itself, TVM_SELECTITEM), then Space
+            // posted to the tree (the dialog toggles its selected option), then OK clicked by BM_CLICK; the registry value
+            // Hidden read back. "-select": the selection only; "-space": the whole route.
+            ["folderopts-select"] = _ => FolderOptions(space: false),
+            ["folderopts-space"] = _ => FolderOptions(space: true),
+            // "-tvm": no UI Automation gesture at all: the item's MSAA child id (read through UI Automation) mapped to its
+            // tree item (TVM_MAPACCIDTOHTREEITEM), selected by the tree view itself (TVM_SELECTITEM, sent), then Space
+            // posted and OK clicked by BM_CLICK.
+            ["folderopts-tvm"] = _ => FolderOptions(space: true, tvm: true),
+            // NexusWindows itself on the option: its observation of the option and its ancestors, then its click.
+            ["folderopts-nexus"] = _ => FolderOptionsNexus(),
+            ["fresh-launch"] = _ => FreshSaveAs("launch"),
+            ["fresh-wmi"] = _ => FreshSaveAs("wmi"),
+            ["fresh-task"] = _ => FreshSaveAs("task"),
+            ["fresh-direct"] = _ => FreshSaveAs("direct"),
+
+
+            ["lock-none-spawn"] = _ => UserGesture(null, "spawn"),
+            ["lock-held-spawn"] = _ => UserGesture(true, "spawn"),
+            ["lock-held-own"] = _ => UserGesture(true, "own"),
+            ["lock-held-winr"] = _ => UserGesture(true, "winr"),
+            ["lock-act-spawn"] = hwnd => UserGestureDuringAct(hwnd, "spawn"),
+            ["lock-act-winr"] = hwnd => UserGestureDuringAct(hwnd, "winr"),
+            ["lock-zz-engine-killed"] = hwnd => EngineKilledDuringAct(hwnd),
         };
         // The launch and route scenarios run three times each (a launch's foreground varies from one run to the next).
-        var runs = scenarios.SelectMany(s => Enumerable.Range(1, s.Key.StartsWith("launch-", StringComparison.Ordinal) || s.Key.StartsWith("route-", StringComparison.Ordinal) || s.Key.StartsWith("electron-", StringComparison.Ordinal) || s.Key.StartsWith("chrome-", StringComparison.Ordinal) ? 3 : 1)
+        var runs = scenarios.SelectMany(s => Enumerable.Range(1, s.Key.StartsWith("launch-", StringComparison.Ordinal) || s.Key.StartsWith("route-", StringComparison.Ordinal) || s.Key.StartsWith("electron-", StringComparison.Ordinal) || s.Key.StartsWith("chrome-", StringComparison.Ordinal) || s.Key.StartsWith("dialog-", StringComparison.Ordinal) || (s.Key.StartsWith("lock-", StringComparison.Ordinal) || s.Key.StartsWith("saveas-", StringComparison.Ordinal) || s.Key.StartsWith("fresh-", StringComparison.Ordinal) || s.Key.StartsWith("folderopts-", StringComparison.Ordinal)) && !s.Key.Contains("-zz", StringComparison.Ordinal) ? 3 : 1)
             .Select(round => (Key: s.Key, Name: round == 1 ? s.Key : s.Key + "#" + round, Run: s.Value))).ToList();
         foreach (var (key, name, run) in runs)
         {
@@ -369,14 +669,14 @@ internal static class OmniboxProbe
             string detail; Intrusion intrusion; string title; long deactivations;
             try
             {
-                var launching = name.StartsWith("launch-", StringComparison.Ordinal) || name.StartsWith("route-", StringComparison.Ordinal);
+                var launching = name.StartsWith("launch-", StringComparison.Ordinal) || name.StartsWith("route-", StringComparison.Ordinal) || name.StartsWith("fresh-", StringComparison.Ordinal) || name.StartsWith("folderopts-", StringComparison.Ordinal);
                 if (launching)
                 {
                     foreach (var process in new[] { "msedge", "chrome", "Antigravity" }) WaaScene.KillProcesses(process);
                     WaaScene.DeletePath(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Microsoft\Edge\User Data"));
                     WaaScene.DeletePath(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Google\Chrome\User Data"));
                 }
-                var hwnd = launching ? 0 : name.StartsWith("electron-", StringComparison.Ordinal) ? OpenElectron() : name.StartsWith("chrome-", StringComparison.Ordinal) ? OpenChrome() : WaaScene.OpenEdge(viaExplorer: name.EndsWith("-explorer", StringComparison.Ordinal), startPage: name == "blank-first" ? "about:blank" : null);
+                var hwnd = launching ? 0 : name.StartsWith("electron-", StringComparison.Ordinal) ? OpenElectron() : name.StartsWith("chrome-", StringComparison.Ordinal) ? OpenChrome() : name.Contains("-noalt", StringComparison.Ordinal) ? OpenNotepad(quiet: true) : name.StartsWith("dialog-", StringComparison.Ordinal) || name.StartsWith("lock-", StringComparison.Ordinal) || name.StartsWith("saveas-", StringComparison.Ordinal) ? OpenNotepad() : WaaScene.OpenEdge(viaExplorer: name.EndsWith("-explorer", StringComparison.Ordinal), startPage: name == "blank-first" ? "about:blank" : null);
                 var atLaunch = Native.Describe(Native.GetForegroundWindow());
                 Native.BringOwnWindowToFront(scene.UserWindow);
                 Native.SetCursorPos(scene.Park.X, scene.Park.Y);
@@ -404,7 +704,7 @@ internal static class OmniboxProbe
             });
             log($"omnibox probe {name}: foreground {intrusion.TookForeground} ({string.Join(" | ", intrusion.ForegroundChanges)}) sampled away ({string.Join(" | ", observer.SampledAway)}) user window deactivated {deactivations} marks {string.Join(" | ", observer.Marks)} title {title} :: {detail}");
         }
-        foreach (var process in new[] { "msedge", "chrome", "Antigravity" }) WaaScene.KillProcesses(process);
+        foreach (var process in new[] { "msedge", "chrome", "Antigravity", "notepad" }) WaaScene.KillProcesses(process);
         return new JsonObject { ["omnibox"] = rows };
     }
 }
