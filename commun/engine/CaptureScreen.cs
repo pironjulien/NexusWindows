@@ -17,10 +17,18 @@ static partial class Capture
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool GetUserObjectInformationW(nint handle, int index, [Out] char[] value, uint length, out uint needed);
 
+    internal const string UnavailableDesktop = "Secure or unavailable input desktop: no screenshot taken";
+    // The desktop exists but is not drawn: a remote session whose client is minimized or disconnected stops rendering,
+    // and the screen's BitBlt then fails (15/12/2026: an active, unlocked RDP session, input desktop "Default", no
+    // foreground window, "Desktop BitBlt failed" from look(window="screen")). Like a locked session, there is nothing
+    // to capture: the same answer, never an engine error. ERROR_INVALID_HANDLE is GDI's failure for a screen that is not
+    // rendered.
+    internal static bool DesktopNotRendered(bool remoteSession, nint foreground, int bitBltError) =>
+        remoteSession || foreground == 0 || bitBltError == 6 /* ERROR_INVALID_HANDLE */;
     static void CheckDesktopCapture()
     {
         var desktop = OpenInputDesktop(0, false, 1 /* DESKTOP_READOBJECTS */);
-        if (desktop == 0) throw new ActionRefusedException("Secure or unavailable input desktop: no screenshot taken");
+        if (desktop == 0) throw new ActionRefusedException(UnavailableDesktop);
         try
         {
             var name = new char[256];
@@ -65,7 +73,13 @@ static partial class Capture
                 var old = Win32.SelectObject(dc, bitmap);
                 try
                 {
-                    if (!BitBlt(dc, 0, 0, width, height, screen, left, top, 0x00CC0020 | 0x40000000)) throw new CaptureUnavailableException("Desktop BitBlt failed");
+                    if (!BitBlt(dc, 0, 0, width, height, screen, left, top, 0x00CC0020 | 0x40000000))
+                    {
+                        var error = Marshal.GetLastPInvokeError();
+                        if (DesktopNotRendered(GetSystemMetrics(0x1000 /* SM_REMOTESESSION */) != 0, Win32.GetForegroundWindow(), error))
+                            throw new ActionRefusedException(UnavailableDesktop);
+                        throw new CaptureUnavailableException("Desktop BitBlt failed (error " + error + ")");
+                    }
                     Win32.GdiFlush(); pixels = new byte[width * height * 4]; Marshal.Copy(bits, pixels, 0, pixels.Length);
                     for (var i = 3; i < pixels.Length; i += 4) pixels[i] = 255;
                 }
