@@ -14,7 +14,10 @@ $ErrorActionPreference = 'Stop'
 if (-not $Root) { $Root = Split-Path -Parent $PSScriptRoot }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $Zip = (Resolve-Path -LiteralPath $Zip).Path
-$sha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $Zip).Hash.ToLowerInvariant()
+# Through .NET, not Get-FileHash: a Windows PowerShell started from PowerShell 7 inherits a module path where
+# Get-FileHash does not load.
+$file = [IO.File]::OpenRead($Zip)
+try { $sha256 = ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($file)) -replace '-').ToLowerInvariant() } finally { $file.Dispose() }
 $archive = [IO.Compression.ZipFile]::OpenRead($Zip)
 try {
     $entry = $archive.Entries | Where-Object FullName -eq 'source.json' | Select-Object -First 1

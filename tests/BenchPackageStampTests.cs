@@ -14,6 +14,9 @@ public class BenchPackageStampTests
     static (int Code, string Output) Run(string script, params string[] args)
     {
         var start = new ProcessStartInfo("powershell.exe") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+        // Windows PowerShell, as bench/run.ps1 runs: started from a PowerShell 7 (the push barrier), it would inherit a
+        // module path where its own Utility module (ConvertTo-Json, Get-FileHash) does not load.
+        start.Environment.Remove("PSModulePath");
         foreach (var a in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(Repository, script) }.Concat(args)) start.ArgumentList.Add(a);
         using var process = Process.Start(start)!;
         var output = process.StandardOutput.ReadToEnd() + process.StandardError.ReadToEnd();
