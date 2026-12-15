@@ -1,0 +1,272 @@
+{
+  "omnibox": [
+    {
+      "scenario": "launch-on-url",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [
+        "2707 ms msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "1589 ms launch",
+        "10392 ms second address"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "Nouvel onglet - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: {\"ok\":true,\"opened\":true,\"via\":\"executable\",\"route\":\"explorer\",\"windows\":[{\"id\":66248,\"app\":\"process:C:\\\\Program Files (x86)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe\",\"title\":\"Nouvel onglet - Profil\\u00A01 – Microsoft​ Edge\",\"pid\":3392,\"processStartedUtc\":\"2026-12-15T07:10:45.6998352Z\",\"shared\":false}],\"foregroundReturned\":\"not-taken\",\"notes\":[],\"observation\":{\"ok\":true,\"processId\":3392,\"processStartedUtc\":\"2026-12-15T07:10:45.6998352Z\",\"contentProcessId\":3392,\"contentProcessStartedUtc\":\"2026-12-15T07:10:45.6998352Z\",\"app\":\"process:C:\\\\Program Files (x86)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe\",\"revision\":\"f365fa52755ea8e9bdc4b600eb429fe3f4f628d93f2ef93bd84e97dbf003957f\",\"treeMs\":582,\"publication\":\"requested\",\"storeResume\":{\"Requested\":false,\"Status\":\"not-packaged\",\"StateAfter\":null},\"storeContentReady\":null,\"frame\":{\"left\":21,\"top\":13,\"width\":981,\"height\":1010},\"accessibility\":{\"focused_element\":\"39 document Nouvel onglet\"},\"elements\":[{\"index\":1,\"role\":\"window\",\"name\":\"Nouvel onglet - Profil\\u00A01 – Microsoft​ Edge\",\"bounds\":[13,13,997,1018]},{\"index\":2,\"role\":\"pane\",\"disabled\":true,\"bounds\":[22,13,979,1009],\"parent\":1},{\"index\":3,\"role\":\"pane\",\"name\":\"Nouvel onglet - Microsoft Edge\",\"bounds\":[23,13,980,1010],\"parent\":1},{\"index\":7,\"role\":\"button\",\"name\":\"Réduire\",\"automationId\":\"view_2\",\"invoke\":true,\"bounds\":[830,14,58,49],\"parent\":6},{\"index\":8,\"role\":\"button\",\"name\":\"Agrandir\",\"automationId\":\"view_3\",\"invoke\":true,\"bounds\":[888,14,58,49],\"parent\":6},{\"index\":9,\"role\":\"button\",\"name\":\"Fermer\",\"automationId\":\"view_7\",\"invoke\":true,\"bounds\":[945,14,58,49],\"parent\":6},{\"index\":12,\"role\":\"toolbar\",\"name\":\"Barre de l’application\",\"automationId\":\"view_1000\",\"bounds\":[23,63,980,50],\"parent\":11},{\"index\":13,\"role\":\"button\",\"name\":\"Retour\",\"automationId\":\"view_1001\",\"disabled\":true,\"invoke\":true,\"bounds\":[28,68,40,40],\"parent\":12},{\"index\":14,\"role\":\"button\",\"name\":\"Actualiser\",\"automationId\":\"view_1003\",\"invoke\":true,\"bounds\":[73,68,40,40],\"parent\":12},{\"index\":16,\"role\":\"image\",\"name\":\"Icône de recherche\",\"automationId\":\"view_1015\",\"expanded\":false,\"actions\":[\"Expand\"],\"bounds\":[123,73,30,30],\"parent\":15},{\"index\":17,\"role\":\"edit\",\"name\":\"Barre d’adresse et de recherche\",\"automationId\":\"view_1017\",\"description\":\"Rechercher ou entrer une adresse web\",\"value\":\"\",\"expanded\":false,\"focused\":true,\"actions\":[\"Expand\"],\"bounds\":[153,73,540,30],\"parent\":15},{\"index\":18,\"role\":\"pane\",\"parent\":15},{\"index\":19,\"role\":\"pane\",\"parent\":15},{\"index\":21,\"role\":\"button\",\"name\":\"Favoris\",\"automationId\":\"view_1007\",\"bounds\":[718,68,40,40],\"parent\":20},{\"index\":22,\"role\":\"button\",\"name\":\"Profil de Profil 1, veuillez vous connecter\",\"automationId\":\"view_1009\",\"expanded\":false,\"actions\":[\"Expand\"],\"bounds\":[763,68,40,40],\"parent\":12},{\"index\":23,\"role\":\"button\",\"name\":\"Paramètres et plus (Alt+F)\",\"automationId\":\"view_1011\",\"bounds\":[808,68,40,40],\"parent\":12},{\"index\":24,\"role\":\"button\",\"name\":\"Conversation\",\"automationId\":\"view_1082\",\"bounds\":[853,68,145,40],\"parent\":12},{\"index\":25,\"role\":\"toolbar\",\"name\":\"Barre des Favoris\",\"automationId\":\"view_1041\",\"bounds\":[23,113,980,40],\"parent\":11},{\"index\":26,\"role\":\"toolbar\",\"name\":\"Groupes d’onglets enregistrés\",\"bounds\":[30,115,40,35],\"parent\":25},{\"index\":27,\"role\":\"button\",\"name\":\"Groupes d’onglets\",\"expanded\":false,\"actions\":[\"Expand\"],\"bounds\":[30,115,35,35],\"parent\":26},{\"index\":28,\"role\":\"button\",\"name\":\"Importer les favoris\",\"invoke\":true,\"bounds\":[83,115,178,35],\"parent\":25},{\"index\":29,\"role\":\"separator\",\"name\":\"Séparateur\",\"bounds\":[260,115,23,35],\"parent\":25},{\"index\":31,\"role\":\"text\",\"name\":\"Pour un accès rapide, placez vos favoris ici dans la barre des Favoris.\",\"bounds\":[290,115,524,35],\"parent\":30},{\"index\":32,\"role\":\"link\",\"name\":\"Gérer les favoris maintenant\",\"value\":\"\",\"invoke\":true,\"bounds\":[819,115,129,35],\"parent\":30},{\"index\":38,\"role\":\"pane\",\"parent\":37},{\"index\":39,\"role\":\"document\",\"name\":\"Nouvel onglet\",\"automationId\":\"RootWebArea\",\"value\":\"chrome-search://local-ntp/local-ntp.html\",\"focused\":true,\"bounds\":[28,155,970,863],\"parent\":37},{\"index\":40,\"role\":\"button\",\"name\":\"Applications\",\"automationId\":\"waffle\",\"description\":\"Applications\",\"expanded\":false,\"actions\":[\"Expand\"],\"bounds\":[55,161,51,51],\"parent\":39},{\"index\":41,\"role\":\"button\",\"name\":\"Paramètres\",\"automationId\":\"settings\",\"description\":\"Paramètres\",\"expanded\":false,\"actions\":[\"Expand\"],\"bounds\":[915,161,51,51],\"parent\":39},{\"index\":42,\"role\":\"edit\",\"name\":\"Rechercher ou entrer une adresse web\",\"automationId\":\"fakebox\",\"value\":\"\",\"bounds\":[263,284,500,58],\"parent\":39},{\"index\":43,\"role\":\"link\",\"name\":\"Office\",\"description\":\"Office\",\"value\":\"https://www.office.com/\",\"invoke\":true,\"bounds\":[463,381,100,76],\"parent\":39},{\"index\":44,\"role\":\"edit\",\"value\":\"\",\"parent\":35},{\"index\":45,\"role\":\"tab\",\"name\":\"Barre d’onglets\",\"bounds\":[25,13,805,52],\"parent\":10},{\"index\":46,\"role\":\"button\",\"name\":\"Onglets de recherche\",\"automationId\":\"view_1055\",\"expanded\":false,\"actions\":[\"Expand\"],\"bounds\":[28,13,40,45],\"parent\":45},{\"index\":47,\"role\":\"pane\",\"automationId\":\"view_25\",\"bounds\":[63,13,320,52],\"parent\":45},{\"index\":48,\"role\":\"tab\",\"bounds\":[63,13,320,52],\"parent\":47},{\"index\":49,\"role\":\"tab\",\"name\":\"Nouvel onglet\",\"automationId\":\"view_24\",\"selected\":true,\"bounds\":[63,13,320,52],\"parent\":48},{\"index\":50,\"role\":\"button\",\"name\":\"Fermer l'onglet\",\"automationId\":\"view_27\",\"invoke\":true,\"bounds\":[343,28,20,20],\"parent\":49},{\"index\":53,\"role\":\"pane\",\"parent\":52},{\"index\":54,\"role\":\"pane\",\"parent\":51},{\"index\":55,\"role\":\"pane\",\"bounds\":[63,13,320,52],\"parent\":47},{\"index\":56,\"role\":\"button\",\"name\":\"Nouvel onglet\",\"automationId\":\"view_28\",\"invoke\":true,\"bounds\":[378,13,40,52],\"parent\":45},{\"index\":57,\"role\":\"pane\",\"bounds\":[418,13,413,52],\"parent\":45},{\"index\":58,\"role\":\"pane\",\"bounds\":[23,13,980,1010],\"parent\":4}],\"observation\":\"obs-1-9cf86baf\",\"window\":66248,\"hwnd\":66248,\"title\":\"Nouvel onglet - Profil\\u00A01 – Microsoft​ Edge\",\"routines\":[],\"summary\":\"43 of 58 element(s) listed; 15 empty container(s) hidden; full tree and document text with detail=\\\"full\\\".\"},\"status\":\"opened\"} || Nouvel onglet - Profil\u00A01 – Microsoft​ Edge || [handOff] failed {\"status\":\"failed\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"},{\"sta"
+    },
+    {
+      "scenario": "launch-on-url#2",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [
+        "17276 ms msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "16430 ms launch",
+        "24955 ms second address"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "Nouvel onglet - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: {\"ok\":true,\"opened\":true,\"via\":\"executable\",\"route\":\"explorer\",\"windows\":[{\"id\":131794,\"app\":\"process:C:\\\\Program Files (x86)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe\",\"title\":\"Nouvel onglet - Profil\\u00A01 – Microsoft​ Edge\",\"pid\":10160,\"processStartedUtc\":\"2026-12-15T07:11:00.3925587Z\",\"shared\":false}],\"foregroundReturned\":\"not-taken\",\"notes\":[],\"observation\":{\"ok\":true,\"processId\":10160,\"processStartedUtc\":\"2026-12-15T07:11:00.3925587Z\",\"contentProcessId\":10160,\"contentProcessStartedUtc\":\"2026-12-15T07:11:00.3925587Z\",\"app\":\"process:C:\\\\Program Files (x86)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe\",\"revision\":\"f365fa52755ea8e9bdc4b600eb429fe3f4f628d93f2ef93bd84e97dbf003957f\",\"treeMs\":563,\"publication\":\"requested\",\"storeResume\":{\"Requested\":false,\"Status\":\"not-packaged\",\"StateAfter\":null},\"storeContentReady\":null,\"frame\":{\"left\":21,\"top\":13,\"width\":981,\"height\":1010},\"accessibility\":{\"focused_element\":\"39 document Nouvel onglet\"},\"elements\":[{\"index\":1,\"role\":\"window\",\"name\":\"Nouvel onglet - Profil\\u00A01 – Microsoft​ Edge\",\"bounds\":[13,13,997,1018]},{\"index\":2,\"role\":\"pane\",\"disabled\":true,\"bounds\":[22,13,979,1009],\"parent\":1},{\"index\":3,\"role\":\"pane\",\"name\":\"Nouvel onglet - Microsoft Edge\",\"bounds\":[23,13,980,1010],\"parent\":1},{\"index\":7,\"role\":\"button\",\"name\":\"Réduire\",\"automationId\":\"view_2\",\"invoke\":true,\"bounds\":[830,14,58,49],\"parent\":6},{\"index\":8,\"role\":\"button\",\"name\":\"Agrandir\",\"automationId\":\"view_3\",\"invoke\":true,\"bounds\":[888,14,58,49],\"parent\":6},{\"index\":9,\"role\":\"button\",\"name\":\"Fermer\",\"automationId\":\"view_7\",\"invoke\":true,\"bounds\":[945,14,58,49],\"parent\":6},{\"index\":12,\"role\":\"toolbar\",\"name\":\"Barre de l’application\",\"automationId\":\"view_1000\",\"bounds\":[23,63,980,50],\"parent\":11},{\"index\":13,\"role\":\"button\",\"name\":\"Retour\",\"automationId\":\"view_1001\",\"disabled\":true,\"invoke\":true,\"bounds\":[28,68,40,40],\"parent\":12},{\"index\":14,\"role\":\"button\",\"name\":\"Actualiser\",\"automationId\":\"view_1003\",\"invoke\":true,\"bounds\":[73,68,40,40],\"parent\":12},{\"index\":16,\"role\":\"image\",\"name\":\"Icône de recherche\",\"automationId\":\"view_1015\",\"expanded\":false,\"actions\":[\"Expand\"],\"bounds\":[123,73,30,30],\"parent\":15},{\"index\":17,\"role\":\"edit\",\"name\":\"Barre d’adresse et de recherche\",\"automationId\":\"view_1017\",\"description\":\"Rechercher ou entrer une adresse web\",\"value\":\"\",\"expanded\":false,\"focused\":true,\"actions\":[\"Expand\"],\"bounds\":[153,73,540,30],\"parent\":15},{\"index\":18,\"role\":\"pane\",\"parent\":15},{\"index\":19,\"role\":\"pane\",\"parent\":15},{\"index\":21,\"role\":\"button\",\"name\":\"Favoris\",\"automationId\":\"view_1007\",\"bounds\":[718,68,40,40],\"parent\":20},{\"index\":22,\"role\":\"button\",\"name\":\"Profil de Profil 1, veuillez vous connecter\",\"automationId\":\"view_1009\",\"expanded\":false,\"actions\":[\"Expand\"],\"bounds\":[763,68,40,40],\"parent\":12},{\"index\":23,\"role\":\"button\",\"name\":\"Paramètres et plus (Alt+F)\",\"automationId\":\"view_1011\",\"bounds\":[808,68,40,40],\"parent\":12},{\"index\":24,\"role\":\"button\",\"name\":\"Conversation\",\"automationId\":\"view_1082\",\"bounds\":[853,68,145,40],\"parent\":12},{\"index\":25,\"role\":\"toolbar\",\"name\":\"Barre des Favoris\",\"automationId\":\"view_1041\",\"bounds\":[23,113,980,40],\"parent\":11},{\"index\":26,\"role\":\"toolbar\",\"name\":\"Groupes d’onglets enregistrés\",\"bounds\":[30,115,40,35],\"parent\":25},{\"index\":27,\"role\":\"button\",\"name\":\"Groupes d’onglets\",\"expanded\":false,\"actions\":[\"Expand\"],\"bounds\":[30,115,35,35],\"parent\":26},{\"index\":28,\"role\":\"button\",\"name\":\"Importer les favoris\",\"invoke\":true,\"bounds\":[83,115,178,35],\"parent\":25},{\"index\":29,\"role\":\"separator\",\"name\":\"Séparateur\",\"bounds\":[260,115,23,35],\"parent\":25},{\"index\":31,\"role\":\"text\",\"name\":\"Pour un accès rapide, placez vos favoris ici dans la barre des Favoris.\",\"bounds\":[290,115,524,35],\"parent\":30},{\"index\":32,\"role\":\"link\",\"name\":\"Gérer les favoris maintenant\",\"value\":\"\",\"invoke\":true,\"bounds\":[819,115,129,35],\"parent\":30},{\"index\":38,\"role\":\"pane\",\"parent\":37},{\"index\":39,\"role\":\"document\",\"name\":\"Nouvel onglet\",\"automationId\":\"RootWebArea\",\"value\":\"chrome-search://local-ntp/local-ntp.html\",\"focused\":true,\"bounds\":[28,155,970,863],\"parent\":37},{\"index\":40,\"role\":\"button\",\"name\":\"Applications\",\"automationId\":\"waffle\",\"description\":\"Applications\",\"expanded\":false,\"actions\":[\"Expand\"],\"bounds\":[55,161,51,51],\"parent\":39},{\"index\":41,\"role\":\"button\",\"name\":\"Paramètres\",\"automationId\":\"settings\",\"description\":\"Paramètres\",\"expanded\":false,\"actions\":[\"Expand\"],\"bounds\":[915,161,51,51],\"parent\":39},{\"index\":42,\"role\":\"edit\",\"name\":\"Rechercher ou entrer une adresse web\",\"automationId\":\"fakebox\",\"value\":\"\",\"bounds\":[263,284,500,58],\"parent\":39},{\"index\":43,\"role\":\"link\",\"name\":\"Office\",\"description\":\"Office\",\"value\":\"https://www.office.com/\",\"invoke\":true,\"bounds\":[463,381,100,76],\"parent\":39},{\"index\":44,\"role\":\"edit\",\"value\":\"\",\"parent\":35},{\"index\":45,\"role\":\"tab\",\"name\":\"Barre d’onglets\",\"bounds\":[25,13,805,52],\"parent\":10},{\"index\":46,\"role\":\"button\",\"name\":\"Onglets de recherche\",\"automationId\":\"view_1055\",\"expanded\":false,\"actions\":[\"Expand\"],\"bounds\":[28,13,40,45],\"parent\":45},{\"index\":47,\"role\":\"pane\",\"automationId\":\"view_25\",\"bounds\":[63,13,320,52],\"parent\":45},{\"index\":48,\"role\":\"tab\",\"bounds\":[63,13,320,52],\"parent\":47},{\"index\":49,\"role\":\"tab\",\"name\":\"Nouvel onglet\",\"automationId\":\"view_24\",\"selected\":true,\"bounds\":[63,13,320,52],\"parent\":48},{\"index\":50,\"role\":\"button\",\"name\":\"Fermer l'onglet\",\"automationId\":\"view_27\",\"invoke\":true,\"bounds\":[343,28,20,20],\"parent\":49},{\"index\":53,\"role\":\"pane\",\"parent\":52},{\"index\":54,\"role\":\"pane\",\"parent\":51},{\"index\":55,\"role\":\"pane\",\"bounds\":[63,13,320,52],\"parent\":47},{\"index\":56,\"role\":\"button\",\"name\":\"Nouvel onglet\",\"automationId\":\"view_28\",\"invoke\":true,\"bounds\":[378,13,40,52],\"parent\":45},{\"index\":57,\"role\":\"pane\",\"bounds\":[418,13,413,52],\"parent\":45},{\"index\":58,\"role\":\"pane\",\"bounds\":[23,13,980,1010],\"parent\":4}],\"observation\":\"obs-4-62af1f73\",\"window\":131794,\"hwnd\":131794,\"title\":\"Nouvel onglet - Profil\\u00A01 – Microsoft​ Edge\",\"routines\":[],\"summary\":\"43 of 58 element(s) listed; 15 empty container(s) hidden; full tree and document text with detail=\\\"full\\\".\"},\"status\":\"opened\"} || Nouvel onglet - Profil\u00A01 – Microsoft​ Edge || [handOff] failed {\"status\":\"failed\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"},{\"sta"
+    },
+    {
+      "scenario": "launch-on-url#3",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [
+        "31907 ms msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "31011 ms launch",
+        "39548 ms second address"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "Nouvel onglet - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: {\"ok\":true,\"opened\":true,\"via\":\"executable\",\"route\":\"explorer\",\"windows\":[{\"id\":197262,\"app\":\"process:C:\\\\Program Files (x86)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe\",\"title\":\"Sans titre - Profil\\u00A01 – Microsoft​ Edge\",\"pid\":9672,\"processStartedUtc\":\"2026-12-15T07:11:14.9688169Z\",\"shared\":false}],\"foregroundReturned\":\"not-taken\",\"notes\":[],\"observation\":{\"ok\":true,\"processId\":9672,\"processStartedUtc\":\"2026-12-15T07:11:14.9688169Z\",\"contentProcessId\":9672,\"contentProcessStartedUtc\":\"2026-12-15T07:11:14.9688169Z\",\"app\":\"process:C:\\\\Program Files (x86)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe\",\"revision\":\"f365fa52755ea8e9bdc4b600eb429fe3f4f628d93f2ef93bd84e97dbf003957f\",\"treeMs\":604,\"publication\":\"requested\",\"storeResume\":{\"Requested\":false,\"Status\":\"not-packaged\",\"StateAfter\":null},\"storeContentReady\":null,\"frame\":{\"left\":21,\"top\":13,\"width\":981,\"height\":1010},\"accessibility\":{\"focused_element\":\"39 document Nouvel onglet\"},\"elements\":[{\"index\":1,\"role\":\"window\",\"name\":\"Nouvel onglet - Profil\\u00A01 – Microsoft​ Edge\",\"bounds\":[13,13,997,1018]},{\"index\":2,\"role\":\"pane\",\"disabled\":true,\"bounds\":[22,13,979,1009],\"parent\":1},{\"index\":3,\"role\":\"pane\",\"name\":\"Nouvel onglet - Microsoft Edge\",\"bounds\":[23,13,980,1010],\"parent\":1},{\"index\":7,\"role\":\"button\",\"name\":\"Réduire\",\"automationId\":\"view_2\",\"invoke\":true,\"bounds\":[830,14,58,49],\"parent\":6},{\"index\":8,\"role\":\"button\",\"name\":\"Agrandir\",\"automationId\":\"view_3\",\"invoke\":true,\"bounds\":[888,14,58,49],\"parent\":6},{\"index\":9,\"role\":\"button\",\"name\":\"Fermer\",\"automationId\":\"view_7\",\"invoke\":true,\"bounds\":[945,14,58,49],\"parent\":6},{\"index\":12,\"role\":\"toolbar\",\"name\":\"Barre de l’application\",\"automationId\":\"view_1000\",\"bounds\":[23,63,980,50],\"parent\":11},{\"index\":13,\"role\":\"button\",\"name\":\"Retour\",\"automationId\":\"view_1001\",\"disabled\":true,\"invoke\":true,\"bounds\":[28,68,40,40],\"parent\":12},{\"index\":14,\"role\":\"button\",\"name\":\"Actualiser\",\"automationId\":\"view_1003\",\"invoke\":true,\"bounds\":[73,68,40,40],\"parent\":12},{\"index\":16,\"role\":\"image\",\"name\":\"Icône de recherche\",\"automationId\":\"view_1015\",\"expanded\":false,\"actions\":[\"Expand\"],\"bounds\":[123,73,30,30],\"parent\":15},{\"index\":17,\"role\":\"edit\",\"name\":\"Barre d’adresse et de recherche\",\"automationId\":\"view_1017\",\"description\":\"Rechercher ou entrer une adresse web\",\"value\":\"\",\"expanded\":false,\"focused\":true,\"actions\":[\"Expand\"],\"bounds\":[153,73,540,30],\"parent\":15},{\"index\":18,\"role\":\"pane\",\"parent\":15},{\"index\":19,\"role\":\"pane\",\"parent\":15},{\"index\":21,\"role\":\"button\",\"name\":\"Favoris\",\"automationId\":\"view_1007\",\"bounds\":[718,68,40,40],\"parent\":20},{\"index\":22,\"role\":\"button\",\"name\":\"Profil de Profil 1, veuillez vous connecter\",\"automationId\":\"view_1009\",\"expanded\":false,\"actions\":[\"Expand\"],\"bounds\":[763,68,40,40],\"parent\":12},{\"index\":23,\"role\":\"button\",\"name\":\"Paramètres et plus (Alt+F)\",\"automationId\":\"view_1011\",\"bounds\":[808,68,40,40],\"parent\":12},{\"index\":24,\"role\":\"button\",\"name\":\"Conversation\",\"automationId\":\"view_1082\",\"bounds\":[853,68,145,40],\"parent\":12},{\"index\":25,\"role\":\"toolbar\",\"name\":\"Barre des Favoris\",\"automationId\":\"view_1041\",\"bounds\":[23,113,980,40],\"parent\":11},{\"index\":26,\"role\":\"toolbar\",\"name\":\"Groupes d’onglets enregistrés\",\"bounds\":[30,115,40,35],\"parent\":25},{\"index\":27,\"role\":\"button\",\"name\":\"Groupes d’onglets\",\"expanded\":false,\"actions\":[\"Expand\"],\"bounds\":[30,115,35,35],\"parent\":26},{\"index\":28,\"role\":\"button\",\"name\":\"Importer les favoris\",\"invoke\":true,\"bounds\":[83,115,178,35],\"parent\":25},{\"index\":29,\"role\":\"separator\",\"name\":\"Séparateur\",\"bounds\":[260,115,23,35],\"parent\":25},{\"index\":31,\"role\":\"text\",\"name\":\"Pour un accès rapide, placez vos favoris ici dans la barre des Favoris.\",\"bounds\":[290,115,524,35],\"parent\":30},{\"index\":32,\"role\":\"link\",\"name\":\"Gérer les favoris maintenant\",\"value\":\"\",\"invoke\":true,\"bounds\":[819,115,129,35],\"parent\":30},{\"index\":38,\"role\":\"pane\",\"parent\":37},{\"index\":39,\"role\":\"document\",\"name\":\"Nouvel onglet\",\"automationId\":\"RootWebArea\",\"value\":\"chrome-search://local-ntp/local-ntp.html\",\"focused\":true,\"bounds\":[28,155,970,863],\"parent\":37},{\"index\":40,\"role\":\"button\",\"name\":\"Applications\",\"automationId\":\"waffle\",\"description\":\"Applications\",\"expanded\":false,\"actions\":[\"Expand\"],\"bounds\":[55,161,51,51],\"parent\":39},{\"index\":41,\"role\":\"button\",\"name\":\"Paramètres\",\"automationId\":\"settings\",\"description\":\"Paramètres\",\"expanded\":false,\"actions\":[\"Expand\"],\"bounds\":[915,161,51,51],\"parent\":39},{\"index\":42,\"role\":\"edit\",\"name\":\"Rechercher ou entrer une adresse web\",\"automationId\":\"fakebox\",\"value\":\"\",\"bounds\":[263,284,500,58],\"parent\":39},{\"index\":43,\"role\":\"link\",\"name\":\"Office\",\"description\":\"Office\",\"value\":\"https://www.office.com/\",\"invoke\":true,\"bounds\":[463,381,100,76],\"parent\":39},{\"index\":44,\"role\":\"edit\",\"value\":\"\",\"parent\":35},{\"index\":45,\"role\":\"tab\",\"name\":\"Barre d’onglets\",\"bounds\":[25,13,805,52],\"parent\":10},{\"index\":46,\"role\":\"button\",\"name\":\"Onglets de recherche\",\"automationId\":\"view_1055\",\"expanded\":false,\"actions\":[\"Expand\"],\"bounds\":[28,13,40,45],\"parent\":45},{\"index\":47,\"role\":\"pane\",\"automationId\":\"view_25\",\"bounds\":[63,13,320,52],\"parent\":45},{\"index\":48,\"role\":\"tab\",\"bounds\":[63,13,320,52],\"parent\":47},{\"index\":49,\"role\":\"tab\",\"name\":\"Nouvel onglet\",\"automationId\":\"view_24\",\"selected\":true,\"bounds\":[63,13,320,52],\"parent\":48},{\"index\":50,\"role\":\"button\",\"name\":\"Fermer l'onglet\",\"automationId\":\"view_27\",\"invoke\":true,\"bounds\":[343,28,20,20],\"parent\":49},{\"index\":53,\"role\":\"pane\",\"parent\":52},{\"index\":54,\"role\":\"pane\",\"parent\":51},{\"index\":55,\"role\":\"pane\",\"bounds\":[63,13,320,52],\"parent\":47},{\"index\":56,\"role\":\"button\",\"name\":\"Nouvel onglet\",\"automationId\":\"view_28\",\"invoke\":true,\"bounds\":[378,13,40,52],\"parent\":45},{\"index\":57,\"role\":\"pane\",\"bounds\":[418,13,413,52],\"parent\":45},{\"index\":58,\"role\":\"pane\",\"bounds\":[23,13,980,1010],\"parent\":4}],\"observation\":\"obs-7-a4b0e279\",\"window\":197262,\"hwnd\":197262,\"title\":\"Nouvel onglet - Profil\\u00A01 – Microsoft​ Edge\",\"routines\":[],\"summary\":\"43 of 58 element(s) listed; 15 empty container(s) hidden; full tree and document text with detail=\\\"full\\\".\"},\"status\":\"opened\"} || Nouvel onglet - Profil\u00A01 – Microsoft​ Edge || [handOff] failed {\"status\":\"failed\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"},{\"sta"
+    },
+    {
+      "scenario": "launch-edge",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "45919 ms launch",
+        "48354 ms launch returned"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "about:blank - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: foregroundReturned not-taken :: (no foreground report) :: {\"ok\":true,\"opened\":true,\"via\":\"executable\",\"route\":\"explorer\",\"windows\":[{\"id\":262856,\"app\":\"process:C:\\\\Program Files (x86)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe\",\"title\":\"Sans titre - Profil\\u00A01 – Microsoft​ Edge\",\"pid\":1540,\"processStartedUtc\":\"2026-12-15T07:11:29.8802653Z\",\"shared\":false}],\"foregroundReturned\":\"not-taken\",\"notes\":[],\"status\":\"opened\"}"
+    },
+    {
+      "scenario": "launch-edge#2",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "53049 ms launch",
+        "55481 ms launch returned"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "about:blank - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: foregroundReturned not-taken :: (no foreground report) :: {\"ok\":true,\"opened\":true,\"via\":\"executable\",\"route\":\"explorer\",\"windows\":[{\"id\":328392,\"app\":\"process:C:\\\\Program Files (x86)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe\",\"title\":\"Sans titre - Profil\\u00A01 – Microsoft​ Edge\",\"pid\":9412,\"processStartedUtc\":\"2026-12-15T07:11:37.0129013Z\",\"shared\":false}],\"foregroundReturned\":\"not-taken\",\"notes\":[],\"status\":\"opened\"}"
+    },
+    {
+      "scenario": "launch-edge#3",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "60171 ms launch",
+        "62601 ms launch returned"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "about:blank - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: foregroundReturned not-taken :: (no foreground report) :: {\"ok\":true,\"opened\":true,\"via\":\"executable\",\"route\":\"explorer\",\"windows\":[{\"id\":525010,\"app\":\"process:C:\\\\Program Files (x86)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe\",\"title\":\"Sans titre - Profil\\u00A01 – Microsoft​ Edge\",\"pid\":10164,\"processStartedUtc\":\"2026-12-15T07:11:44.1252980Z\",\"shared\":false}],\"foregroundReturned\":\"not-taken\",\"notes\":[],\"status\":\"opened\"}"
+    },
+    {
+      "scenario": "launch-chrome",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "67283 ms launch",
+        "69648 ms launch returned"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "about:blank - Google Chrome",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: foregroundReturned not-taken :: (no foreground report) :: {\"ok\":true,\"opened\":true,\"via\":\"executable\",\"route\":\"explorer\",\"windows\":[{\"id\":590546,\"app\":\"process:C:\\\\Bench\\\\chrome\\\\chrome.exe\",\"title\":\"Sans titre - Google Chrome\",\"pid\":2424,\"processStartedUtc\":\"2026-12-15T07:11:51.2432103Z\",\"shared\":false}],\"foregroundReturned\":\"not-taken\",\"notes\":[],\"status\":\"opened\"}"
+    },
+    {
+      "scenario": "launch-chrome#2",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "74317 ms launch",
+        "76651 ms launch returned"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "about:blank - Google Chrome",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: foregroundReturned not-taken :: (no foreground report) :: {\"ok\":true,\"opened\":true,\"via\":\"executable\",\"route\":\"explorer\",\"windows\":[{\"id\":1508034,\"app\":\"process:C:\\\\Bench\\\\chrome\\\\chrome.exe\",\"title\":\"Sans titre - Google Chrome\",\"pid\":6764,\"processStartedUtc\":\"2026-12-15T07:11:58.2719181Z\",\"shared\":false}],\"foregroundReturned\":\"not-taken\",\"notes\":[],\"status\":\"opened\"}"
+    },
+    {
+      "scenario": "launch-chrome#3",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "81308 ms launch",
+        "83651 ms launch returned"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "about:blank - Google Chrome",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: foregroundReturned not-taken :: (no foreground report) :: {\"ok\":true,\"opened\":true,\"via\":\"executable\",\"route\":\"explorer\",\"windows\":[{\"id\":196998,\"app\":\"process:C:\\\\Bench\\\\chrome\\\\chrome.exe\",\"title\":\"Sans titre - Google Chrome\",\"pid\":8792,\"processStartedUtc\":\"2026-12-15T07:12:05.2635895Z\",\"shared\":false}],\"foregroundReturned\":\"not-taken\",\"notes\":[],\"status\":\"opened\"}"
+    },
+    {
+      "scenario": "launch-electron",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [
+        "89850 ms Antigravity: Antigravity [Chrome_WidgetWin_1] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "88308 ms launch",
+        "91581 ms launch returned"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "Antigravity",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: foregroundReturned not-taken :: (no foreground report) :: {\"ok\":true,\"opened\":true,\"via\":\"executable\",\"route\":\"explorer\",\"windows\":[{\"id\":787088,\"app\":\"process:C:\\\\Bench\\\\electron\\\\Antigravity.exe\",\"title\":\"Antigravity\",\"pid\":5872,\"processStartedUtc\":\"2026-12-15T07:12:12.2945751Z\",\"shared\":false}],\"foregroundReturned\":\"not-taken\",\"notes\":[],\"status\":\"opened\"}"
+    },
+    {
+      "scenario": "launch-electron#2",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [
+        "97048 ms Antigravity: Welcome to Antigravity [Chrome_WidgetWin_1] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "96193 ms launch",
+        "98706 ms launch returned"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "Welcome to Antigravity",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: foregroundReturned not-taken :: (no foreground report) :: {\"ok\":true,\"opened\":true,\"via\":\"executable\",\"route\":\"explorer\",\"windows\":[{\"id\":1049242,\"app\":\"process:C:\\\\Bench\\\\electron\\\\Antigravity.exe\",\"title\":\"Welcome to Antigravity\",\"pid\":9320,\"processStartedUtc\":\"2026-12-15T07:12:20.1775410Z\",\"shared\":false}],\"foregroundReturned\":\"not-taken\",\"notes\":[],\"status\":\"opened\"}"
+    },
+    {
+      "scenario": "launch-electron#3",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [
+        "104672 ms Antigravity: Antigravity [Chrome_WidgetWin_1] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "103300 ms launch",
+        "106363 ms launch returned"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "Antigravity",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: foregroundReturned not-taken :: (no foreground report) :: {\"ok\":true,\"opened\":true,\"via\":\"executable\",\"route\":\"explorer\",\"windows\":[{\"id\":918150,\"app\":\"process:C:\\\\Bench\\\\electron\\\\Antigravity.exe\",\"title\":\"Antigravity\",\"pid\":8336,\"processStartedUtc\":\"2026-12-15T07:12:27.2893420Z\",\"shared\":false}],\"foregroundReturned\":\"not-taken\",\"notes\":[],\"status\":\"opened\"}"
+    },
+    {
+      "scenario": "control-real-take",
+      "tookForeground": true,
+      "heldForeground": true,
+      "foregroundKept": true,
+      "injectedKeys": 4,
+      "changes": [
+        "114816 ms msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1]",
+        "115540 ms back to the user's window"
+      ],
+      "marks": [
+        "114814 ms bench puts Edge in front",
+        "115535 ms bench gives the user's window back"
+      ],
+      "sampledAway": [
+        "114829 ms msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1] for 721 ms"
+      ],
+      "userWindowDeactivations": 1,
+      "title": "Nouvel onglet - Profil\u00A01 – Microsoft​ Edge",
+      "detail": "in front after launch: msedge: Nouvel onglet - Profil\u00A01 – Microsoft​ Edge [Chrome_WidgetWin_1] :: Edge in front: True, given back: True"
+    }
+  ],
+  "environment": {
+    "date": "2026-12-15T07:10:38.2862459Z",
+    "windows": "Microsoft Windows NT 10.0.26100.0",
+    "windowsBuild": "24H2 26100.10253",
+    "processors": 28,
+    "cpuCapPercent": 50,
+    "rounds": 5,
+    "inSandbox": true,
+    "sendInputReachesWindows": true,
+    "names": {
+      "Settings": "Paramètres",
+      "ScrollbarsToggle": "Toujours afficher les barres de défilement",
+      "Calculator": "Calculatrice",
+      "CalculatorKeys": [
+        "Un",
+        "Deux",
+        "Plus",
+        "Trois",
+        "Zéro",
+        "Égal à"
+      ],
+      "NotepadEditor": "Éditeur de texte"
+    },
+    "userWindow": "-9,-9,2048x1060",
+    "appIntegrity": {
+      "win32": "0x3000",
+      "wpf": "0x3000",
+      "settings": "0x3000"
+    },
+    "unavailableApps": [
+      "calculator"
+    ],
+    "tools": {
+      "NexusWindows": {
+        "server": "nexus-windows-claude",
+        "version": "3.20.5",
+        "tools": 8,
+        "integrity": "0x3000"
+      }
+    },
+    "suite": "omnibox",
+    "engineIntegrity": "0x3000"
+  }
+}

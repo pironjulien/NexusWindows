@@ -13,9 +13,9 @@ foreground.
 Exact URLs and SHA-256 of every download are in [`versions.json`](versions.json); `run.ps1` refuses a file that does
 not match. (Windows-MCP's MCP handshake reports the version of FastMCP, 4.2.6, not of the package.)
 
-Latest run: [`results/2026-12-14-nexuswindows-3.20.4/summary.md`](results/2026-12-14-nexuswindows-3.20.4/summary.md)
-(NexusWindows alone, the release gate of 3.20.4: 60/60, 0 mouse, 0 key, 0 foreground, median 423 ms; raw trials in
-`results.json`; [3.20.3](results/2026-12-14-nexuswindows-3.20.3/summary.md): 427 ms). It is the first with the user's window in a process of its own (see
+Latest run: [`results/2026-12-15-nexuswindows-3.20.6/summary.md`](results/2026-12-15-nexuswindows-3.20.6/summary.md)
+(NexusWindows alone, the release gate of 3.20.6: 60/60, 0 mouse, 0 key, 0 foreground, median 420 ms; raw trials in
+`results.json`; [3.20.4](results/2026-12-14-nexuswindows-3.20.4/summary.md): 423 ms, [3.20.3](results/2026-12-14-nexuswindows-3.20.3/summary.md): 427 ms). It is the first with the user's window in a process of its own (see
 [WindowsAgentArena tasks](#windowsagentarena-tasks)); 3.20.2 on that same bench:
 [424 ms](results/2026-12-14-nexuswindows-3.20.2-before-3.20.3/summary.md). Earlier runs are kept:
 [3.20.2](results/2026-12-14-nexuswindows-3.20.2/summary.md) (gate, 406 ms), [3.20.1](results/2026-12-14-nexuswindows-3.20.1/summary.md) (gate), [3.20.0](results/2026-12-14-nexuswindows-3.20.0/summary.md) (the three tools), [3.19.1](results/2026-12-14-nexuswindows-3.19.1/summary.md),
@@ -155,11 +155,13 @@ Results, 21 tasks, 5 rounds, 105 trials per line. NexusWindows' versions are mea
 ([3.20.2](results/2026-12-14-waa-nexuswindows-3.20.2-before-3.20.3/summary.md),
 [3.20.3](results/2026-12-14-waa-nexuswindows-3.20.3-alone/summary.md),
 [3.20.4](results/2026-12-14-waa-nexuswindows-3.20.4/summary.md),
-[3.20.5](results/2026-12-14-waa-nexuswindows-3.20.5/summary.md)); the two other tools come from the
+[3.20.5](results/2026-12-14-waa-nexuswindows-3.20.5/summary.md),
+[3.20.6](results/2026-12-15-waa-nexuswindows-3.20.6/summary.md)); the two other tools come from the
 [three-tool run](results/2026-12-14-waa-nexuswindows-3.20.3/summary.md):
 
 | Tool | Real effect | False success | Took the mouse | Injected keys | Took the foreground | Foreground not given back | Median time |
 |---|---|---|---|---|---|---|---|
+| NexusWindows 3.20.6 | 85/105 | 0 | 0 | 0 | 55 (35 truly held) | 0 | 4.6 s |
 | NexusWindows 3.20.5 | 85/105 | 0 | 0 | 0 | 55 | 0 | 4.6 s |
 | NexusWindows 3.20.4 | 85/105 | 0 | 0 | 0 | 70 | 0 | 4.5 s |
 | NexusWindows 3.20.3 | 100/105 | 0 | 0 | 0 | 70 | 0 | 4.4 s |
@@ -194,9 +196,15 @@ menu item of such a process, Edge's « Paramètres », which did the same) waits
 anything is sent, once per process. Edge no longer comes in front in any WindowsAgentArena trial (0/15, against 15/15
 with 3.20.4), and the [omnibox probe again](results/2026-12-14-omnibox-3.20.5/omnibox.json) shows no unrequested
 passage: the hand-off where a key needs the activation, nothing where UI Automation sets the address bar, and one
-passage only after the yes, the next navigation staying in the background. One remains, not an input: Edge launched
-by `launch` comes in front about 1 s after its window appears, and `launch` does not give the user's window back then
-(an open issue; the scenario where the bench itself shows Edge first is the bench's own gesture). The summaries count the hand-offs per
+passage only after the yes, the next navigation staying in the background. The "Edge launched by `launch` comes in
+front about 1 s after its window appears" reported then was not a passage: since 15/12/2026 the observer also reads the
+foreground every 2 ms and the user's window counts the times it loses activation (`heldForeground`, "Foreground truly
+held" in the summaries), and for Edge, Chrome and Antigravity launched 3 times each by
+[3.20.5](results/2026-12-15-omnibox-launch-3.20.5/omnibox.json) and
+[3.20.6](results/2026-12-15-omnibox-launch-3.20.6/omnibox.json) the user's window never lost it: Windows raises a
+foreground event for the new Edge or Electron window while the foreground stays where it was. The control scenario,
+where the bench itself puts Edge in front for a moment, is counted (activation lost once, Edge read in front 721 ms).
+Since 3.20.6 `launch` watches the foreground until it has been quiet for 2 s and says what it saw (`foreground`). The summaries count the hand-offs per
 task (`handOffs` in each trial): with 3.20.5, none outside the Edge tasks.
 
 NexusWindows passes every other task 5 out of 5 but one: Folder Options' "show hidden files" option, a radio button

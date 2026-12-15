@@ -133,6 +133,14 @@ if ($Tools -like '*medium*') {
 $out = Join-Path $Stage ('out-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
 New-Item -ItemType Directory $out | Out-Null
 $x = [Security.SecurityElement]
+# The omnibox suite's launch scenarios also start Chrome and an Electron app: this PC's installed Chrome and
+# Antigravity folders are lent read-only to the guest (each runs there on a fresh profile of its own, with no network).
+$lent = ''
+if ($Suite -eq 'omnibox') {
+    foreach ($app in @(@{ Host = Join-Path $env:ProgramFiles 'Google\Chrome\Application'; Guest = 'C:\Bench\chrome' }, @{ Host = Join-Path $env:LOCALAPPDATA 'Programs\antigravity'; Guest = 'C:\Bench\electron' })) {
+        if (Test-Path $app.Host) { $lent += "`n    <MappedFolder><HostFolder>$($x::Escape($app.Host))</HostFolder><SandboxFolder>$($app.Guest)</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>" }
+    }
+}
 $config = @"
 <Configuration>
   <Networking>Disable</Networking>
@@ -143,7 +151,7 @@ $config = @"
   <MemoryInMB>8192</MemoryInMB>
   <MappedFolders>
     <MappedFolder><HostFolder>$($x::Escape($in))</HostFolder><SandboxFolder>C:\Bench\in</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
-    <MappedFolder><HostFolder>$($x::Escape($out))</HostFolder><SandboxFolder>C:\Bench\out</SandboxFolder><ReadOnly>false</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>$($x::Escape($out))</HostFolder><SandboxFolder>C:\Bench\out</SandboxFolder><ReadOnly>false</ReadOnly></MappedFolder>$lent
   </MappedFolders>
   <LogonCommand><Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Bench\in\guest.ps1</Command></LogonCommand>
 </Configuration>

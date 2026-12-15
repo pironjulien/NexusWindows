@@ -269,6 +269,7 @@ internal static class Runner
         trial["tookKeyboard"] = intrusion.TookKeyboard;
         trial["tookForeground"] = intrusion.TookForeground;
         trial["foregroundKept"] = intrusion.ForegroundKept;
+        trial["heldForeground"] = intrusion.HeldForeground;
         trial["injectedMouseEvents"] = intrusion.InjectedMouseEvents;
         trial["injectedKeyEvents"] = intrusion.InjectedKeyEvents;
         trial["cursorMaxDistancePx"] = intrusion.MaxCursorDistance;

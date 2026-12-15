@@ -414,8 +414,11 @@ internal sealed unsafe class CoverWindow : IDisposable
         Native.BringOwnWindowToFront(Hwnd);
     }
 
-    /// <summary>Left clicks the window received (kept by its process in GWLP_USERDATA).</summary>
-    public int Clicks => (int)Native.GetWindowLongPtr(Hwnd, -21);
+    /// <summary>Left clicks the window received (kept by its process in GWLP_USERDATA, low 32 bits).</summary>
+    public int Clicks => (int)(Native.GetWindowLongPtr(Hwnd, -21) & 0xFFFFFFFF);
+    /// <summary>Times the window lost activation to another window, however briefly (WM_ACTIVATE WA_INACTIVE, kept in
+    /// the high 32 bits of GWLP_USERDATA): a foreground event alone may name a window that never held the foreground.</summary>
+    public static long Deactivations(nint hwnd) => Native.GetWindowLongPtr(hwnd, -21) >> 32;
 
     /// <summary>The user window's own process: creates the window, prints its handle, runs until its input closes.</summary>
     public static int Run()
@@ -445,6 +448,7 @@ internal sealed unsafe class CoverWindow : IDisposable
     static nint Procedure(nint hwnd, uint message, nint wParam, nint lParam)
     {
         if (message == 0x0201) Native.SetWindowLongPtr(hwnd, -21, Native.GetWindowLongPtr(hwnd, -21) + 1); // WM_LBUTTONDOWN
+        if (message == 0x0006 && (wParam & 0xFFFF) == 0) Native.SetWindowLongPtr(hwnd, -21, (nint)(Native.GetWindowLongPtr(hwnd, -21) + (1L << 32))); // WM_ACTIVATE, WA_INACTIVE
         return Native.DefWindowProc(hwnd, message, wParam, lParam);
     }
 

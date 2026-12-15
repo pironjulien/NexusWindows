@@ -60,6 +60,20 @@ internal static class Report
             text.AppendLine(CultureInfo.InvariantCulture, $"| {tool} | {g.Count("effect")}/{n} | {g.Count("falseSuccess")} | {g.Claims(NexusCompare.Claims.Uncertain)} | {g.Time()} | {g.Calls()} | {g.Count("tookMouse")}/{n} | {g.Count("tookKeyboard")}/{n} | {g.Count("tookForeground")}/{n} | {g.Valid.Count(t => t["foregroundKept"]?.GetValue<bool>() == false)}/{n} |");
         }
         text.AppendLine();
+        // Since 15/12/2026 a trial also says whether another window truly held the foreground (the user's window lost
+        // activation, or the 2 ms foreground reads named another window): a foreground event alone may be Windows'
+        // notice for a new window that never held it.
+        if (trials.Any(t => t["heldForeground"] != null))
+        {
+            text.AppendLine("Foreground truly held (the user's window lost activation, or the foreground read every 2 ms named another window), against foreground events:").AppendLine();
+            text.AppendLine("| Tool | Foreground events | Foreground truly held |").AppendLine("|---|---|---|");
+            foreach (var tool in tools)
+            {
+                var g = new Group([.. trials.Where(t => t["tool"]!.ToString() == tool)]);
+                text.AppendLine(CultureInfo.InvariantCulture, $"| {tool} | {g.Count("tookForeground")}/{g.Valid.Count} | {g.Count("heldForeground")}/{g.Valid.Count} |");
+            }
+            text.AppendLine();
+        }
         text.AppendLine("## By task").AppendLine();
         text.AppendLine("| Task | Tool | Real effect | False success | Median time, ms (p25–p75) | Min–max, ms | Median calls | Mouse | Keyboard | Foreground | Not measured / invalid |");
         text.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|");

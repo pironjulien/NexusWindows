@@ -368,13 +368,9 @@ static partial class McpServer
         state.CurrentObservation = null; state.CurrentObservationId = null;
         NativeMcpGuard.WaitForPause();
         using var token = ForegroundToken.Acquire("launch application"); NativeMcpGuard.RequirePause(); EmergencyStop.ThrowIfStopped();
-        var probe = Win32.Probe(); var returned = "not-taken";
-        void ReturnForeground()
-        {
-            if (Win32.Probe().LastInput != probe.LastInput) return;
-            var front = Win32.GetForegroundWindow();
-            if (front != 0 && front != probe.Foreground) returned = ForegroundReturn.GiveBack(probe.Foreground, front, probe.LastInput, sameProcess: true);
-        }
+        var probe = Win32.Probe();
+        var watch = new LaunchForegroundWatch(probe.Foreground, probe.LastInput);
+        void ReturnForeground() => watch.Tick();
         if (plan.Kind == "steam" || plan.Kind == "uri" && plan.Name == "ms-settings")
         {
             var timer = Stopwatch.StartNew();
@@ -383,7 +379,7 @@ static partial class McpServer
                 var request = new JsonObject { ["operation"] = "launch", ["target"] = plan.Target, ["args"] = plan.Arguments, ["devtools"] = plan.Devtools, ["restart"] = plan.Restart, ["quietMs"] = 1618 };
                 var result = ObjectOf(ExecuteInternal(request));
                 if (plan.Kind == "steam" && plan.Devtools) RegisterClaudeSteamLease(state, result, plan.Executable!);
-                var response = ClaudeFinishLaunchGuarded(state, result, show, modern, ReturnForeground, probe.LastInput, () => returned);
+                var response = ClaudeFinishLaunchGuarded(state, result, show, modern, watch);
                 Journal.WriteEntry(state.Agent, Version, state.SessionId, plan.Name, "launch", Bool(result, "opened") ? "verified" : "unknown", "native:" + plan.Kind, timer.ElapsedMilliseconds, false, null);
                 return response;
             }
@@ -513,11 +509,11 @@ static partial class McpServer
         var rows = new JsonArray(selected.Select(w => (JsonNode)new JsonObject { ["id"] = w.Id, ["app"] = w.App, ["title"] = w.Title, ["pid"] = w.Pid,
             ["processStartedUtc"] = selectedBirths[w.Id], ["shared"] = before.Contains(w.Id) }).ToArray());
         var data = new JsonObject { ["ok"] = true, ["opened"] = verified ? JsonValue.Create(true) : null, ["via"] = plan.Kind, ["route"] = route, ["windows"] = rows,
-            ["foregroundReturned"] = returned, ["notes"] = new JsonArray(notes.Select(n => (JsonNode)JsonValue.Create(n)!).ToArray()) };
+            ["foregroundReturned"] = watch.Returned, ["notes"] = new JsonArray(notes.Select(n => (JsonNode)JsonValue.Create(n)!).ToArray()) };
         if (port != null) data["devtoolsPort"] = port.Value;
         try
         {
-            var response = ClaudeFinishLaunchGuarded(state, data, show, modern, ReturnForeground, probe.LastInput, () => returned);
+            var response = ClaudeFinishLaunchGuarded(state, data, show, modern, watch);
             Journal.WriteEntry(state.Agent, Version, state.SessionId, plan.Kind is "document" or "folder" ? null : plan.Name, "launch", verified ? "verified" : "unknown", "native:" + plan.Kind, clock.ElapsedMilliseconds, false, null);
             return response;
         }
@@ -578,15 +574,14 @@ static partial class McpServer
         try { using var process = Process.GetProcessById(checked((int)pid)); return process.StartTime.ToUniversalTime() >= launchedUtc; }
         catch (Exception e) when (e is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception) { return false; }
     }
-    static JsonObject ClaudeFinishLaunchGuarded(SessionState state, JsonObject data, string show, bool modern, Action giveBack, uint notedInput, Func<string> returned)
+    static JsonObject ClaudeFinishLaunchGuarded(SessionState state, JsonObject data, string show, bool modern, LaunchForegroundWatch watch)
     {
         var response = ClaudeFinishLaunch(state, data, show, modern);
-        // The former Claude Watch kept returning late activation for 1.6 s after rendering. Keep the shared
-        // foreground token for this bounded tail, rather than restoring asynchronously after another AI acquired it.
-        var tail = Stopwatch.StartNew();
-        while (tail.ElapsedMilliseconds < 1618 && Win32.Probe().LastInput == notedInput)
-        { giveBack(); Thread.Sleep(50); }
-        giveBack(); data["foregroundReturned"] = returned();
+        // A launched application may still come in front late (Edge, 0.8 s after its window showed): the shared
+        // foreground token is kept while the launch watches until the foreground has been quiet, rather than restoring
+        // asynchronously after another AI acquired it.
+        watch.Tail();
+        data["foregroundReturned"] = watch.Returned; data["foreground"] = watch.Report();
         response["content"]!.AsArray()[0] = TextBlock(data);
         return response;
     }

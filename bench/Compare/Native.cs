@@ -53,6 +53,19 @@ internal static unsafe partial class Native
     public const int SwHide = 0, SwShowNormal = 1, SwMinimize = 6, SwShowMinNoActive = 7, SwShowNoActivate = 4, SwRestore = 9, SwMaximize = 3;
     public const uint WmClose = 0x0010, WmCommand = 0x0111, WmApp = 0x8000, WmGetText = 0x000D, WmGetTextLength = 0x000E;
 
+    [StructLayout(LayoutKind.Sequential)]
+    public struct LaunchStartupInfo
+    {
+        public int cb; public nint lpReserved, lpDesktop, lpTitle;
+        public int dwX, dwY, dwXSize, dwYSize, dwXCountChars, dwYCountChars, dwFillAttribute, dwFlags;
+        public short wShowWindow, cbReserved2; public nint lpReserved2, hStdInput, hStdOutput, hStdError;
+    }
+    [StructLayout(LayoutKind.Sequential)] public struct LaunchProcessInformation { public nint hProcess, hThread; public int dwProcessId, dwThreadId; }
+    [LibraryImport("kernel32.dll", EntryPoint = "CreateProcessW", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool CreateLaunchProcess(string? application, char[] commandLine, nint processAttributes, nint threadAttributes,
+        [MarshalAs(UnmanagedType.Bool)] bool inherit, uint flags, nint environment, string? directory, ref LaunchStartupInfo startup, out LaunchProcessInformation information);
+    [LibraryImport("kernel32.dll", EntryPoint = "CloseHandle")][return: MarshalAs(UnmanagedType.Bool)] public static partial bool CloseLaunchHandle(nint handle);
     [LibraryImport("user32.dll")] public static partial nint GetForegroundWindow();
     [LibraryImport("user32.dll")][return: MarshalAs(UnmanagedType.Bool)] public static partial bool SetForegroundWindow(nint hwnd);
     [LibraryImport("user32.dll")][return: MarshalAs(UnmanagedType.Bool)] public static partial bool GetCursorPos(out NativePoint point);

@@ -11,6 +11,18 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.20.6] - 2026-12-15
+
+### Changed
+- `launch` watches the foreground from its dispatch until it has been quiet for 2 s after the window was found (6 s
+  at most), gives it back to the user's window each time the launched application takes it (unless the user acted
+  meanwhile: their choice wins), and says what it saw in its answer (`foreground`: never taken, taken and given back,
+  or left as the user chose, with the times). Before, it watched 1.6 s after the observation and said only
+  `foregroundReturned`. Measured on Edge, Chrome and an Electron app (Antigravity) launched while the user's window was
+  in front, 3 times each (`bench/run.ps1 -Suite omnibox`, `launch-*` scenarios): none ever held the foreground, with
+  3.20.5 as with 3.20.6. The "Edge comes in front about 1 s after `launch`" reported with 3.20.5 was a foreground event
+  Windows raises for the new window while the user's window keeps the foreground and never loses activation.
+
 ## [3.20.5] - 2026-12-14
 
 ### Changed
@@ -1381,7 +1393,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.5...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.6...HEAD
+[3.20.6]: https://github.com/pironjulien/NexusWindows/compare/v3.20.5...v3.20.6
 [3.20.5]: https://github.com/pironjulien/NexusWindows/compare/v3.20.4...v3.20.5
 [3.20.4]: https://github.com/pironjulien/NexusWindows/compare/v3.20.3...v3.20.4
 [3.20.3]: https://github.com/pironjulien/NexusWindows/compare/v3.20.2...v3.20.3

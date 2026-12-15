@@ -29,6 +29,55 @@ internal static class OmniboxProbe
             var status = System.Text.RegularExpressions.Regex.Match(first, "\"status\":\"(\\w+)\"").Groups[1].Value;
             return handOff + status + " " + (first.Length > 300 ? first[..300] : first) + (act.Structured?["firstActivation"] is { } fa ? " [firstActivation " + fa + "]" : "");
         }
+        async Task<string> Launch(string exe, string args)
+        {
+            if (!File.Exists(exe)) return "not measured: " + exe + " is not in the sandbox";
+            observer.Mark("launch");
+            var launched = await nexus.CallAsync("launch", new JsonObject { ["app"] = exe, ["args"] = args, ["then"] = "none" }, 90);
+            observer.Mark("launch returned");
+            var data = launched.Structured ?? (System.Text.RegularExpressions.Regex.Match(launched.Text, "^\\{.*\\}", System.Text.RegularExpressions.RegexOptions.Multiline) is { Success: true } m ? JsonNode.Parse(m.Value) as JsonObject : null);
+            var foreground = data?["foreground"]?.ToJsonString() ?? "(no foreground report)";
+            return "foregroundReturned " + (data?["foregroundReturned"]?.ToString() ?? "?") + " :: " + foreground + " :: " + launched.Text.Split('\n')[0][..Math.Min(400, launched.Text.Split('\n')[0].Length)];
+        }
+        string StartDirect(string exe, string args, short show)
+        {
+            observer.Mark("start show " + show);
+            var startup = new Native.LaunchStartupInfo { cb = System.Runtime.InteropServices.Marshal.SizeOf<Native.LaunchStartupInfo>(), dwFlags = 1, wShowWindow = show };
+            var ok = Native.CreateLaunchProcess(null, ("\"" + exe + "\" " + args + "\0").ToCharArray(), 0, 0, false, 0, 0, null, ref startup, out var info);
+            if (ok) { Native.CloseLaunchHandle(info.hThread); Native.CloseLaunchHandle(info.hProcess); }
+            Thread.Sleep(5000);
+            return ok ? "started pid " + info.dwProcessId : "CreateProcess failed " + System.Runtime.InteropServices.Marshal.GetLastWin32Error();
+        }
+        string StartWmi(string exe, string args, int show)
+        {
+            observer.Mark("wmi create");
+            var command = "$s = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = [uint16]" + show + " }; "
+                + "(Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = '\"" + exe + "\" " + args + "'; ProcessStartupInformation = $s }).ReturnValue";
+            using var ps = Process.Start(new ProcessStartInfo("powershell.exe") { ArgumentList = { "-NoProfile", "-Command", command }, UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true })!;
+            var output = ps.StandardOutput.ReadToEnd().Trim(); ps.WaitForExit(30000);
+            Thread.Sleep(5000);
+            return "WMI ReturnValue " + output;
+        }
+        string StartTask(string exe, string args)
+        {
+            observer.Mark("task run");
+            var create = new ProcessStartInfo("schtasks.exe") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+            foreach (var a in new[] { "/Create", "/TN", "NexusProbeLaunch", "/TR", "\"" + exe + "\" " + args, "/SC", "ONCE", "/ST", "23:59", "/IT", "/F" }) create.ArgumentList.Add(a);
+            using (var p = Process.Start(create)!) { p.WaitForExit(20000); }
+            var run = new ProcessStartInfo("schtasks.exe") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+            foreach (var a in new[] { "/Run", "/TN", "NexusProbeLaunch" }) run.ArgumentList.Add(a);
+            string output;
+            using (var p = Process.Start(run)!) { output = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd(); p.WaitForExit(20000); }
+            Thread.Sleep(5000);
+            return "schtasks: " + output.Trim();
+        }
+        static string FreshProfile(string name)
+        {
+            var path = Path.Combine(Path.GetTempPath(), "nexus-probe-" + name + "-" + Guid.NewGuid().ToString("N")[..8]);
+            Directory.CreateDirectory(path);
+            return path;
+        }
+        static string EdgeExe() => new[] { @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", @"C:\Program Files\Microsoft\Edge\Application\msedge.exe" }.First(File.Exists);
         static JsonObject Set(string target, string value) => new() { ["kind"] = "setValue", ["target"] = target, ["value"] = value };
         static JsonObject Key(string target, string key) => new() { ["kind"] = "key", ["key"] = key, ["target"] = target };
         var scenarios = new Dictionary<string, Func<nint, Task<string>>>
@@ -166,6 +215,29 @@ internal static class OmniboxProbe
                 var b = await Act(hwnd, Set(omnibox, "edge://settings/appearance"), Key(omnibox, "enter"));
                 return launched.Text.Split('\n')[0] + " || " + Native.WindowText(hwnd) + " || " + b;
             },
+            // launch-*: NexusWindows launches a Chromium or Electron app that is not running (a fresh profile each time),
+            // with the user's window in front; the observer says whether it came in front and stayed there.
+            ["launch-edge"] = _ => Launch(EdgeExe(), "--no-first-run --no-default-browser-check about:blank"),
+            ["launch-chrome"] = _ => Launch(@"C:\Bench\chrome\chrome.exe", "--no-first-run --no-default-browser-check about:blank"),
+            ["launch-electron"] = _ => Launch(@"C:\Bench\electron\Antigravity.exe", "--user-data-dir=" + FreshProfile("electron") + " --extensions-dir=" + FreshProfile("electron-extensions")),
+            // route-*: the bench itself starts Edge by one route each, NexusWindows not involved: which route gives the new
+            // process no right to come in front?
+            ["route-direct-shownoactivate"] = _ => Task.FromResult(StartDirect(EdgeExe(), "--no-first-run --no-default-browser-check about:blank", 4)),
+            ["route-direct-showminnoactive"] = _ => Task.FromResult(StartDirect(EdgeExe(), "--no-first-run --no-default-browser-check about:blank", 7)),
+            ["route-wmi-shownoactivate"] = _ => Task.FromResult(StartWmi(EdgeExe(), "--no-first-run --no-default-browser-check about:blank", 4)),
+            ["route-task"] = _ => Task.FromResult(StartTask(EdgeExe(), "--no-first-run --no-default-browser-check about:blank")),
+            ["route-wmi-environment"] = _ => Task.FromResult(StartWmi(@"C:\Windows\System32\cmd.exe", @"/c set > C:\Bench\out\wmi-environment.txt", 0)),
+            // Control: the bench itself really puts Edge in front for about half a second (an ALT press, then
+            // SetForegroundWindow), then gives the user's window back: the measure must count it as truly held.
+            ["control-real-take"] = async hwnd =>
+            {
+                observer.Mark("bench puts Edge in front");
+                var taken = Native.BringOwnWindowToFront(hwnd);
+                await Task.Delay(600);
+                observer.Mark("bench gives the user's window back");
+                var back = Native.BringOwnWindowToFront(scene.UserWindow);
+                return "Edge in front: " + taken + ", given back: " + back;
+            },
             ["setvalue-then-escape"] = async hwnd =>
             {
                 var a = await Act(hwnd, Set(omnibox, Address));
@@ -231,14 +303,22 @@ internal static class OmniboxProbe
                 return a + " || " + how + " || items: " + string.Join(" ; ", names.Take(8));
             },
         };
-        foreach (var (name, run) in scenarios)
+        // The launch and route scenarios run three times each (a launch's foreground varies from one run to the next).
+        var runs = scenarios.SelectMany(s => Enumerable.Range(1, s.Key.StartsWith("launch-", StringComparison.Ordinal) || s.Key.StartsWith("route-", StringComparison.Ordinal) ? 3 : 1)
+            .Select(round => (Key: s.Key, Name: round == 1 ? s.Key : s.Key + "#" + round, Run: s.Value))).ToList();
+        foreach (var (key, name, run) in runs)
         {
-            if (only.Length > 0 && !only.Contains(name)) continue;
-            string detail; Intrusion intrusion; string title;
+            if (only.Length > 0 && !only.Contains(key)) continue;
+            string detail; Intrusion intrusion; string title; long deactivations;
             try
             {
-                var launching = name.StartsWith("launch-", StringComparison.Ordinal);
-                if (launching) { WaaScene.KillProcesses("msedge"); WaaScene.DeletePath(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Microsoft\Edge\User Data")); }
+                var launching = name.StartsWith("launch-", StringComparison.Ordinal) || name.StartsWith("route-", StringComparison.Ordinal);
+                if (launching)
+                {
+                    foreach (var process in new[] { "msedge", "chrome", "Antigravity" }) WaaScene.KillProcesses(process);
+                    WaaScene.DeletePath(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Microsoft\Edge\User Data"));
+                    WaaScene.DeletePath(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Google\Chrome\User Data"));
+                }
                 var hwnd = launching ? 0 : WaaScene.OpenEdge(viaExplorer: name.EndsWith("-explorer", StringComparison.Ordinal), startPage: name == "blank-first" ? "about:blank" : null);
                 var atLaunch = Native.Describe(Native.GetForegroundWindow());
                 Native.BringOwnWindowToFront(scene.UserWindow);
@@ -249,7 +329,8 @@ internal static class OmniboxProbe
                 detail = "in front after launch: " + atLaunch + " :: " + await run(hwnd);
                 await Task.Delay(3000);
                 intrusion = observer.End();
-                if (hwnd == 0) hwnd = WaaScene.WaitWindow(h => Native.ClassName(h) == "Chrome_WidgetWin_1" && WaaScene.ProcessIs(h, "msedge") && Native.WindowText(h).Length > 0, 1000);
+                deactivations = intrusion.UserWindowDeactivations;
+                if (hwnd == 0) hwnd = WaaScene.WaitWindow(h => Native.ClassName(h) == "Chrome_WidgetWin_1" && (WaaScene.ProcessIs(h, "msedge") || WaaScene.ProcessIs(h, "chrome") || WaaScene.ProcessIs(h, "Antigravity")) && Native.WindowText(h).Length > 0, 1000);
                 title = Native.WindowText(hwnd);
             }
             catch (Exception e) when (e is InvalidOperationException or IOException or TimeoutException)
@@ -260,13 +341,13 @@ internal static class OmniboxProbe
             }
             rows.Add(new JsonObject
             {
-                ["scenario"] = name, ["tookForeground"] = intrusion.TookForeground, ["foregroundKept"] = intrusion.ForegroundKept,
+                ["scenario"] = name, ["tookForeground"] = intrusion.TookForeground, ["heldForeground"] = intrusion.HeldForeground, ["foregroundKept"] = intrusion.ForegroundKept,
                 ["injectedKeys"] = intrusion.InjectedKeyEvents, ["changes"] = new JsonArray([.. intrusion.ForegroundChanges.Select(c => (JsonNode)c)]),
-                ["marks"] = new JsonArray([.. observer.Marks.Select(m => (JsonNode)m)]), ["title"] = title, ["detail"] = detail,
+                ["marks"] = new JsonArray([.. observer.Marks.Select(m => (JsonNode)m)]), ["sampledAway"] = new JsonArray([.. observer.SampledAway.Select(m => (JsonNode)m)]), ["userWindowDeactivations"] = deactivations, ["title"] = title, ["detail"] = detail,
             });
-            log($"omnibox probe {name}: foreground {intrusion.TookForeground} ({string.Join(" | ", intrusion.ForegroundChanges)}) marks {string.Join(" | ", observer.Marks)} title {title} :: {detail}");
+            log($"omnibox probe {name}: foreground {intrusion.TookForeground} ({string.Join(" | ", intrusion.ForegroundChanges)}) sampled away ({string.Join(" | ", observer.SampledAway)}) user window deactivated {deactivations} marks {string.Join(" | ", observer.Marks)} title {title} :: {detail}");
         }
-        WaaScene.KillProcesses("msedge");
+        foreach (var process in new[] { "msedge", "chrome", "Antigravity" }) WaaScene.KillProcesses(process);
         return new JsonObject { ["omnibox"] = rows };
     }
 }
