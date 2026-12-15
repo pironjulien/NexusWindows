@@ -604,9 +604,15 @@ static partial class McpServer
             foreach (var block in observed["content"]!.AsArray()) result["content"]!.AsArray().Add(block!.DeepClone());
             result["structuredContent"]!["observation"] = observed["structuredContent"]?.DeepClone();
         }
-        catch (Exception error) { result["content"]!.AsArray().Add(EngineJson.Node(TextBlock("Actions were not replayed. Final observation unavailable: " + error.Message))); result["structuredContent"]!["observationError"] = error.Message; }
+        catch (Exception error)
+        {
+            // The window closed while it was read (a dialog's OK, 15/12/2026): nothing is left to observe, which is no error.
+            if (!Win32.IsWindow((nint)target.Id)) { result["content"]!.AsArray().Add(EngineJson.Node(TextBlock(WindowClosedNote))); return result; }
+            result["content"]!.AsArray().Add(EngineJson.Node(TextBlock("Actions were not replayed. Final observation unavailable: " + error.Message))); result["structuredContent"]!["observationError"] = error.Message;
+        }
         return result;
     }
+    internal const string WindowClosedNote = "The window closed after the actions (its handle was destroyed): nothing left to observe";
     static JsonObject RunClaudeCompatibleAct(SessionState state, JsonObject args, bool modern)
     {
         var controls = RoutineCompatibilityArgs(args);

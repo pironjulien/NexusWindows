@@ -19,7 +19,9 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
   longer exists » (the read after the click found no window), although the dialog had done what was asked. A
   postcondition is still judged when it can be without the window (a file on disk, an element or a text that must be
   gone); one that needs the closed window (a value, a title, a text shown) leaves the step « ~ » and says the window
-  closed. Only a click or a menu command is proved by a closure, never text, a key or a scroll.
+  closed. Only a click or a menu command is proved by a closure, never text, a key or a scroll. When the window closes
+  while the act's final observation reads it, the answer says the window closed instead of « Final observation
+  unavailable: Window no longer exists ».
 - `commun/package.ps1` started from Windows PowerShell 5.1 runs again under PowerShell 7 by itself, with the same
   parameters, and says so; without PowerShell 7 it says how to install it.
 - `commun/package.ps1` with a reused `-Out` folder no longer fails at `SHA256SUMS.txt`: the previous run's packages and
