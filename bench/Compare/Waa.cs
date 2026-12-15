@@ -215,6 +215,8 @@ internal static class WaaSuite
         trial["tookForeground"] = intrusion.TookForeground;
         trial["foregroundKept"] = intrusion.ForegroundKept;
         trial["heldForeground"] = intrusion.HeldForeground;
+        trial["userWindowDeactivations"] = intrusion.UserWindowDeactivations;
+        trial["sampledAway"] = new JsonArray([.. (intrusion.SampledAway ?? []).Select(a => (JsonNode)a)]);
         trial["injectedMouseEvents"] = intrusion.InjectedMouseEvents;
         trial["injectedKeyEvents"] = intrusion.InjectedKeyEvents;
         trial["cursorMaxDistancePx"] = intrusion.MaxCursorDistance;

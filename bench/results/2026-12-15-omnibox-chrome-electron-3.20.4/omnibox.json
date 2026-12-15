@@ -1,0 +1,196 @@
+{
+  "omnibox": [
+    {
+      "scenario": "electron-first-key",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "8125 ms first key"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "Antigravity",
+      "detail": "in front after launch: Antigravity: Antigravity [Chrome_WidgetWin_1] :: {\"status\":\"failed\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"failed\",\"mark\":\"✗\",\"verified\":null,\"success\":false,\"message\":\"0 earlier combination(s) delivered. Current combination not sent: Keyboard focus is ambiguous; no key sent\",\"technique\":null,\"effect\":null,\"foregroundTaken\":false,\"fore"
+    },
+    {
+      "scenario": "electron-first-key#2",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [
+        "20011 ms Antigravity: Welcome to Antigravity [Chrome_WidgetWin_1] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "19579 ms first key"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "Welcome to Antigravity",
+      "detail": "in front after launch: Antigravity: Welcome to Antigravity [Chrome_WidgetWin_1] :: {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"sent-unconfirmed\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Input sent; no exact postcondition was supplied. Look before deciding the next gesture.\",\"technique\":\"background:simulated-activation\",\"effect\":\"sent\",\"fo"
+    },
+    {
+      "scenario": "electron-first-key#3",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "31512 ms first key"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "Antigravity",
+      "detail": "in front after launch: Antigravity: Antigravity [Chrome_WidgetWin_1] :: {\"status\":\"failed\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"failed\",\"mark\":\"✗\",\"verified\":null,\"success\":false,\"message\":\"0 earlier combination(s) delivered. Current combination not sent: Keyboard focus is ambiguous; no key sent\",\"technique\":null,\"effect\":null,\"foregroundTaken\":false,\"fore"
+    },
+    {
+      "scenario": "chrome-first-key",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [
+        "42391 ms chrome: about:blank - Google Chrome [Chrome_WidgetWin_1] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "40628 ms first key"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "about:blank - Google Chrome",
+      "detail": "in front after launch: chrome: about:blank - Google Chrome [Chrome_WidgetWin_1] :: unverified {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"sent-unconfirmed\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Input sent; no exact postcondition was supplied. Look before deciding the next gesture.\",\"technique\":\"background:simulated-activation\",\"effect\":\"sent\",\"fo"
+    },
+    {
+      "scenario": "chrome-first-key#2",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [
+        "53723 ms chrome: about:blank - Google Chrome [Chrome_WidgetWin_1] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "51981 ms first key"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "about:blank - Google Chrome",
+      "detail": "in front after launch: chrome: about:blank - Google Chrome [Chrome_WidgetWin_1] :: unverified {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"sent-unconfirmed\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Input sent; no exact postcondition was supplied. Look before deciding the next gesture.\",\"technique\":\"background:simulated-activation\",\"effect\":\"sent\",\"fo"
+    },
+    {
+      "scenario": "chrome-first-key#3",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [
+        "65006 ms chrome: about:blank - Google Chrome [Chrome_WidgetWin_1] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "63259 ms first key"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "about:blank - Google Chrome",
+      "detail": "in front after launch: chrome: about:blank - Google Chrome [Chrome_WidgetWin_1] :: unverified {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"sent-unconfirmed\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Input sent; no exact postcondition was supplied. Look before deciding the next gesture.\",\"technique\":\"background:simulated-activation\",\"effect\":\"sent\",\"fo"
+    },
+    {
+      "scenario": "chrome-address-enter",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [
+        "78977 ms chrome: about:blank - Google Chrome [Chrome_WidgetWin_1] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "78808 ms enter"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "À propos de la version - Google Chrome",
+      "detail": "in front after launch: chrome: about:blank - Google Chrome [Chrome_WidgetWin_1] :: success {\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"pro || unverified {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"sent-unconfirmed\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Input sent; no exact postcondition was supplied. Look before deciding the next gesture.\",\"technique\":\"background:simulated-activation\",\"effect\":\"sent\",\"fo"
+    },
+    {
+      "scenario": "chrome-address-enter#2",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [
+        "93382 ms chrome: about:blank - Google Chrome [Chrome_WidgetWin_1] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "93221 ms enter"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "À propos de la version - Google Chrome",
+      "detail": "in front after launch: chrome: about:blank - Google Chrome [Chrome_WidgetWin_1] :: success {\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"pro || unverified {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"sent-unconfirmed\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Input sent; no exact postcondition was supplied. Look before deciding the next gesture.\",\"technique\":\"background:simulated-activation\",\"effect\":\"sent\",\"fo"
+    },
+    {
+      "scenario": "chrome-address-enter#3",
+      "tookForeground": true,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [
+        "107747 ms chrome: about:blank - Google Chrome [Chrome_WidgetWin_1] (foreground read now: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow])"
+      ],
+      "marks": [
+        "107578 ms enter"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "À propos de la version - Google Chrome",
+      "detail": "in front after launch: chrome: about:blank - Google Chrome [Chrome_WidgetWin_1] :: success {\"status\":\"success\",\"success\":true,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:uia\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"setValue\"}],\"pro || unverified {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"sent-unconfirmed\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Input sent; no exact postcondition was supplied. Look before deciding the next gesture.\",\"technique\":\"background:simulated-activation\",\"effect\":\"sent\",\"fo"
+    }
+  ],
+  "environment": {
+    "date": "2026-12-15T08:53:51.8202609Z",
+    "windows": "Microsoft Windows NT 10.0.26100.0",
+    "windowsBuild": "24H2 26100.10253",
+    "processors": 28,
+    "cpuCapPercent": 50,
+    "rounds": 5,
+    "inSandbox": true,
+    "sendInputReachesWindows": true,
+    "names": {
+      "Settings": "Paramètres",
+      "ScrollbarsToggle": "Toujours afficher les barres de défilement",
+      "Calculator": "Calculatrice",
+      "CalculatorKeys": [
+        "Un",
+        "Deux",
+        "Plus",
+        "Trois",
+        "Zéro",
+        "Égal à"
+      ],
+      "NotepadEditor": "Éditeur de texte"
+    },
+    "userWindow": "-9,-9,4096x1060",
+    "appIntegrity": {
+      "win32": "0x3000",
+      "wpf": "0x3000",
+      "settings": "0x3000"
+    },
+    "unavailableApps": [
+      "calculator"
+    ],
+    "tools": {
+      "NexusWindows": {
+        "server": "nexus-windows-claude",
+        "version": "3.20.4",
+        "tools": 8,
+        "integrity": "0x3000"
+      }
+    },
+    "suite": "omnibox",
+    "engineIntegrity": "0x3000"
+  }
+}

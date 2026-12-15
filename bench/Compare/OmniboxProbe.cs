@@ -71,6 +71,39 @@ internal static class OmniboxProbe
             Thread.Sleep(5000);
             return "schtasks: " + output.Trim();
         }
+        static nint OpenChrome()
+        {
+            const string exe = @"C:\Bench\chrome\chrome.exe";
+            if (!File.Exists(exe)) throw new InvalidOperationException("Chrome is not in the sandbox");
+            WaaScene.KillProcesses("chrome");
+            var start = new ProcessStartInfo(exe) { UseShellExecute = false };
+            foreach (var a in new[] { "--user-data-dir=" + FreshProfile("chrome"), "--no-first-run", "--no-default-browser-check", "about:blank" }) start.ArgumentList.Add(a);
+            Process.Start(start)?.Dispose();
+            var hwnd = WaaScene.WaitWindow(h => Native.ClassName(h) == "Chrome_WidgetWin_1" && WaaScene.ProcessIs(h, "chrome") && Native.WindowText(h).Length > 0, 30000);
+            if (hwnd == 0) throw new InvalidOperationException("Chrome did not open its window.");
+            Thread.Sleep(3000);
+            return hwnd;
+        }
+        static string? FirstEditName(nint hwnd)
+        {
+            var root = System.Windows.Automation.AutomationElement.FromHandle(hwnd);
+            var edit = root.FindFirst(System.Windows.Automation.TreeScope.Descendants, new System.Windows.Automation.PropertyCondition(System.Windows.Automation.AutomationElement.ControlTypeProperty, System.Windows.Automation.ControlType.Edit));
+            return edit?.Current.Name is { Length: > 0 } name ? name : null;
+        }
+        static nint OpenElectron()
+        {
+            const string exe = @"C:\Bench\electron\Antigravity.exe";
+            if (!File.Exists(exe)) throw new InvalidOperationException("Antigravity is not in the sandbox");
+            WaaScene.KillProcesses("Antigravity");
+            var start = new ProcessStartInfo(exe) { UseShellExecute = false };
+            start.ArgumentList.Add("--user-data-dir=" + FreshProfile("electron"));
+            start.ArgumentList.Add("--extensions-dir=" + FreshProfile("electron-extensions"));
+            Process.Start(start)?.Dispose();
+            var hwnd = WaaScene.WaitWindow(h => Native.ClassName(h) == "Chrome_WidgetWin_1" && WaaScene.ProcessIs(h, "Antigravity") && Native.WindowText(h).Length > 0, 30000);
+            if (hwnd == 0) throw new InvalidOperationException("Antigravity did not open its window.");
+            Thread.Sleep(5000);
+            return hwnd;
+        }
         static string FreshProfile(string name)
         {
             var path = Path.Combine(Path.GetTempPath(), "nexus-probe-" + name + "-" + Guid.NewGuid().ToString("N")[..8]);
@@ -238,6 +271,30 @@ internal static class OmniboxProbe
                 var back = Native.BringOwnWindowToFront(scene.UserWindow);
                 return "Edge in front: " + taken + ", given back: " + back;
             },
+            // electron-*: an Electron app (Antigravity, lent by the host) started by the bench and covered, then
+            // NexusWindows' first simulated activation in its process (a key), as in Edge's first-escape scenarios.
+            ["electron-first-key"] = async hwnd =>
+            {
+                observer.Mark("first key");
+                var look = await nexus.CallAsync("look", new JsonObject { ["window"] = (long)hwnd }, 60);
+                var observation = look.Structured?["observation"]?.ToString();
+                var args = new JsonObject { ["steps"] = new JsonArray(new JsonObject { ["kind"] = "key", ["key"] = "escape" }) };
+                if (observation is { Length: > 0 }) args["observation"] = observation; else args["window"] = (long)hwnd;
+                var act = await nexus.CallAsync("act", args, 60);
+                var first = act.Text.Split('\n')[0];
+                return (act.Text.Contains("\"handOff\"", StringComparison.Ordinal) ? "[handOff] " : "") + (first.Length > 300 ? first[..300] : first);
+            },
+            // chrome-*: Chrome (lent by the host) started by the bench on a fresh profile and covered, then NexusWindows'
+            // first simulated activation in its process: a key alone, or the address bar's value then Enter.
+            ["chrome-first-key"] = async hwnd => { observer.Mark("first key"); return await Act(hwnd, new JsonObject { ["kind"] = "key", ["key"] = "escape" }); },
+            ["chrome-address-enter"] = async hwnd =>
+            {
+                var omniboxName = FirstEditName(hwnd);
+                if (omniboxName is null) return "no address bar found";
+                var a = await Act(hwnd, Set("edit:" + omniboxName, "chrome://version"));
+                await Task.Delay(2500); observer.Mark("enter");
+                return a + " || " + await Act(hwnd, Key("edit:" + omniboxName, "enter"));
+            },
             ["setvalue-then-escape"] = async hwnd =>
             {
                 var a = await Act(hwnd, Set(omnibox, Address));
@@ -304,7 +361,7 @@ internal static class OmniboxProbe
             },
         };
         // The launch and route scenarios run three times each (a launch's foreground varies from one run to the next).
-        var runs = scenarios.SelectMany(s => Enumerable.Range(1, s.Key.StartsWith("launch-", StringComparison.Ordinal) || s.Key.StartsWith("route-", StringComparison.Ordinal) ? 3 : 1)
+        var runs = scenarios.SelectMany(s => Enumerable.Range(1, s.Key.StartsWith("launch-", StringComparison.Ordinal) || s.Key.StartsWith("route-", StringComparison.Ordinal) || s.Key.StartsWith("electron-", StringComparison.Ordinal) || s.Key.StartsWith("chrome-", StringComparison.Ordinal) ? 3 : 1)
             .Select(round => (Key: s.Key, Name: round == 1 ? s.Key : s.Key + "#" + round, Run: s.Value))).ToList();
         foreach (var (key, name, run) in runs)
         {
@@ -319,7 +376,7 @@ internal static class OmniboxProbe
                     WaaScene.DeletePath(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Microsoft\Edge\User Data"));
                     WaaScene.DeletePath(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Google\Chrome\User Data"));
                 }
-                var hwnd = launching ? 0 : WaaScene.OpenEdge(viaExplorer: name.EndsWith("-explorer", StringComparison.Ordinal), startPage: name == "blank-first" ? "about:blank" : null);
+                var hwnd = launching ? 0 : name.StartsWith("electron-", StringComparison.Ordinal) ? OpenElectron() : name.StartsWith("chrome-", StringComparison.Ordinal) ? OpenChrome() : WaaScene.OpenEdge(viaExplorer: name.EndsWith("-explorer", StringComparison.Ordinal), startPage: name == "blank-first" ? "about:blank" : null);
                 var atLaunch = Native.Describe(Native.GetForegroundWindow());
                 Native.BringOwnWindowToFront(scene.UserWindow);
                 Native.SetCursorPos(scene.Park.X, scene.Park.Y);
