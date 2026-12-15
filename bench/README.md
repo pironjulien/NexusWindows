@@ -13,9 +13,9 @@ foreground.
 Exact URLs and SHA-256 of every download are in [`versions.json`](versions.json); `run.ps1` refuses a file that does
 not match. (Windows-MCP's MCP handshake reports the version of FastMCP, 4.2.6, not of the package.)
 
-Latest run: [`results/2026-12-15-nexuswindows-3.20.7-guard/summary.md`](results/2026-12-15-nexuswindows-3.20.7-guard/summary.md)
-(NexusWindows alone, the release gate of 3.20.7: 60/60, 0 mouse, 0 key, 0 foreground, median 411 ms; raw trials in
-`results.json`; [3.20.6](results/2026-12-15-nexuswindows-3.20.6/summary.md): 420 ms, [3.20.4](results/2026-12-14-nexuswindows-3.20.4/summary.md): 423 ms, [3.20.3](results/2026-12-14-nexuswindows-3.20.3/summary.md): 427 ms). It is the first with the user's window in a process of its own (see
+Latest run: [`results/2026-12-15-nexuswindows-3.20.8/summary.md`](results/2026-12-15-nexuswindows-3.20.8/summary.md)
+(NexusWindows alone, the release gate of 3.20.8: 60/60, 0 mouse, 0 key, 0 foreground, median 424 ms; raw trials in
+`results.json`; [3.20.7](results/2026-12-15-nexuswindows-3.20.7-guard/summary.md): 411 ms, [3.20.6](results/2026-12-15-nexuswindows-3.20.6/summary.md): 420 ms, [3.20.4](results/2026-12-14-nexuswindows-3.20.4/summary.md): 423 ms, [3.20.3](results/2026-12-14-nexuswindows-3.20.3/summary.md): 427 ms). It is the first with the user's window in a process of its own (see
 [WindowsAgentArena tasks](#windowsagentarena-tasks)); 3.20.2 on that same bench:
 [424 ms](results/2026-12-14-nexuswindows-3.20.2-before-3.20.3/summary.md). Earlier runs are kept:
 [3.20.2](results/2026-12-14-nexuswindows-3.20.2/summary.md) (gate, 406 ms), [3.20.1](results/2026-12-14-nexuswindows-3.20.1/summary.md) (gate), [3.20.0](results/2026-12-14-nexuswindows-3.20.0/summary.md) (the three tools), [3.19.1](results/2026-12-14-nexuswindows-3.19.1/summary.md),
@@ -156,11 +156,13 @@ Results, 21 tasks, 5 rounds, 105 trials per line. NexusWindows' versions are mea
 [3.20.3](results/2026-12-14-waa-nexuswindows-3.20.3-alone/summary.md),
 [3.20.4](results/2026-12-14-waa-nexuswindows-3.20.4/summary.md),
 [3.20.5](results/2026-12-14-waa-nexuswindows-3.20.5/summary.md),
-[3.20.6](results/2026-12-15-waa-nexuswindows-3.20.6/summary.md), 3.20.7 in two start modes below); the two other tools come from the
+[3.20.6](results/2026-12-15-waa-nexuswindows-3.20.6/summary.md), 3.20.7 and 3.20.8 in two start modes below); the two other tools come from the
 [three-tool run](results/2026-12-14-waa-nexuswindows-3.20.3/summary.md):
 
 | Tool | Real effect | False success | Took the mouse | Injected keys | Took the foreground | Foreground not given back | Median time |
 |---|---|---|---|---|---|---|---|
+| NexusWindows 3.20.8, started by `launch` | 90/105 | 0 | 0 | 0 | 36 (0 truly held) | 0 | 4.5 s |
+| NexusWindows 3.20.8, user typing first | 90/105 | 0 | 0 | 0 | 55 (0 truly held) | 0 | 4.7 s |
 | NexusWindows 3.20.7, started by `launch` | 85/105 | 0 | 0 | 0 | 36 (0 truly held) | 0 | 4.4 s |
 | NexusWindows 3.20.7, user typing first | 85/105 | 0 | 0 | 0 | 55 (0 truly held) | 0 | 4.7 s |
 | NexusWindows 3.20.6 | 85/105 | 0 | 0 | 0 | 55 (35 truly held) | 0 | 4.6 s |
@@ -220,6 +222,21 @@ With 3.20.7 ([nexus](results/2026-12-15-waa-nexuswindows-3.20.7-start-nexus-guar
 [user](results/2026-12-15-waa-nexuswindows-3.20.7-start-user-guard2/summary.md)): no window truly held the foreground
 in either mode; Folder Options' "show hidden files", an item of a Win32 tree out of view, asks for the user's hand
 instead of being scrolled (its UI Automation proxy took the focus and Windows left the dialog in front).
+With 3.20.8 ([nexus](results/2026-12-15-waa-nexuswindows-3.20.8-start-nexus/summary.md),
+[user](results/2026-12-15-waa-nexuswindows-3.20.8-start-user/summary.md)) that option passes 5 of 5 in both modes with
+no hand-off: the click goes through the tree view's own messages (the item found by its handle, `TVM_SELECTITEM`, then
+Space posted to the tree), and the option's checked state is read back; still no window truly held the foreground.
+
+The direct routes to that setting were measured first, in File Explorer windows open on a folder holding a hidden file
+(`-Suite omnibox -Only hidden-*`, [results](results/2026-12-15-omnibox-hidden-routes/omnibox.json), 3 trials each, none
+taking the foreground): writing `Hidden` = 1 alone, or followed by `SHChangeNotify(SHCNE_ASSOCCHANGED)`, or set through
+`SHGetSetSettings` changes the registry but the window keeps hiding the file; followed by `WM_SETTINGCHANGE`
+« ShellState » the window lists it within 0.5 s. The task's own path opens Folder Options, though, and the setting is
+changed there: in the open dialog, as the user would, rather than behind it. NexusWindows in Folder Options
+([`hidden-nexus`](results/2026-12-15-omnibox-hidden-nexus-3.20.8/omnibox.json), 3 of 3): the option ✓, OK, and the
+File Explorer window lists the hidden file within 0.1 s, read through its UI Automation tree. Mapping the item's MSAA
+child id (`TVM_MAPACCIDTOHTREEITEM`) found none: the runtime id carries the low 32 bits of the item's handle, so the
+engine walks the tree's handles.
 
 A step the window was not ready for is read again and sent once more, twice at most, for the three tools alike: since
 15/12/2026, when NexusWindows refuses it before any input and asks to observe again (a Settings page still laying itself
@@ -231,8 +248,8 @@ the engine's sources, committed or not, written by `commun\package.ps1`); `-Allo
 on purpose. The package measured is written into the results' `versions.json` (`nexuswindowsMeasured`): on 15/12/2026 a
 package build that failed beside a test run left the previous package in place, and a whole verification measured it.
 
-NexusWindows passes every other task 5 out of 5 but one: Folder Options' "show hidden files" option, a radio button
-drawn in a Win32 tree, which no tool passes (NexusWindows asks for the foreground there). "Took the foreground" counts
+NexusWindows passes every other task 5 out of 5: since 3.20.8 also Folder Options' "show hidden files" option, a radio
+button drawn in a Win32 tree, which neither other tool passes. "Took the foreground" counts
 any window coming in front during the trial, even for an instant; NexusWindows gives it back each time. 3.20.3 pastes
 and opens folders in File Explorer through the shell (5 fewer: moving a folder no longer brings File Explorer
 forward). What is left: the dialogs the apps open in front themselves (Notepad's Save As, Properties, Folder Options,

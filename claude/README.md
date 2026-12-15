@@ -211,7 +211,8 @@ with the file name.
 ### Per UI family
 
 - **Native Win32**: direct messages to controls (`BN_CLICKED`, `CB_SETCURSEL`/`LB_SETCURSEL` with their notification,
-  `EM_REPLACESEL`, menu `WM_COMMAND`, `TCM_SETCURFOCUS`), read back. UI Automation is avoided where it was measured to
+  `EM_REPLACESEL`, menu `WM_COMMAND`, `TCM_SETCURFOCUS`; an option of a tree view in a dialog box, such as Folder
+  Options' "show hidden files", by `TVM_SELECTITEM` then Space posted to the tree), read back. UI Automation is avoided where it was measured to
   steal focus (button Invoke) or to fail silently (list Select). A lists choice is read back as its selected item, and
   a wheel posted to a list (or any control with a scroll bar) is read back through that scroll bars position.
 - **Win32 and WinForms drop-down lists**: opened and closed with `CB_SHOWDROPDOWN`, read back with

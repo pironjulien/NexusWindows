@@ -34,6 +34,7 @@ static partial class Program
 {
     static readonly HashSet<string> EditClasses = new(StringComparer.Ordinal) { "edit", "richedit", "richedit20a", "richedit20w", "richedit50w", "richeditd2dpt" };
     const string Messages = "background:messages", Uia = "background:uia";
+    internal const string MessagesTechnique = Messages;
 
     static ProgramRunActionJson RunAction(string op, string mode, Node target, List<Node> nodes, nint window, JsonElement request)
     {
@@ -239,6 +240,9 @@ static partial class Program
                     var tabs = AncestorWindow(target, nodes, "systabcontrol32");
                     if (tabs != 0 && target.Ancestors.Length > 0) return TabSelect(tabs, ComUia.Shared.ChildRank(nodes[target.Ancestors[^1]], target));
                 }
+                // An item of a Win32 tree view in a dialog box (Folder Options' advanced settings): the tree view's own
+                // messages, never its UI Automation proxy, which took the focus and left the dialog in front (TreeOption.cs).
+                if (classic && TreeOption.Click(target, () => InputStarted = true, NothingSent) is { } treeOption) return treeOption;
                 if (framework == "Win32")
                 {
                     if (target.HasToggle) return UiaClick(window, target, invoke: false, select: false);

@@ -1,0 +1,95 @@
+{
+  "omnibox": [
+    {
+      "scenario": "hidden-nexus",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "7808 ms act",
+        "8178 ms act returned"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: look: show checked false, hide checked true; images show/hide img 0 caret False / img 0 caret False :: act: {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:messages\",\"effect\":\"sent\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"click\"},{\"status\":\"unknown\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Window no longer exists\",\"technique\":\"background:messages\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":1,\"action\":\"click\"}],\"progress\":{\"completed\":1,\"total\":2,\"nextStep\":1},\"tally\":{\"✓\":1,\"=\":0,\"~\":1,\"✗\":0},\"next\":\"Look again; no step will be replayed automatically\"} :: look after: show checked null, hide checked null; images show/hide ? / ?; apply enabled False :: dialog closed, hidden listed True (visible listed True) after 113 ms, Hidden = 1"
+    },
+    {
+      "scenario": "hidden-nexus#2",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "20254 ms act",
+        "20615 ms act returned"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: look: show checked false, hide checked true; images show/hide img 0 caret False / img 0 caret False :: act: {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:messages\",\"effect\":\"sent\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"click\"},{\"status\":\"unknown\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Window no longer exists\",\"technique\":\"background:messages\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":1,\"action\":\"click\"}],\"progress\":{\"completed\":1,\"total\":2,\"nextStep\":1},\"tally\":{\"✓\":1,\"=\":0,\"~\":1,\"✗\":0},\"next\":\"Look again; no step will be replayed automatically\"} :: look after: show checked null, hide checked null; images show/hide ? / ?; apply enabled False :: dialog closed, hidden listed True (visible listed True) after 102 ms, Hidden = 1"
+    },
+    {
+      "scenario": "hidden-nexus#3",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "32682 ms act",
+        "33050 ms act returned"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: look: show checked false, hide checked true; images show/hide img 0 caret False / img 0 caret False :: act: {\"status\":\"unverified\",\"success\":false,\"paused\":false,\"steps\":[{\"status\":\"verified\",\"mark\":\"✓\",\"verified\":true,\"success\":true,\"message\":null,\"technique\":\"background:messages\",\"effect\":\"sent\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":0,\"action\":\"click\"},{\"status\":\"unknown\",\"mark\":\"~\",\"verified\":null,\"success\":false,\"message\":\"Window no longer exists\",\"technique\":\"background:messages\",\"effect\":\"applied\",\"foregroundTaken\":false,\"foregroundReturned\":null,\"attempts\":null,\"trace\":null,\"index\":1,\"action\":\"click\"}],\"progress\":{\"completed\":1,\"total\":2,\"nextStep\":1},\"tally\":{\"✓\":1,\"=\":0,\"~\":1,\"✗\":0},\"next\":\"Look again; no step will be replayed automatically\"} :: look after: show checked null, hide checked null; images show/hide ? / ?; apply enabled False :: dialog closed, hidden listed True (visible listed True) after 101 ms, Hidden = 1"
+    }
+  ],
+  "environment": {
+    "date": "2026-12-15T18:21:11.4907824Z",
+    "windows": "Microsoft Windows NT 10.0.26100.0",
+    "windowsBuild": "24H2 26100.10253",
+    "processors": 28,
+    "cpuCapPercent": 50,
+    "rounds": 5,
+    "inSandbox": true,
+    "sendInputReachesWindows": true,
+    "names": {
+      "Settings": "Paramètres",
+      "ScrollbarsToggle": "Toujours afficher les barres de défilement",
+      "Calculator": "Calculatrice",
+      "CalculatorKeys": [
+        "Un",
+        "Deux",
+        "Plus",
+        "Trois",
+        "Zéro",
+        "Égal à"
+      ],
+      "NotepadEditor": "Éditeur de texte"
+    },
+    "userWindow": "-9,-9,2048x1060",
+    "appIntegrity": {
+      "win32": "0x3000",
+      "wpf": "0x3000",
+      "settings": "0x3000"
+    },
+    "unavailableApps": [
+      "calculator"
+    ],
+    "tools": {
+      "NexusWindows": {
+        "server": "nexus-windows-claude",
+        "version": "3.20.8",
+        "tools": 8,
+        "integrity": "0x3000"
+      }
+    },
+    "suite": "omnibox",
+    "engineIntegrity": "0x3000"
+  }
+}

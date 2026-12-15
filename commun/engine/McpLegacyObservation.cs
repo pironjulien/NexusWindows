@@ -470,8 +470,8 @@ static partial class McpServer
     // view by taking the focus, and Windows then put the dialog in front and left it there, after an injected key (VK 0xB9)
     // NexusWindows did not send (Folder Options' « Afficher les fichiers, dossiers et lecteurs cachés », WindowsAgentArena,
     // 15/12/2026, 5 trials of 5 in both start modes). Nothing is scrolled: the hand-off, before any input. Decided by the
-    // control's class, never by its label. A direct route (the tree's own messages) is left for a later version: Space
-    // sent to the tree closed Folder Options without applying the option.
+    // control's class, never by its label. Since 3.20.8 a click goes through the tree view's own messages instead
+    // (TreeOption.cs); the hand-off stays for any other gesture on such an item.
     // The tree view is the element's own window, the window its MSAA runtime id names (UI Automation's proxy ids are
     // [.., 42, hwnd, ..]), or that of one of its ancestors ("ancestors": indices in the same observation).
     internal static nint TreeViewOf(JsonObject element, JsonObject? observation = null)
@@ -492,6 +492,7 @@ static partial class McpServer
         }
         return 0;
     }
+    internal static int[] RuntimeIdInts(JsonArray id) => [.. id.Select(n => n is JsonValue v && v.TryGetValue<long>(out var l) ? (int)l : n is JsonValue d && d.TryGetValue<double>(out var x) ? (int)x : 0)];
     internal static bool ScrollTakesForeground(JsonObject element, JsonObject? observation = null) =>
         TreeViewOf(element, observation) is var tree and not 0 && Win32.ClassName(Win32.GetAncestor(tree, Win32.GA_ROOT)) == "#32770";
     static JsonObject PrepareNativeTarget(SessionState state, JsonObject step, JsonObject before, Action beforeInput)
@@ -525,7 +526,12 @@ static partial class McpServer
         if (already.Count == 1)
         {
             if (state.Interaction == null && ScrollTakesForeground(already[0], before))
+            {
+                // A click: the tree view's own messages select the item, which brings it into view without the focus
+                // (TreeOption.cs); nothing is scrolled here.
+                if (Str(step, "kind") == "click" && step["count"] == null && already[0]["runtimeId"] is JsonArray id && TreeOption.Applies(RuntimeIdInts(id))) return before;
                 throw new ForegroundNeededException("this item of a Win32 tree in a dialog box is out of view, and bringing it into view would take the foreground", briefLease: false);
+            }
             var scroll = NativeRequest(state, "secondary"); scroll["selector"] = SelectorOf(already[0]); scroll["action"] = "ScrollIntoView"; AddIdentity(scroll, already[0], before);
             var entered = false;
             try

@@ -1,0 +1,314 @@
+{
+  "omnibox": [
+    {
+      "scenario": "hidden-reg-none",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "6627 ms write"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: start: hidden listed False (visible listed True), Hidden = 2 :: none: hidden listed False (visible listed True) after 3210 ms, Hidden = 1"
+    },
+    {
+      "scenario": "hidden-reg-none#2",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "20137 ms write"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: start: hidden listed False (visible listed True), Hidden = 2 :: none: hidden listed False (visible listed True) after 3192 ms, Hidden = 1"
+    },
+    {
+      "scenario": "hidden-reg-none#3",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "33613 ms write"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: start: hidden listed False (visible listed True), Hidden = 2 :: none: hidden listed False (visible listed True) after 3074 ms, Hidden = 1"
+    },
+    {
+      "scenario": "hidden-reg-setting",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "46990 ms write"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: start: hidden listed False (visible listed True), Hidden = 2 :: setting: hidden listed True (visible listed True) after 78 ms, Hidden = 1"
+    },
+    {
+      "scenario": "hidden-reg-setting#2",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "57440 ms write"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: start: hidden listed False (visible listed True), Hidden = 2 :: setting: hidden listed True (visible listed True) after 453 ms, Hidden = 1"
+    },
+    {
+      "scenario": "hidden-reg-setting#3",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "68182 ms write"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: start: hidden listed False (visible listed True), Hidden = 2 :: setting: hidden listed True (visible listed True) after 78 ms, Hidden = 1"
+    },
+    {
+      "scenario": "hidden-reg-assoc",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "78570 ms write"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: start: hidden listed False (visible listed True), Hidden = 2 :: assoc: hidden listed False (visible listed True) after 3204 ms, Hidden = 1"
+    },
+    {
+      "scenario": "hidden-reg-assoc#2",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "92025 ms write"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: start: hidden listed False (visible listed True), Hidden = 2 :: assoc: hidden listed False (visible listed True) after 3217 ms, Hidden = 1"
+    },
+    {
+      "scenario": "hidden-reg-assoc#3",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "105480 ms write"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: start: hidden listed False (visible listed True), Hidden = 2 :: assoc: hidden listed False (visible listed True) after 3264 ms, Hidden = 1"
+    },
+    {
+      "scenario": "hidden-api",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "119052 ms write"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: start: hidden listed False (visible listed True), Hidden = 2 :: api: hidden listed False (visible listed True) after 3185 ms, Hidden = 1"
+    },
+    {
+      "scenario": "hidden-api#2",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "132512 ms write"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: start: hidden listed False (visible listed True), Hidden = 2 :: api: hidden listed False (visible listed True) after 3210 ms, Hidden = 1"
+    },
+    {
+      "scenario": "hidden-api#3",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "146017 ms write"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: start: hidden listed False (visible listed True), Hidden = 2 :: api: hidden listed False (visible listed True) after 3263 ms, Hidden = 1"
+    },
+    {
+      "scenario": "hidden-api-open",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "161169 ms api",
+        "161357 ms ok"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: api: hidden listed True (visible listed True) after 187 ms, Hidden = 1 :: after the dialog's OK: hidden listed True (visible listed True), Hidden = 1"
+    },
+    {
+      "scenario": "hidden-api-open#2",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "174808 ms api",
+        "174999 ms ok"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: api: hidden listed True (visible listed True) after 189 ms, Hidden = 1 :: after the dialog's OK: hidden listed True (visible listed True), Hidden = 1"
+    },
+    {
+      "scenario": "hidden-api-open#3",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [
+        "188430 ms api",
+        "188647 ms ok"
+      ],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: api: hidden listed True (visible listed True) after 215 ms, Hidden = 1 :: after the dialog's OK: hidden listed True (visible listed True), Hidden = 1"
+    },
+    {
+      "scenario": "hidden-tree",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: runtime id [0,0,0,0,42,394174,4,181211872,0] hItem 0 hide 0 :: checked show null hide null :: show img 0 hide img -1 caret show apply False"
+    },
+    {
+      "scenario": "hidden-tree#2",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: runtime id [0,0,0,0,42,787318,4,295778016,0] hItem 0 hide 0 :: checked show null hide null :: show img 0 hide img -1 caret show apply False"
+    },
+    {
+      "scenario": "hidden-tree#3",
+      "tookForeground": false,
+      "heldForeground": false,
+      "foregroundKept": true,
+      "injectedKeys": 0,
+      "changes": [],
+      "marks": [],
+      "sampledAway": [],
+      "userWindowDeactivations": 0,
+      "title": "",
+      "detail": "in front after launch: NexusCompare: User's own work (bench cover window) [NexusCompareUserWindow] :: runtime id [0,0,0,0,42,459744,4,295776448,0] hItem 0 hide 0 :: checked show null hide null :: show img 0 hide img -1 caret show apply False"
+    }
+  ],
+  "environment": {
+    "date": "2026-12-15T18:02:02.6333132Z",
+    "windows": "Microsoft Windows NT 10.0.26100.0",
+    "windowsBuild": "24H2 26100.10253",
+    "processors": 28,
+    "cpuCapPercent": 50,
+    "rounds": 5,
+    "inSandbox": true,
+    "sendInputReachesWindows": true,
+    "names": {
+      "Settings": "Paramètres",
+      "ScrollbarsToggle": "Toujours afficher les barres de défilement",
+      "Calculator": "Calculatrice",
+      "CalculatorKeys": [
+        "Un",
+        "Deux",
+        "Plus",
+        "Trois",
+        "Zéro",
+        "Égal à"
+      ],
+      "NotepadEditor": "Éditeur de texte"
+    },
+    "userWindow": "-9,-9,2048x1060",
+    "appIntegrity": {
+      "win32": "0x3000",
+      "wpf": "0x3000",
+      "settings": "0x3000"
+    },
+    "unavailableApps": [
+      "calculator"
+    ],
+    "tools": {
+      "NexusWindows": {
+        "server": "nexus-windows-claude",
+        "version": "3.20.0",
+        "tools": 8,
+        "integrity": "0x3000"
+      }
+    },
+    "suite": "omnibox",
+    "engineIntegrity": "0x3000"
+  }
+}

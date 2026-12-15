@@ -11,6 +11,24 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.20.8] - 2026-12-15
+
+### Changed
+- A click on an item of a Win32 tree view in a dialog box (Folder Options' « Afficher les fichiers, dossiers et
+  lecteurs cachés », Internet Options' advanced settings) goes through the tree view's own messages, in the background:
+  the item is found from its UI Automation runtime id by walking the tree's handles, selected by the tree itself
+  (`TVM_SELECTITEM`, which brings it into view without the focus), then Space is posted to the tree, as for a person's
+  Space: the dialog changes the option, and its own OK or Apply writes it. 3.20.7 asked for the user's hand there; its
+  UI Automation proxy had taken the focus and left the dialog in front. The open dialog is never bypassed: the option
+  changes in it, where the user sees it. Measured in Windows Sandbox (`bench/run.ps1 -Suite omnibox -Only hidden-nexus`,
+  3 trials): the option ✓ verified, then OK, File Explorer listed the hidden file within 0.1 s (read through its UI
+  Automation tree), `Hidden` = 1, no foreground taken, no mouse or key.
+
+### Added
+- A radio or check box option served by MSAA without a Toggle pattern (an option of a Win32 options tree) shows its
+  state (`checked`), read from MSAA's `STATE_SYSTEM_CHECKED`: the agent sees which option is chosen, a click on the
+  chosen radio option sends nothing, and the click on another is verified by that state read back.
+
 ## [3.20.7] - 2026-12-15
 
 ### Changed
@@ -1409,7 +1427,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.7...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.8...HEAD
+[3.20.8]: https://github.com/pironjulien/NexusWindows/compare/v3.20.7...v3.20.8
 [3.20.7]: https://github.com/pironjulien/NexusWindows/compare/v3.20.6...v3.20.7
 [3.20.6]: https://github.com/pironjulien/NexusWindows/compare/v3.20.5...v3.20.6
 [3.20.5]: https://github.com/pironjulien/NexusWindows/compare/v3.20.4...v3.20.5

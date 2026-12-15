@@ -132,7 +132,8 @@ Tool descriptions, server instructions, tool and parameter names and tool replie
   lease once the user pauses, their window given back at once (1.2 to 1.4 s in front on the 9 November 2026 bench, 3.17.11);
   `fallback:false` on the step refuses it instead.
 - **Per UI family**: Win32 → direct messages (`BN_CLICKED`, `BM_SETCHECK`, `EM_REPLACESEL`, `CB_SETCURSEL` /
-  `LB_SETCURSEL` with their notifications, menu `WM_COMMAND`); WinForms → UI Automation then messages; WPF, UWP,
+  `LB_SETCURSEL` with their notifications, menu `WM_COMMAND`; an option of a tree view in a dialog box, such as Folder
+  Options' "show hidden files", by `TVM_SELECTITEM` then Space posted to the tree, its checked state read back); WinForms → UI Automation then messages; WPF, UWP,
   Chromium → UI Automation only. Never UI Automation Invoke on a Win32 button (its proxy activates the window) nor
   Select on a Win32 list (silent). A lists choice is read back as its selected item; a virtualized WPF list realizes
   an option out of view before selecting it; a wheel on a Win32 or WinForms list is read back through its scroll bar.

@@ -450,7 +450,9 @@ static partial class Program
                 if (op == "secondary" && Text(request, "action") != "ScrollIntoView" && !target.Actions.Contains(Text(request, "action"))) throw new ActionRefusedException("Secondary action is not exposed");
                 // Visible first (same rule as the other agents): an element out of view with nothing overlapping its window
                 // is never clicked by target; scroll it, then observe again.
-                if (op is "click" or "physical" && HiddenOffscreen(target, root)) throw new ActionRefusedException("Target is off-screen with no visible part in its window; scroll it into view and inspect again");
+                // An item of a Win32 tree view in a dialog box is the exception: its tree view brings it into view itself
+                // as it selects it (TreeOption.cs).
+                if (op is "click" or "physical" && HiddenOffscreen(target, root) && !(op == "click" && TreeOption.Applies(target.RuntimeId))) throw new ActionRefusedException("Target is off-screen with no visible part in its window; scroll it into view and inspect again");
             }
             catch (Exception error) when (error is not (EmergencyStopException or ActionRefusedException or BackgroundNotApplicableException))
             {

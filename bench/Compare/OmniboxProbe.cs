@@ -246,6 +246,175 @@ internal static class OmniboxProbe
             foreach (var d in Native.TopLevelWindows().Where(h => h == dialog)) Native.PostMessage(d, Native.WmClose, 0, 0);
             return "structured: " + (look.Structured?.ToJsonString() is { } js ? js[..Math.Min(300, js.Length)] : "none") + " :: chain: " + string.Join(" <- ", dump) + " :: act: " + act.Text.Split('\n')[0] + " :: Hidden = " + hidden;
         }
+        // hidden-*: the direct routes to « show hidden files » (WindowsAgentArena explorer-show-hidden-files), judged by a
+        // File Explorer window open on a folder that holds a hidden file: does the window list it afterwards (its UI
+        // Automation tree), and what does the registry say?
+        //   reg-none / reg-setting / reg-assoc: Hidden = 1 written, then nothing / WM_SETTINGCHANGE « ShellState »
+        //     broadcast / SHChangeNotify(SHCNE_ASSOCCHANGED).
+        //   api: SHGetSetSettings(SSF_SHOWALLOBJECTS, set), the shell's own documented setter.
+        //   api-open: the same while Folder Options is open, then its OK: does the dialog write its own state back?
+        //   tree: Folder Options open; the option's tree item found from its UI Automation runtime id (MSAA child id
+        //     mapped by TVM_MAPACCIDTOHTREEITEM), selected by TVM_SELECTITEM (sent), Space posted to the tree, then OK
+        //     by WM_COMMAND IDOK sent to the dialog; state images read before and after.
+        const string HiddenProbeFolder = @"C:\ProbeHidden";
+        const string HiddenProbeFile = "hiddenprobe.nxp";
+        nint HiddenProbeExplorer()
+        {
+            foreach (var old in Native.TopLevelWindows().Where(h => Native.ClassName(h) == "CabinetWClass")) Native.PostMessage(old, Native.WmClose, 0, 0);
+            foreach (var old in Native.TopLevelWindows().Where(h => Native.ClassName(h) == "#32770" && Native.WindowText(h).StartsWith("Options d", StringComparison.Ordinal) && WaaScene.ProcessIs(h, "explorer"))) Native.PostMessage(old, Native.WmClose, 0, 0);
+            Thread.Sleep(800);
+            Directory.CreateDirectory(HiddenProbeFolder);
+            File.WriteAllText(Path.Combine(HiddenProbeFolder, "visible.nxp"), "v");
+            var hidden = Path.Combine(HiddenProbeFolder, HiddenProbeFile);
+            if (!File.Exists(hidden)) File.WriteAllText(hidden, "h");
+            File.SetAttributes(hidden, FileAttributes.Hidden);
+            // The starting state through the shell's own setter, so File Explorer's cached state follows it.
+            HiddenProbeNative.SetShowAll(false);
+            HiddenProbeNative.Broadcast();
+            Thread.Sleep(800);
+            return WaaScene.OpenExplorer(HiddenProbeFolder);
+        }
+        static string HiddenListed(nint explorer)
+        {
+            try
+            {
+                var root = System.Windows.Automation.AutomationElement.FromHandle(explorer);
+                var found = root.FindFirst(System.Windows.Automation.TreeScope.Descendants, new System.Windows.Automation.PropertyCondition(System.Windows.Automation.AutomationElement.NameProperty, HiddenProbeFile)) != null;
+                var visible = root.FindFirst(System.Windows.Automation.TreeScope.Descendants, new System.Windows.Automation.PropertyCondition(System.Windows.Automation.AutomationElement.NameProperty, "visible.nxp")) != null;
+                return $"hidden listed {found} (visible listed {visible})";
+            }
+            catch (System.Windows.Automation.ElementNotAvailableException) { return "explorer gone"; }
+        }
+        async Task<string> HiddenListedWithin(nint explorer, int ms)
+        {
+            var clock = Stopwatch.StartNew();
+            var last = HiddenListed(explorer);
+            while (!last.StartsWith("hidden listed True", StringComparison.Ordinal) && clock.ElapsedMilliseconds < ms) { await Task.Delay(200); last = HiddenListed(explorer); }
+            return last + $" after {clock.ElapsedMilliseconds} ms";
+        }
+        static object? HiddenValue() => Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Hidden", null);
+        void UserTypesFirst()
+        {
+            Native.BringOwnWindowToFront(scene.UserWindow);
+            Thread.Sleep(300);
+            Native.keybd_event(0xE8, 0, 0, 0); Native.keybd_event(0xE8, 0, 2, 0);
+            Thread.Sleep(500);
+            observer.End(); observer.Begin(scene.UserWindow, scene.Park); // the measure starts here, after the bench's own gestures
+        }
+        async Task<string> HiddenRegistry(string notify)
+        {
+            var explorer = HiddenProbeExplorer();
+            var start = HiddenListed(explorer) + ", Hidden = " + HiddenValue();
+            UserTypesFirst();
+            observer.Mark("write");
+            Microsoft.Win32.Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Hidden", 1, Microsoft.Win32.RegistryValueKind.DWord);
+            if (notify == "setting") HiddenProbeNative.Broadcast();
+            if (notify == "assoc") HiddenProbeNative.SHChangeNotify(0x08000000, 0, 0, 0);
+            if (notify == "api") HiddenProbeNative.SetShowAll(true);
+            var after = await HiddenListedWithin(explorer, 3000);
+            return $"start: {start} :: {notify}: {after}, Hidden = {HiddenValue()}";
+        }
+        async Task<string> HiddenApiWhileOpen()
+        {
+            var explorer = HiddenProbeExplorer();
+            Process.Start(new ProcessStartInfo("rundll32.exe", "shell32.dll,Options_RunDLL 7") { UseShellExecute = false })?.Dispose();
+            var dialog = WaaScene.WaitWindow(h => Native.ClassName(h) == "#32770" && Native.WindowText(h).StartsWith("Options d", StringComparison.Ordinal) && WaaScene.ProcessIs(h, "explorer"), 15000);
+            if (dialog == 0) return "Folder Options did not open";
+            await Task.Delay(1500);
+            UserTypesFirst();
+            observer.Mark("api");
+            HiddenProbeNative.SetShowAll(true);
+            var after = await HiddenListedWithin(explorer, 3000) + ", Hidden = " + HiddenValue();
+            observer.Mark("ok");
+            Native.SendMessageTimeout(dialog, 0x0111, 1 /* IDOK */, FindChild(dialog, "Button", "OK"), 0x2, 5000, out _);
+            await Task.Delay(1500);
+            return $"api: {after} :: after the dialog's OK: {HiddenListed(explorer)}, Hidden = {HiddenValue()}";
+        }
+        async Task<string> HiddenTree()
+        {
+            var explorer = HiddenProbeExplorer();
+            Process.Start(new ProcessStartInfo("rundll32.exe", "shell32.dll,Options_RunDLL 7") { UseShellExecute = false })?.Dispose();
+            var dialog = WaaScene.WaitWindow(h => Native.ClassName(h) == "#32770" && Native.WindowText(h).StartsWith("Options d", StringComparison.Ordinal) && WaaScene.ProcessIs(h, "explorer"), 15000);
+            if (dialog == 0) return "Folder Options did not open";
+            await Task.Delay(1500);
+            UserTypesFirst();
+            var look = await nexus.CallAsync("look", new JsonObject { ["window"] = (long)dialog, ["detail"] = "full" }, 60);
+            var elements = (look.Structured?["observation"] as JsonObject)?["elements"] as JsonArray ?? look.Structured?["elements"] as JsonArray ?? [];
+            JsonObject? Named(string prefix) => elements.OfType<JsonObject>().FirstOrDefault(e => (e["name"]?.ToString() ?? "").StartsWith(prefix, StringComparison.Ordinal));
+            var show = Named("Afficher les fichiers, dossiers et lecteurs"); var hide = Named("Ne pas afficher les fichiers");
+            if (show?["runtimeId"] is not JsonArray id) return "option not in the look";
+            var parts = id.Select(n => n is JsonValue v && v.TryGetValue<long>(out var l) ? l : 0).ToArray();
+            var k = Array.IndexOf(parts, 42L);
+            if (k < 0 || k + 3 >= parts.Length) return "runtime id " + id.ToJsonString();
+            nint tree = (nint)parts[k + 1]; var childId = parts[k + 3];
+            var hItem = Native.SendMessage(tree, 0x112A /* TVM_MAPACCIDTOHTREEITEM */, (nint)childId, 0);
+            nint HideItem() => hide?["runtimeId"] is JsonArray h && h.Select(n => n is JsonValue v && v.TryGetValue<long>(out var l) ? l : 0).ToArray() is var hp && hp.Length > k + 3 ? Native.SendMessage(tree, 0x112A, (nint)hp[k + 3], 0) : 0;
+            var hideItem = HideItem();
+            string States() => $"show img {(Native.SendMessage(tree, 0x1127 /* TVM_GETITEMSTATE */, hItem, 0xF000) >> 12)} hide img {(hideItem != 0 ? Native.SendMessage(tree, 0x1127, hideItem, 0xF000) >> 12 : -1)} caret {(Native.SendMessage(tree, 0x110A /* TVM_GETNEXTITEM */, 9, 0) == hItem ? "show" : "other")} apply {HiddenProbeNative.IsWindowEnabled(FindChild(dialog, "Button", "&Appliquer") is var ap and not 0 ? ap : FindChild(dialog, "Button", "Appliquer"))}";
+            var before = $"runtime id {id.ToJsonString()} hItem {hItem} hide {hideItem} :: checked show {show["checked"]?.ToJsonString() ?? "null"} hide {hide?["checked"]?.ToJsonString() ?? "null"} :: {States()}";
+            if (hItem == 0) return before;
+            observer.Mark("select");
+            var selected = Native.SendMessage(tree, 0x110B /* TVM_SELECTITEM */, 9 /* TVGN_CARET */, hItem);
+            await Task.Delay(300);
+            var afterSelect = States();
+            observer.Mark("space");
+            Native.PostMessage(tree, 0x0100, 0x20, 0x00390001); Native.PostMessage(tree, 0x0101, 0x20, unchecked((nint)0xC0390001));
+            await Task.Delay(500);
+            var afterSpace = States();
+            var look2 = await nexus.CallAsync("look", new JsonObject { ["window"] = (long)dialog, ["detail"] = "full" }, 60);
+            var elements2 = (look2.Structured?["observation"] as JsonObject)?["elements"] as JsonArray ?? look2.Structured?["elements"] as JsonArray ?? [];
+            var show2 = elements2.OfType<JsonObject>().FirstOrDefault(e => (e["name"]?.ToString() ?? "").StartsWith("Afficher les fichiers, dossiers et lecteurs", StringComparison.Ordinal));
+            var hide2 = elements2.OfType<JsonObject>().FirstOrDefault(e => (e["name"]?.ToString() ?? "").StartsWith("Ne pas afficher les fichiers", StringComparison.Ordinal));
+            var listedBeforeOk = HiddenListed(explorer);
+            observer.Mark("ok");
+            Native.SendMessageTimeout(dialog, 0x0111, 1 /* IDOK */, FindChild(dialog, "Button", "OK"), 0x2, 5000, out var handled);
+            var after = await HiddenListedWithin(explorer, 3000);
+            return $"{before} :: TVM_SELECTITEM {selected} :: {afterSelect} :: space: {afterSpace} :: checked show {show2?["checked"]?.ToJsonString() ?? "null"} hide {hide2?["checked"]?.ToJsonString() ?? "null"} visibleNow {show2?["visible"]} :: before OK {listedBeforeOk} :: OK: dialog {(Native.IsWindow(dialog) ? "open" : "closed")}, {after}, Hidden = {HiddenValue()}";
+        }
+        // hidden-nexus: NexusWindows itself in Folder Options, as an agent: its look, then one act (the option clicked, OK).
+        async Task<string> HiddenNexus()
+        {
+            var explorer = HiddenProbeExplorer();
+            Process.Start(new ProcessStartInfo("rundll32.exe", "shell32.dll,Options_RunDLL 7") { UseShellExecute = false })?.Dispose();
+            var dialog = WaaScene.WaitWindow(h => Native.ClassName(h) == "#32770" && Native.WindowText(h).StartsWith("Options d", StringComparison.Ordinal) && WaaScene.ProcessIs(h, "explorer"), 15000);
+            if (dialog == 0) return "Folder Options did not open";
+            await Task.Delay(1500);
+            UserTypesFirst();
+            var full = await nexus.CallAsync("look", new JsonObject { ["window"] = (long)dialog, ["detail"] = "full" }, 60);
+            var look = full;
+            var elements = (full.Structured?["observation"] as JsonObject)?["elements"] as JsonArray ?? full.Structured?["elements"] as JsonArray ?? [];
+            string Checked(string prefix) => elements.OfType<JsonObject>().FirstOrDefault(e => (e["name"]?.ToString() ?? "").StartsWith(prefix, StringComparison.Ordinal))?["checked"]?.ToJsonString() ?? "null";
+            var before = $"look: show checked {Checked("Afficher les fichiers, dossiers et lecteurs")}, hide checked {Checked("Ne pas afficher les fichiers")}; images show/hide {Images(elements)}";
+            observer.Mark("act");
+            var args = new JsonObject { ["steps"] = new JsonArray(new JsonObject { ["kind"] = "click", ["target"] = "radio:Afficher les fichiers, dossiers et lecteurs cachés" }, new JsonObject { ["kind"] = "click", ["target"] = "button:OK" }) };
+            if (look.Structured?["observation"]?.ToString() is { Length: > 0 } observation) args["observation"] = observation; else args["window"] = (long)dialog;
+            var act = await nexus.CallAsync("act", args, 60);
+            observer.Mark("act returned");
+            var look2 = await nexus.CallAsync("look", new JsonObject { ["window"] = (long)dialog, ["detail"] = "full" }, 60);
+            var elements2 = (look2.Structured?["observation"] as JsonObject)?["elements"] as JsonArray ?? look2.Structured?["elements"] as JsonArray ?? [];
+            string Checked2(string prefix) => elements2.OfType<JsonObject>().FirstOrDefault(e => (e["name"]?.ToString() ?? "").StartsWith(prefix, StringComparison.Ordinal))?["checked"]?.ToJsonString() ?? "null";
+            string Images(JsonArray all)
+            {
+                var parts = new List<string>();
+                foreach (var prefix in new[] { "Afficher les fichiers, dossiers et lecteurs", "Ne pas afficher les fichiers" })
+                {
+                    var e = all.OfType<JsonObject>().FirstOrDefault(x => (x["name"]?.ToString() ?? "").StartsWith(prefix, StringComparison.Ordinal));
+                    if (e?["runtimeId"] is not JsonArray id) { parts.Add("?"); continue; }
+                    var ids = id.Select(n => n is JsonValue v && v.TryGetValue<long>(out var l) ? l : 0).ToArray();
+                    var k = Array.IndexOf(ids, 42L);
+                    var tree = (nint)ids[k + 1]; var low = (int)ids[k + 3];
+                    nint found = 0; var stack = new Stack<nint>(); var r = Native.SendMessage(tree, 0x110A, 0, 0); if (r != 0) stack.Push(r);
+                    while (stack.Count > 0 && found == 0) { var it = stack.Pop(); if ((int)(long)it == low) found = it; var nx = Native.SendMessage(tree, 0x110A, 1, it); if (nx != 0) stack.Push(nx); var ch = Native.SendMessage(tree, 0x110A, 4, it); if (ch != 0) stack.Push(ch); }
+                    parts.Add(found == 0 ? "not found" : $"img {(Native.SendMessage(tree, 0x1127, found, 0xF000) >> 12)} caret {Native.SendMessage(tree, 0x110A, 9, 0) == found}");
+                }
+                return string.Join(" / ", parts);
+            }
+            var lookAfter = $"look after: show checked {Checked2("Afficher les fichiers, dossiers et lecteurs")}, hide checked {Checked2("Ne pas afficher les fichiers")}; images show/hide {Images(elements2)}; apply enabled {HiddenProbeNative.IsWindowEnabled(FindChild(dialog, "Button", "Appliquer"))}";
+            if (Native.IsWindow(dialog)) { observer.Mark("bench OK"); Native.SendMessageTimeout(dialog, 0x0111, 1, FindChild(dialog, "Button", "OK"), 0x2, 5000, out _); lookAfter += " :: bench sent OK"; }
+            var after = await HiddenListedWithin(explorer, 3000);
+            var first = act.Text.Split('\n')[0];
+            return $"{before} :: act: {(first.Length > 900 ? first[..900] : first)} :: {lookAfter} :: dialog {(Native.IsWindow(dialog) ? "open" : "closed")}, {after}, Hidden = {HiddenValue()}";
+        }
         static nint FindChild(nint parent, string cls, string? text = null)
         {
             nint found = 0;
@@ -646,6 +815,13 @@ internal static class OmniboxProbe
             ["folderopts-tvm"] = _ => FolderOptions(space: true, tvm: true),
             // NexusWindows itself on the option: its observation of the option and its ancestors, then its click.
             ["folderopts-nexus"] = _ => FolderOptionsNexus(),
+            ["hidden-reg-none"] = _ => HiddenRegistry("none"),
+            ["hidden-reg-setting"] = _ => HiddenRegistry("setting"),
+            ["hidden-reg-assoc"] = _ => HiddenRegistry("assoc"),
+            ["hidden-api"] = _ => HiddenRegistry("api"),
+            ["hidden-api-open"] = _ => HiddenApiWhileOpen(),
+            ["hidden-tree"] = _ => HiddenTree(),
+            ["hidden-nexus"] = _ => HiddenNexus(),
             ["fresh-launch"] = _ => FreshSaveAs("launch"),
             ["fresh-wmi"] = _ => FreshSaveAs("wmi"),
             ["fresh-task"] = _ => FreshSaveAs("task"),
@@ -661,7 +837,7 @@ internal static class OmniboxProbe
             ["lock-zz-engine-killed"] = hwnd => EngineKilledDuringAct(hwnd),
         };
         // The launch and route scenarios run three times each (a launch's foreground varies from one run to the next).
-        var runs = scenarios.SelectMany(s => Enumerable.Range(1, s.Key.StartsWith("launch-", StringComparison.Ordinal) || s.Key.StartsWith("route-", StringComparison.Ordinal) || s.Key.StartsWith("electron-", StringComparison.Ordinal) || s.Key.StartsWith("chrome-", StringComparison.Ordinal) || s.Key.StartsWith("dialog-", StringComparison.Ordinal) || (s.Key.StartsWith("lock-", StringComparison.Ordinal) || s.Key.StartsWith("saveas-", StringComparison.Ordinal) || s.Key.StartsWith("fresh-", StringComparison.Ordinal) || s.Key.StartsWith("folderopts-", StringComparison.Ordinal)) && !s.Key.Contains("-zz", StringComparison.Ordinal) ? 3 : 1)
+        var runs = scenarios.SelectMany(s => Enumerable.Range(1, s.Key.StartsWith("launch-", StringComparison.Ordinal) || s.Key.StartsWith("route-", StringComparison.Ordinal) || s.Key.StartsWith("electron-", StringComparison.Ordinal) || s.Key.StartsWith("chrome-", StringComparison.Ordinal) || s.Key.StartsWith("dialog-", StringComparison.Ordinal) || (s.Key.StartsWith("lock-", StringComparison.Ordinal) || s.Key.StartsWith("saveas-", StringComparison.Ordinal) || s.Key.StartsWith("fresh-", StringComparison.Ordinal) || s.Key.StartsWith("folderopts-", StringComparison.Ordinal) || s.Key.StartsWith("hidden-", StringComparison.Ordinal)) && !s.Key.Contains("-zz", StringComparison.Ordinal) ? 3 : 1)
             .Select(round => (Key: s.Key, Name: round == 1 ? s.Key : s.Key + "#" + round, Run: s.Value))).ToList();
         foreach (var (key, name, run) in runs)
         {
@@ -669,7 +845,7 @@ internal static class OmniboxProbe
             string detail; Intrusion intrusion; string title; long deactivations;
             try
             {
-                var launching = name.StartsWith("launch-", StringComparison.Ordinal) || name.StartsWith("route-", StringComparison.Ordinal) || name.StartsWith("fresh-", StringComparison.Ordinal) || name.StartsWith("folderopts-", StringComparison.Ordinal);
+                var launching = name.StartsWith("launch-", StringComparison.Ordinal) || name.StartsWith("route-", StringComparison.Ordinal) || name.StartsWith("fresh-", StringComparison.Ordinal) || name.StartsWith("folderopts-", StringComparison.Ordinal) || name.StartsWith("hidden-", StringComparison.Ordinal);
                 if (launching)
                 {
                     foreach (var process in new[] { "msedge", "chrome", "Antigravity" }) WaaScene.KillProcesses(process);
@@ -707,4 +883,21 @@ internal static class OmniboxProbe
         foreach (var process in new[] { "msedge", "chrome", "Antigravity", "notepad" }) WaaScene.KillProcesses(process);
         return new JsonObject { ["omnibox"] = rows };
     }
+}
+
+/// <summary>The shell's settings calls of the hidden-* probe scenarios.</summary>
+internal static class HiddenProbeNative
+{
+    [System.Runtime.InteropServices.DllImport("shell32.dll")] public static extern void SHChangeNotify(int eventId, uint flags, nint item1, nint item2);
+    [System.Runtime.InteropServices.DllImport("shell32.dll")] static extern void SHGetSetSettings(byte[] state, uint mask, [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)] bool set);
+    [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern nint SendMessageTimeout(nint hwnd, uint message, nint wParam, string lParam, uint flags, uint timeout, out nint result);
+    [System.Runtime.InteropServices.DllImport("user32.dll")][return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)] public static extern bool IsWindowEnabled(nint hwnd);
+    /// <summary>SHELLSTATE.fShowAllObjects (bit 0 of its first DWORD) through SHGetSetSettings(SSF_SHOWALLOBJECTS).</summary>
+    public static void SetShowAll(bool show)
+    {
+        var state = new byte[64];
+        state[0] = (byte)(show ? 1 : 0);
+        SHGetSetSettings(state, 0x1, true);
+    }
+    public static void Broadcast() => SendMessageTimeout(0xFFFF, 0x001A /* WM_SETTINGCHANGE */, 0, "ShellState", 0x2, 3000, out _);
 }

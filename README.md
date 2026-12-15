@@ -77,10 +77,10 @@ The same bench also measures what the comparison does not ([results](bench/resul
   or file and put back: the [Windows pages map](docs/windows-pages.md).
 - **Tasks written by others**: 21 tasks of Microsoft's [WindowsAgentArena](https://github.com/microsoft/WindowsAgentArena)
   (Settings, File Explorer, Notepad, Edge), with WAA's instructions, starting states and judges, our steps (not an
-  official WAA score, which needs a model): NexusWindows 3.20.7 85/105 without the mouse, with no window truly in front, Windows-MCP 78/105 (taking
+  official WAA score, which needs a model): NexusWindows 3.20.8 90/105 without the mouse, with no window truly in front, Windows-MCP 78/105 (taking
   the mouse in 101), Cua Driver 45/105; no false success. NexusWindows' 15 failures are the Edge tasks: it reads an
   Edge page in front only after the user's yes, which the bench does not give (10 of those 15 pass with it). They led to
-  3.20.1 to 3.20.7 ([details](bench/README.md#windowsagentarena-tasks)).
+  3.20.1 to 3.20.8 ([details](bench/README.md#windowsagentarena-tasks)).
 - **Synthetic pen** (`InjectSyntheticPointerInput`, the technique behind Cua Driver's WPF double and right clicks):
   9/10 gestures arrived, but every one moved the real cursor (673 px), hid it and took the foreground:
   not used.

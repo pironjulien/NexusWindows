@@ -480,7 +480,7 @@ static partial class McpServer
     internal static bool SelfProvedClick(JsonObject step, JsonObject? outcome) =>
         Str(step, "kind") is "click" or "menu" && Str(outcome, "effect") == "applied" &&
         (Str(outcome, "mechanism") is ComWorker.InvokedMechanism or Program.CommandHandled ||
-         Str(step, "kind") == "click" && Str(outcome, "mechanism") is "Toggle" or "SelectionItem.Select");
+         Str(step, "kind") == "click" && Str(outcome, "mechanism") is "Toggle" or "SelectionItem.Select" or TreeOption.Selected or TreeOption.AlreadyChosen);
     internal static JsonObject? NativeResultWithoutProofRead(JsonObject step, JsonObject? outcome, string? error)
     {
         if (error != null) return StepResult("unknown", "~", null, false, error, outcome);
