@@ -13,9 +13,9 @@ foreground.
 Exact URLs and SHA-256 of every download are in [`versions.json`](versions.json); `run.ps1` refuses a file that does
 not match. (Windows-MCP's MCP handshake reports the version of FastMCP, 4.2.6, not of the package.)
 
-Latest run: [`results/2026-12-15-nexuswindows-3.20.8/summary.md`](results/2026-12-15-nexuswindows-3.20.8/summary.md)
-(NexusWindows alone, the release gate of 3.20.8: 60/60, 0 mouse, 0 key, 0 foreground, median 424 ms; raw trials in
-`results.json`; [3.20.7](results/2026-12-15-nexuswindows-3.20.7-guard/summary.md): 411 ms, [3.20.6](results/2026-12-15-nexuswindows-3.20.6/summary.md): 420 ms, [3.20.4](results/2026-12-14-nexuswindows-3.20.4/summary.md): 423 ms, [3.20.3](results/2026-12-14-nexuswindows-3.20.3/summary.md): 427 ms). It is the first with the user's window in a process of its own (see
+Latest run: [`results/2026-12-15-nexuswindows-3.20.9/summary.md`](results/2026-12-15-nexuswindows-3.20.9/summary.md)
+(NexusWindows alone, the release gate of 3.20.9: 60/60, 0 mouse, 0 key, 0 foreground, median 421 ms; raw trials in
+`results.json`; [3.20.8](results/2026-12-15-nexuswindows-3.20.8/summary.md): 424 ms, [3.20.7](results/2026-12-15-nexuswindows-3.20.7-guard/summary.md): 411 ms, [3.20.6](results/2026-12-15-nexuswindows-3.20.6/summary.md): 420 ms, [3.20.4](results/2026-12-14-nexuswindows-3.20.4/summary.md): 423 ms, [3.20.3](results/2026-12-14-nexuswindows-3.20.3/summary.md): 427 ms). It is the first with the user's window in a process of its own (see
 [WindowsAgentArena tasks](#windowsagentarena-tasks)); 3.20.2 on that same bench:
 [424 ms](results/2026-12-14-nexuswindows-3.20.2-before-3.20.3/summary.md). Earlier runs are kept:
 [3.20.2](results/2026-12-14-nexuswindows-3.20.2/summary.md) (gate, 406 ms), [3.20.1](results/2026-12-14-nexuswindows-3.20.1/summary.md) (gate), [3.20.0](results/2026-12-14-nexuswindows-3.20.0/summary.md) (the three tools), [3.19.1](results/2026-12-14-nexuswindows-3.19.1/summary.md),
@@ -156,11 +156,13 @@ Results, 21 tasks, 5 rounds, 105 trials per line. NexusWindows' versions are mea
 [3.20.3](results/2026-12-14-waa-nexuswindows-3.20.3-alone/summary.md),
 [3.20.4](results/2026-12-14-waa-nexuswindows-3.20.4/summary.md),
 [3.20.5](results/2026-12-14-waa-nexuswindows-3.20.5/summary.md),
-[3.20.6](results/2026-12-15-waa-nexuswindows-3.20.6/summary.md), 3.20.7 and 3.20.8 in two start modes below); the two other tools come from the
+[3.20.6](results/2026-12-15-waa-nexuswindows-3.20.6/summary.md), 3.20.7 to 3.20.9 in two start modes below); the two other tools come from the
 [three-tool run](results/2026-12-14-waa-nexuswindows-3.20.3/summary.md):
 
 | Tool | Real effect | False success | Took the mouse | Injected keys | Took the foreground | Foreground not given back | Median time |
 |---|---|---|---|---|---|---|---|
+| NexusWindows 3.20.9, started by `launch` | 90/105 | 0 | 0 | 0 | 36 (0 truly held) | 0 | 4.4 s |
+| NexusWindows 3.20.9, user typing first | 90/105 | 0 | 0 | 0 | 55 (0 truly held) | 0 | 4.7 s |
 | NexusWindows 3.20.8, started by `launch` | 90/105 | 0 | 0 | 0 | 36 (0 truly held) | 0 | 4.5 s |
 | NexusWindows 3.20.8, user typing first | 90/105 | 0 | 0 | 0 | 55 (0 truly held) | 0 | 4.7 s |
 | NexusWindows 3.20.7, started by `launch` | 85/105 | 0 | 0 | 0 | 36 (0 truly held) | 0 | 4.4 s |
@@ -226,6 +228,10 @@ With 3.20.8 ([nexus](results/2026-12-15-waa-nexuswindows-3.20.8-start-nexus/summ
 [user](results/2026-12-15-waa-nexuswindows-3.20.8-start-user/summary.md)) that option passes 5 of 5 in both modes with
 no hand-off: the click goes through the tree view's own messages (the item found by its handle, `TVM_SELECTITEM`, then
 Space posted to the tree), and the option's checked state is read back; still no window truly held the foreground.
+With 3.20.9 ([nexus](results/2026-12-15-waa-nexuswindows-3.20.9-start-nexus/summary.md),
+[user](results/2026-12-15-waa-nexuswindows-3.20.9-start-user/summary.md)) a click that closes its dialog (Folder Options'
+OK, a Save As's Save) is ✓, verified by the destroyed window handle and, for a Save, by the file on disk; no trial
+mentions « Window no longer exists » any more (23 mentions in 3.20.8's `launch` trials); same results otherwise.
 
 The direct routes to that setting were measured first, in File Explorer windows open on a folder holding a hidden file
 (`-Suite omnibox -Only hidden-*`, [results](results/2026-12-15-omnibox-hidden-routes/omnibox.json), 3 trials each, none
