@@ -29,6 +29,10 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
     cached read of the menu's subtree instead of one cross-process call per element and property.
 - New test (`ActSpeedTests`): an act of one background step on a WPF check box, list and menu takes at most three
   reads of the window, the settle's 50 ms and 60 ms (the best of seven runs against the best look); 3.20.9 fails it.
+- Bench of 16/12/2026 (`bench/results/2026-12-16-nexuswindows-3.20.10`): 60/60, mouse, keyboard and foreground
+  untouched, median 271 ms (421 ms with 3.20.9); WPF check box, list and menu 279, 291 and 289 ms; Win32 tasks 164 to
+  179 ms (259 to 306 ms). WindowsAgentArena in both start modes unchanged: 90/105 (the Edge trials apart, 90/90), no
+  window truly held or left in front, no mouse, no key, no false success.
 
 ## [3.20.9] - 2026-12-15
 

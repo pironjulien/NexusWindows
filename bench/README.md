@@ -19,9 +19,10 @@ truly held, median 532 ms; 0.73.7: 50/60) and [Windows-MCP 0.9.1](results/2026-1
 (51/60, 3 false successes, 55 mouse, 15 key, 56 foreground, 55 truly held, median 1309 ms; 55/60 before, Settings
 now 0/5: its `App` switch fails to bring Settings forward); WindowsAgentArena below.
 
-Latest NexusWindows run: [`results/2026-12-15-nexuswindows-3.20.9/summary.md`](results/2026-12-15-nexuswindows-3.20.9/summary.md)
-(NexusWindows alone, the release gate of 3.20.9: 60/60, 0 mouse, 0 key, 0 foreground, median 421 ms; raw trials in
-`results.json`; [3.20.8](results/2026-12-15-nexuswindows-3.20.8/summary.md): 424 ms, [3.20.7](results/2026-12-15-nexuswindows-3.20.7-guard/summary.md): 411 ms, [3.20.6](results/2026-12-15-nexuswindows-3.20.6/summary.md): 420 ms, [3.20.4](results/2026-12-14-nexuswindows-3.20.4/summary.md): 423 ms, [3.20.3](results/2026-12-14-nexuswindows-3.20.3/summary.md): 427 ms). It is the first with the user's window in a process of its own (see
+Latest NexusWindows run: [`results/2026-12-16-nexuswindows-3.20.10/summary.md`](results/2026-12-16-nexuswindows-3.20.10/summary.md)
+(NexusWindows alone, the release gate of 3.20.10: 60/60, 0 mouse, 0 key, 0 foreground, median 271 ms; WPF check box,
+list and menu 279, 291 and 289 ms against 372, 467 and 302 ms for Cua Driver 0.76.3; raw trials in `results.json`;
+[3.20.9](results/2026-12-15-nexuswindows-3.20.9/summary.md): 421 ms, WPF 429, 488 and 442 ms; [3.20.8](results/2026-12-15-nexuswindows-3.20.8/summary.md): 424 ms, [3.20.7](results/2026-12-15-nexuswindows-3.20.7-guard/summary.md): 411 ms, [3.20.6](results/2026-12-15-nexuswindows-3.20.6/summary.md): 420 ms, [3.20.4](results/2026-12-14-nexuswindows-3.20.4/summary.md): 423 ms, [3.20.3](results/2026-12-14-nexuswindows-3.20.3/summary.md): 427 ms). It is the first with the user's window in a process of its own (see
 [WindowsAgentArena tasks](#windowsagentarena-tasks)); 3.20.2 on that same bench:
 [424 ms](results/2026-12-14-nexuswindows-3.20.2-before-3.20.3/summary.md). Earlier runs are kept:
 [3.20.2](results/2026-12-14-nexuswindows-3.20.2/summary.md) (gate, 406 ms), [3.20.1](results/2026-12-14-nexuswindows-3.20.1/summary.md) (gate), [3.20.0](results/2026-12-14-nexuswindows-3.20.0/summary.md) (the three tools), [3.19.1](results/2026-12-14-nexuswindows-3.19.1/summary.md),
@@ -252,6 +253,10 @@ With 3.20.9 ([nexus](results/2026-12-15-waa-nexuswindows-3.20.9-start-nexus/summ
 [user](results/2026-12-15-waa-nexuswindows-3.20.9-start-user/summary.md)) a click that closes its dialog (Folder Options'
 OK, a Save As's Save) is ✓, verified by the destroyed window handle and, for a Save, by the file on disk; no trial
 mentions « Window no longer exists » any more (23 mentions in 3.20.8's `launch` trials); same results otherwise.
+With 3.20.10 ([nexus](results/2026-12-16-waa-nexuswindows-3.20.10-start-nexus/summary.md),
+[user](results/2026-12-16-waa-nexuswindows-3.20.10-start-user/summary.md)), a third faster on WPF steps, the results are
+the same (90/105, the 15 Edge trials apart; no window truly held, none left in front, no mouse, no key, no false
+success), median 4.1 and 3.9 s (4.4 and 4.7 s with 3.20.9).
 
 The direct routes to that setting were measured first, in File Explorer windows open on a folder holding a hidden file
 (`-Suite omnibox -Only hidden-*`, [results](results/2026-12-15-omnibox-hidden-routes/omnibox.json), 3 trials each, none
