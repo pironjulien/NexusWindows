@@ -32,7 +32,7 @@ if (Test-Path $lock) {
     $other = [int](Get-Content -Raw $lock)
     if (Get-Process -Id $other -ErrorAction SilentlyContinue) { throw "A chain is already running (process $other)." }
 }
-Set-Content -NoNewline $lock $PID
+Set-Content -LiteralPath $lock -Value $PID -NoNewline
 try {
     foreach ($entry in $Runs) {
         $name, $rest = $entry -split '\|', 2
