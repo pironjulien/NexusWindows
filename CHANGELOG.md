@@ -11,6 +11,25 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.20.10] - 2026-12-16
+
+### Changed
+- A background step on a WPF window is about a third faster, with the same proof of its effect: on the bench of
+  16/12/2026 a WPF check box, list item and menu command took 429, 488 and 442 ms against 372, 467 and 302 ms for
+  Cua Driver 0.76.3, which reads nothing back. The time went to waits and reads that proved nothing more, now gone:
+  - the act's final observation shows the window as its settle last read it, instead of reading it once more, and the
+    settle starts from the step's own read back (still two readings 50 ms apart, still 300 ms at most);
+  - the first step of a batch no longer reads the window again a moment after the batch's opening read validated it;
+  - the 30 ms watch for an application that activates itself after a background gesture runs during the step's read
+    back, and only what is left of it is waited (the foreground is still read at the end of the 30 ms, and a taken
+    foreground is still reported);
+  - waits of a few milliseconds last what they say (a high-resolution waitable timer): `Thread.Sleep` rounded them up
+    to the 15.6 ms system tick;
+  - a WPF or WinForms menu opening is read every 10 ms instead of every 50 ms, and a menu path is searched in one
+    cached read of the menu's subtree instead of one cross-process call per element and property.
+- New test (`ActSpeedTests`): an act of one background step on a WPF check box, list and menu takes at most three
+  reads of the window, the settle's 50 ms and 60 ms (the best of seven runs against the best look); 3.20.9 fails it.
+
 ## [3.20.9] - 2026-12-15
 
 ### Fixed
@@ -1444,7 +1463,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.9...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.10...HEAD
+[3.20.10]: https://github.com/pironjulien/NexusWindows/compare/v3.20.9...v3.20.10
 [3.20.9]: https://github.com/pironjulien/NexusWindows/compare/v3.20.8...v3.20.9
 [3.20.8]: https://github.com/pironjulien/NexusWindows/compare/v3.20.7...v3.20.8
 [3.20.7]: https://github.com/pironjulien/NexusWindows/compare/v3.20.6...v3.20.7

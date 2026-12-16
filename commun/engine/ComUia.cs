@@ -63,7 +63,7 @@ unsafe sealed partial class ComUia
     [LibraryImport("oleaut32.dll")] private static partial int VariantClear(ref Variant value);
 
     static ComUia? shared;
-    readonly nint automation, treeRequest, wpfTreeRequest, elementRequest, childrenRequest, walker;
+    readonly nint automation, treeRequest, wpfTreeRequest, elementRequest, childrenRequest, menuRequest, walker;
     public static ComUia Shared => shared ??= new ComUia();
 
     ComUia()
@@ -84,17 +84,19 @@ unsafe sealed partial class ComUia
         wpfTreeRequest = Request(TreeScopeSubtree, legacyState: false);
         elementRequest = Request(TreeScopeElement);
         childrenRequest = Request(TreeScopeChildren);
+        menuRequest = Request(TreeScopeSubtree, [ControlTypeProperty, NameProperty, AutomationIdProperty]);
         nint w;
         Check(((delegate* unmanaged[Stdcall]<nint, nint*, int>)vtable[14])(automation, &w));          // get_ControlViewWalker
         walker = w;
     }
     // Cache request: every property the inspection reads, Control view, full elements (current patterns still callable
     // afterwards).
-    nint Request(int scope, bool legacyState = true)
+    nint Request(int scope, bool legacyState = true) => Request(scope, TreeProperties.Where(p => legacyState || p != LegacyIAccessibleStateProperty));
+    nint Request(int scope, IEnumerable<int> properties)
     {
         nint request, condition;
         Check(((delegate* unmanaged[Stdcall]<nint, nint*, int>)Vt(automation)[20])(automation, &request));  // CreateCacheRequest
-        foreach (var property in TreeProperties) if (legacyState || property != LegacyIAccessibleStateProperty) Check(((delegate* unmanaged[Stdcall]<nint, int, int>)Vt(request)[3])(request, property));
+        foreach (var property in properties) Check(((delegate* unmanaged[Stdcall]<nint, int, int>)Vt(request)[3])(request, property));
         Check(((delegate* unmanaged[Stdcall]<nint, int, int>)Vt(request)[7])(request, scope));                // put_TreeScope
         Check(((delegate* unmanaged[Stdcall]<nint, nint*, int>)Vt(automation)[18])(automation, &condition)); // get_ControlViewCondition
         try { Check(((delegate* unmanaged[Stdcall]<nint, nint, int>)Vt(request)[9])(request, condition)); } // put_TreeFilter
@@ -919,31 +921,31 @@ unsafe sealed partial class ComUia
 
     // Menu item DIRECTLY under `scope` (MenuSearch: without going past another menu item, name and automation id, a
     // complete read or refused), through the Control view. 0 if absent; to be released.
+    // The scope's subtree (Control view: the same elements as the ControlViewWalker) is read in ONE round trip with the
+    // three properties the search compares, then walked in the cache: a step by step walk cost a round trip per element
+    // and per property, 20 to 26 ms before every WPF menu command (bench of 16/12/2026). The item found is a full element
+    // (its patterns are still called live).
     public nint MenuChild(nint scope, string name, string? automationId)
     {
         var held = new List<nint>();
         nint kept = 0;
         try
         {
+            nint root;
+            if (((delegate* unmanaged[Stdcall]<nint, nint, nint*, int>)Vt(scope)[9])(scope, menuRequest, &root) < 0 || root == 0) // BuildUpdatedCache
+                throw new BackgroundNotApplicableException("Menu could not be read completely: nothing was sent");
+            held.Add(root);
             IReadOnlyList<nint> Children(nint parent)
             {
-                var list = new List<nint>();
-                nint child;
-                if (((delegate* unmanaged[Stdcall]<nint, nint, nint*, int>)Vt(walker)[4])(walker, parent, &child) < 0) // GetFirstChildElement
-                    throw new BackgroundNotApplicableException("Menu could not be read completely: nothing was sent");
-                while (child != 0)
-                {
-                    held.Add(child);
-                    list.Add(child);
-                    if (held.Count > MenuSearch.Max + 1) throw new BackgroundNotApplicableException("Menu too large to be read completely: nothing was sent");
-                    nint next;
-                    if (((delegate* unmanaged[Stdcall]<nint, nint, nint*, int>)Vt(walker)[6])(walker, child, &next) < 0) // GetNextSiblingElement
-                        throw new BackgroundNotApplicableException("Menu could not be read completely: nothing was sent");
-                    child = next;
-                }
+                List<nint> list;
+                try { list = CachedChildren(parent); }
+                catch (COMException) { throw new BackgroundNotApplicableException("Menu could not be read completely: nothing was sent"); }
+                held.AddRange(list);
+                if (held.Count > MenuSearch.Max + 2) throw new BackgroundNotApplicableException("Menu too large to be read completely: nothing was sent");
                 return list;
             }
-            var (found, item) = MenuSearch.Find(scope, Children, e => ControlType(e) == 50011 /* MenuItem */, CurrentName, CurrentAutomationId, name, automationId);
+            var (found, item) = MenuSearch.Find(root, Children, e => CachedInt(e, ControlTypeProperty) == 50011 /* MenuItem */,
+                e => CachedString(e, NameProperty) ?? "", e => CachedString(e, AutomationIdProperty) ?? "", name, automationId);
             if (found) kept = item;
             return kept;
         }

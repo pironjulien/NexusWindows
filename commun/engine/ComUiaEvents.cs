@@ -75,7 +75,7 @@ unsafe sealed partial class ComUia
             CallSlot(invokePattern, 3);
             if (!listening) return false;
             var clock = Stopwatch.StartNew();
-            while (Volatile.Read(ref heard->Fired) == 0 && clock.ElapsedMilliseconds < waitMs) Thread.Sleep(5);
+            while (Volatile.Read(ref heard->Fired) == 0 && clock.ElapsedMilliseconds < waitMs) Win32.Wait(TimeSpan.FromMilliseconds(2)); // Thread.Sleep(5) slept 15.6 ms
             return Volatile.Read(ref heard->Fired) != 0;
         }
         finally

@@ -5,7 +5,8 @@
 #pragma warning disable IDE1006 // JSON member names (ok, error, @event...), as the documents spell them
 
 sealed record ProgramRunActionJson(bool ok, string technique, string mechanism, string effect, bool foregroundTaken, string? foregroundReturned, bool cursorMoved, bool inputDuringAction, ProgramRunActionJson2 foreground);
-sealed record ProgramRunActionJson2(long before, long after);
+// watchFrom: the gesture's foreground watch left to the caller (Program.ActivationWatchMs), from that Stopwatch timestamp.
+sealed record ProgramRunActionJson2(long before, long after, [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] long? watchFrom = null);
 sealed record ProgramForegroundActionJson(string op, long windowId, int[] runtimeId, long nativeWindow);
 sealed record ProgramBackgroundActionJson(string op, long windowId, int[] runtimeId, int[] containerRuntimeId);
 sealed record ProgramBackgroundActionJson2(string op, long windowId, int[] runtimeId, long nativeWindow, string option, bool combo);

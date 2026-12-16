@@ -238,7 +238,9 @@ static partial class McpServer
                 if (Str(before, "processStartedUtc") != Str(start, "processStartedUtc") || Str(before, "revision") != Str(start, "revision")) throw new ActionRefusedException("Application identity changed during batch");
                 before = PrepareNativeTarget(state, step, before, () => preparationInputAttempted = true);
                 if (Str(before, "processStartedUtc") != Str(start, "processStartedUtc") || Str(before, "revision") != Str(start, "revision")) throw new ActionRefusedException("Application identity changed while preparing the target; no primary action sent");
-                if (localTargetContext)
+                // The batch's opening read stands for this check when the step went on from it untouched (its first step, no
+                // preparation and no input since): it was validated against the look a moment ago, by the same function.
+                if (localTargetContext && !(ReferenceEquals(before, start) && !preparationInputAttempted && !Program.InputStarted))
                 {
                     // Recheck the local action context after activation/materialization and immediately before the
                     // primary gesture. A live sibling may change; a local selection, field or modal may not.

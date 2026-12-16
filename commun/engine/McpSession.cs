@@ -490,7 +490,27 @@ static partial class McpServer
         if (SelfProvedClick(step, outcome)) return null;
         return StepResult("sent-unconfirmed", "~", null, false, "Input sent; no exact postcondition was supplied. Look before deciding the next gesture.", outcome);
     }
-    static JsonObject ProveNative(SessionState state, JsonObject step, JsonObject before, JsonObject? outcome, string? error = null, bool inputEverSent = true)
+    static JsonObject ProveNative(SessionState state, JsonObject step, JsonObject before, JsonObject? outcome, string? error = null, bool inputEverSent = true) =>
+        FinishForegroundWatch(state, outcome, ProveNativeRead(state, step, before, outcome, error, inputEverSent));
+    // The end of a background gesture's foreground watch (Program.ActivationWatchMs) left to the step: after the step's read
+    // back, what is left of the 30 ms is waited, then the foreground is read again. Taken when it went, at the gesture's
+    // return or at the end of the watch, to a window of the target's process that was not in front before.
+    internal static JsonObject FinishForegroundWatch(SessionState state, JsonObject? outcome, JsonObject result)
+    {
+        if (outcome?["foreground"] is not JsonObject foreground || foreground["watchFrom"] is not JsonValue from || state.BoundWindow is not { } bound) return result;
+        foreground.Remove("watchFrom");
+        var left = Program.ActivationWatchMs - Stopwatch.GetElapsedTime(from.GetValue<long>()).TotalMilliseconds;
+        Win32.Wait(TimeSpan.FromMilliseconds(left));
+        var now = Win32.GetForegroundWindow();
+        foreground["after"] = (long)now;
+        var taken = ForegroundTakenBy(Number(foreground, "before"), now, (nint)bound.Id) || Bool(outcome, "foregroundTaken");
+        outcome["foregroundTaken"] = taken;
+        result["foregroundTaken"] = taken;
+        return result;
+    }
+    internal static bool ForegroundTakenBy(double before, nint now, nint window) =>
+        now != 0 && (long)now != (long)before && Win32.ProcessOf(now) == Win32.ProcessOf(window);
+    static JsonObject ProveNativeRead(SessionState state, JsonObject step, JsonObject before, JsonObject? outcome, string? error, bool inputEverSent)
     {
         // This flag belongs to the gesture, not to Program.Execute's per-request bit: later reads reset that bit.
         try
@@ -529,7 +549,7 @@ static partial class McpServer
     static JsonObject ReadOrClosed(SessionState state, JsonObject step, JsonObject? outcome, out JsonObject? closed)
     {
         closed = null;
-        try { return InspectNative(state); }
+        try { var read = InspectNative(state); state.ReadAfterInput = (read, Stopwatch.GetTimestamp()); return read; }
         catch (Exception e) when (e is not (EmergencyStopException or JulienActiveException) && ClosedAfterGesture(state, step, outcome) is { } gone)
         {
             closed = gone; return new JsonObject();
@@ -697,6 +717,7 @@ static partial class McpServer
 
     static JsonObject PerformNative(SessionState state, JsonObject step, JsonObject snapshot, bool physicalAllowed)
     {
+        state.ReadAfterInput = null;
         state.Interaction?.Check();
         GuardClaudeDevtools(state);
         var kind = Str(step, "kind");
@@ -789,6 +810,9 @@ static partial class McpServer
             if (kind is "click" && Str(target, "role") is "edit" or "document") state.RetainedFocus = SelectorOf(target!);
             return ProveNative(state, step, snapshot, outcome);
         }
+        // The step reads the window back right after the gesture: the foreground watch that follows a background gesture
+        // runs during that read, and only what is left of it is waited afterwards (FinishForegroundWatch).
+        request["deferForegroundWatch"] = true;
         try { outcome = ObjectOf(ExecuteInternal(request)); }
         catch (BackgroundNotApplicableException e) when (!Program.InputStarted && physicalAllowed && !HasClaudeDevtools(state))
         {
@@ -812,7 +836,7 @@ static partial class McpServer
         }
         if (kind is "click" or "setValue" or "typeText" && target != null && Str(target, "role") is "edit" or "document") state.RetainedFocus = SelectorOf(target);
         if (webClick && step["expect"] == null && Str(outcome, "technique") == "background:uia" && WebClickChangedNothing(state, snapshot) is { } unchanged)
-            return StepResult("sent-unconfirmed", "~", null, false, unchanged, outcome);
+            return FinishForegroundWatch(state, outcome, StepResult("sent-unconfirmed", "~", null, false, unchanged, outcome));
         return ProveNative(state, step, snapshot, outcome);
     }
     // The page (index of its RootWebArea document) an element belongs to, or -1 for the browser's own interface.

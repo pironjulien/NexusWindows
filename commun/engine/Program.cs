@@ -279,7 +279,7 @@ static partial class Program
                 return read == null ? new ProgramExecuteRequestJson3(ok: true, grid: false) :
                     new ProgramExecuteRequestJson4(ok: true, grid: true, headers: read.Headers, rows: read.Rows, rowCount: read.RowCount, columnCount: read.ColumnCount);
             }
-            if (op == "menu") return MenuCommand(hwnd, Text(request, "path"));
+            if (op == "menu") return MenuCommand(hwnd, Text(request, "path"), request);
             if (op == "key" && !request.TryGetProperty("selector", out _)) return KeyAction(hwnd, Text(request, "key"), request);
             if (op == "point") return PointAction(hwnd, request);
             // The helper's real mouse and keyboard, under the token held by the caller (Physical.cs).
@@ -361,7 +361,7 @@ static partial class Program
                     throw new ActionRefusedException("The command is not in the required open menu; inspect again");
                 if (scope != hwnd && !(Win32.IsWindowVisible(scope) && Win32.ProcessOf(scope) == Win32.ProcessOf(hwnd) && Win32.IsTransientPopup(scope, Win32.ClassName(scope), hwnd)))
                     throw new ActionRefusedException("The open menu of this command is closed or no longer linked to the window; inspect again");
-                return MenuItemByPath(scope, MenuSearch.Segments(observed, selector));
+                return MenuItemByPath(scope, MenuSearch.Segments(observed, selector), request);
             }
             // Root: geometric root node of the action window (the chosen modal dialog, otherwise the tree's root).
             (Node Target, List<Node> Nodes, nint Window, Node Root) Resolve()

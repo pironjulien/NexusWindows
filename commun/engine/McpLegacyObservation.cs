@@ -271,7 +271,8 @@ static partial class McpServer
         }
         finally { BoundObservationIdentity = previous; }
     }
-    static JsonObject ObserveCompatibleNative(SessionState state, JsonObject args, bool modern, (long Id, string App, string Title, long Pid)? expected = null, string? expectedBirth = null)
+    // `fresh`: the window just read by the act's settle, shown as it is instead of reading it once more.
+    static JsonObject ObserveCompatibleNative(SessionState state, JsonObject args, bool modern, (long Id, string App, string Title, long Pid)? expected = null, string? expectedBirth = null, JsonObject? fresh = null)
     {
         args = args.DeepClone().AsObject();
         var screen = Str(args, "window").Trim().ToLowerInvariant();
@@ -289,7 +290,7 @@ static partial class McpServer
         JsonObject snapshot;
         // foreground:true: the read in front the user agreed to, for a browser page unreadable in the background.
         // Only a look asks for it: an act's foreground:true (its steps) observes the window as usual first.
-        using (Bool(args, "foreground") && args["steps"] == null && args["routine"] == null ? ChromiumReveal.AllowFrontRead() : null) snapshot = InspectNative(state);
+        using (Bool(args, "foreground") && args["steps"] == null && args["routine"] == null ? ChromiumReveal.AllowFrontRead() : null) snapshot = fresh != null && prior?.Id == target.Id ? fresh : InspectNative(state);
         var memory = LookMemory(state, target.Id, snapshot);
         PublishNativeIndices(state, snapshot, memory);
         var nativeCount = Elements(snapshot).Count;
@@ -568,16 +569,27 @@ static partial class McpServer
     }
     static JsonObject TranslateFrame(JsonObject frame, JsonObject old, JsonObject current) => new() { ["left"] = Number(frame, "left") + Number(current, "left") - Number(old, "left"), ["top"] = Number(frame, "top") + Number(current, "top") - Number(old, "top"), ["width"] = Number(frame, "width"), ["height"] = Number(frame, "height") };
     internal const int SettleCapMs = 300;
+    internal const int SettleGapMs = 50;
     // Reads until two readings 50 ms apart are equal, or the cap runs out; true when the window settled.
-    internal static bool WaitWindowSettled(Func<string> read, int capMs)
+    internal static bool WaitWindowSettled(Func<string> read, int capMs) => WaitWindowSettled<string>(read, s => s, capMs, null, 0, out _);
+    // The same, keeping the last reading (the window as it settled: the act's final observation shows it without reading
+    // the window once more). `first`, read `firstTicks` (Stopwatch) after the last input, stands for the first reading:
+    // the proof of the last step has just read the window, so the settle does not read it again before its 50 ms gap.
+    // The gap and the cap run from that reading, and the window must still be read equal once more after it.
+    internal static bool WaitWindowSettled<T>(Func<T> read, Func<T, string> key, int capMs, T? first, long firstTicks, out T last) where T : class
     {
-        var timer = Stopwatch.StartNew();
-        var previous = read();
-        while (timer.ElapsedMilliseconds < capMs)
+        var reused = first is not null && firstTicks != 0 && Stopwatch.GetElapsedTime(firstTicks).TotalMilliseconds < capMs;
+        var started = reused ? firstTicks : Stopwatch.GetTimestamp();
+        last = reused ? first! : read();
+        var readAt = reused ? firstTicks : Stopwatch.GetTimestamp(); // the gap runs from the end of a reading
+        var previous = key(last);
+        while (Stopwatch.GetElapsedTime(started).TotalMilliseconds < capMs)
         {
             EmergencyStop.ThrowIfStopped();
-            Thread.Sleep(50);
-            var current = read();
+            Win32.Wait(TimeSpan.FromMilliseconds(SettleGapMs) - Stopwatch.GetElapsedTime(readAt));
+            last = read();
+            readAt = Stopwatch.GetTimestamp();
+            var current = key(last);
             if (current == previous) return true;
             previous = current;
         }
@@ -588,6 +600,7 @@ static partial class McpServer
         // The three profiles get the updated window in the same answer unless then="none" (one call instead of act + look).
         if (result["structuredContent"]?["forgotten"] != null || result["structuredContent"]?["operation"] != null || Str(args, "then", "auto") == "none" || state.BoundWindow is not { } target || !Win32.IsWindow((nint)target.Id)) return result;
         var status = Str(result["structuredContent"], "status");
+        JsonObject? settled = null;
         try
         {
             // An explicit settle_ms is waited in full. By default the window is read until two readings 50 ms apart are
@@ -598,9 +611,14 @@ static partial class McpServer
                 var delay = (int)Math.Clamp(Number(args, "settle_ms", 300), 0, 5000);
                 var timer = Stopwatch.StartNew(); while (timer.ElapsedMilliseconds < delay) { EmergencyStop.ThrowIfStopped(); Thread.Sleep((int)Math.Min(50, delay - timer.ElapsedMilliseconds)); }
             }
-            else WaitWindowSettled(() => Elements(InspectNative(state)).ToJsonString(), SettleCapMs);
+            else
+            {
+                var proofRead = state.ReadAfterInput;
+                WaitWindowSettled(() => InspectNative(state), s => Elements(s).ToJsonString(), SettleCapMs, proofRead?.Snapshot, proofRead?.Ticks ?? 0, out var lastRead);
+                settled = lastRead;
+            }
             var presentation = Str(args, "then", "auto"); if (status is "unverified" or "failed" && presentation == "auto") presentation = "both";
-            var observed = ObserveCompatibleNative(state, new JsonObject { ["window"] = target.Id, ["show"] = presentation }, false);
+            var observed = ObserveCompatibleNative(state, new JsonObject { ["window"] = target.Id, ["show"] = presentation }, false, fresh: settled);
             foreach (var block in observed["content"]!.AsArray()) result["content"]!.AsArray().Add(block!.DeepClone());
             result["structuredContent"]!["observation"] = observed["structuredContent"]?.DeepClone();
         }

@@ -12,7 +12,7 @@ using System.Text.Json.Nodes;
 // - applies the common guardrails (GardeFous.cs), logs every action (Journal.cs) and drives Windows in process through Program.Execute.
 static partial class McpServer
 {
-    public const string Version = "3.20.9";
+    public const string Version = "3.20.10";
     static readonly string[] ModernProtocolVersions = ["2026-07-28"];
     static readonly string[] LegacyProtocolVersions = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
     const string ProtocolVersionMeta = "io.modelcontextprotocol/protocolVersion";
@@ -345,6 +345,9 @@ static partial class McpServer
         // physical keyboard, since the background was already refused before any input.
         public bool BriefKey { get; set; }
         public JsonObject? RetainedFocus { get; set; }
+        // The bound window as the last proof read it after the act's last input, and when (Stopwatch ticks); cleared before
+        // every gesture. The act's final observation starts its settle from it instead of reading the window again.
+        public (JsonObject Snapshot, long Ticks)? ReadAfterInput { get; set; }
         public NativeInteraction? Interaction { get; set; }
         public Dictionary<string, string> ReviewedRoutines { get; } = new(StringComparer.Ordinal);
         public HashSet<string> FailedRoutines { get; } = new(StringComparer.Ordinal);

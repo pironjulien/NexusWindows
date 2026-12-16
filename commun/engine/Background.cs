@@ -49,8 +49,10 @@ static partial class Program
         // Chromium simulated activation: temporary taking and giving back of the foreground reported (review of 22/10).
         if (mode != "foreground" && (ChromiumInput.LastTaken || ChromiumInput.LastGiveBack is not null))
             (takenUnderToken, giveBack) = (ChromiumInput.LastTaken, ChromiumInput.LastGiveBack);
-        // Posted messages are handled asynchronously: a short delay catches a window that activates itself.
-        Thread.Sleep(30);
+        // Posted messages are handled asynchronously: a short delay catches a window that activates itself. The session
+        // that reads the window back after the gesture waits out what is left of it after that read (DeferredWatch).
+        var watchFrom = mode != "foreground" && takenUnderToken == null ? DeferredWatch(request) : null;
+        if (watchFrom == null) Thread.Sleep(ActivationWatchMs);
         var after = Win32.Probe();
         var targetPid = Win32.ProcessOf(window);
         var taken = takenUnderToken ?? (after.Foreground != before.Foreground && after.Foreground != 0 && Win32.ProcessOf(after.Foreground) == targetPid);
@@ -65,9 +67,17 @@ static partial class Program
             cursorMoved: before.Cursor.X != after.Cursor.X || before.Cursor.Y != after.Cursor.Y,
             // Any input (the user's or injected) during the action: background techniques inject none.
             inputDuringAction: before.LastInput != after.LastInput,
-            foreground: new ProgramRunActionJson2(before: (long)before.Foreground, after: (long)after.Foreground)
+            foreground: new ProgramRunActionJson2(before: (long)before.Foreground, after: (long)after.Foreground, watchFrom: watchFrom)
         );
     }
+
+    // How long after a background gesture the foreground is read again to see whether the application activated itself.
+    internal const int ActivationWatchMs = 30;
+    // A request marked deferForegroundWatch (McpServer.PerformNative, which reads the window back after the gesture and
+    // then finishes the watch: McpServer.FinishForegroundWatch) does not sleep that watch here: the read takes about as
+    // long, so the step no longer waits 30 ms doing nothing (bench of 16/12/2026). Returns the start of the watch.
+    internal static long? DeferredWatch(JsonElement request) =>
+        request.ValueKind == JsonValueKind.Object && request.TryGetProperty("deferForegroundWatch", out var defer) && defer.ValueKind == JsonValueKind.True ? Stopwatch.GetTimestamp() : null;
 
     // A click in a Chromium page that opens a window of its own (the Windows Open dialog of a file field, 05/11): Chrome's
     // file chooser activates itself as it appears, up to ~1.5 s later, and kept the user's foreground ~1.3 s (bench). For 3 s
@@ -522,27 +532,28 @@ static partial class Program
     // Win32 menu (HMENU) of the window: the command is posted as a menu choice (WM_COMMAND).
     // WinForms menu item named by its path (ancestor menu items then itself, observed names and automation ids), in the
     // bound window (menu bar or open context menu), invoked through UIA.
-    static ProgramMenuByNamesJson4 MenuItemByPath(nint window, (string Name, string? AutomationId)[] path) => MenuByNames(window, path);
+    static ProgramMenuByNamesJson4 MenuItemByPath(nint window, (string Name, string? AutomationId)[] path, JsonElement request) => MenuByNames(window, path, request);
 
     // WinForms menu (MenuStrip, ContextMenuStrip) by the names of its path, command through UIA Invoke (ComWorker.MenuPath).
-    static ProgramMenuByNamesJson4 MenuByNames(nint window, (string Name, string? AutomationId)[] segments)
+    static ProgramMenuByNamesJson4 MenuByNames(nint window, (string Name, string? AutomationId)[] segments, JsonElement request)
     {
         var names = segments.Select(s => s.AutomationId is { Length: > 0 } id ? (object)new ProgramMenuByNamesJson(name: s.Name, automationId: id) : new ProgramMenuByNamesJson2(name: s.Name)).ToArray();
         var before = Win32.Probe();
         InputStarted = true;
         var outcome = ComBridge.Call(new ProgramMenuByNamesJson3(op: "menuPath", windowId: (long)window, runtimeId: Array.Empty<int>(), path: names));
-        Thread.Sleep(30);
+        var watchFrom = DeferredWatch(request);
+        if (watchFrom == null) Thread.Sleep(ActivationWatchMs);
         var after = Win32.Probe();
         return new ProgramMenuByNamesJson4(
             ok: true, technique: outcome.Technique, mechanism: outcome.Mechanism, effect: outcome.Effect,
             foregroundTaken: after.Foreground != before.Foreground && after.Foreground != 0 && Win32.ProcessOf(after.Foreground) == Win32.ProcessOf(window),
             cursorMoved: before.Cursor.X != after.Cursor.X || before.Cursor.Y != after.Cursor.Y,
             inputDuringAction: before.LastInput != after.LastInput,
-            foreground: new ProgramRunActionJson2(before: (long)before.Foreground, after: (long)after.Foreground)
+            foreground: new ProgramRunActionJson2(before: (long)before.Foreground, after: (long)after.Foreground, watchFrom: watchFrom)
         );
     }
 
-    static ProgramMenuByNamesJson4 MenuCommand(nint window, string path)
+    static ProgramMenuByNamesJson4 MenuCommand(nint window, string path, JsonElement request)
     {
         // A disabled window (modal dialog open) accepts no command: posting it would get around the modality.
         if (!Win32.IsWindowEnabled(window)) throw new ActionRefusedException("Window is disabled (a modal dialog may be open)");
@@ -554,7 +565,7 @@ static partial class Program
             var cls = Win32.ClassName(window);
             if (!cls.StartsWith("WindowsForms10.", StringComparison.Ordinal) && !cls.StartsWith("HwndWrapper", StringComparison.Ordinal))
                 throw new BackgroundNotApplicableException("No Win32 menu bar in this window");
-            return MenuByNames(window, path.Split('>').Select(s => (s.Trim(), (string?)null)).ToArray());
+            return MenuByNames(window, path.Split('>').Select(s => (s.Trim(), (string?)null)).ToArray(), request);
         }
         static string Clean(string label)
         {
@@ -619,14 +630,15 @@ static partial class Program
         var before = Win32.Probe();
         InputStarted = true;
         var handled = Win32.SendCommand(window, (nint)(item.Id & 0xFFFF), 0);
-        Thread.Sleep(30);
+        var watchFrom = DeferredWatch(request);
+        if (watchFrom == null) Thread.Sleep(ActivationWatchMs);
         var after = Win32.Probe();
         return new ProgramMenuByNamesJson4(
             ok: true, technique: Messages, mechanism: handled ? CommandHandled : "WM_COMMAND", effect: handled ? "applied" : "sent",
             foregroundTaken: after.Foreground != before.Foreground && after.Foreground != 0 && Win32.ProcessOf(after.Foreground) == Win32.ProcessOf(window),
             cursorMoved: before.Cursor.X != after.Cursor.X || before.Cursor.Y != after.Cursor.Y,
             inputDuringAction: before.LastInput != after.LastInput,
-            foreground: new ProgramRunActionJson2(before: (long)before.Foreground, after: (long)after.Foreground)
+            foreground: new ProgramRunActionJson2(before: (long)before.Foreground, after: (long)after.Foreground, watchFrom: watchFrom)
         );
     }
 

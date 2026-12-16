@@ -31,6 +31,32 @@ static partial class Win32
     public const int WS_DISABLED = 0x08000000;
 
     [LibraryImport("user32.dll")] public static partial nint GetForegroundWindow();
+
+    // A wait of a few milliseconds that lasts what it says: Thread.Sleep rounds up to the system timer (15.6 ms by
+    // default), so a 4 ms rest of the foreground watch cost 16 ms on every step (bench of 16/12/2026). A high-resolution
+    // waitable timer (Windows 10 1803+) wakes on time without changing the timer resolution of the whole system;
+    // without it, Thread.Sleep.
+    public static void Wait(TimeSpan span)
+    {
+        if (span <= TimeSpan.Zero) return;
+        var timer = CreateWaitableTimerExW(0, 0, 0x2 /* CREATE_WAITABLE_TIMER_HIGH_RESOLUTION */, 0x1F0003 /* TIMER_ALL_ACCESS */);
+        if (timer == 0) { Thread.Sleep(span); return; }
+        try
+        {
+            var due = -span.Ticks; // relative, in 100 ns units
+            if (!SetWaitableTimer(timer, ref due, 0, 0, 0, false)) { Thread.Sleep(span); return; }
+            _ = WaitForSingleObject(timer, uint.MaxValue);
+        }
+        finally { CloseHandle(timer); }
+    }
+    [LibraryImport("kernel32.dll")] private static partial nint CreateWaitableTimerExW(nint attributes, nint name, uint flags, uint access);
+    [LibraryImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool SetWaitableTimer(nint timer, ref long dueTime, int period, nint completion, nint argument, [MarshalAs(UnmanagedType.Bool)] bool resume);
+    [LibraryImport("kernel32.dll")] private static partial uint WaitForSingleObject(nint handle, uint milliseconds);
+    [LibraryImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool CloseHandle(nint handle);
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool GetClientRect(nint hwnd, out Rect rect);
