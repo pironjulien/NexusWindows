@@ -877,6 +877,7 @@ static partial class McpServer
     public static int Run(string agent)
     {
         Serving = true;
+        Program.SessionFinishesWatches = true; // this session reads back after each gesture, then ends its watch
         var normalizedAgent = (agent ?? "codex").Trim().ToLowerInvariant();
         if (!GardeFous.ValidAgents.Contains(normalizedAgent, StringComparer.Ordinal))
             throw new InvalidOperationException($"Unknown agent '{agent}' (expected: claude, codex, antigravity)");

@@ -22,6 +22,9 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
   front to press the keys. The table is read from the executable's resources, the module loaded as data only; a
   shortcut it does not map to exactly one command of the menu bar, an Alt shortcut, or a disabled command still goes
   as posted keys.
+- The 300 ms watch that follows a single posted shortcut (a window of the target that takes the foreground is given
+  back at once) runs beside the step's proof, under the foreground token still held, instead of before it: the same
+  watch, every 10 ms from the gesture, collected once the proof has read the window or the saved file back.
 
 ### Fixed
 - A command in a Win32 submenu of 8 to 15 items (Notepad's File menu: Save, Save As, Print...) was not found by a

@@ -499,6 +499,15 @@ static partial class McpServer
     {
         if (outcome?["foreground"] is not JsonObject foreground || foreground["watchFrom"] is not JsonValue from || state.BoundWindow is not { } bound) return result;
         foreground.Remove("watchFrom");
+        // A posted gesture's 300 ms watch (Program.PostedUnderToken), held under the token: finished here, after the proof.
+        if (Program.FinishPostedWatch() is { } posted)
+        {
+            foreground["after"] = (long)Win32.GetForegroundWindow();
+            var postedTaken = posted.Taken || Bool(outcome, "foregroundTaken");
+            outcome["foregroundTaken"] = postedTaken; result["foregroundTaken"] = postedTaken;
+            if (posted.GiveBack != null) { outcome["foregroundReturned"] = posted.GiveBack; result["foregroundReturned"] = posted.GiveBack; }
+            return result;
+        }
         var left = Program.ActivationWatchMs - Stopwatch.GetElapsedTime(from.GetValue<long>()).TotalMilliseconds;
         Win32.Wait(TimeSpan.FromMilliseconds(left));
         var now = Win32.GetForegroundWindow();
@@ -718,6 +727,8 @@ static partial class McpServer
     static JsonObject PerformNative(SessionState state, JsonObject step, JsonObject snapshot, bool physicalAllowed)
     {
         state.ReadAfterInput = null;
+        Program.FinishPostedWatch(); // a previous gesture's watch, if its step ended without finishing it
+
         state.Interaction?.Check();
         GuardClaudeDevtools(state);
         var kind = Str(step, "kind");

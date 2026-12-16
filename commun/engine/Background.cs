@@ -660,45 +660,70 @@ static partial class Program
     // the target during the watch had the foreground taken back in the middle of its input). The foreground is given back
     // only if nobody touched the keyboard or mouse since the note: a deliberate click by the user, even in the target
     // application, is kept ("kept-by-user").
-    static (Outcome Outcome, bool Taken, string? GiveBack, (nint Foreground, Win32.Point Cursor, uint LastInput) Before) PostedUnderToken(nint window, string purpose, Func<Outcome> send)
+    // A request marked deferForegroundWatch, in the engine whose session reads the window back after the gesture
+    // (SessionFinishesWatches), does not wait for the watch: the same watch (every 10 ms for 300 ms, the foreground given
+    // back at once when the target takes it) runs beside the step's proof, under the token still held, and the session
+    // collects it once the proof has read the window or the file back (FinishPostedWatch). The 300 ms no longer come
+    // before the proof (Notepad's Ctrl+S then its saved file, bench of 16/12/2026).
+    static (Outcome Outcome, bool Taken, string? GiveBack, (nint Foreground, Win32.Point Cursor, uint LastInput) Before, long? WatchFrom) PostedUnderToken(nint window, string purpose, Func<Outcome> send, JsonElement request = default)
     {
-        using var token = ForegroundToken.Acquire(purpose);
-        EmergencyStop.ThrowIfStopped();
-        var before = Win32.Probe();
-        Outcome outcome;
-        try { outcome = send(); }
-        catch when (InputStarted)
+        var token = ForegroundToken.Acquire(purpose);
+        var handed = false;
+        try
         {
-            // Partial input (control destroyed between DOWN and UP...): the target may already have activated. Watch and
-            // give back anyway, under the token, then the original error goes up as is, without a replay.
-            Watch();
-            throw;
+            EmergencyStop.ThrowIfStopped();
+            var before = Win32.Probe();
+            Outcome outcome;
+            try { outcome = send(); }
+            catch when (InputStarted)
+            {
+                // Partial input (control destroyed between DOWN and UP...): the target may already have activated. Watch and
+                // give back anyway, under the token, then the original error goes up as is, without a replay.
+                WatchPosted(window, before, Stopwatch.GetTimestamp());
+                throw;
+            }
+            if (SessionFinishesWatches && DeferredWatch(request) is { } from)
+            {
+                FinishPostedWatch(); // never two pending watches
+                pending = new PendingWatch(token, Task.Run(() => WatchPosted(window, before, from)));
+                handed = true;
+                return (outcome, false, null, before, from);
+            }
+            var (taken, giveBack) = WatchPosted(window, before, Stopwatch.GetTimestamp());
+            return (outcome, taken, giveBack, before, null);
         }
+        finally { if (!handed) token.Dispose(); }
+    }
+    // After a posted gesture, 300 ms from `from`: a window of the target's process that takes the foreground is given back.
+    internal const int PostedWatchMs = 300;
+    internal static (bool Taken, string? GiveBack) WatchPosted(nint window, (nint Foreground, Win32.Point Cursor, uint LastInput) before, long from)
+    {
         var pid = Win32.ProcessOf(window);
-        var clock = Stopwatch.StartNew();
-        var taken = false;
-        while (clock.ElapsedMilliseconds < 300)
+        while (true)
         {
             var fg = Win32.GetForegroundWindow();
-            if (fg != 0 && fg != before.Foreground && Win32.ProcessOf(fg) == pid) { taken = true; break; }
-            Thread.Sleep(10);
-        }
-        if (!taken) return (outcome, false, null, before);
-        return (outcome, true, ForegroundReturn.GiveBack(before.Foreground, window, before.LastInput), before);
-
-        void Watch()
-        {
-            var target = Win32.ProcessOf(window);
-            var clock = Stopwatch.StartNew();
-            while (clock.ElapsedMilliseconds < 300)
-            {
-                var fg = Win32.GetForegroundWindow();
-                if (fg != 0 && fg != before.Foreground && Win32.ProcessOf(fg) == target) { ForegroundReturn.GiveBack(before.Foreground, window, before.LastInput); return; }
-                Thread.Sleep(10);
-            }
+            if (fg != 0 && fg != before.Foreground && Win32.ProcessOf(fg) == pid) return (true, ForegroundReturn.GiveBack(before.Foreground, window, before.LastInput));
+            var left = PostedWatchMs - Stopwatch.GetElapsedTime(from).TotalMilliseconds;
+            if (left <= 0) return (false, null);
+            Win32.Wait(TimeSpan.FromMilliseconds(Math.Min(10, left)));
         }
     }
-
+    // Set by the MCP server (McpServer.Run): its session finishes the watches it deferred. Never in the elevated worker,
+    // whose requests come from another process.
+    internal static bool SessionFinishesWatches;
+    sealed record PendingWatch(ForegroundToken Token, Task<(bool Taken, string? GiveBack)> Watch);
+    [ThreadStatic] static PendingWatch? pending;
+    internal static bool WatchPending => pending != null;
+    // Waits for the end of the watch a posted gesture left running (what is left of its 300 ms), then releases the token
+    // on this thread; null when there is none. Called after the step's proof, and at the end of every call.
+    internal static (bool Taken, string? GiveBack)? FinishPostedWatch()
+    {
+        var watch = pending;
+        if (watch == null) return null;
+        pending = null;
+        try { return watch.Watch.GetAwaiter().GetResult(); }
+        finally { watch.Token.Dispose(); }
+    }
     // Click or wheel at a point of a native capture (Pointer.cs): the same report as the other actions.
     static ProgramPointActionJson PointAction(nint window, JsonElement request)
     {
@@ -710,7 +735,7 @@ static partial class Program
         var rightClick = action == "click" && button == "right";
         var menusBefore = rightClick ? Win32.LinkedMenuPopups(window).ToHashSet() : [];
         Pointer.LastTrace = null;
-        var (outcome, taken, giveBack, before) = PostedUnderToken(window, "posted pointer (may activate the target)", () =>
+        var (outcome, taken, giveBack, before, _) = PostedUnderToken(window, "posted pointer (may activate the target)", () =>
             McpServer.TryClaudeDevtoolsInput(window, "point", null, request, () => InputStarted = true, out var dom) ? dom :
                 Pointer.Act(window, action, Int("x"), Int("y"), frame, button,
                     Math.Max(1, Int("count")), Int("deltaY"), Int("deltaX"), () => InputStarted = true, Int("toX"), Int("toY")));
@@ -759,7 +784,7 @@ static partial class Program
                 throw new ActionRefusedException("Registered DevTools key transport unavailable; no input sent");
             return new ProgramKeyActionJson(ok: true, technique: dom.Technique, mechanism: dom.Mechanism, effect: dom.Effect);
         }
-        (Outcome, bool, string?, (nint Foreground, Win32.Point Cursor, uint LastInput)) Posted()
+        (Outcome, bool, string?, (nint Foreground, Win32.Point Cursor, uint LastInput), long?) Posted()
         {
             // Inactive Chromium: simulated activation (shared token and the user's pause taken by ChromiumInput).
             if (!ChromiumInput.IsChromium(window) && AcceleratorCommand(window, key) is { } command)
@@ -770,23 +795,23 @@ static partial class Program
                     // As TranslateAccelerator sends it: the command id, the accelerator's code 1 in the high word.
                     Win32.Post(window, Win32.WM_COMMAND, (nint)((1 << 16) | (command.Id & 0xFFFF)), 0);
                     return new(Messages, $"WM_COMMAND {command.Id & 0xFFFF} « {string.Join(" > ", command.Path)} » (the window's own accelerator for {key})", "sent");
-                });
+                }, request);
             if (!ChromiumInput.IsChromium(window) || ChromiumInput.InForeground(window))
-                return PostedUnderToken(window, "posted keys (may activate the target)", () => Keys.Send(window, key, () => InputStarted = true));
+                return PostedUnderToken(window, "posted keys (may activate the target)", () => Keys.Send(window, key, () => InputStarted = true), request);
             int? quiet = request.TryGetProperty("quietMs", out var q) && q.ValueKind == JsonValueKind.Number ? q.GetInt32() : null;
             var probe = Win32.Probe();
             InputStarted = false;
             var r = ChromiumInput.SendKeys(window, key, quiet, () => InputStarted = true);
-            return (r.Outcome, r.Taken, r.GiveBack, probe);
+            return (r.Outcome, r.Taken, r.GiveBack, probe, null);
         }
-        var (outcome, taken, giveBack, before) = Posted();
+        var (outcome, taken, giveBack, before, watchFrom) = Posted();
         var after = Win32.Probe();
         return new ProgramRunActionJson(
             ok: true, technique: outcome.Technique, mechanism: outcome.Mechanism, effect: outcome.Effect,
             foregroundTaken: taken, foregroundReturned: giveBack,
             cursorMoved: before.Cursor.X != after.Cursor.X || before.Cursor.Y != after.Cursor.Y,
             inputDuringAction: before.LastInput != after.LastInput,
-            foreground: new ProgramRunActionJson2(before: (long)before.Foreground, after: (long)after.Foreground)
+            foreground: new ProgramRunActionJson2(before: (long)before.Foreground, after: (long)after.Foreground, watchFrom: watchFrom)
         );
     }
 

@@ -331,5 +331,7 @@ static partial class McpServer
             if (Environment.GetEnvironmentVariable("NEXUS_WINDOWS_DEBUG_STACK") == "1") Console.Error.WriteLine(error.StackTrace);
             throw;
         }
+        // A watch a gesture left to its step is never left behind the call, whatever happened (its token released).
+        finally { Program.FinishPostedWatch(); }
     }
 }
