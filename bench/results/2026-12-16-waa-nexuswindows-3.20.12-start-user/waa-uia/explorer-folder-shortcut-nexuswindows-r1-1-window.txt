@@ -1,0 +1,17 @@
+Window "Créer un raccourci" id=
+  Button "Précédent" id=backbutton
+  Image "" id=wizardicon
+  Text "Créer un raccourci" id=wizardtitle
+  Text "Pour quel élément souhaitez-vous créer un raccourci ?" id=headertitle
+  Pane "" id={90622859-72ED-4020-B437-60BF3D0351AA}
+    Text "Cet Assistant vous permet de créer des raccourcis vers des programmes, fichiers, dossiers, ordinateurs ou adresses Internet en local ou en réseau." id=
+    Text "Entrez l’emplacement de l’élément :" id=1002
+    Edit "Entrez l’emplacement de l’élément :" id=1003
+    Button "Parcourir..." id=1004
+    Text "Cliquez sur Suivant pour continuer." id=
+  Button "Suivant" id=nextbutton
+  Button "Annuler" id=cancelbutton
+  TitleBar "Créer un raccourci" id=TitleBar
+    MenuBar "Barre de menus système" id=SystemMenuBar
+      MenuItem "Système" id=Item 1
+    Button "Fermer" id=Close
