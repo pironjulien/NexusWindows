@@ -13,12 +13,16 @@ cd /
 shutdown_vm() {
   pgrep -f qemu-system >/dev/null 2>&1 || return 0
   echo "[nexus] shutting the Windows VM down"
-  for _ in $(seq 1 120); do
+  # A forced shutdown first: after a full run, apps with unsaved documents hold an ACPI shutdown (full-normal,
+  # 16/12/2026: "the VM did not shut down within 120 s"). Their documents are the run's leftovers, never kept.
+  curl -s -m 20 -X POST http://20.20.20.21:5000/setup/execute -H 'Content-Type: application/json' \
+    -d '{"command": "shutdown /s /f /t 0", "shell": true}' >/dev/null 2>&1 || true
+  for _ in $(seq 1 180); do
     echo 'system_powerdown' | nc -q 1 -w 1 localhost 7100 >/dev/null 2>&1 || true
     sleep 1
     pgrep -f qemu-system >/dev/null 2>&1 || { echo "[nexus] VM shut down"; return 0; }
   done
-  echo "[nexus] the VM did not shut down within 120 s"
+  echo "[nexus] the VM did not shut down within 180 s"
 }
 trap shutdown_vm EXIT
 trap 'exit 143' TERM INT HUP   # docker stop: the EXIT trap still runs
