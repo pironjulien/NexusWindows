@@ -19,8 +19,9 @@
   every claim it backed, in all four READMEs and the cookbook: on 08/11/2026 ten promises (click proof, batch tally,
   scroll ranges, Codex dialog following...) were found lost since the 30/10 native port. Fix the code or the claim in
   the same change, with a test.
-- Restart Antigravity through its Start menu shortcut, which carries `--remote-debugging-port`; launching
-  `Antigravity.exe` directly loses the port and cuts the relay and the keypad off from it.
+- Antigravity has no debugging port since NexusRelay 1.19.1: it restarts normally, and the relay and the keypad go
+  through its sidecar; after a PC restart the sidecar comes back when Antigravity is started again
+  (`selftest(to="antigravity")` checks it).
 
 ## Decisions
 
