@@ -1,0 +1,185 @@
+{
+ "model": "claude-opus-5-5",
+ "tasks_planned": 12,
+ "tasks_evaluated": 12,
+ "score": 9.0,
+ "success_rate": 0.75,
+ "score_without_rehearsal_tasks": 0,
+ "held_out_evaluated": 0,
+ "cost_total_usd": 2.6859,
+ "cost_per_task_mean_usd": 0.2238,
+ "cost_per_task_median_usd": 0.2026,
+ "cost_projection_154_usd": 34.47,
+ "domains": {
+  "chrome": {
+   "n": 1,
+   "score": 1.0
+  },
+  "clock": {
+   "n": 1,
+   "score": 1.0
+  },
+  "file_explorer": {
+   "n": 1,
+   "score": 1.0
+  },
+  "libreoffice_calc": {
+   "n": 1,
+   "score": 0.0
+  },
+  "libreoffice_writer": {
+   "n": 1,
+   "score": 0.0
+  },
+  "microsoft_paint": {
+   "n": 1,
+   "score": 1.0
+  },
+  "msedge": {
+   "n": 1,
+   "score": 0.0
+  },
+  "notepad": {
+   "n": 1,
+   "score": 1.0
+  },
+  "settings": {
+   "n": 1,
+   "score": 1.0
+  },
+  "vlc": {
+   "n": 1,
+   "score": 1.0
+  },
+  "vs_code": {
+   "n": 1,
+   "score": 1.0
+  },
+  "windows_calc": {
+   "n": 1,
+   "score": 1.0
+  }
+ },
+ "tasks": [
+  {
+   "domain": "chrome",
+   "task": "2ae9ba84-3a0d-4d4c-8338-3a1478dc5fe3-wos",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.1784,
+   "model_calls": 9,
+   "agent_seconds": 20.0,
+   "rehearsal": true
+  },
+  {
+   "domain": "clock",
+   "task": "91A30BE9-0E11-4374-8D43-41D4D097080A-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.26,
+   "model_calls": 15,
+   "agent_seconds": 34.0,
+   "rehearsal": true
+  },
+  {
+   "domain": "file_explorer",
+   "task": "b8ab0ae1-d2b4-4e6f-b609-df7d76b456d7-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.2803,
+   "model_calls": 11,
+   "agent_seconds": 29.0,
+   "rehearsal": true
+  },
+  {
+   "domain": "libreoffice_calc",
+   "task": "4f07fbe9-70de-4927-a4d5-bb28bc12c52c-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.2743,
+   "model_calls": 15,
+   "agent_seconds": 38.0,
+   "rehearsal": true
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "0e47de2a-32e0-456c-a366-8c607ef7a9d2-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.3214,
+   "model_calls": 15,
+   "agent_seconds": 58.0,
+   "rehearsal": true
+  },
+  {
+   "domain": "microsoft_paint",
+   "task": "15f8de6e-3d39-40e4-af17-bdbb2393c0d9-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.2041,
+   "model_calls": 6,
+   "agent_seconds": 21.0,
+   "rehearsal": true
+  },
+  {
+   "domain": "msedge",
+   "task": "98cfcec4-c74e-4faa-b70d-664fb0a1d457-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.1305,
+   "model_calls": 3,
+   "agent_seconds": 6.0,
+   "rehearsal": true
+  },
+  {
+   "domain": "notepad",
+   "task": "a7d4b6c5-569b-452e-9e1d-ffdb3d431d15-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.1845,
+   "model_calls": 9,
+   "agent_seconds": 31.0,
+   "rehearsal": true
+  },
+  {
+   "domain": "settings",
+   "task": "e8f68f22-1f6a-4cba-a97a-ac611bb4c67b-wos",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.0906,
+   "model_calls": 3,
+   "agent_seconds": 7.0,
+   "rehearsal": true
+  },
+  {
+   "domain": "vlc",
+   "task": "efcf0d81-0835-4880-b2fd-d866e8bc2294-WOS",
+   "score": 1.0,
+   "finish": null,
+   "cost_usd": 0.3683,
+   "model_calls": 15,
+   "agent_seconds": 33.0,
+   "rehearsal": true
+  },
+  {
+   "domain": "vs_code",
+   "task": "ec71221e-ac43-46f9-89b8-ee7d80f7e1c5-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.2011,
+   "model_calls": 5,
+   "agent_seconds": 23.0,
+   "rehearsal": true
+  },
+  {
+   "domain": "windows_calc",
+   "task": "28b91a24-5d97-4c2a-891c-dccbd3820c62-WOS-2",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.1926,
+   "model_calls": 10,
+   "agent_seconds": 32.0,
+   "rehearsal": true
+  }
+ ]
+}
