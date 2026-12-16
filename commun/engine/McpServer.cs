@@ -530,6 +530,14 @@ static partial class McpServer
         _ => name,
     };
 
+    // An act refused before any input because its look no longer matches the window (changed, consumed, expired).
+    internal static bool StaleObservationRefusal(string message) =>
+        message.StartsWith("Interface structure changed", StringComparison.Ordinal) ||
+        message.StartsWith("The observed target/context changed since look", StringComparison.Ordinal) ||
+        message.StartsWith("The observed target changed since look", StringComparison.Ordinal) ||
+        message.StartsWith("Observation already consumed or replaced", StringComparison.Ordinal) ||
+        message.StartsWith("Observation expired", StringComparison.Ordinal) ||
+        message.StartsWith("The element shown at that index was replaced", StringComparison.Ordinal);
     internal static JsonObject CallTool(SessionState state, string rawName, JsonObject args, bool modern)
     {
         GardeFous.CurrentAgent = state.Agent; // A tool payload never selects its agent/policy profile.
@@ -594,7 +602,26 @@ static partial class McpServer
                 return observed;
             }
             // An act without a prior look observes the named window first, for the three profiles.
-            case "act": return RunClaudeCompatibleAct(state, args, modern);
+            case "act":
+            {
+                try { return RunClaudeCompatibleAct(state, args, modern); }
+                catch (ActionRefusedException refused) when (StaleObservationRefusal(refused.Message) && state.BoundWindow is { } stale && Win32.IsWindow((nint)stale.Id))
+                {
+                    // Nothing was sent because the window changed since the look: the refusal carries the fresh
+                    // observation, so the next act aims at it directly instead of spending a call on a look
+                    // (WindowsAgentArena rehearsals 16/12/2026: Edge, Calculator and VS Code lost 1 to 5 agent steps to it).
+                    JsonObject fresh;
+                    try { fresh = ObserveCompatibleNative(state, new JsonObject { ["window"] = stale.Id, ["show"] = "elements" }, false); }
+                    catch (Exception error) when (error is not EmergencyStopException) { throw refused; }
+                    var content = new JsonArray(TextBlock(refused.Message.TrimEnd('.') + ". Nothing was sent. The window as it is now (a fresh observation: act on it):"));
+                    foreach (var block in fresh["content"] as JsonArray ?? new JsonArray()) content.Add(block!.DeepClone());
+                    return new JsonObject
+                    {
+                        ["content"] = content, ["isError"] = true,
+                        ["structuredContent"] = new JsonObject { ["status"] = "refused", ["message"] = refused.Message, ["observation"] = fresh["structuredContent"]?.DeepClone() },
+                    };
+                }
+            }
 
             case "launch": return LaunchClaudeNative(state, args, modern);
 

@@ -76,6 +76,19 @@ public class WaaRehearsalFixesTests
     // A4 (Edge's address bar, set then Enter, refused while the page rewrote itself): NativeObservationTests,
     // A_batch_on_one_control_is_bound_like_a_single_step.
 
+    // An act refused because its look went stale answers with the fresh observation (Calculator, VS Code, Edge lost 1 to
+    // 5 agent steps to a separate look); any other refusal stays a plain refusal.
+    [Theory]
+    [InlineData("Interface structure changed in the observed target/context; observe again before input", true)]
+    [InlineData("The observed target/context changed since look; no input sent", true)]
+    [InlineData("The observed target changed since look; no input sent", true)]
+    [InlineData("Observation already consumed or replaced; look again", true)]
+    [InlineData("Observation expired after 60 seconds; look again", true)]
+    [InlineData("Look at the named window before acting", false)]
+    [InlineData("Irreversible action \"Delete\": nothing sent; confirm:true requires the user's explicit order", false)]
+    [InlineData("Needs the foreground: drag and drop follows the real mouse in this interface", false)]
+    public void A_stale_look_refusal_is_recognized(string message, bool stale) => Assert.Equal(stale, McpServer.StaleObservationRefusal(message));
+
     // A5: a click in LibreOffice's « Confirm File Format » box (its tree holds only the window) was refused as an
     // irreversible action because of the window's title; a button that says it is still guarded.
     [Fact]
