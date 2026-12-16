@@ -331,7 +331,8 @@ public class LaunchTests
     [Fact]
     public void Claude_launch_of_an_executable_goes_through_the_users_own_shortcut_and_its_arguments()
     {
-        // 05/11: Antigravity relaunched by its path lost the --remote-debugging-port=9227 of its Start menu shortcut.
+        // 05/11: Antigravity relaunched by its path lost the --remote-debugging-port=9227 of its Start menu shortcut (the
+        // port nothing opens since NexusRelay 1.19.1; any argument of the user's own shortcut is kept the same way).
         using var b = new Bench();
         var app = b.File(@"Agy\Antigravity.exe"); b.File(@"Agy\resources\app.asar");
         var own = new { name = "Antigravity", id = "Fixture.Agy", target = app, args = "--remote-debugging-port=9227" };
