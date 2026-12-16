@@ -567,65 +567,16 @@ static partial class Program
                 throw new BackgroundNotApplicableException("No Win32 menu bar in this window");
             return MenuByNames(window, path.Split('>').Select(s => (s.Trim(), (string?)null)).ToArray(), request);
         }
-        static string Clean(string label)
-        {
-            var text = label.Split('\t')[0].Replace("&&", "\u0001").Replace("&", "").Replace('\u0001', '&');
-            text = Label(text).TrimEnd('.', '…').Trim();
-            return text;
-        }
-        var wanted = path.Split('>').Select(s => Clean(s)).ToArray();
+        var wanted = path.Split('>').Select(MenuText).ToArray();
         if (wanted.Length == 0 || wanted.Any(s => s.Length == 0)) throw new InvalidOperationException("Invalid menu path");
-        // Chain: submenus opened to reach the command (parent menu, rank of the submenu, submenu), then the command itself
-        // (the menu that holds it, rank).
-        var items = new List<(string[] Path, uint Id, nint Menu, int Index, (nint Parent, int Index, nint Sub)[] Chain)>();
-        void Walk(nint m, string[] prefix, int depth, (nint, int, nint)[] chain)
-        {
-            var count = Math.Min(Win32.GetMenuItemCount(m), 256);
-            for (var i = 0; i < count; i++)
-            {
-                var state = Win32.GetMenuState(m, (uint)i, 0x400);
-                if ((state & 0x800) != 0) continue; // separateur
-                var label = Clean(Win32.MenuLabel(m, i));
-                if (label.Length == 0) continue;
-                var current = prefix.Append(label).ToArray();
-                var sub = Win32.GetSubMenu(m, i);
-                if (sub != 0) { if (depth < 6) Walk(sub, current, depth + 1, [.. chain, (m, i, sub)]); continue; }
-                var id = Win32.GetMenuItemID(m, i);
-                if (id != 0 && id != 0xFFFFFFFF) items.Add((current, id, m, i, chain));
-            }
-        }
-        Walk(menu, [], 0, []);
+        var items = MenuCommands(menu);
         bool Same(string[] a, string[] b) => a.Length == b.Length && a.Zip(b).All(p => string.Equals(p.First, p.Second, StringComparison.OrdinalIgnoreCase));
         var found = items.Where(i => Same(i.Path, wanted)).ToList();
         if (found.Count == 0) found = items.Where(i => i.Path.Length >= wanted.Length && Same(i.Path[^wanted.Length..], wanted)).ToList();
         if (found.Count == 0) throw new BackgroundNotApplicableException("Menu command not found in the Win32 menu bar");
         if (found.Count > 1) throw new BackgroundNotApplicableException("Menu path is ambiguous; give the full path");
         var item = found[0];
-        // A command's greyed state is reliable only after its menu opens: the application updates it while handling
-        // WM_INITMENU then WM_INITMENUPOPUP (MFC, WinForms MainMenu, Win32). These messages are sent to it as by a real
-        // opening, without showing anything; without an answer, the state is "not verifiable" and nothing is posted.
-        string Unverifiable(string why) => $"Menu command state cannot be verified ({why}); nothing was sent";
-        if (Win32.Send(window, Win32.WM_INITMENU, menu) is null) throw new ActionRefusedException(Unverifiable("the application did not answer WM_INITMENU"));
-        var opened = new List<nint>();
-        try
-        {
-            foreach (var (_, index, sub) in item.Chain)
-            {
-                if (Win32.Send(window, Win32.WM_INITMENUPOPUP, sub, index & 0xFFFF) is null) throw new ActionRefusedException(Unverifiable("the application did not answer WM_INITMENUPOPUP"));
-                opened.Add(sub);
-            }
-            // Read back after initialization: the command must have stayed in its place (dynamic menus rebuilt).
-            if (Win32.GetMenuItemID(item.Menu, item.Index) != item.Id || Clean(Win32.MenuLabel(item.Menu, item.Index)) != item.Path[^1])
-                throw new ActionRefusedException(Unverifiable("the menu changed while it was initialized; inspect again"));
-            var state = Win32.GetMenuState(item.Menu, (uint)item.Index, 0x400);
-            if (state == 0xFFFFFFFF) throw new ActionRefusedException(Unverifiable("the command is no longer in its menu"));
-            if ((state & 0x3) != 0) throw new ActionRefusedException("Menu command is disabled");
-        }
-        finally
-        {
-            // Symmetric closing, as when a real drop-down menu is destroyed (no effect if the application ignores it).
-            for (var i = opened.Count - 1; i >= 0; i--) Win32.Send(window, Win32.WM_UNINITMENUPOPUP, opened[i]);
-        }
+        RequireMenuCommandEnabled(window, menu, item);
         EmergencyStop.ThrowIfStopped();
         var before = Win32.Probe();
         InputStarted = true;
@@ -640,6 +591,67 @@ static partial class Program
             inputDuringAction: before.LastInput != after.LastInput,
             foreground: new ProgramRunActionJson2(before: (long)before.Foreground, after: (long)after.Foreground, watchFrom: watchFrom)
         );
+    }
+
+    static string MenuText(string label)
+    {
+        var text = label.Split('\t')[0].Replace("&&", "\u0001").Replace("&", "").Replace('\u0001', '&');
+        text = Label(text).TrimEnd('.', '…').Trim();
+        return text;
+    }
+    // A command of a Win32 menu bar: its path of labels, its id, the menu that holds it and its rank there, and the chain
+    // of submenus opened to reach it (parent menu, rank of the submenu, submenu).
+    internal readonly record struct MenuCommandItem(string[] Path, uint Id, nint Menu, int Index, (nint Parent, int Index, nint Sub)[] Chain);
+    internal static List<MenuCommandItem> MenuCommands(nint menu)
+    {
+        var items = new List<MenuCommandItem>();
+        void Walk(nint m, string[] prefix, int depth, (nint, int, nint)[] chain)
+        {
+            var count = Math.Min(Win32.GetMenuItemCount(m), 256);
+            for (var i = 0; i < count; i++)
+            {
+                // For an item that opens a submenu, GetMenuState's high byte is that submenu's item count, not flags: a
+                // count of 8 to 15 read as MF_SEPARATOR (0x800) hid Notepad's File menu (10 items) and every command in it.
+                var sub = Win32.GetSubMenu(m, i);
+                if (sub == 0 && (Win32.GetMenuState(m, (uint)i, 0x400) & 0x800) != 0) continue; // separator
+                var label = MenuText(Win32.MenuLabel(m, i));
+                if (label.Length == 0) continue;
+                var current = prefix.Append(label).ToArray();
+                if (sub != 0) { if (depth < 6) Walk(sub, current, depth + 1, [.. chain, (m, i, sub)]); continue; }
+                var id = Win32.GetMenuItemID(m, i);
+                if (id != 0 && id != 0xFFFFFFFF) items.Add(new(current, id, m, i, chain));
+            }
+        }
+        Walk(menu, [], 0, []);
+        return items;
+    }
+    // A command's greyed state is reliable only after its menu opens: the application updates it while handling
+    // WM_INITMENU then WM_INITMENUPOPUP (MFC, WinForms MainMenu, Win32). These messages are sent to it as by a real
+    // opening, without showing anything; without an answer, the state is "not verifiable" and nothing is posted.
+    static void RequireMenuCommandEnabled(nint window, nint menu, MenuCommandItem item)
+    {
+        static string Unverifiable(string why) => $"Menu command state cannot be verified ({why}); nothing was sent";
+        if (Win32.Send(window, Win32.WM_INITMENU, menu) is null) throw new ActionRefusedException(Unverifiable("the application did not answer WM_INITMENU"));
+        var opened = new List<nint>();
+        try
+        {
+            foreach (var (_, index, sub) in item.Chain)
+            {
+                if (Win32.Send(window, Win32.WM_INITMENUPOPUP, sub, index & 0xFFFF) is null) throw new ActionRefusedException(Unverifiable("the application did not answer WM_INITMENUPOPUP"));
+                opened.Add(sub);
+            }
+            // Read back after initialization: the command must have stayed in its place (dynamic menus rebuilt).
+            if (Win32.GetMenuItemID(item.Menu, item.Index) != item.Id || MenuText(Win32.MenuLabel(item.Menu, item.Index)) != item.Path[^1])
+                throw new ActionRefusedException(Unverifiable("the menu changed while it was initialized; inspect again"));
+            var state = Win32.GetMenuState(item.Menu, (uint)item.Index, 0x400);
+            if (state == 0xFFFFFFFF) throw new ActionRefusedException(Unverifiable("the command is no longer in its menu"));
+            if ((state & 0x3) != 0) throw new ActionRefusedException("Menu command is disabled");
+        }
+        finally
+        {
+            // Symmetric closing, as when a real drop-down menu is destroyed (no effect if the application ignores it).
+            for (var i = opened.Count - 1; i >= 0; i--) Win32.Send(window, Win32.WM_UNINITMENUPOPUP, opened[i]);
+        }
     }
 
     // After a posted gesture: an application may activate itself while handling it (Electron on a click, WinForms on a
@@ -750,6 +762,15 @@ static partial class Program
         (Outcome, bool, string?, (nint Foreground, Win32.Point Cursor, uint LastInput)) Posted()
         {
             // Inactive Chromium: simulated activation (shared token and the user's pause taken by ChromiumInput).
+            if (!ChromiumInput.IsChromium(window) && AcceleratorCommand(window, key) is { } command)
+                return PostedUnderToken(window, "accelerator command (may activate the target)", () =>
+                {
+                    McpServer.BeforeKeySequenceInput(); McpServer.NativeInteraction.CheckInputLease();
+                    InputStarted = true;
+                    // As TranslateAccelerator sends it: the command id, the accelerator's code 1 in the high word.
+                    Win32.Post(window, Win32.WM_COMMAND, (nint)((1 << 16) | (command.Id & 0xFFFF)), 0);
+                    return new(Messages, $"WM_COMMAND {command.Id & 0xFFFF} « {string.Join(" > ", command.Path)} » (the window's own accelerator for {key})", "sent");
+                });
             if (!ChromiumInput.IsChromium(window) || ChromiumInput.InForeground(window))
                 return PostedUnderToken(window, "posted keys (may activate the target)", () => Keys.Send(window, key, () => InputStarted = true));
             int? quiet = request.TryGetProperty("quietMs", out var q) && q.ValueKind == JsonValueKind.Number ? q.GetInt32() : null;
@@ -767,6 +788,28 @@ static partial class Program
             inputDuringAction: before.LastInput != after.LastInput,
             foreground: new ProgramRunActionJson2(before: (long)before.Foreground, after: (long)after.Foreground)
         );
+    }
+
+    // The command of the window's menu bar that its own accelerator table maps the shortcut to (Accelerators.cs), enabled
+    // once its menu is initialized; null when there is none, or when the shortcut is no Ctrl/Shift combination, or the
+    // window's thread is in front (posted keys refuse it too): the shortcut then goes as posted keys.
+    static MenuCommandItem? AcceleratorCommand(nint window, string key)
+    {
+        var menu = Win32.GetMenu(window);
+        if (menu == 0 || Win32.GetMenuItemCount(menu) <= 0) return null;
+        List<int> mods; int vk;
+        try { (mods, vk, _) = Keys.ParseForWindow(window, key); }
+        catch (BackgroundNotApplicableException) { return null; }
+        if (mods.Count == 0) return null;
+        var thread = Win32.GetWindowThreadProcessId(window, out _);
+        var front = Win32.GetForegroundWindow();
+        if (thread == 0 || front != 0 && Win32.GetWindowThreadProcessId(front, out _) == thread) return null;
+        if (Accelerators.CommandFor(Accelerators.Of(window), mods, vk) is not { } id) return null;
+        var item = MenuCommands(menu).FirstOrDefault(i => (i.Id & 0xFFFF) == id);
+        if (item.Path is null) return null;
+        try { RequireMenuCommandEnabled(window, menu, item); }
+        catch (ActionRefusedException) { return null; }
+        return item;
     }
 
     // ---- UI Automation COM, AutoSetFocus = FALSE, in the --com-worker child process ----

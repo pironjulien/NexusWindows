@@ -11,6 +11,22 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.20.11] - 2026-12-16
+
+### Changed
+- A shortcut of a classic Win32 window that the window's own accelerator table maps to a command of its menu bar
+  (Notepad's Ctrl+S: Save) is posted as that command, as the application's accelerator sends it (WM_COMMAND, code 1),
+  once its menu is initialized and the command read enabled; nothing else changes (same foreground watch, same proof).
+  Posted as keys, a Ctrl or Shift shortcut held the target thread's simulated keyboard state for 500 ms: Notepad's type
+  and save took 1442 ms on the bench of 16/12/2026, against 1387 ms for Cua Driver 0.76.3, which brings Notepad in
+  front to press the keys. The table is read from the executable's resources, the module loaded as data only; a
+  shortcut it does not map to exactly one command of the menu bar, an Alt shortcut, or a disabled command still goes
+  as posted keys.
+
+### Fixed
+- A command in a Win32 submenu of 8 to 15 items (Notepad's File menu: Save, Save As, Print...) was not found by a
+  `menu` step: the submenu's item count, in the high byte of GetMenuState, was read as a separator.
+
 ## [3.20.10] - 2026-12-16
 
 ### Changed
@@ -1467,7 +1483,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.10...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.11...HEAD
+[3.20.11]: https://github.com/pironjulien/NexusWindows/compare/v3.20.10...v3.20.11
 [3.20.10]: https://github.com/pironjulien/NexusWindows/compare/v3.20.9...v3.20.10
 [3.20.9]: https://github.com/pironjulien/NexusWindows/compare/v3.20.8...v3.20.9
 [3.20.8]: https://github.com/pironjulien/NexusWindows/compare/v3.20.7...v3.20.8
