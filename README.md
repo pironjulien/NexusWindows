@@ -59,13 +59,15 @@ measure the mouse, keyboard and foreground ([method and raw data](bench/README.m
 
 | | Real effect | Mouse taken | Keys injected | Foreground taken | Median time |
 |---|---|---|---|---|---|
-| NexusWindows 3.20.2 | 60/60 | 0 | 0 | 0 | 406 ms |
-| Cua Driver 0.73.7 | 50/60 | 0 | 12 | 25 | 511 ms |
-| Windows-MCP 0.9.1 | 55/60 | 57 | 15 | 59 | 1099 ms |
+| [NexusWindows 3.20.9](bench/results/2026-12-15-nexuswindows-3.20.9/summary.md) | 60/60 | 0 | 0 | 0 | 421 ms |
+| [Cua Driver 0.76.3](bench/results/2026-12-16-compare-cua-0.76.3/summary.md) | 55/60 | 0 | 10 | 20 (25 truly held) | 532 ms |
+| [Windows-MCP 0.9.1](bench/results/2026-12-16-compare-windows-mcp-0.9.1/summary.md) | 51/60 | 55 | 15 | 56 (55 truly held) | 1309 ms |
 
-NexusWindows is the only one that never touched the mouse, keyboard or foreground. Cua Driver is faster on a WPF
-check box, list and menu (310–468 ms vs 407–468 ms); Windows-MCP completes most tasks by taking the real mouse and the
-foreground.
+Measured on 15 and 16 December 2026, each tool alone in its own sandbox. NexusWindows is the only one that never
+touched the mouse, keyboard or foreground. Cua Driver progresses (50/60 with 0.73.7; it now saves in Notepad) and is
+faster on a WPF check box, list and menu (302–467 ms vs 429–488 ms); its Win32 menu still fails. Windows-MCP completes
+most tasks by taking the real mouse and the foreground, now with 3 false successes (55/60 and 2 before); it cannot
+bring Settings forward ("Failed to bring Paramètres to the foreground", 0/5).
 
 The same bench also measures what the comparison does not ([results](bench/results/)):
 
@@ -77,8 +79,11 @@ The same bench also measures what the comparison does not ([results](bench/resul
   or file and put back: the [Windows pages map](docs/windows-pages.md).
 - **Tasks written by others**: 21 tasks of Microsoft's [WindowsAgentArena](https://github.com/microsoft/WindowsAgentArena)
   (Settings, File Explorer, Notepad, Edge), with WAA's instructions, starting states and judges, our steps (not an
-  official WAA score, which needs a model): NexusWindows 3.20.9 90/105 without the mouse, with no window truly in front, Windows-MCP 78/105 (taking
-  the mouse in 101), Cua Driver 45/105; no false success. NexusWindows' 15 failures are the Edge tasks: it reads an
+  official WAA score, which needs a model), the user typing in their own window first: NexusWindows 3.20.9 90/105
+  without the mouse or keyboard, with no window truly in front, Cua Driver 0.76.3 75/105 (80/105 with the bench starting
+  the apps, against 45/105 for 0.73.7; keys injected in 35, a window truly in front in 35), Windows-MCP 0.9.1 75/105 (taking the mouse in 95); no false
+  success ([NexusWindows](bench/results/2026-12-15-waa-nexuswindows-3.20.9-start-user/summary.md),
+  [Cua Driver and Windows-MCP](bench/results/2026-12-16-waa-cua-0.76.3-windows-mcp-0.9.1-start-user/summary.md)). NexusWindows' 15 failures are the Edge tasks: it reads an
   Edge page in front only after the user's yes, which the bench does not give (10 of those 15 pass with it). They led to
   3.20.1 to 3.20.9 ([details](bench/README.md#windowsagentarena-tasks)).
 - **Synthetic pen** (`InjectSyntheticPointerInput`, the technique behind Cua Driver's WPF double and right clicks):

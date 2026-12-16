@@ -7,13 +7,19 @@ foreground.
 | Tool | Version | Started as |
 |---|---|---|
 | [NexusWindows](https://github.com/pironjulien/NexusWindows) | 3.20.0 (`NexusWindows-win-x64.zip` of the release); 3.20.1 to 3.20.4 measured before their release from the package built locally (`-NexusZip`, SHA-256 in `local-nexuswindows.json`) | `engine\NexusWindows.exe --mcp --agent claude` |
-| [Cua Driver](https://github.com/trycua/cua) (cua-driver-rs) | 0.73.7 (`cua-driver-rs-0.73.7-windows-x86_64-binary.zip`) | `cua-driver.exe mcp` |
-| [Windows-MCP](https://github.com/CursorTouch/Windows-MCP) | 0.9.1 (PyPI, Python 3.14.8, dependencies locked in `windows-mcp.lock`) | `python -I -m windows_mcp serve` |
+| [Cua Driver](https://github.com/trycua/cua) (cua-driver-rs) | 0.76.3 (`cua-driver-rs-0.76.3-windows-x86_64-binary.zip`, 16/12/2026; 0.73.7 before) | `cua-driver.exe mcp` |
+| [Windows-MCP](https://github.com/CursorTouch/Windows-MCP) | 0.9.1 (PyPI, Python 3.14.8, dependencies locked in `windows-mcp.lock`, resolved as of 16/12/2026) | `python -I -m windows_mcp serve` |
 
 Exact URLs and SHA-256 of every download are in [`versions.json`](versions.json); `run.ps1` refuses a file that does
-not match. (Windows-MCP's MCP handshake reports the version of FastMCP, 4.2.6, not of the package.)
+not match. (Windows-MCP's MCP handshake reports the version of FastMCP, 4.2.10 since 16/12/2026, not of the package.)
 
-Latest run: [`results/2026-12-15-nexuswindows-3.20.9/summary.md`](results/2026-12-15-nexuswindows-3.20.9/summary.md)
+Competitors at their latest versions, 16/12/2026, each alone in its own sandbox:
+[Cua Driver 0.76.3](results/2026-12-16-compare-cua-0.76.3/summary.md) (55/60, 0 mouse, 10 key, 20 foreground, 25
+truly held, median 532 ms; 0.73.7: 50/60) and [Windows-MCP 0.9.1](results/2026-12-16-compare-windows-mcp-0.9.1/summary.md)
+(51/60, 3 false successes, 55 mouse, 15 key, 56 foreground, 55 truly held, median 1309 ms; 55/60 before, Settings
+now 0/5: its `App` switch fails to bring Settings forward); WindowsAgentArena below.
+
+Latest NexusWindows run: [`results/2026-12-15-nexuswindows-3.20.9/summary.md`](results/2026-12-15-nexuswindows-3.20.9/summary.md)
 (NexusWindows alone, the release gate of 3.20.9: 60/60, 0 mouse, 0 key, 0 foreground, median 421 ms; raw trials in
 `results.json`; [3.20.8](results/2026-12-15-nexuswindows-3.20.8/summary.md): 424 ms, [3.20.7](results/2026-12-15-nexuswindows-3.20.7-guard/summary.md): 411 ms, [3.20.6](results/2026-12-15-nexuswindows-3.20.6/summary.md): 420 ms, [3.20.4](results/2026-12-14-nexuswindows-3.20.4/summary.md): 423 ms, [3.20.3](results/2026-12-14-nexuswindows-3.20.3/summary.md): 427 ms). It is the first with the user's window in a process of its own (see
 [WindowsAgentArena tasks](#windowsagentarena-tasks)); 3.20.2 on that same bench:
@@ -156,8 +162,11 @@ Results, 21 tasks, 5 rounds, 105 trials per line. NexusWindows' versions are mea
 [3.20.3](results/2026-12-14-waa-nexuswindows-3.20.3-alone/summary.md),
 [3.20.4](results/2026-12-14-waa-nexuswindows-3.20.4/summary.md),
 [3.20.5](results/2026-12-14-waa-nexuswindows-3.20.5/summary.md),
-[3.20.6](results/2026-12-15-waa-nexuswindows-3.20.6/summary.md), 3.20.7 to 3.20.9 in two start modes below); the two other tools come from the
-[three-tool run](results/2026-12-14-waa-nexuswindows-3.20.3/summary.md):
+[3.20.6](results/2026-12-15-waa-nexuswindows-3.20.6/summary.md), 3.20.7 to 3.20.9 in two start modes below); the two other tools
+were measured again at their latest versions on 16/12/2026, each in its own sandbox, with the bench starting the apps
+([`bench`](results/2026-12-16-waa-cua-0.76.3-windows-mcp-0.9.1-start-bench/summary.md)) and with the user typing first
+([`user`](results/2026-12-16-waa-cua-0.76.3-windows-mcp-0.9.1-start-user/summary.md)); their earlier lines come from the
+[three-tool run](results/2026-12-14-waa-nexuswindows-3.20.3/summary.md) of 14/12/2026:
 
 | Tool | Real effect | False success | Took the mouse | Injected keys | Took the foreground | Foreground not given back | Median time |
 |---|---|---|---|---|---|---|---|
@@ -172,8 +181,19 @@ Results, 21 tasks, 5 rounds, 105 trials per line. NexusWindows' versions are mea
 | NexusWindows 3.20.4 | 85/105 | 0 | 0 | 0 | 70 | 0 | 4.5 s |
 | NexusWindows 3.20.3 | 100/105 | 0 | 0 | 0 | 70 | 0 | 4.4 s |
 | NexusWindows 3.20.2 | 100/105 | 0 | 0 | 0 | 75 | 0 | 4.8 s |
-| Windows-MCP 0.9.1 | 78/105 | 0 | 101 | 50 | 103 | 101 | 3.9 s |
-| Cua Driver 0.73.7 | 45/105 | 0 | 0 | 15 | 20 | 0 | 2.5 s |
+| Cua Driver 0.76.3, started by the bench | 80/105 | 0 | 0 | 35 | 39 (40 truly held) | 24 | 3.1 s |
+| Cua Driver 0.76.3, user typing first | 75/105 | 0 | 0 | 35 | 55 (35 truly held) | 20 | 3.0 s |
+| Windows-MCP 0.9.1, started by the bench | 78/105 | 0 | 103 | 50 | 105 (103 truly held) | 103 | 4.6 s |
+| Windows-MCP 0.9.1, user typing first | 75/105 | 0 | 95 | 50 | 101 (95 truly held) | 95 | 4.6 s |
+| Windows-MCP 0.9.1 (14/12) | 78/105 | 0 | 101 | 50 | 103 | 101 | 3.9 s |
+| Cua Driver 0.73.7 (14/12) | 45/105 | 0 | 0 | 15 | 20 | 0 | 2.5 s |
+
+Cua Driver progresses most: 0.76.3 passes the Notepad tasks (Save As included) and File Explorer's moves, empty
+folders and text-file reports that 0.73.7 failed (80/105 against 45/105, both started by the bench). It still fails
+the Pacific time zone, Folder Options' "show hidden files" and the three Edge tasks; with the user typing first it
+also fails Notepad's word count (0/5, 5/5 started by the bench). Windows-MCP keeps its 78/105 started by the bench
+(75/105 with the user typing first), always through the real mouse and foreground; it is slower than on 14/12 (median
+4.6 s against 3.9 s), with its dependencies resolved as of 16/12/2026 (FastMCP 4.2.10 instead of 4.2.6).
 
 Why alone: in the three-tool run, NexusWindows 3.20.3 counted only 50 foreground changes, 5 left in front and 10
 injected key events, all in File Explorer tasks, against 70, 0 and 0 alone. The two other tools inject real input just

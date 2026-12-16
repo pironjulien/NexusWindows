@@ -6,9 +6,9 @@
     "command": "engine\\NexusWindows.exe --mcp --agent claude"
   },
   "cua": {
-    "version": "0.73.7",
-    "url": "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.73.7/cua-driver-rs-0.73.7-windows-x86_64-binary.zip",
-    "sha256": "6c631eabe1504c613d16567a2df245c441a7f37f11ca7818416e5085f9b2d8c3",
+    "version": "0.76.3",
+    "url": "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.76.3/cua-driver-rs-0.76.3-windows-x86_64-binary.zip",
+    "sha256": "be2aee04a0cb2b9167910f1a34e5a42c7d01d6493dd3123de315cd63ad0899a4",
     "command": "cua-driver.exe mcp"
   },
   "windowsMcp": {
