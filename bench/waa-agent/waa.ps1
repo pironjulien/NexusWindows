@@ -29,10 +29,14 @@ param(
     [string]$NexusZip = '',
     # Strict background mode: the agent never uses the real mouse, keyboard or foreground (enforced by the harness).
     # Without it, NexusWindows as shipped: background first, foreground=true only when no background route exists.
-    [switch]$Strict
+    [switch]$Strict,
+    # Control run: the arena's own reference agent (Navi: screenshots, Set-of-Marks, pyautogui = the VM's real mouse
+    # and keyboard) with the same model and effort, without NexusWindows: what NexusWindows adds, on the same tasks.
+    [switch]$Control
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+if ($Control -and $Strict) { throw '-Control runs the arena''s own agent: -Strict does not apply to it.' }
 
 # Pinned inputs: the arena's code and the NexusWindows release measured.
 $Distro = 'Ubuntu-24.04'
@@ -46,7 +50,7 @@ $Here = $PSScriptRoot
 $Image = 'windowsarena/winarena:latest'
 
 if ($BudgetUsd -le 0) { $BudgetUsd = @{ prepare = 0; rehearsal = 15; full = 95; tasks = 5 }[$Mode] }
-if (-not $Run) { $Run = "$((Get-Date).ToString('yyyy-MM-dd'))-$Mode-$(if ($Strict) { 'strict' } else { 'normal' })-$Model-$Effort" }
+if (-not $Run) { $Run = "$((Get-Date).ToString('yyyy-MM-dd'))-$Mode-$(if ($Control) { 'control' } elseif ($Strict) { 'strict' } else { 'normal' })-$Model-$Effort" }
 if ($Run -notmatch '^[A-Za-z0-9._-]+$') { throw "Run name '$Run': letters, digits, dot, dash and underscore only." }
 
 function Invoke-Wsl([string]$Script, [switch]$Quiet) {
@@ -130,7 +134,7 @@ try {
             'tasks' {
                 if (-not $Tasks) { throw '-Mode tasks needs -Tasks domain/id[,domain/id...]' }
                 $o = [ordered]@{}
-                foreach ($t in $Tasks) { $d, $i = $t -split '/', 2; if (-not $o.Contains($d)) { $o[$d] = @() }; $o[$d] += $i }; $o
+                foreach ($t in ($Tasks -split ',' | Where-Object { $_ })) { $d, $i = $t -split '/', 2; if (-not $o.Contains($d)) { $o[$d] = @() }; $o[$d] += $i }; $o
             }
         }
         if ($selection) {
@@ -215,9 +219,10 @@ $env:ANTHROPIC_API_KEY = $key
 $env:NEXUS_WAA_BUDGET_USD = "$BudgetUsd"
 $env:NEXUS_WAA_EFFORT = $Effort
 $env:NEXUS_WAA_STRICT = $(if ($Strict) { '1' } else { '0' })
-$env:WSLENV = 'ANTHROPIC_API_KEY/u:NEXUS_WAA_BUDGET_USD/u:NEXUS_WAA_EFFORT/u:NEXUS_WAA_STRICT/u'
+$env:NEXUS_WAA_AGENT = $(if ($Control) { 'navi-claude' } else { 'nexus-claude' })
+$env:WSLENV = 'ANTHROPIC_API_KEY/u:NEXUS_WAA_BUDGET_USD/u:NEXUS_WAA_EFFORT/u:NEXUS_WAA_STRICT/u:NEXUS_WAA_AGENT/u'
 $started = Get-Date
-Write-Host "Run $Run : $Mode, $(if ($Strict) { 'strict background' } else { 'normal (background first)' }), $Model, effort $Effort, $MaxSteps steps, cap $BudgetUsd `$, container on $cpus of $cores logical processors"
+Write-Host "Run $Run : $Mode, $(if ($Control) { 'control (the arena''s Navi agent, no NexusWindows)' } elseif ($Strict) { 'strict background' } else { 'normal (background first)' }), $Model, effort $Effort, $MaxSteps steps, cap $BudgetUsd `$, container on $cpus of $cores logical processors"
 $containerExit = -1
 try {
     $runOutput = Invoke-Wsl @"
@@ -233,7 +238,7 @@ name=winarena-nexus
 docker rm -f `$name >/dev/null 2>&1 || true
 docker run -d --name `$name --platform linux/amd64 --device=/dev/kvm \
   -e RAM_SIZE=8G -e CPU_CORES=8 --cpus $cpus -p 127.0.0.1:8006:8006 \
-  -e ANTHROPIC_API_KEY -e NEXUS_WAA_BUDGET_USD -e NEXUS_WAA_EFFORT -e NEXUS_WAA_STRICT \
+  -e ANTHROPIC_API_KEY -e NEXUS_WAA_BUDGET_USD -e NEXUS_WAA_EFFORT -e NEXUS_WAA_STRICT -e NEXUS_WAA_AGENT \
   -v `$run/storage/.:/storage -v $Root/WindowsAgentArena/src/win-arena-container/vm/setup/.:/shared \
   -v $client/.:/client -v $Root/nexus/.:/nexus -v `$run/results/.:/results \
   --cap-add NET_ADMIN --stop-timeout 120 --entrypoint /bin/bash \
@@ -258,7 +263,7 @@ Invoke-Wsl @"
 cd $Root/runs/$Run/results
 for f in summary.json summary.md cost-ledger.jsonl supervise.jsonl; do [ -f `$f ] && cp -f `$f $destWsl/; done
 cp -f $Root/nexus/nexuswindows.txt $destWsl/ 2>/dev/null || true
-find . -name result.txt -o -name nexus-transcript.jsonl | while read f; do mkdir -p "$destWsl/tasks/`$(dirname "`$f" | sed 's#^\./pyautogui/screenshot/[^/]*/0/##')"; cp "`$f" "$destWsl/tasks/`$(dirname "`$f" | sed 's#^\./pyautogui/screenshot/[^/]*/0/##')/"; done
+find . -name result.txt -o -name nexus-transcript.jsonl | while read f; do mkdir -p "$destWsl/tasks/`$(dirname "`$f" | sed 's#^\./pyautogui/[^/]*/[^/]*/0/##')"; cp "`$f" "$destWsl/tasks/`$(dirname "`$f" | sed 's#^\./pyautogui/[^/]*/[^/]*/0/##')/"; done
 "@ -Quiet | Out-Null
 # Pages read in the VM can show where this PC is (it is the VM's way to the Internet): masked before anything is committed.
 & (Join-Path $Here 'scrub_results.ps1') -Folder $dest

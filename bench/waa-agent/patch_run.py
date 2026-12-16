@@ -21,6 +21,23 @@ AGENT_CODE = '''    elif cfg_args["agent_name"] == "nexus-claude":  ''' + MARK +
             vm_ip=args.emulator_ip,
             ledger_path=os.path.join(args.result_dir, "cost-ledger.jsonl"),
         )
+    elif cfg_args["agent_name"] == "navi-claude":  ''' + MARK + '''
+        # Control run: the arena's Navi exactly as built for "navi" above, its planner answered by the same Claude.
+        from mm_agents.nexus_claude.navi_claude import NaviClaudeAgent
+        if args.som_origin in ["oss", "mixed-oss"]:
+            som_config = {"pipeline": ["webparse", "groundingdino", "ocr"], "groundingdino": {"prompts": ["icon", "image"]},
+                          "ocr": {"class_name": "TesseractOCR"}, "webparse": {"cdp_url": f"http://{args.emulator_ip}:9222"}}
+        else:
+            som_config = None
+        agent = NaviClaudeAgent(
+            model=args.model,
+            effort=os.environ.get("NEXUS_WAA_EFFORT", "medium"),
+            vm_ip=args.emulator_ip,
+            ledger_path=os.path.join(args.result_dir, "cost-ledger.jsonl"),
+            som_config=som_config,
+            som_origin=args.som_origin,
+            temperature=args.temperature,
+        )
 '''
 
 TASK_ANCHOR = '''            # example start running

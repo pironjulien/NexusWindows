@@ -8,19 +8,49 @@ set -euo pipefail
 tasks_json="$1"; model="$2"; max_steps="$3"; result_dir="$4"
 
 cd /
+# When this script ends, the container's QEMU is killed with it: Windows is first shut down cleanly (ACPI, the same
+# signal the image sends on docker stop), or the run's disk is left dirty and a resumed run boots into Automatic Repair.
+shutdown_vm() {
+  pgrep -f qemu-system >/dev/null 2>&1 || return 0
+  echo "[nexus] shutting the Windows VM down"
+  for _ in $(seq 1 120); do
+    echo 'system_powerdown' | nc -q 1 -w 1 localhost 7100 >/dev/null 2>&1 || true
+    sleep 1
+    pgrep -f qemu-system >/dev/null 2>&1 || { echo "[nexus] VM shut down"; return 0; }
+  done
+  echo "[nexus] the VM did not shut down within 120 s"
+}
+trap shutdown_vm EXIT
+trap 'exit 143' TERM INT HUP   # docker stop: the EXIT trap still runs
+
 echo "[nexus] installing the Anthropic SDK in the client's Python"
 pip install --quiet --disable-pip-version-check -r /nexus/requirements.txt
 
 echo "[nexus] starting the Windows VM"
 ./entry_setup.sh
 
-echo "[nexus] deploying NexusWindows in the VM"
-python /nexus/deploy_vm.py --zip /nexus/NexusWindows-win-x64.zip --bridge /nexus/vm/nwbridge.py --compare /nexus/compare.zip
+agent="${NEXUS_WAA_AGENT:-nexus-claude}"
+if [ "$agent" = "navi-claude" ]; then
+  # Control run: the arena's own Navi agent and its official client settings (Set-of-Marks "oss", a11y tree from
+  # UIA, observation a11y_tree), only its model replaced; no NexusWindows in the VM, the bench observer only.
+  echo "[nexus] control run: the arena's Navi agent, no NexusWindows; deploying the bench observer"
+  python /nexus/deploy_vm.py --no-nexus --compare /nexus/compare.zip
+  agent_args=(--agent_name navi-claude --som_origin oss --a11y_backend uia)
+else
+  echo "[nexus] deploying NexusWindows in the VM"
+  python /nexus/deploy_vm.py --zip /nexus/NexusWindows-win-x64.zip --bridge /nexus/vm/nwbridge.py --compare /nexus/compare.zip
+  agent_args=(--agent_name nexus-claude --observation_type screenshot)
+fi
 
 cd /client
 echo "[nexus] running the arena client: $tasks_json, $model, $max_steps steps"
-python /nexus/supervise.py --result-dir "$result_dir" -- python run.py --agent_name nexus-claude --model "$model" --max_steps "$max_steps" \
-    --observation_type screenshot --test_all_meta_path "$tasks_json" --result_dir "$result_dir" \
+# The client may stop early (the spending cap: BudgetExhausted): the summary is written all the same.
+set +e
+python /nexus/supervise.py --result-dir "$result_dir" -- python run.py "${agent_args[@]}" --model "$model" --max_steps "$max_steps" \
+    --test_all_meta_path "$tasks_json" --result_dir "$result_dir" \
     --worker_id 0 --num_workers 1 --diff_lvl normal
-echo "[nexus] client finished"
+client_exit=$?
+set -e
+echo "[nexus] client finished (exit $client_exit)"
 python /nexus/summarize.py --result-dir "$result_dir" --tasks "$tasks_json" --model "$model"
+exit $client_exit

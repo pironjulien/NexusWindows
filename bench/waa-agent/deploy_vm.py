@@ -45,13 +45,17 @@ def bridge_up(ip, port, timeout):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--zip", required=True)
-    p.add_argument("--bridge", required=True)
+    p.add_argument("--zip")
+    p.add_argument("--bridge")
+    p.add_argument("--no-nexus", action="store_true",
+                   help="control run (the arena's own agent): no NexusWindows in the VM, only the bench observer")
     p.add_argument("--ip", default="20.20.20.21")
     p.add_argument("--port", type=int, default=5055)
     p.add_argument("--compare", required=True, help="zip of the published bench/Compare (NexusCompare.exe)")
     p.add_argument("--watch-port", type=int, default=5056)
     a = p.parse_args()
+    if not a.no_nexus and not (a.zip and a.bridge):
+        p.error("--zip and --bridge are required unless --no-nexus")
     server = "http://%s:5000" % a.ip
 
     if bridge_up(a.ip, a.port, 1):
@@ -83,6 +87,12 @@ def main():
         sys.exit("Could not turn LibreOffice's online update off: %s" % health)
 
     print(powershell(server, "New-Item -ItemType Directory -Force '%s' | Out-Null; 'ok'" % VM_DIR))
+    if not a.no_nexus:
+        deploy_nexus(server, a)
+    deploy_observer(server, a)
+
+
+def deploy_nexus(server, a):
     upload(server, a.zip, VM_DIR + r"\nexuswindows.zip")
     upload(server, a.bridge, VM_DIR + r"\nwbridge.py")
     out = powershell(server, (
@@ -110,6 +120,9 @@ def main():
         log = powershell(server, "Get-Content -Tail 20 '%s\\bridge.log' -ErrorAction SilentlyContinue" % VM_DIR)
         sys.exit("The NexusWindows bridge did not start in the VM: %s" % log)
     print("NexusWindows bridge ready on %s:%d" % (a.ip, a.port))
+
+
+def deploy_observer(server, a):
 
     # The scripted bench's observer (bench/Compare, `NexusCompare watch`): low-level hooks and foreground sampling,
     # the same probes as the bench's 3 axes, measured around each step's tool calls by the agent.

@@ -105,7 +105,9 @@ def main():
     rehearsal = load_json(os.path.join(HERE, "rehearsal.json"))
     rehearsal_ids = {i for k, ids in rehearsal.items() if not k.startswith("_") for i in ids}
     planned = {k: v for k, v in planned.items() if not k.startswith("_")}
-    base = os.path.join(a.result_dir, "pyautogui", "screenshot", a.model, "0")
+    # nexus-claude runs with observation "screenshot", the control run (navi-claude) with the arena's "a11y_tree".
+    bases = [os.path.join(a.result_dir, "pyautogui", o, a.model, "0") for o in ("screenshot", "a11y_tree")]
+    base = next((b for b in bases if os.path.isdir(b)), bases[0])
     if not os.path.isdir(base) and os.path.isdir(os.path.join(a.result_dir, "tasks")):
         base = os.path.join(a.result_dir, "tasks")  # a run copied into the repository by waa.ps1
 
@@ -195,9 +197,14 @@ def main():
     summary["supervise"] = restarts
     with open(os.path.join(a.result_dir, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=1)
-    mode = "strict background" if os.environ.get("NEXUS_WAA_STRICT") == "1" else "normal (background first)"
+    if os.environ.get("NEXUS_WAA_AGENT") == "navi-claude":
+        agent, mode = "navi-claude (control: the arena's Navi agent, real mouse and keyboard, no NexusWindows)", "reference"
+    else:
+        agent = "nexus-claude"
+        mode = "strict background" if os.environ.get("NEXUS_WAA_STRICT") == "1" else "normal (background first)"
     summary["mode"] = mode
-    lines = ["# nexus-claude on WindowsAgentArena: %s, %s mode" % (a.model, mode), "",
+    summary["agent"] = agent
+    lines = ["# %s on WindowsAgentArena: %s, %s mode" % (agent, a.model, mode), "",
              "Evaluated %d/%d tasks; score %.1f (%.1f %%); without the rehearsal tasks %.1f/%d." % (
                  len(done), len(rows), score, 100 * score / len(done) if done else 0,
                  summary["score_without_rehearsal_tasks"], len(held_out)),
