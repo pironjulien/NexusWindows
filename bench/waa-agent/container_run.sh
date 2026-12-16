@@ -15,11 +15,11 @@ echo "[nexus] starting the Windows VM"
 ./entry_setup.sh
 
 echo "[nexus] deploying NexusWindows in the VM"
-python /nexus/deploy_vm.py --zip /nexus/NexusWindows-win-x64.zip --bridge /nexus/vm/nwbridge.py
+python /nexus/deploy_vm.py --zip /nexus/NexusWindows-win-x64.zip --bridge /nexus/vm/nwbridge.py --compare /nexus/compare.zip
 
 cd /client
 echo "[nexus] running the arena client: $tasks_json, $model, $max_steps steps"
-python run.py --agent_name nexus-claude --model "$model" --max_steps "$max_steps" \
+python /nexus/supervise.py --result-dir "$result_dir" -- python run.py --agent_name nexus-claude --model "$model" --max_steps "$max_steps" \
     --observation_type screenshot --test_all_meta_path "$tasks_json" --result_dir "$result_dir" \
     --worker_id 0 --num_workers 1 --diff_lvl normal
 echo "[nexus] client finished"

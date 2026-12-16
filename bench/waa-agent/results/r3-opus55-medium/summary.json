@@ -60,6 +60,26 @@
    "score": 0.0
   }
  },
+ "axes": {
+  "tasks": 12,
+  "tasks_measured_by_hooks": 0,
+  "mouse_tasks": 0,
+  "mouse_events": 0,
+  "keyboard_tasks": 0,
+  "key_events": 0,
+  "foreground_tasks": 0,
+  "foreground_held": 0,
+  "real_input_steps": 42,
+  "background_steps": 68,
+  "real_input_tasks": 9,
+  "false_successes": 1,
+  "routes": {
+   "background:messages": 25,
+   "background:shell": 1,
+   "background:uia": 42,
+   "physical:native": 42
+  }
+ },
  "tasks": [
   {
    "domain": "chrome",
@@ -69,7 +89,16 @@
    "cost_usd": 0.1822,
    "model_calls": 14,
    "agent_seconds": 29.0,
-   "rehearsal": true
+   "rehearsal": true,
+   "intrusion": null,
+   "real_input_steps": 2,
+   "background_steps": 5,
+   "routes": {
+    "background:uia": 4,
+    "physical:native": 2,
+    "background:messages": 1
+   },
+   "false_success": false
   },
   {
    "domain": "clock",
@@ -79,7 +108,15 @@
    "cost_usd": 0.222,
    "model_calls": 12,
    "agent_seconds": 43.0,
-   "rehearsal": true
+   "rehearsal": true,
+   "intrusion": null,
+   "real_input_steps": 3,
+   "background_steps": 6,
+   "routes": {
+    "background:uia": 6,
+    "physical:native": 3
+   },
+   "false_success": false
   },
   {
    "domain": "file_explorer",
@@ -89,7 +126,16 @@
    "cost_usd": 0.2892,
    "model_calls": 11,
    "agent_seconds": 29.0,
-   "rehearsal": true
+   "rehearsal": true,
+   "intrusion": null,
+   "real_input_steps": 1,
+   "background_steps": 9,
+   "routes": {
+    "background:uia": 8,
+    "background:shell": 1,
+    "physical:native": 1
+   },
+   "false_success": false
   },
   {
    "domain": "libreoffice_calc",
@@ -99,7 +145,15 @@
    "cost_usd": 0.3375,
    "model_calls": 13,
    "agent_seconds": 64.0,
-   "rehearsal": true
+   "rehearsal": true,
+   "intrusion": null,
+   "real_input_steps": 1,
+   "background_steps": 11,
+   "routes": {
+    "background:messages": 11,
+    "physical:native": 1
+   },
+   "false_success": false
   },
   {
    "domain": "libreoffice_writer",
@@ -109,7 +163,15 @@
    "cost_usd": 0.3161,
    "model_calls": 15,
    "agent_seconds": 41.0,
-   "rehearsal": true
+   "rehearsal": true,
+   "intrusion": null,
+   "real_input_steps": 5,
+   "background_steps": 5,
+   "routes": {
+    "background:messages": 5,
+    "physical:native": 5
+   },
+   "false_success": false
   },
   {
    "domain": "microsoft_paint",
@@ -119,7 +181,15 @@
    "cost_usd": 0.2771,
    "model_calls": 10,
    "agent_seconds": 37.0,
-   "rehearsal": true
+   "rehearsal": true,
+   "intrusion": null,
+   "real_input_steps": 1,
+   "background_steps": 3,
+   "routes": {
+    "background:uia": 3,
+    "physical:native": 1
+   },
+   "false_success": false
   },
   {
    "domain": "msedge",
@@ -129,7 +199,15 @@
    "cost_usd": 0.1246,
    "model_calls": 10,
    "agent_seconds": 14.0,
-   "rehearsal": true
+   "rehearsal": true,
+   "intrusion": null,
+   "real_input_steps": 1,
+   "background_steps": 1,
+   "routes": {
+    "background:uia": 1,
+    "physical:native": 1
+   },
+   "false_success": true
   },
   {
    "domain": "notepad",
@@ -139,7 +217,15 @@
    "cost_usd": 0.1989,
    "model_calls": 9,
    "agent_seconds": 24.0,
-   "rehearsal": true
+   "rehearsal": true,
+   "intrusion": null,
+   "real_input_steps": 0,
+   "background_steps": 6,
+   "routes": {
+    "background:uia": 2,
+    "background:messages": 4
+   },
+   "false_success": false
   },
   {
    "domain": "settings",
@@ -149,7 +235,14 @@
    "cost_usd": 0.0912,
    "model_calls": 3,
    "agent_seconds": 6.0,
-   "rehearsal": true
+   "rehearsal": true,
+   "intrusion": null,
+   "real_input_steps": 0,
+   "background_steps": 1,
+   "routes": {
+    "background:uia": 1
+   },
+   "false_success": false
   },
   {
    "domain": "vlc",
@@ -159,7 +252,16 @@
    "cost_usd": 0.2574,
    "model_calls": 13,
    "agent_seconds": 26.0,
-   "rehearsal": true
+   "rehearsal": true,
+   "intrusion": null,
+   "real_input_steps": 2,
+   "background_steps": 3,
+   "routes": {
+    "physical:native": 2,
+    "background:uia": 1,
+    "background:messages": 2
+   },
+   "false_success": false
   },
   {
    "domain": "vs_code",
@@ -169,7 +271,16 @@
    "cost_usd": 0.4496,
    "model_calls": 14,
    "agent_seconds": 45.0,
-   "rehearsal": true
+   "rehearsal": true,
+   "intrusion": null,
+   "real_input_steps": 26,
+   "background_steps": 2,
+   "routes": {
+    "background:uia": 1,
+    "physical:native": 26,
+    "background:messages": 1
+   },
+   "false_success": false
   },
   {
    "domain": "windows_calc",
@@ -179,7 +290,15 @@
    "cost_usd": 0.3583,
    "model_calls": 15,
    "agent_seconds": 52.0,
-   "rehearsal": true
+   "rehearsal": true,
+   "intrusion": null,
+   "real_input_steps": 0,
+   "background_steps": 16,
+   "routes": {
+    "background:uia": 15,
+    "background:messages": 1
+   },
+   "false_success": false
   }
  ]
 }

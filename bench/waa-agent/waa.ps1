@@ -100,6 +100,14 @@ try {
     try { $sha = ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($file)) -replace '-').ToLowerInvariant() } finally { $file.Dispose() }
     if ($sha -ne $NexusSha256) { throw "NexusWindows $NexusVersion zip: SHA-256 $sha, expected $NexusSha256." }
 
+    # The scripted bench's observer (bench/Compare), published like bench/run.ps1 does, for the 3 axes in the VM.
+    if ($Mode -ne 'prepare') {
+        $compare = Join-Path $stage 'compare'
+        & dotnet publish (Join-Path (Split-Path -Parent $Here) 'Compare\Compare.csproj') -c Release -r win-x64 --self-contained -o $compare -p:DebugType=none --nologo -v quiet
+        if ($LASTEXITCODE) { throw 'dotnet publish of bench/Compare failed.' }
+        Compress-Archive -Path (Join-Path $compare '*') -DestinationPath (Join-Path $stage 'compare.zip')
+    }
+
     $client = "$Root/WindowsAgentArena/src/win-arena-container/client"
     $tasksName = ''
     if ($Mode -ne 'prepare') {
@@ -126,9 +134,10 @@ try {
     $stageWsl = Get-WslPath $stage
     Invoke-Wsl @"
 rm -rf $Root/nexus && mkdir -p $Root/nexus/vm
-cp $agentSrc/deploy_vm.py $agentSrc/container_run.sh $agentSrc/summarize.py $agentSrc/rehearsal.json $agentSrc/requirements.txt $Root/nexus/
+cp $agentSrc/deploy_vm.py $agentSrc/container_run.sh $agentSrc/summarize.py $agentSrc/supervise.py $agentSrc/rehearsal.json $agentSrc/requirements.txt $Root/nexus/
 cp $agentSrc/vm/nwbridge.py $Root/nexus/vm/
 cp $stageWsl/NexusWindows-win-x64.zip $Root/nexus/
+if [ -f $stageWsl/compare.zip ]; then cp $stageWsl/compare.zip $Root/nexus/; fi
 sed -i 's/\r$//' $Root/nexus/*.sh $Root/nexus/*.py $Root/nexus/vm/*.py
 rm -rf $client/mm_agents/nexus_claude && cp -r $agentSrc/nexus_claude $client/mm_agents/
 python3 $agentSrc/patch_run.py $client/run.py
@@ -236,7 +245,7 @@ New-Item -ItemType Directory -Force $dest | Out-Null
 $destWsl = Get-WslPath $dest
 Invoke-Wsl @"
 cd $Root/runs/$Run/results
-cp -f summary.json summary.md cost-ledger.jsonl $destWsl/ 2>/dev/null || true
+for f in summary.json summary.md cost-ledger.jsonl supervise.jsonl; do [ -f `$f ] && cp -f `$f $destWsl/; done
 find . -name result.txt -o -name nexus-transcript.jsonl | while read f; do mkdir -p "$destWsl/tasks/`$(dirname "`$f" | sed 's#^\./pyautogui/screenshot/[^/]*/0/##')"; cp "`$f" "$destWsl/tasks/`$(dirname "`$f" | sed 's#^\./pyautogui/screenshot/[^/]*/0/##')/"; done
 "@ -Quiet | Out-Null
 $elapsed = (Get-Date) - $started

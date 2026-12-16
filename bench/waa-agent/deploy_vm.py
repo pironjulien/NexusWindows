@@ -49,6 +49,8 @@ def main():
     p.add_argument("--bridge", required=True)
     p.add_argument("--ip", default="20.20.20.21")
     p.add_argument("--port", type=int, default=5055)
+    p.add_argument("--compare", required=True, help="zip of the published bench/Compare (NexusCompare.exe)")
+    p.add_argument("--watch-port", type=int, default=5056)
     a = p.parse_args()
     server = "http://%s:5000" % a.ip
 
@@ -108,6 +110,28 @@ def main():
         log = powershell(server, "Get-Content -Tail 20 '%s\\bridge.log' -ErrorAction SilentlyContinue" % VM_DIR)
         sys.exit("The NexusWindows bridge did not start in the VM: %s" % log)
     print("NexusWindows bridge ready on %s:%d" % (a.ip, a.port))
+
+    # The scripted bench's observer (bench/Compare, `NexusCompare watch`): low-level hooks and foreground sampling,
+    # the same probes as the bench's 3 axes, measured around each step's tool calls by the agent.
+    upload(server, a.compare, VM_DIR + r"\compare.zip")
+    out = powershell(server, (
+        "$ErrorActionPreference='Stop'; "
+        "Get-Process NexusCompare -ErrorAction SilentlyContinue | Stop-Process -Force; "
+        "if (Test-Path '{d}\\compare') {{ Remove-Item -Recurse -Force '{d}\\compare' }}; "
+        "Expand-Archive -Force '{d}\\compare.zip' '{d}\\compare'; "
+        "$rule = 'NexusWaaWatch'; "
+        "if (-not (Get-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue)) {{ "
+        "New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Inbound -Protocol TCP -LocalPort {port} -Action Allow -Profile Any | Out-Null }}; "
+        "'ok'"
+    ).format(d=VM_DIR, port=a.watch_port))
+    if out.get("returncode") != 0:
+        sys.exit("The bench observer install in the VM failed: %s" % out)
+    r = requests.post(server + "/setup/launch", json={
+        "command": '"%s\\compare\\NexusCompare.exe" watch --port %d' % (VM_DIR, a.watch_port), "shell": True}, timeout=60)
+    print(r.text)
+    if not bridge_up(a.ip, a.watch_port, 60):
+        sys.exit("The bench observer did not start in the VM")
+    print("Bench observer ready on %s:%d" % (a.ip, a.watch_port))
 
 
 if __name__ == "__main__":

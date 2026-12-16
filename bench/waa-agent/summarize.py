@@ -9,6 +9,7 @@ import argparse
 import datetime
 import json
 import os
+import re
 import statistics
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -18,6 +19,63 @@ FULL_SET = 154
 def load_json(path):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
+
+
+def _routes(results):
+    """The input route NexusWindows reports for each act step it ran (the step's "technique": background:* for
+    messages, UI Automation or posted input; physical:* for the real mouse or keyboard)."""
+    counts = {}
+    for b in results:
+        c = b.get("content")
+        texts = [c] if isinstance(c, str) else [x.get("text", "") for x in (c or []) if isinstance(x, dict)]
+        for t in texts:
+            head = t.split("\n", 1)[0].strip()
+            if not head.startswith("{"):
+                continue
+            try:
+                steps = json.loads(head).get("steps") or []
+            except ValueError:
+                continue
+            for s in steps:
+                technique = s.get("technique") if isinstance(s, dict) else None
+                if technique:
+                    counts[technique] = counts.get(technique, 0) + 1
+    return counts
+
+def axes(done):
+    """The scripted bench's 3 axes, per run: tasks where the bench observer (hooks) saw real mouse, injected keys,
+    another window held in front; plus NexusWindows' own route reports and the false successes."""
+    measured = [r for r in done if r["intrusion"] and r["intrusion"].get("measured")]
+    return {
+        "tasks": len(done), "tasks_measured_by_hooks": len(measured),
+        "mouse_tasks": sum(1 for r in measured if r["intrusion"]["injectedMouseEvents"] or r["intrusion"]["cursorMoved"]),
+        "mouse_events": sum(r["intrusion"]["injectedMouseEvents"] for r in measured),
+        "keyboard_tasks": sum(1 for r in measured if r["intrusion"]["injectedKeyEvents"]),
+        "key_events": sum(r["intrusion"]["injectedKeyEvents"] for r in measured),
+        "foreground_tasks": sum(1 for r in measured if r["intrusion"]["foregroundHeld"]),
+        "foreground_held": sum(r["intrusion"]["foregroundHeld"] for r in measured),
+        "real_input_steps": sum(r["real_input_steps"] for r in done),
+        "background_steps": sum(r["background_steps"] for r in done),
+        "real_input_tasks": sum(1 for r in done if r["real_input_steps"]),
+        "false_successes": sum(1 for r in done if r["false_success"]),
+        "routes": {k: sum(r["routes"].get(k, 0) for r in done) for k in sorted({k for r in done for k in r["routes"]})},
+    }
+
+
+def axes_lines(x):
+    hooks = x["tasks_measured_by_hooks"]
+    def m(tasks, events):
+        return "%d/%d tasks (%d events)" % (tasks, hooks, events) if hooks else "not measured (run before the observer)"
+    return [
+        "| 3 axes (bench observer: low-level hooks, foreground sampled every 2 ms) | |", "|---|---|",
+        "| Real mouse (injected events or cursor moved) | %s |" % m(x["mouse_tasks"], x["mouse_events"]),
+        "| Keys injected in the session | %s |" % m(x["keyboard_tasks"], x["key_events"]),
+        "| Another window held in front | %s |" % m(x["foreground_tasks"], x["foreground_held"]),
+        "| Steps NexusWindows ran with real input (its own report) | %d steps in %d/%d tasks; %d steps in the background |" % (
+            x["real_input_steps"], x["real_input_tasks"], x["tasks"], x["background_steps"]),
+        "| False successes (done, evaluator 0) | %d/%d |" % (x["false_successes"], x["tasks"]),
+        "| Routes reported | %s |" % ", ".join("%s %d" % (k, v) for k, v in x["routes"].items()),
+    ]
 
 
 def main():
@@ -32,7 +90,10 @@ def main():
     planned = load_json(tasks_path)
     rehearsal = load_json(os.path.join(HERE, "rehearsal.json"))
     rehearsal_ids = {i for k, ids in rehearsal.items() if not k.startswith("_") for i in ids}
+    planned = {k: v for k, v in planned.items() if not k.startswith("_")}
     base = os.path.join(a.result_dir, "pyautogui", "screenshot", a.model, "0")
+    if not os.path.isdir(base) and os.path.isdir(os.path.join(a.result_dir, "tasks")):
+        base = os.path.join(a.result_dir, "tasks")  # a run copied into the repository by waa.ps1
 
     ledger = []
     ledger_path = os.path.join(a.result_dir, "cost-ledger.jsonl")
@@ -58,20 +119,33 @@ def main():
                 except ValueError:
                     score = 0.0
             finish = None
+            intrusion = None
+            routes = {}
             transcript = os.path.join(folder, "nexus-transcript.jsonl")
             if os.path.exists(transcript):
                 with open(transcript, encoding="utf-8") as f:
                     for line in f:
-                        actions = json.loads(line).get("actions") or []
+                        record = json.loads(line)
+                        actions = record.get("actions") or []
                         if actions:
                             finish = actions[0]
+                        if "task_intrusion" in record:
+                            intrusion = record["task_intrusion"]
+                        for technique, n in (record.get("logs", {}).get("routes") or _routes(record.get("results") or [])).items():
+                            routes[technique] = routes.get(technique, 0) + n
             t = by_task.get(example_id, {})
             seconds = None
             if t:
                 seconds = (datetime.datetime.fromisoformat(t["last"]) - datetime.datetime.fromisoformat(t["first"])).total_seconds()
             rows.append({"domain": domain, "task": example_id, "score": score, "finish": finish,
                          "cost_usd": round(t.get("cost", 0.0), 4), "model_calls": t.get("calls", 0),
-                         "agent_seconds": seconds, "rehearsal": example_id in rehearsal_ids})
+                         "agent_seconds": seconds, "rehearsal": example_id in rehearsal_ids,
+                         "intrusion": intrusion,
+                         "real_input_steps": sum(n for k, n in routes.items() if k.startswith("physical")),
+                         "background_steps": sum(n for k, n in routes.items() if k.startswith("background")),
+                         "routes": routes,
+                         # The agent said done; the arena's evaluator said failure.
+                         "false_success": finish == "DONE" and score is not None and score == 0})
 
     done = [r for r in rows if r["score"] is not None]
     costs = [r["cost_usd"] for r in done if r["model_calls"]]
@@ -91,8 +165,16 @@ def main():
         "cost_total_usd": round(total_cost, 4), "cost_per_task_mean_usd": round(mean_cost, 4),
         "cost_per_task_median_usd": round(statistics.median(costs), 4) if costs else 0.0,
         "cost_projection_154_usd": round(mean_cost * FULL_SET, 2),
-        "domains": domains, "tasks": rows,
+        "domains": domains, "axes": axes(done), "tasks": rows,
     }
+    restarts = {}
+    supervise_log = os.path.join(a.result_dir, "supervise.jsonl")
+    if os.path.exists(supervise_log):
+        with open(supervise_log, encoding="utf-8") as f:
+            for line in f:
+                event = json.loads(line).get("event")
+                restarts[event] = restarts.get(event, 0) + 1
+    summary["supervise"] = restarts
     with open(os.path.join(a.result_dir, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=1)
     lines = ["# nexus-claude on WindowsAgentArena: %s" % a.model, "",
@@ -101,12 +183,20 @@ def main():
                  summary["score_without_rehearsal_tasks"], len(held_out)),
              "Cost %.2f $ (mean %.3f $/task, median %.3f $), projection for 154 tasks: %.0f $." % (
                  total_cost, mean_cost, summary["cost_per_task_median_usd"], summary["cost_projection_154_usd"]),
-             "", "| Domain | Task | Score | Finish | Calls | Cost $ | Agent s |", "|---|---|---|---|---|---|---|"]
+             "Client stalls restarted by supervise.py: %d (tasks retried from setup: %d, scored 0 after a second stall: %d)." % (
+                 restarts.get("stall", 0), restarts.get("retry from setup", 0), restarts.get("scored 0 after a second stall", 0)),
+             ""] + axes_lines(summary["axes"]) + [
+             "", "| Domain | Task | Score | Finish | Calls | Cost $ | Agent s | Mouse ev. | Keys ev. | Fg held | Real-input steps | Background steps |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
-        lines.append("| %s | %s%s | %s | %s | %d | %.3f | %s |" % (
+        i = r["intrusion"] if r["intrusion"] and r["intrusion"].get("measured") else None
+        lines.append("| %s | %s%s | %s | %s | %d | %.3f | %s | %s | %s | %s | %d | %d |" % (
             r["domain"], r["task"], " (rehearsal)" if r["rehearsal"] else "",
-            "-" if r["score"] is None else "%g" % r["score"], r["finish"] or "-", r["model_calls"], r["cost_usd"],
-            "-" if r["agent_seconds"] is None else "%.0f" % r["agent_seconds"]))
+            "-" if r["score"] is None else "%g" % r["score"], (r["finish"] or "-") + (" (false success)" if r["false_success"] else ""),
+            r["model_calls"], r["cost_usd"],
+            "-" if r["agent_seconds"] is None else "%.0f" % r["agent_seconds"],
+            i["injectedMouseEvents"] if i else "n/m", i["injectedKeyEvents"] if i else "n/m", i["foregroundHeld"] if i else "n/m",
+            r["real_input_steps"], r["background_steps"]))
     with open(os.path.join(a.result_dir, "summary.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     print("\n".join(lines[:4]))

@@ -27,6 +27,8 @@ internal static class Program
         {
             case "user-window":
                 return CoverWindow.Run();
+            case "watch":
+                return Watch.Run(Int("--port", 5056));
             case "fg-probe":
                 return CoverWindow.Probe();
             case "lab":

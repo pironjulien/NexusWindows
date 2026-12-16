@@ -196,9 +196,51 @@ class McpBridge:
         return self.request("tools/call", {"name": name, "arguments": arguments}, timeout)
 
 
+class Watcher:
+    """Client of `NexusCompare watch` in the VM: the scripted bench's Observer (low-level hooks for injected mouse and
+    key events, foreground events, foreground and cursor sampled every 2 ms). begin/end bracket one step's tool calls.
+    If the watcher cannot be reached, measures are marked missing, never zero."""
+
+    def __init__(self, ip, port):
+        self.ip, self.port = ip, port
+        self.sock = None
+        self.file = None
+
+    def _ensure(self):
+        if self.sock is None:
+            self.sock = socket.create_connection((self.ip, self.port), timeout=10)
+            self.sock.settimeout(30)
+            self.file = self.sock.makefile("rwb")
+
+    def _ask(self, command):
+        try:
+            self._ensure()
+            self.file.write((command + "\n").encode("utf-8"))
+            self.file.flush()
+            line = self.file.readline()
+            if not line:
+                raise ConnectionError("watcher closed the connection")
+            return json.loads(line)
+        except (OSError, ValueError, ConnectionError) as e:
+            logger.error("watcher %s failed: %s", command, e)
+            try:
+                if self.sock is not None:
+                    self.sock.close()
+            except OSError:
+                pass
+            self.sock = self.file = None
+            return {"ok": False, "error": str(e)}
+
+    def begin(self):
+        return self._ask("begin")
+
+    def end(self):
+        return self._ask("end")
+
+
 class NexusClaudeAgent:
     def __init__(self, model="claude-opus-5-5", effort="medium", vm_ip="20.20.20.21", bridge_port=5055,
-                 budget_usd=None, ledger_path=None, max_tokens=16000):
+                 budget_usd=None, ledger_path=None, max_tokens=16000, watch_port=5056):
         # The arena env asserts one of its action spaces; this agent only ever returns DONE / FAIL, which the env
         # handles before looking at the action space.
         self.action_space = "code_block"
@@ -209,6 +251,7 @@ class NexusClaudeAgent:
         self.ledger_path = ledger_path or os.environ.get("NEXUS_WAA_LEDGER", "./results/cost-ledger.jsonl")
         self.client = anthropic.Anthropic(max_retries=6, timeout=600)
         self.bridge = McpBridge(vm_ip, bridge_port)
+        self.watch = Watcher(vm_ip, watch_port)
         self.task = {"domain": None, "id": None, "dir": None}
         self.reset()
 
@@ -225,6 +268,8 @@ class NexusClaudeAgent:
         self.step = 0
         self.task_cost = 0.0
         self.task_started = time.time()
+        self.intrusion = {"measured": True, "injectedMouseEvents": 0, "injectedKeyEvents": 0, "cursorMoved": 0,
+                          "foregroundHeld": 0, "foregroundEvents": 0, "steps": 0}
         self.bridge.close()
 
     def predict(self, instruction, obs):
@@ -232,7 +277,9 @@ class NexusClaudeAgent:
         logs = {"step": self.step}
         if self.step == 1:
             self.bridge.connect()
+            self.watch.begin()
             first = self._tool("windows", {})
+            self._record_intrusion(self.watch.end())
             self.messages.append({"role": "user", "content": [
                 {"type": "text", "text": "Task: " + instruction},
                 {"type": "text", "text": "The open windows now (windows tool):\n" + first["text"]},
@@ -250,6 +297,8 @@ class NexusClaudeAgent:
         uses = [b for b in content if b.get("type") == "tool_use"]
         results = []
         actions = []
+        # The bench's observer in the VM measures the real input and foreground of this step's tool calls.
+        self.watch.begin()
         for use in uses:
             if use["name"] == "finish":
                 status = use["input"].get("status")
@@ -266,6 +315,10 @@ class NexusClaudeAgent:
             if out["is_error"]:
                 block["is_error"] = True
             results.append(block)
+        intrusion = self.watch.end()
+        self._record_intrusion(intrusion)
+        logs["intrusion"] = intrusion
+        logs["routes"] = _routes(results)
         if response.stop_reason == "refusal":
             # Nothing to execute; the next step asks again with the same state.
             results = [{"type": "text", "text": "Your previous reply was declined. Continue the task."}]
@@ -372,12 +425,26 @@ class NexusClaudeAgent:
             content = [{"type": "text", "text": "(no content)"}]
         return {"text": "\n".join(texts), "content": content, "is_error": bool(result.get("isError"))}
 
+    def _record_intrusion(self, m):
+        i = self.intrusion
+        if not m.get("ok"):
+            i["measured"] = False
+            return
+        i["steps"] += 1
+        i["injectedMouseEvents"] += m.get("injectedMouseEvents", 0)
+        i["injectedKeyEvents"] += m.get("injectedKeyEvents", 0)
+        if m.get("maxCursorDistance", 0) > 0 or not m.get("cursorBackAtPark", True):
+            i["cursorMoved"] += 1
+        i["foregroundHeld"] += len(m.get("sampledAway") or []) + (0 if m.get("foregroundKept", True) else 1)
+        i["foregroundEvents"] += len(m.get("foregroundChanges") or [])
+
     def _transcript(self, record):
         folder = self.task.get("dir")
         if not folder:
             return
         record["time"] = datetime.datetime.now().isoformat(timespec="seconds")
         record["task_cost_usd"] = round(self.task_cost, 5)
+        record["task_intrusion"] = dict(self.intrusion)
         with open(os.path.join(folder, "nexus-transcript.jsonl"), "a", encoding="utf-8") as f:
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
 
@@ -392,6 +459,27 @@ def _price(model, response):
             + (usage.output_tokens or 0) * price_out) / 1e6
     return cost, fallback
 
+
+def _routes(results):
+    """The input route NexusWindows reports for each act step it ran (the step's "technique": background:* for
+    messages, UI Automation or posted input; physical:* for the real mouse or keyboard)."""
+    counts = {}
+    for b in results:
+        c = b.get("content")
+        texts = [c] if isinstance(c, str) else [x.get("text", "") for x in (c or []) if isinstance(x, dict)]
+        for t in texts:
+            head = t.split("\n", 1)[0].strip()
+            if not head.startswith("{"):
+                continue
+            try:
+                steps = json.loads(head).get("steps") or []
+            except ValueError:
+                continue
+            for s in steps:
+                technique = s.get("technique") if isinstance(s, dict) else None
+                if technique:
+                    counts[technique] = counts.get(technique, 0) + 1
+    return counts
 
 def _redact_images(blocks):
     out = []

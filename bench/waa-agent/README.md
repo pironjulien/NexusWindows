@@ -24,6 +24,10 @@ Ours:
   `NexusWindows.exe --mcp --agent claude` (the published release, checked by SHA-256), one MCP session per task.
 - `patch_run.py`: two insertions in `run.py` (the agent choice, and naming the task for the agent's ledger).
 - `waa.ps1`: the single command (WSL 2 + Docker + KVM, golden image, run, summary).
+- `supervise.py`: the arena client sends its requests without timeouts, and one never answered stopped r5 for good.
+  With no new result file for 1200 s (the arena's own `time_limit`), run.py is restarted; its resume runs the stalled
+  task again from its setup, once; a second stall scores it 0. Every restart is in `supervise.jsonl` and the summary.
+- `bench/Compare/Watch.cs`: `NexusCompare watch`, the bench's Observer served over TCP for the 3 axes.
 
 ## Honesty rules
 
@@ -61,6 +65,16 @@ tasks of `rehearsal.json` (results in `results/`):
 | r2, medium | LibreOffice update off; prompt: commit then read back before finish | 9/12 | 2.69 $ |
 | r3, medium | prompt: windows without UI Automation fields (image clicks, key-by-key text) | 9/12 | 3.10 $ |
 | r4, high | same as r3, effort high | 7.1/12 | 3.28 $ |
+| r5, medium | same as r3, with the bench observer and supervise.py | 7.9/12 | 2.91 $ |
+
+The 3 axes of r5, measured by the scripted bench's own Observer (`bench/Compare`, `NexusCompare watch` in the VM:
+low-level hooks for injected mouse and key events, foreground and cursor sampled every 2 ms) around each step's tool
+calls: real mouse in 2/12 tasks (21 events), keys injected in 7/12 (68 events), another window held in front in 9/12
+(32 times, launches included), false successes 2/12. NexusWindows' own route reports: 23 steps through real input,
+67 in the background. The prompt allows the foreground route in this disposable VM, so the agent takes it when a
+background step is refused. Every summary.md carries this table; r1–r4 ran before the observer and show only the
+route reports and false successes. Causes of every rehearsal failure, and the NexusWindows changes they call for:
+[failures.md](failures.md).
 
 Effort `high` did not help on this set; `medium` stays. About 0.25 $ and one minute per task: about 40 $ and
 2.5 hours for the 154 tasks. Sonnet 5.5 would halve the cost, but the full pass already fits five times in the credit,
