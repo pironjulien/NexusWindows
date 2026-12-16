@@ -28,11 +28,17 @@ static partial class McpServer
         if (steps.Count > 1)
         {
             var named = step["selector"] as JsonObject ?? step["focus"] as JsonObject;
-            if (named == null || steps.Skip(1).Any(n => n is not JsonObject later ||
-                Str(later, "kind") is not ("click" or "setValue" or "typeText" or "select" or "secondary" or "key") ||
-                new[] { "point", "x", "y", "from", "to", "screenshotId", "ocrTarget" }.Any(later.ContainsKey) || Bool(later, "placeOnly") ||
-                !JsonNode.DeepEquals(later["selector"] as JsonObject ?? later["focus"] as JsonObject, named)))
-                return null;
+            // A wait sends nothing (it only reads its expect): it may close such a batch, with or without a target.
+            bool SameControl(JsonNode? n)
+            {
+                if (n is not JsonObject later) return false;
+                var laterTarget = later["selector"] as JsonObject ?? later["focus"] as JsonObject;
+                if (Str(later, "kind") == "wait" && laterTarget == null) return true;
+                return Str(later, "kind") is "click" or "setValue" or "typeText" or "select" or "secondary" or "key" or "wait" &&
+                    !new[] { "point", "x", "y", "from", "to", "screenshotId", "ocrTarget" }.Any(later.ContainsKey) && !Bool(later, "placeOnly") &&
+                    JsonNode.DeepEquals(laterTarget, named);
+            }
+            if (named == null || !steps.Skip(1).All(SameControl)) return null;
         }
         if (Str(step, "kind") is not ("click" or "setValue" or "typeText" or "select" or "secondary" or "scroll" or "hover" or "focus") ||
             new[] { "point", "x", "y", "from", "to", "screenshotId", "ocrTarget" }.Any(step.ContainsKey) || Bool(step, "placeOnly")) return null;
@@ -51,7 +57,7 @@ static partial class McpServer
             .Single(e => Number(e, "index", -1) == i!.GetValue<int>())["runtimeId"] is not JsonArray { Count: > 0 })) return null;
         if (step["observedIdentity"] == null) UniqueNative(current, selector); // named targets must remain unambiguous
         step["observedIdentity"] ??= ElementIdentity(observed, target);
-        foreach (var later in steps.Skip(1).OfType<JsonObject>()) later["observedIdentity"] ??= step["observedIdentity"]!.DeepClone();
+        foreach (var later in steps.Skip(1).OfType<JsonObject>().Where(l => (l["selector"] ?? l["focus"]) != null)) later["observedIdentity"] ??= step["observedIdentity"]!.DeepClone();
         var fresh = StepTarget(current, step, selector);
         if (Bool(fresh, "disabled") || Bool(fresh, "password"))
             throw new ActionRefusedException("The observed target is disabled or protected; no input sent");

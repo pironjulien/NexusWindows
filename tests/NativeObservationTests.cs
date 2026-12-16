@@ -396,6 +396,9 @@ public class NativeObservationTests
         var steps = new JsonArray(Click(), key);
         Assert.True(Validate(observed, ChangedChat(observed), steps));
         Assert.True(JsonNode.DeepEquals(steps[0]!["observedIdentity"], steps[1]!["observedIdentity"]));
+        // A trailing wait sends nothing: it may close the batch.
+        var wait = new JsonObject { ["kind"] = "wait", ["expect"] = new JsonObject { ["title"] = "Settings" } };
+        Assert.True(Validate(observed, ChangedChat(observed), new JsonArray(Click(), key.DeepClone(), wait)));
         // The same control replaced meanwhile is still refused.
         var replaced = ChangedChat(observed); Node(replaced, 3)["runtimeId"] = new JsonArray(7, 999);
         Refused(observed, replaced, new JsonArray(Click(), key.DeepClone()));
