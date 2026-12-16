@@ -238,7 +238,9 @@ static partial class McpServer
                 if (Str(before, "processStartedUtc") != Str(start, "processStartedUtc") || Str(before, "revision") != Str(start, "revision")) throw new ActionRefusedException("Application identity changed during batch");
                 before = PrepareNativeTarget(state, step, before, () => preparationInputAttempted = true);
                 if (Str(before, "processStartedUtc") != Str(start, "processStartedUtc") || Str(before, "revision") != Str(start, "revision")) throw new ActionRefusedException("Application identity changed while preparing the target; no primary action sent");
-                if (localTargetContext)
+                // The batch's opening read stands for this check when the step went on from it untouched (its first step, no
+                // preparation and no input since): it was validated against the look a moment ago, by the same function.
+                if (localTargetContext && !(ReferenceEquals(before, start) && !preparationInputAttempted && !Program.InputStarted))
                 {
                     // Recheck the local action context after activation/materialization and immediately before the
                     // primary gesture. A live sibling may change; a local selection, field or modal may not.
@@ -337,6 +339,13 @@ static partial class McpServer
         !physicalAllowed && routine == null && state.Interaction == null && Str(step, "kind") == "key"
         && Bool(step, "fallback", true) && Bool(result, "needsForeground") && Bool(result, "briefLease", true) && Str(result, "status") == "refused";
     internal static bool KeyFollowsDeliveredKey(JsonObject step, JsonObject result, JsonNode? next) =>
+        // A click on an image point or a text sent to the keyboard focus (windows without UI Automation fields, A2 of the
+        // WindowsAgentArena rehearsals: each gesture cost one act): the keys and text without a target that follow read the
+        // keyboard focus again before any input, so they go on.
+        (Str(step, "kind") == "click" && step["selector"] == null && step["focus"] == null && (step["point"] != null || step["x"] != null) ||
+         Str(step, "kind") == "typeText" && Bool(step, "focusedText")) &&
+        Str(result, "effect") is "sent" or "applied" && Str(result, "technique").Length > 0 &&
+        next is JsonObject afterPoint && Str(afterPoint, "kind", Str(afterPoint, "do", Str(afterPoint, "action", ""))) is "key" or "typeText" && !NamesOwnTarget(afterPoint) ||
         // A click that gave a field the focus (05/11: « Code » in a page, then three keys): the keys that follow read the focus
         // again before any input and go to that field.
         Str(step, "kind") == "click" && (step["selector"] as JsonObject)?["role"]?.ToString() is "edit" or "document" && Str(result, "technique").Length > 0 &&

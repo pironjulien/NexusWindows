@@ -377,10 +377,31 @@ public class NativeObservationTests
     }
 
     [Fact]
-    public void A_multistep_batch_keeps_the_full_window_guard()
+    public void A_multistep_batch_over_several_controls_keeps_the_full_window_guard()
     {
         var observed = Snapshot();
-        Refused(observed, ChangedChat(observed), new JsonArray(Click(), Click()));
+        var other = new JsonObject { ["kind"] = "click", ["selector"] = new JsonObject { ["role"] = "text", ["name"] = "Sidebar status" } };
+        Refused(observed, ChangedChat(observed), new JsonArray(Click(), other));
+        var keyElsewhere = new JsonObject { ["kind"] = "key", ["key"] = "enter" };
+        Refused(observed, ChangedChat(observed), new JsonArray(Click(), keyElsewhere));
+    }
+
+    // WindowsAgentArena rehearsals, 16/12/2026: Edge's address bar, set then Enter, refused 3 to 5 times in a row while
+    // the new tab page rewrote other parts of the window. Steps on one control are one gesture on one observed scope.
+    [Fact]
+    public void A_batch_on_one_control_is_bound_like_a_single_step()
+    {
+        var observed = Snapshot();
+        var key = new JsonObject { ["kind"] = "key", ["key"] = "enter", ["selector"] = new JsonObject { ["role"] = "button", ["name"] = "Ajouter un projet" } };
+        var steps = new JsonArray(Click(), key);
+        Assert.True(Validate(observed, ChangedChat(observed), steps));
+        Assert.True(JsonNode.DeepEquals(steps[0]!["observedIdentity"], steps[1]!["observedIdentity"]));
+        // A trailing wait sends nothing: it may close the batch.
+        var wait = new JsonObject { ["kind"] = "wait", ["expect"] = new JsonObject { ["title"] = "Settings" } };
+        Assert.True(Validate(observed, ChangedChat(observed), new JsonArray(Click(), key.DeepClone(), wait)));
+        // The same control replaced meanwhile is still refused.
+        var replaced = ChangedChat(observed); Node(replaced, 3)["runtimeId"] = new JsonArray(7, 999);
+        Refused(observed, replaced, new JsonArray(Click(), key.DeepClone()));
     }
 
     [Fact]

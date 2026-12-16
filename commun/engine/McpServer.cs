@@ -12,7 +12,7 @@ using System.Text.Json.Nodes;
 // - applies the common guardrails (GardeFous.cs), logs every action (Journal.cs) and drives Windows in process through Program.Execute.
 static partial class McpServer
 {
-    public const string Version = "3.20.9";
+    public const string Version = "3.20.12";
     static readonly string[] ModernProtocolVersions = ["2026-07-28"];
     static readonly string[] LegacyProtocolVersions = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
     const string ProtocolVersionMeta = "io.modelcontextprotocol/protocolVersion";
@@ -284,7 +284,7 @@ static partial class McpServer
         var kinds = string.Join(",", StepKinds.Select(k => "\"" + k + "\""));
         return JsonNode.Parse("""
         {"type":"object","required":["kind"],
-         "description":"One action, proved before the next. kind: click (button left|right|middle, count 1|2), double_click, right_click, setValue (value: replaces the field), clear, typeText (text, appended at the end; replace:true replaces it with keystrokes), key (key: \"ctrl+s\", \"enter\"; without target it goes to the focused element), select (option), check, uncheck, expand, collapse, secondary (action: Expand, Collapse or ScrollIntoView), menu (path: \"File > Save\"), scroll (scrollY > 0 down, scrollX > 0 right, in wheel notches), drag (from, to), hover, focus, wait (only its expect). Element: target (\"[N]\" from the last look, a visible name \"OK\", a role-qualified name \"button:OK\", or \"x,y\" pixels of the last image with its screenshotId) or selector. Optional: expect (postcondition), timeoutMs, refresh, fallback:false (never the real mouse or keyboard), confirm and accord for sensitive gestures (see the refusal).",
+         "description":"One action, proved before the next. kind: click (button left|right|middle, count 1|2), double_click, right_click, setValue (value: replaces the field), clear, typeText (text, appended at the end; replace:true replaces it with keystrokes; without target, posted to the keyboard focus of a window without text fields), key (key: \"ctrl+s\", \"enter\"; without target it goes to the focused element), select (option), check, uncheck, expand, collapse, secondary (action: Expand, Collapse or ScrollIntoView), menu (path: \"File > Save\"), scroll (scrollY > 0 down, scrollX > 0 right, in wheel notches), drag (from, to), hover, focus, wait (only its expect). Element: target (\"[N]\" from the last look, a visible name \"OK\", a role-qualified name \"button:OK\", or \"x,y\" pixels of the last image with its screenshotId) or selector. Optional: expect (postcondition), timeoutMs, refresh, fallback:false (never the real mouse or keyboard), confirm and accord for sensitive gestures (see the refusal).",
          "properties":{
           "kind":{"type":"string","enum":[__KINDS__]},
           "target":{"type":["string","integer"],"description":"\"[N]\" from the last look, a visible name, \"role:name\", or \"x,y\" pixels of the last image"},
@@ -345,6 +345,9 @@ static partial class McpServer
         // physical keyboard, since the background was already refused before any input.
         public bool BriefKey { get; set; }
         public JsonObject? RetainedFocus { get; set; }
+        // The bound window as the last proof read it after the act's last input, and when (Stopwatch ticks); cleared before
+        // every gesture. The act's final observation starts its settle from it instead of reading the window again.
+        public (JsonObject Snapshot, long Ticks)? ReadAfterInput { get; set; }
         public NativeInteraction? Interaction { get; set; }
         public Dictionary<string, string> ReviewedRoutines { get; } = new(StringComparer.Ordinal);
         public HashSet<string> FailedRoutines { get; } = new(StringComparer.Ordinal);
@@ -527,6 +530,14 @@ static partial class McpServer
         _ => name,
     };
 
+    // An act refused before any input because its look no longer matches the window (changed, consumed, expired).
+    internal static bool StaleObservationRefusal(string message) =>
+        message.StartsWith("Interface structure changed", StringComparison.Ordinal) ||
+        message.StartsWith("The observed target/context changed since look", StringComparison.Ordinal) ||
+        message.StartsWith("The observed target changed since look", StringComparison.Ordinal) ||
+        message.StartsWith("Observation already consumed or replaced", StringComparison.Ordinal) ||
+        message.StartsWith("Observation expired", StringComparison.Ordinal) ||
+        message.StartsWith("The element shown at that index was replaced", StringComparison.Ordinal);
     internal static JsonObject CallTool(SessionState state, string rawName, JsonObject args, bool modern)
     {
         GardeFous.CurrentAgent = state.Agent; // A tool payload never selects its agent/policy profile.
@@ -591,7 +602,26 @@ static partial class McpServer
                 return observed;
             }
             // An act without a prior look observes the named window first, for the three profiles.
-            case "act": return RunClaudeCompatibleAct(state, args, modern);
+            case "act":
+            {
+                try { return RunClaudeCompatibleAct(state, args, modern); }
+                catch (ActionRefusedException refused) when (StaleObservationRefusal(refused.Message) && state.BoundWindow is { } stale && Win32.IsWindow((nint)stale.Id))
+                {
+                    // Nothing was sent because the window changed since the look: the refusal carries the fresh
+                    // observation, so the next act aims at it directly instead of spending a call on a look
+                    // (WindowsAgentArena rehearsals 16/12/2026: Edge, Calculator and VS Code lost 1 to 5 agent steps to it).
+                    JsonObject fresh;
+                    try { fresh = ObserveCompatibleNative(state, new JsonObject { ["window"] = stale.Id, ["show"] = "elements" }, false); }
+                    catch (Exception error) when (error is not EmergencyStopException) { throw refused; }
+                    var content = new JsonArray(TextBlock(refused.Message.TrimEnd('.') + ". Nothing was sent. The window as it is now (a fresh observation: act on it):"));
+                    foreach (var block in fresh["content"] as JsonArray ?? new JsonArray()) content.Add(block!.DeepClone());
+                    return new JsonObject
+                    {
+                        ["content"] = content, ["isError"] = true,
+                        ["structuredContent"] = new JsonObject { ["status"] = "refused", ["message"] = refused.Message, ["observation"] = fresh["structuredContent"]?.DeepClone() },
+                    };
+                }
+            }
 
             case "launch": return LaunchClaudeNative(state, args, modern);
 
@@ -874,6 +904,7 @@ static partial class McpServer
     public static int Run(string agent)
     {
         Serving = true;
+        Program.SessionFinishesWatches = true; // this session reads back after each gesture, then ends its watch
         var normalizedAgent = (agent ?? "codex").Trim().ToLowerInvariant();
         if (!GardeFous.ValidAgents.Contains(normalizedAgent, StringComparer.Ordinal))
             throw new InvalidOperationException($"Unknown agent '{agent}' (expected: claude, codex, antigravity)");

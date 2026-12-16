@@ -221,8 +221,8 @@ static partial class McpServer
             }
         }
         // Executable named or given by its path, without arguments: when the user's own Start menu shortcut is the one
-        // way they launch it, with its own arguments (Antigravity with --remote-debugging-port=9227 for the keypad),
-        // that shortcut is launched, as a click on it would. A plain shortcut, or several different ones (browser
+        // way they launch it, with its own arguments (Antigravity's carried --remote-debugging-port=9227 for the keypad
+        // until NexusRelay 1.19.1, which goes through Antigravity's sidecar), that shortcut is launched, as a click on it would. A plain shortcut, or several different ones (browser
         // profiles), keeps the bare executable (05/11: Antigravity relaunched without its port, the keypad went blind).
         if (start == null && exe != null && args.Length == 0 && !devtools && !restart && Steam.Resolve(raw, exe) == null
             && ClaudeOwnShortcut(exe, catalogue) is { } own)

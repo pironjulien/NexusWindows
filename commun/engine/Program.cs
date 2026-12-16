@@ -279,7 +279,7 @@ static partial class Program
                 return read == null ? new ProgramExecuteRequestJson3(ok: true, grid: false) :
                     new ProgramExecuteRequestJson4(ok: true, grid: true, headers: read.Headers, rows: read.Rows, rowCount: read.RowCount, columnCount: read.ColumnCount);
             }
-            if (op == "menu") return MenuCommand(hwnd, Text(request, "path"));
+            if (op == "menu") return MenuCommand(hwnd, Text(request, "path"), request);
             if (op == "key" && !request.TryGetProperty("selector", out _)) return KeyAction(hwnd, Text(request, "key"), request);
             if (op == "point") return PointAction(hwnd, request);
             // The helper's real mouse and keyboard, under the token held by the caller (Physical.cs).
@@ -361,7 +361,7 @@ static partial class Program
                     throw new ActionRefusedException("The command is not in the required open menu; inspect again");
                 if (scope != hwnd && !(Win32.IsWindowVisible(scope) && Win32.ProcessOf(scope) == Win32.ProcessOf(hwnd) && Win32.IsTransientPopup(scope, Win32.ClassName(scope), hwnd)))
                     throw new ActionRefusedException("The open menu of this command is closed or no longer linked to the window; inspect again");
-                return MenuItemByPath(scope, MenuSearch.Segments(observed, selector));
+                return MenuItemByPath(scope, MenuSearch.Segments(observed, selector), request);
             }
             // Root: geometric root node of the action window (the chosen modal dialog, otherwise the tree's root).
             (Node Target, List<Node> Nodes, nint Window, Node Root) Resolve()
@@ -820,6 +820,23 @@ static partial class Program
     static ProgramListAllWindowsJson ListAllWindows(bool includeHidden = false) => new ProgramListAllWindowsJson(ok: true, windows: AppWindows(dialogs: true, includeHidden: includeHidden).Select(w => w.Owner == 0
         ? (object)new ProgramListAllWindowsJson2(id: w.Id, app: w.App, title: w.Title, pid: w.Pid)
         : new ProgramListAllWindowsJson3(id: w.Id, app: w.App, title: w.Title, pid: w.Pid, owner: w.Owner, ownerTitle: Win32.Title((nint)w.Owner))));
+    internal const string UntitledDialog = "(untitled dialog)";
+    // A window a person can read: visible, with a real size (not a 1 px helper or a drop-down shadow).
+    internal static bool UntitledDialogShown(nint hwnd) => Win32.IsWindowVisible(hwnd) && Win32.GetWindowRect(hwnd, out var box) && box.Width >= 120 && box.Height >= 60;
+    // The first text a child window carries (a static label, a button), shortened; else a neutral name.
+    internal static string UntitledDialogTitle(nint hwnd)
+    {
+        var text = "";
+        Win32.EnumChildWindows(hwnd, (child, _) =>
+        {
+            var t = Win32.Title(child).Trim();
+            if (t.Length > 0) { text = t; return false; }
+            return true;
+        }, 0);
+        text = System.Text.RegularExpressions.Regex.Replace(text, @"\s+", " ").Replace("&", "");
+        if (text.Length > 60) text = text[..60] + "…";
+        return text.Length > 0 ? $"{UntitledDialog} {text}" : UntitledDialog;
+    }
     static List<(long Id, string App, string Title, long Pid, long Owner)> AppWindows(bool dialogs = false, bool includeHidden = false)
     {
         const int GWL_EXSTYLE = -20, WS_EX_TOOLWINDOW = 0x80, WS_EX_APPWINDOW = 0x40000;
@@ -853,7 +870,15 @@ static partial class Program
             if (!hiddenApplication && (ex & WS_EX_APPWINDOW) == 0 && ((ex & WS_EX_TOOLWINDOW) != 0 || (dialog && !(dialogs && Win32.IsWindowVisible(owner))))) return true;
             var cls = Win32.ClassName(hwnd);
             var title = Win32.Title(hwnd);
-            if (IgnoredClasses.Contains(cls) || title.Length == 0) return true;
+            if (IgnoredClasses.Contains(cls)) return true;
+            // A dialog without a title (LibreOffice's message boxes, WindowsAgentArena rehearsals 16/12/2026: its formula
+            // error box was in front of Calc, absent from windows, unreachable by look and act): listed with its owner,
+            // named by its first text, never by its owner's title (« Calc » would then match two windows).
+            if (title.Length == 0)
+            {
+                if (!(dialog && dialogs && Win32.IsWindowVisible(owner) && UntitledDialogShown(hwnd))) return true;
+                title = UntitledDialogTitle(hwnd);
+            }
             var pid = Win32.ProcessOf(hwnd);
             if (cls == "ApplicationFrameWindow" && hiddenTitles.Contains(title) && !Win32.IsIconic(hwnd) && !HasForeignContent(hwnd, pid)) return true;
             if (Identity(pid) is not { } identity) return true;

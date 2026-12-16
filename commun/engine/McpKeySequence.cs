@@ -286,6 +286,9 @@ static partial class McpServer
                 if (title != Win32.Title(window)) throw new ActionRefusedException("Keyboard context changed while authorizing; current combination not sent");
             });
             var request = NativeRequest(state, "key"); request["key"] = key;
+            // A single key's foreground watch runs during the step's proof (FinishForegroundWatch); in a sequence each key
+            // keeps its own before the next one.
+            if (keys.Length == 1) request["deferForegroundWatch"] = true;
             if (devtools && (single["selector"] as JsonObject ?? single["focus"] as JsonObject) is { } selector)
             {
                 var target = StepTarget(before, single, selector); request["selector"] = SelectorOf(target); AddIdentity(request, target, before);

@@ -131,6 +131,16 @@ static partial class Keys
     }
 
     static bool InFront(uint thread) { var fg = Win32.GetForegroundWindow(); return fg != 0 && Win32.GetWindowThreadProcessId(fg, out _) == thread; }
+    internal const long ForegroundKeyIdleMs = 2000;
+    // No physical input for that long: Raw Input when the guard reads it, otherwise GetLastInputInfo (which also counts
+    // injected input, so it errs on the side of « active »).
+    internal static bool UserIdleFor(long ms)
+    {
+        if (NativeMcpGuard.PhysicalIdleMs is { } physical) return physical >= ms;
+        var info = new Win32.LastInputInfo { Size = (uint)Marshal.SizeOf<Win32.LastInputInfo>() };
+        if (!Win32.GetLastInputInfo(ref info)) return false;
+        return unchecked((uint)Environment.TickCount - info.Time) >= ms;
+    }
 
     // Keyboard state simulated for the target thread only; on exit, only the simulated keys get their previous value back
     // (their PHYSICAL state if the user took the target meanwhile); unreadable: the whole previous state.
@@ -220,7 +230,13 @@ static partial class Keys
         var (mods, vk, layout) = ParseForWindow(window, spec);
         var thread = Win32.GetWindowThreadProcessId(window, out _);
         if (thread == 0) throw new BackgroundNotApplicableException("Window thread unknown");
-        if (InFront(thread)) throw new BackgroundNotApplicableException("The target shares the foreground thread: posted keys refused");
+        // In front, the window's thread also gets what the user types: posted keys could interleave with theirs. A key
+        // without modifier (no keyboard state to simulate) still goes, posted, when the user has not touched the mouse or
+        // keyboard for 2 s, read again right before sending (WindowsAgentArena rehearsals, 16/12/2026: Enter in File
+        // Explorer's address bar and rename box, refused because Explorer was in front, with nobody at the keyboard).
+        if (InFront(thread) && (mods.Count > 0 || !UserIdleFor(ForegroundKeyIdleMs)))
+            throw new BackgroundNotApplicableException(mods.Count > 0 ? "The target shares the foreground thread: posted keys refused"
+                : "The target shares the foreground thread and the user is active: posted keys refused");
         EmergencyStop.ThrowIfStopped();
         nint Focused()
         {

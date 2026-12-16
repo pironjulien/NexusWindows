@@ -137,7 +137,8 @@ public class ChromeEveningFixesTests
         JsonArray Steps() => new(
             new JsonObject { ["kind"] = "typeText", ["text"] = "essai.html", ["focus"] = new JsonObject { ["role"] = "combobox", ["name"] = "Nom du fichier :" } },
             new JsonObject { ["kind"] = "click", ["selector"] = new JsonObject { ["role"] = "combobox", ["name"] = "Nom du fichier :" } });
-        Assert.False(McpServer.ValidateNativeObservation(OpenDialog(3), OpenDialog(5), new JsonObject(), Steps()));
+        // Accepted (since 16/12/2026 as a batch on one control, bound like a single step and rechecked before each gesture).
+        Assert.Null(Record.Exception(() => McpServer.ValidateNativeObservation(OpenDialog(3), OpenDialog(5), new JsonObject(), Steps())));
         // A step without a named target keeps the whole-window guard.
         var blind = Steps(); blind.Add(new JsonObject { ["kind"] = "key", ["key"] = "enter" });
         Assert.ThrowsAny<ActionRefusedException>(() => McpServer.ValidateNativeObservation(OpenDialog(3), OpenDialog(5), new JsonObject(), blind));

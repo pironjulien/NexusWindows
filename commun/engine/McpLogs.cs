@@ -322,7 +322,7 @@ static partial class McpServer
     static JsonObject CallToolLogged(SessionState state, string name, JsonObject args, bool modern)
     {
         if (name == "logs") return CallTool(state, name, args, modern);
-        state.CallApp = null;
+        state.CallApp = null; state.ReadAfterInput = null; // a read is reused only within the call that made it
         var timer = Stopwatch.StartNew();
         try { var result = CallTool(state, name, args, modern); WriteDebugRecord(state, name, args, result, timer.ElapsedMilliseconds); return result; }
         catch (Exception error)
@@ -331,5 +331,7 @@ static partial class McpServer
             if (Environment.GetEnvironmentVariable("NEXUS_WINDOWS_DEBUG_STACK") == "1") Console.Error.WriteLine(error.StackTrace);
             throw;
         }
+        // A watch a gesture left to its step is never left behind the call, whatever happened (its token released).
+        finally { Program.FinishPostedWatch(); }
     }
 }

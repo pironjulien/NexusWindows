@@ -325,11 +325,14 @@ static partial class ComWorker
         return new Outcome(Uia, "Value.SetValue", EffectAfterCall(after == value));
     }, () => throw Before("No writable ValuePattern"));
     // State read through the ExpandCollapse pattern (0 collapsed, 1 expanded, 2 partial, 3 leaf), waited for 0.5 s at most:
-    // some providers (WPF) open their popup asynchronously.
+    // some providers (WPF) open their popup asynchronously. Read every 10 ms: a WPF menu opens within a few milliseconds,
+    // and a 50 ms step made every WPF menu command wait for it (bench of 16/12/2026).
+    internal const int ExpandWaitMs = 500, ExpandPollMs = 10;
     static int WaitState(nint pattern, Func<int, bool> reached)
     {
+        var clock = Stopwatch.StartNew();
         var state = ComUia.ReadInt(pattern, 5);
-        for (var i = 0; i < 10 && !reached(state); i++) { Thread.Sleep(50); state = ComUia.ReadInt(pattern, 5); }
+        while (!reached(state) && clock.ElapsedMilliseconds < ExpandWaitMs) { Win32.Wait(TimeSpan.FromMilliseconds(ExpandPollMs)); state = ComUia.ReadInt(pattern, 5); }
         return state;
     }
     // A call already transmitted never becomes "none" because its effect is not published yet. Even a COM refusal after

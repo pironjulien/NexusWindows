@@ -11,6 +11,82 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.20.12] - 2026-12-16
+
+Fixes found by Claude driving WindowsAgentArena's Windows 11 VM through NexusWindows (rehearsals of 16/12/2026,
+`bench/waa-agent/failures.md`).
+
+### Changed
+- A click or menu command the application only acknowledged (UI Automation « Invoked » event, a Win32 window returning
+  from its `WM_COMMAND`) is now `~`, with its own message, never ✓: it says the click arrived, not what it did (Clock's
+  search suggestion was ✓ « Invoked » while no city was added). ✓ needs a state read back: the control's own
+  Toggle or SelectionItem state, its dialog closing, or the step's `expect`. The window is still read once after the
+  click, and the act's final observation adds no image for that sole uncertainty.
+
+### Fixed
+- `typeText` without a target in a window that exposes no text field (LibreOffice, VLC and other apps their toolkit
+  draws) was refused (« Text input needs a named field »). Its characters are now posted as `WM_CHAR` to the window
+  holding the keyboard focus, in the background, after the same focus and password checks as a key; `~` unless an
+  `expect` reads it back. `setValue` still needs a named field.
+- An act no longer stops after a click on an image point or a text sent to the keyboard focus when the next step is a
+  key or a text without target: each such step reads the keyboard focus again before input (one agent step per
+  gesture in canvas apps before).
+- A visible dialog without a title (LibreOffice's message boxes) was missing from `windows` and unreachable by `look`
+  and `act`. It is listed with `dialogOf` its owner, named « (untitled dialog) » and its first text, never by its
+  owner's title.
+- A batch whose steps all name the same control (a field set, then its Enter) is bound to that control like a single
+  step: other parts of the window may change meanwhile (Edge's new tab page refused the address bar's act 3 to 5 times
+  in a row, « Interface structure changed »). A batch over several controls keeps the whole-window guard.
+- A click whose target is a dialog's window or title bar (LibreOffice's « Confirm File Format », whose tree holds only
+  the window) was refused as an irreversible action because of the dialog's title. The surface of a dialog is no
+  trigger; its buttons, links and menu items still are.
+- A plain left click by index on a control listed without a runtime identity (VLC's Qt buttons) was refused; it goes
+  to the control's visible center, with a point's own guards.
+## [3.20.11] - 2026-12-16
+
+### Changed
+- A shortcut of a classic Win32 window that the window's own accelerator table maps to a command of its menu bar
+  (Notepad's Ctrl+S: Save) is posted as that command, as the application's accelerator sends it (WM_COMMAND, code 1),
+  once its menu is initialized and the command read enabled; nothing else changes (same foreground watch, same proof).
+  Posted as keys, a Ctrl or Shift shortcut held the target thread's simulated keyboard state for 500 ms: Notepad's type
+  and save took 1442 ms on the bench of 16/12/2026, against 1387 ms for Cua Driver 0.76.3, which brings Notepad in
+  front to press the keys. The table is read from the executable's resources, the module loaded as data only; a
+  shortcut it does not map to exactly one command of the menu bar, an Alt shortcut, or a disabled command still goes
+  as posted keys.
+- Bench of 16/12/2026, afternoon (`bench/results/2026-12-16-nexuswindows-3.20.11`): 60/60, mouse, keyboard and
+  foreground untouched; Notepad's type and save 647 ms (1442 ms with 3.20.10 in the morning) against 1099 ms for Cua
+  Driver 0.76.3 the same afternoon; WindowsAgentArena in both start modes unchanged (90/105, Edge apart 90/90).
+- The 300 ms watch that follows a single posted shortcut (a window of the target that takes the foreground is given
+  back at once) runs beside the step's proof, under the foreground token still held, instead of before it: the same
+  watch, every 10 ms from the gesture, collected once the proof has read the window or the saved file back.
+
+### Fixed
+- A command in a Win32 submenu of 8 to 15 items (Notepad's File menu: Save, Save As, Print...) was not found by a
+  `menu` step: the submenu's item count, in the high byte of GetMenuState, was read as a separator.
+
+## [3.20.10] - 2026-12-16
+
+### Changed
+- A background step on a WPF window is about a third faster, with the same proof of its effect: on the bench of
+  16/12/2026 a WPF check box, list item and menu command took 429, 488 and 442 ms against 372, 467 and 302 ms for
+  Cua Driver 0.76.3, which reads nothing back. The time went to waits and reads that proved nothing more, now gone:
+  - the act's final observation shows the window as its settle last read it, instead of reading it once more, and the
+    settle starts from the step's own read back (still two readings 50 ms apart, still 300 ms at most);
+  - the first step of a batch no longer reads the window again a moment after the batch's opening read validated it;
+  - the 30 ms watch for an application that activates itself after a background gesture runs during the step's read
+    back, and only what is left of it is waited (the foreground is still read at the end of the 30 ms, and a taken
+    foreground is still reported);
+  - waits of a few milliseconds last what they say (a high-resolution waitable timer): `Thread.Sleep` rounded them up
+    to the 15.6 ms system tick;
+  - a WPF or WinForms menu opening is read every 10 ms instead of every 50 ms, and a menu path is searched in one
+    cached read of the menu's subtree instead of one cross-process call per element and property.
+- New test (`ActSpeedTests`): an act of one background step on a WPF check box, list and menu takes at most three
+  reads of the window, the settle's 50 ms and 60 ms (the best of seven runs against the best look); 3.20.9 fails it.
+- Bench of 16/12/2026 (`bench/results/2026-12-16-nexuswindows-3.20.10`): 60/60, mouse, keyboard and foreground
+  untouched, median 271 ms (421 ms with 3.20.9); WPF check box, list and menu 279, 291 and 289 ms; Win32 tasks 164 to
+  179 ms (259 to 306 ms). WindowsAgentArena in both start modes unchanged: 90/105 (the Edge trials apart, 90/90), no
+  window truly held or left in front, no mouse, no key, no false success.
+
 ## [3.20.9] - 2026-12-15
 
 ### Fixed
@@ -1444,7 +1520,10 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.9...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.12...HEAD
+[3.20.12]: https://github.com/pironjulien/NexusWindows/compare/v3.20.11...v3.20.12
+[3.20.11]: https://github.com/pironjulien/NexusWindows/compare/v3.20.10...v3.20.11
+[3.20.10]: https://github.com/pironjulien/NexusWindows/compare/v3.20.9...v3.20.10
 [3.20.9]: https://github.com/pironjulien/NexusWindows/compare/v3.20.8...v3.20.9
 [3.20.8]: https://github.com/pironjulien/NexusWindows/compare/v3.20.7...v3.20.8
 [3.20.7]: https://github.com/pironjulien/NexusWindows/compare/v3.20.6...v3.20.7

@@ -273,7 +273,7 @@ static partial class McpServer
         var replaceField = original["replace"] is JsonValue replaceValue && replaceValue.TryGetValue<bool>(out var replaceWanted) && replaceWanted;
         // kind skips the older form's translation: a check beside it would be dropped without a word, so it is refused.
         if (original["kind"] != null && original["check"] != null) throw new InvalidOperationException("check belongs to the older do form; with kind, prove the step with expect");
-        var step = LegacyStep(original); step.Remove("observedIdentity"); step.Remove("ocrTarget"); step.Remove("observedDestination"); step.Remove("placeOnly"); step.Remove("futureIntent");
+        var step = LegacyStep(original); step.Remove("observedIdentity"); step.Remove("focusedText"); step.Remove("indexAsPoint"); step.Remove("ocrTarget"); step.Remove("observedDestination"); step.Remove("placeOnly"); step.Remove("futureIntent");
         var action = Str(step, "kind", Str(step, "do", Str(step, "action", "")));
         if (action.Length == 0) throw new InvalidOperationException("Every step needs action or kind");
         var kind = StepKind(action);
@@ -307,7 +307,19 @@ static partial class McpServer
                 if (int.TryParse(step["target"]!.ToString().Trim('#', '[', ']'), out _))
                 {
                     if (!LookMemory(state, state.BoundWindow!.Value.Id).Shown.Contains((int)Number(target, "index"))) throw new ActionRefusedException("This index was not displayed in the previous look");
-                    if (!Bool(target, "ocr") && !placeOnly) { if (target["runtimeId"] is not JsonArray runtime || runtime.Count == 0) throw new ActionRefusedException("The shown index has no stable runtime identity; no input sent"); step["observedIdentity"] = ElementIdentity(snapshot, target); }
+                    if (!Bool(target, "ocr") && !placeOnly)
+                    {
+                        if (target["runtimeId"] is not JsonArray runtime || runtime.Count == 0)
+                        {
+                            // A control its toolkit lists without a runtime identity (VLC's Qt buttons, WindowsAgentArena
+                            // rehearsals 16/12/2026: refused by index): a plain left click goes to its visible center, as a
+                            // click on that image point would, with the point's own guards.
+                            if (kind == "click" && PlainClick(step) && action == "click" && VisibleCenterOf(snapshot, target) is { } middle)
+                            { step["x"] = middle.X; step["y"] = middle.Y; step["placeOnly"] = true; placeOnly = true; step["indexAsPoint"] = true; }
+                            else throw new ActionRefusedException("The shown index has no stable runtime identity; no input sent");
+                        }
+                        else step["observedIdentity"] = ElementIdentity(snapshot, target);
+                    }
                 }
                 // A repeated control named with its row is bound to that very control, like an index.
                 else if (Str(target, "context").Length > 0 && !placeOnly && target["runtimeId"] is JsonArray { Count: > 0 } && step["target"]!.ToString().EndsWith(')'))
@@ -339,7 +351,13 @@ static partial class McpServer
         step.Remove("target"); if (placeOnly) target = null;
         if (kind is "setValue" or "typeText")
         {
-            if (target == null && selector == null) throw new InvalidOperationException("Text input needs a named field (or a field retained by click)");
+            // A type without a field goes to the window's keyboard focus as posted characters (FocusedText.cs); a set still
+            // replaces a named field's content and needs one.
+            if (target == null && selector == null)
+            {
+                if (kind == "setValue") throw new InvalidOperationException("A value needs a named field (setValue replaces a field's content); type the text to send it to the keyboard focus");
+                step["focusedText"] = true;
+            }
             if (Bool(target, "password")) throw new GuardRailException("Password controls require the dedicated supported workflow");
             var text = action == "clear" ? "" : Str(step, kind == "setValue" ? "value" : "text", Str(step, "text"));
             step[kind == "setValue" ? "value" : "text"] = text;
@@ -473,24 +491,60 @@ static partial class McpServer
     }
     // A click proven by the clicked element alone (README, step marks): the Invoked event its provider raised, or its own
     // state read back after Toggle or SelectionItem.Select. Never another change on screen (a clock or a stream does that too).
-    internal const string InvokedProof = "Invoked: the control reported the click (its result is not read: give expect to check it)";
-    internal const string HandledProof = "Handled: the application's window returned from the command (its result is not read: give expect to check it)";
-    // A menu command is proved the same way: its menu item's Invoked event (UI Automation menus), or the application's
-    // window returning from the WM_COMMAND it was sent (Win32 menus). A posted or unheard command stays unconfirmed.
+    // An Invoked event or a handled command says the control received the click, not what the click did: it is « ~ »,
+    // never ✓ (WindowsAgentArena rehearsals, 16/12/2026: Clock's search suggestion reported ✓ « Invoked » while no city was
+    // added). Only a state read back proves a click: the control's own Toggle or SelectionItem state, a closed window, or
+    // the step's expect.
+    internal const string InvokedProof = "Invoked: the control reported the click; its effect was not read back (give expect to check it)";
+    internal const string HandledProof = "Handled: the application's window returned from the command; its effect was not read back (give expect to check it)";
+    internal static bool AcknowledgedOnly(JsonObject step, JsonObject? outcome) =>
+        Str(step, "kind") is "click" or "menu" && Str(outcome, "effect") == "applied" && Str(outcome, "mechanism") is ComWorker.InvokedMechanism or Program.CommandHandled;
+    // The « ~ » of a click the application acknowledged without its effect being read (null for any other outcome).
+    internal static JsonObject? AcknowledgedResult(JsonObject step, JsonObject? outcome) => AcknowledgedOnly(step, outcome)
+        ? StepResult("sent-unconfirmed", "~", null, false, Str(outcome, "mechanism") == ComWorker.InvokedMechanism ? InvokedProof : HandledProof, outcome) : null;
     internal static bool SelfProvedClick(JsonObject step, JsonObject? outcome) =>
-        Str(step, "kind") is "click" or "menu" && Str(outcome, "effect") == "applied" &&
-        (Str(outcome, "mechanism") is ComWorker.InvokedMechanism or Program.CommandHandled ||
-         Str(step, "kind") == "click" && Str(outcome, "mechanism") is "Toggle" or "SelectionItem.Select" or TreeOption.Selected or TreeOption.AlreadyChosen);
+        Str(step, "kind") == "click" && Str(outcome, "effect") == "applied" &&
+        Str(outcome, "mechanism") is "Toggle" or "SelectionItem.Select" or TreeOption.Selected or TreeOption.AlreadyChosen;
     internal static JsonObject? NativeResultWithoutProofRead(JsonObject step, JsonObject? outcome, string? error)
     {
         if (error != null) return StepResult("unknown", "~", null, false, error, outcome);
         if (step["expect"] is JsonObject) return null;
         if (Str(step, "kind") == "scroll" && Str(outcome, "effect") == "applied" && (Str(outcome, "mechanism").StartsWith("ScrollPattern ", StringComparison.Ordinal) ||
             Str(outcome, "mechanism").Contains(Pointer.WheelReadBack, StringComparison.Ordinal))) return null;
-        if (SelfProvedClick(step, outcome)) return null;
+        // An acknowledged click is still read once after the gesture (its dialog may have closed: that is proof), then « ~ ».
+        if (SelfProvedClick(step, outcome) || AcknowledgedOnly(step, outcome)) return null;
         return StepResult("sent-unconfirmed", "~", null, false, "Input sent; no exact postcondition was supplied. Look before deciding the next gesture.", outcome);
     }
-    static JsonObject ProveNative(SessionState state, JsonObject step, JsonObject before, JsonObject? outcome, string? error = null, bool inputEverSent = true)
+    static JsonObject ProveNative(SessionState state, JsonObject step, JsonObject before, JsonObject? outcome, string? error = null, bool inputEverSent = true) =>
+        FinishForegroundWatch(state, outcome, ProveNativeRead(state, step, before, outcome, error, inputEverSent));
+    // The end of a background gesture's foreground watch (Program.ActivationWatchMs) left to the step: after the step's read
+    // back, what is left of the 30 ms is waited, then the foreground is read again. Taken when it went, at the gesture's
+    // return or at the end of the watch, to a window of the target's process that was not in front before.
+    internal static JsonObject FinishForegroundWatch(SessionState state, JsonObject? outcome, JsonObject result)
+    {
+        if (outcome?["foreground"] is not JsonObject foreground || foreground["watchFrom"] is not JsonValue from || state.BoundWindow is not { } bound) return result;
+        foreground.Remove("watchFrom");
+        // A posted gesture's 300 ms watch (Program.PostedUnderToken), held under the token: finished here, after the proof.
+        if (Program.FinishPostedWatch() is { } posted)
+        {
+            foreground["after"] = (long)Win32.GetForegroundWindow();
+            var postedTaken = posted.Taken || Bool(outcome, "foregroundTaken");
+            outcome["foregroundTaken"] = postedTaken; result["foregroundTaken"] = postedTaken;
+            if (posted.GiveBack != null) { outcome["foregroundReturned"] = posted.GiveBack; result["foregroundReturned"] = posted.GiveBack; }
+            return result;
+        }
+        var left = Program.ActivationWatchMs - Stopwatch.GetElapsedTime(from.GetValue<long>()).TotalMilliseconds;
+        Win32.Wait(TimeSpan.FromMilliseconds(left));
+        var now = Win32.GetForegroundWindow();
+        foreground["after"] = (long)now;
+        var taken = ForegroundTakenBy(Number(foreground, "before"), now, (nint)bound.Id) || Bool(outcome, "foregroundTaken");
+        outcome["foregroundTaken"] = taken;
+        result["foregroundTaken"] = taken;
+        return result;
+    }
+    internal static bool ForegroundTakenBy(double before, nint now, nint window) =>
+        now != 0 && (long)now != (long)before && Win32.ProcessOf(now) == Win32.ProcessOf(window);
+    static JsonObject ProveNativeRead(SessionState state, JsonObject step, JsonObject before, JsonObject? outcome, string? error, bool inputEverSent)
     {
         // This flag belongs to the gesture, not to Program.Execute's per-request bit: later reads reset that bit.
         try
@@ -501,9 +555,9 @@ static partial class McpServer
             if (closed != null) return closed;
             if (step["expect"] is not JsonObject expect)
             {
+                if (AcknowledgedResult(step, outcome) is { } acknowledged) return acknowledged;
                 var proof = !SelfProvedClick(step, outcome) ? "Chosen container's scroll offset changed and was read back"
-                    : Str(outcome, "mechanism") == ComWorker.InvokedMechanism ? InvokedProof
-                    : Str(outcome, "mechanism") == Program.CommandHandled ? HandledProof : "The clicked control's own state changed and was read back";
+                    : "The clicked control's own state changed and was read back";
                 return StepResult("verified", "✓", true, true, proof, outcome);
             }
             var timer = Stopwatch.StartNew(); var timeout = Math.Clamp(Number(step, "timeoutMs", FileExpectation.Applies(expect) ? FileExpectation.DefaultTimeoutMs : 1618), 0, 30000);
@@ -529,7 +583,7 @@ static partial class McpServer
     static JsonObject ReadOrClosed(SessionState state, JsonObject step, JsonObject? outcome, out JsonObject? closed)
     {
         closed = null;
-        try { return InspectNative(state); }
+        try { var read = InspectNative(state); state.ReadAfterInput = (read, Stopwatch.GetTimestamp()); return read; }
         catch (Exception e) when (e is not (EmergencyStopException or JulienActiveException) && ClosedAfterGesture(state, step, outcome) is { } gone)
         {
             closed = gone; return new JsonObject();
@@ -642,7 +696,11 @@ static partial class McpServer
         var settingSwitch = target != null && kind == "click" && target["checked"] is JsonValue && Str(step["expect"], "field") == "checked";
         if (target != null && kind is "click" or "secondary" or "drag")
         {
-            triggers.Add(target);
+            // A window or its title bar is the surface of a dialog, not a control: its title names the question, not the
+            // answer clicked (WindowsAgentArena rehearsals, 16/12/2026: a click in LibreOffice's « Confirm File Format »
+            // box, whose tree holds only the window, was refused as an irreversible action whatever the button under it).
+            // The buttons, links and menu items under the point are still guarded below and by their own labels.
+            if (Str(target, "role") is not ("window" or "titlebar")) triggers.Add(target);
             // The control that receives the click is also the button, link or menu item around the element named or found
             // under the point: the icon or text inside « Envoyer » carries no word of its own and went out without accord.
             foreach (var i in target["ancestors"] as JsonArray ?? [])
@@ -694,13 +752,18 @@ static partial class McpServer
     internal sealed class NativeConfirmationException(string message) : InvalidOperationException(message);
     // The outward-action guard of a gesture without a named target (keys), for the offline tests.
     internal static void CheckGestureForTest(SessionState state, JsonObject step, JsonObject observation, string title) => CheckGesture(state, step, observation, null, null, title);
+    internal static void CheckGestureForTest(SessionState state, JsonObject step, JsonObject observation, JsonObject target, string title) => CheckGesture(state, step, observation, target, null, title);
 
     static JsonObject PerformNative(SessionState state, JsonObject step, JsonObject snapshot, bool physicalAllowed)
     {
+        state.ReadAfterInput = null;
+        Program.FinishPostedWatch(); // a previous gesture's watch, if its step ended without finishing it
+
         state.Interaction?.Check();
         GuardClaudeDevtools(state);
         var kind = Str(step, "kind");
         if (TryPerformKeySequence(state, step, snapshot, physicalAllowed) is { } keySequence) return keySequence;
+        if (kind == "typeText" && Bool(step, "focusedText") && step["focus"] == null && step["selector"] == null) return PerformFocusedText(state, step, snapshot);
         using var cdpScope = ClaudeDevtoolsScope(state, step, snapshot);
         var selector = step["selector"] as JsonObject ?? step["focus"] as JsonObject;
         var target = selector != null ? StepTarget(snapshot, step, selector) : null;
@@ -789,6 +852,9 @@ static partial class McpServer
             if (kind is "click" && Str(target, "role") is "edit" or "document") state.RetainedFocus = SelectorOf(target!);
             return ProveNative(state, step, snapshot, outcome);
         }
+        // The step reads the window back right after the gesture: the foreground watch that follows a background gesture
+        // runs during that read, and only what is left of it is waited afterwards (FinishForegroundWatch).
+        request["deferForegroundWatch"] = true;
         try { outcome = ObjectOf(ExecuteInternal(request)); }
         catch (BackgroundNotApplicableException e) when (!Program.InputStarted && physicalAllowed && !HasClaudeDevtools(state))
         {
@@ -812,7 +878,7 @@ static partial class McpServer
         }
         if (kind is "click" or "setValue" or "typeText" && target != null && Str(target, "role") is "edit" or "document") state.RetainedFocus = SelectorOf(target);
         if (webClick && step["expect"] == null && Str(outcome, "technique") == "background:uia" && WebClickChangedNothing(state, snapshot) is { } unchanged)
-            return StepResult("sent-unconfirmed", "~", null, false, unchanged, outcome);
+            return FinishForegroundWatch(state, outcome, StepResult("sent-unconfirmed", "~", null, false, unchanged, outcome));
         return ProveNative(state, step, snapshot, outcome);
     }
     // The page (index of its RootWebArea document) an element belongs to, or -1 for the browser's own interface.
