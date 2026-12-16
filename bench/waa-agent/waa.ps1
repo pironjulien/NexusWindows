@@ -26,7 +26,10 @@ param(
     [string]$KeyFile = "$env:OneDrive\Documents\NexusSecure\api-keys\anthropic-api-key-cc-one.txt",
     # A NexusWindows package built locally (commun/package.ps1), to rehearse an engine change before its release; its
     # SHA-256 is printed and kept in the run's results. Without it, the pinned release below is downloaded and checked.
-    [string]$NexusZip = ''
+    [string]$NexusZip = '',
+    # Strict background mode: the agent never uses the real mouse, keyboard or foreground (enforced by the harness).
+    # Without it, NexusWindows as shipped: background first, foreground=true only when no background route exists.
+    [switch]$Strict
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -43,7 +46,7 @@ $Here = $PSScriptRoot
 $Image = 'windowsarena/winarena:latest'
 
 if ($BudgetUsd -le 0) { $BudgetUsd = @{ prepare = 0; rehearsal = 15; full = 95; tasks = 5 }[$Mode] }
-if (-not $Run) { $Run = "$((Get-Date).ToString('yyyy-MM-dd'))-$Mode-$Model-$Effort" }
+if (-not $Run) { $Run = "$((Get-Date).ToString('yyyy-MM-dd'))-$Mode-$(if ($Strict) { 'strict' } else { 'normal' })-$Model-$Effort" }
 if ($Run -notmatch '^[A-Za-z0-9._-]+$') { throw "Run name '$Run': letters, digits, dot, dash and underscore only." }
 
 function Invoke-Wsl([string]$Script, [switch]$Quiet) {
@@ -211,9 +214,10 @@ $key = (Get-Content -Raw -LiteralPath $KeyFile).Trim()
 $env:ANTHROPIC_API_KEY = $key
 $env:NEXUS_WAA_BUDGET_USD = "$BudgetUsd"
 $env:NEXUS_WAA_EFFORT = $Effort
-$env:WSLENV = 'ANTHROPIC_API_KEY/u:NEXUS_WAA_BUDGET_USD/u:NEXUS_WAA_EFFORT/u'
+$env:NEXUS_WAA_STRICT = $(if ($Strict) { '1' } else { '0' })
+$env:WSLENV = 'ANTHROPIC_API_KEY/u:NEXUS_WAA_BUDGET_USD/u:NEXUS_WAA_EFFORT/u:NEXUS_WAA_STRICT/u'
 $started = Get-Date
-Write-Host "Run $Run : $Mode, $Model, effort $Effort, $MaxSteps steps, cap $BudgetUsd `$, container on $cpus of $cores logical processors"
+Write-Host "Run $Run : $Mode, $(if ($Strict) { 'strict background' } else { 'normal (background first)' }), $Model, effort $Effort, $MaxSteps steps, cap $BudgetUsd `$, container on $cpus of $cores logical processors"
 $containerExit = -1
 try {
     $runOutput = Invoke-Wsl @"
@@ -229,7 +233,7 @@ name=winarena-nexus
 docker rm -f `$name >/dev/null 2>&1 || true
 docker run -d --name `$name --platform linux/amd64 --device=/dev/kvm \
   -e RAM_SIZE=8G -e CPU_CORES=8 --cpus $cpus -p 127.0.0.1:8006:8006 \
-  -e ANTHROPIC_API_KEY -e NEXUS_WAA_BUDGET_USD -e NEXUS_WAA_EFFORT \
+  -e ANTHROPIC_API_KEY -e NEXUS_WAA_BUDGET_USD -e NEXUS_WAA_EFFORT -e NEXUS_WAA_STRICT \
   -v `$run/storage/.:/storage -v $Root/WindowsAgentArena/src/win-arena-container/vm/setup/.:/shared \
   -v $client/.:/client -v $Root/nexus/.:/nexus -v `$run/results/.:/results \
   --cap-add NET_ADMIN --stop-timeout 120 --entrypoint /bin/bash \

@@ -195,7 +195,9 @@ def main():
     summary["supervise"] = restarts
     with open(os.path.join(a.result_dir, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=1)
-    lines = ["# nexus-claude on WindowsAgentArena: %s" % a.model, "",
+    mode = "strict background" if os.environ.get("NEXUS_WAA_STRICT") == "1" else "normal (background first)"
+    summary["mode"] = mode
+    lines = ["# nexus-claude on WindowsAgentArena: %s, %s mode" % (a.model, mode), "",
              "Evaluated %d/%d tasks; score %.1f (%.1f %%); without the rehearsal tasks %.1f/%d." % (
                  len(done), len(rows), score, 100 * score / len(done) if done else 0,
                  summary["score_without_rehearsal_tasks"], len(held_out)),
