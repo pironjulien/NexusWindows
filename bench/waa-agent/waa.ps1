@@ -23,7 +23,10 @@ param(
     [double]$BudgetUsd = 0,
     [string]$Run = '',
     [string[]]$Tasks = @(),
-    [string]$KeyFile = "$env:OneDrive\Documents\NexusSecure\api-keys\anthropic-api-key-cc-one.txt"
+    [string]$KeyFile = "$env:OneDrive\Documents\NexusSecure\api-keys\anthropic-api-key-cc-one.txt",
+    # A NexusWindows package built locally (commun/package.ps1), to rehearse an engine change before its release; its
+    # SHA-256 is printed and kept in the run's results. Without it, the pinned release below is downloaded and checked.
+    [string]$NexusZip = ''
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -32,8 +35,8 @@ Set-StrictMode -Version Latest
 $Distro = 'Ubuntu-24.04'
 $WaaRepo = 'https://github.com/microsoft/WindowsAgentArena'
 $WaaCommit = 'eb220c4dcf64babefc1bfc287edda91ab04132ed'
-$NexusVersion = '3.20.9'
-$NexusSha256 = '908ff10d15751583d45838ad6e777e3e8e1adbdecc43c5d93800ca69c4c4e023'
+$NexusVersion = '3.20.12'
+$NexusSha256 = 'f4b9f192951c2d9b6f2cdaebc058d1947438e43e3791df2405e29cd6bef84151'
 $IsoUrl = 'https://go.microsoft.com/fwlink/?LinkId=2382600&clcid=0x409&culture=en-us&country=us'
 $Root = '/root/waa'                      # in the WSL distro (ext4: fast bind mounts for the 30 GB disk)
 $Here = $PSScriptRoot
@@ -87,7 +90,7 @@ mkdir -p $Root
 if [ ! -d $Root/WindowsAgentArena/.git ]; then git clone --quiet $WaaRepo $Root/WindowsAgentArena; fi
 cd $Root/WindowsAgentArena
 if [ "`$(git rev-parse HEAD)" != "$WaaCommit" ]; then git fetch --quiet origin && git checkout --quiet --force $WaaCommit; fi
-git checkout --quiet -- src/win-arena-container/client/run.py
+git checkout --quiet -- src/win-arena-container/client/run.py src/win-arena-container/client/desktop_env/controllers/setup.py
 docker image inspect $Image >/dev/null 2>&1 || docker pull $Image
 "@ | Out-Null
 
@@ -95,10 +98,13 @@ $stage = Join-Path ([IO.Path]::GetTempPath()) "nexus-waa-$PID"
 New-Item -ItemType Directory -Force $stage | Out-Null
 try {
     $zip = Join-Path $stage 'NexusWindows-win-x64.zip'
-    Invoke-WebRequest -Uri "https://github.com/pironjulien/NexusWindows/releases/download/v$NexusVersion/NexusWindows-win-x64.zip" -OutFile $zip
+    if ($NexusZip) { Copy-Item -LiteralPath $NexusZip $zip }
+    else { Invoke-WebRequest -Uri "https://github.com/pironjulien/NexusWindows/releases/download/v$NexusVersion/NexusWindows-win-x64.zip" -OutFile $zip }
     $file = [IO.File]::OpenRead($zip)
     try { $sha = ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($file)) -replace '-').ToLowerInvariant() } finally { $file.Dispose() }
-    if ($sha -ne $NexusSha256) { throw "NexusWindows $NexusVersion zip: SHA-256 $sha, expected $NexusSha256." }
+    if (-not $NexusZip -and $sha -ne $NexusSha256) { throw "NexusWindows $NexusVersion zip: SHA-256 $sha, expected $NexusSha256." }
+    Write-Host ("NexusWindows package: {0} (SHA-256 {1})" -f ($(if ($NexusZip) { "local $NexusZip" } else { "release v$NexusVersion" }), $sha))
+    Set-Content -Encoding utf8NoBOM (Join-Path $stage 'nexuswindows.txt') ("{0} sha256 {1}" -f ($(if ($NexusZip) { 'local package' } else { "v$NexusVersion" }), $sha))
 
     # The scripted bench's observer (bench/Compare), published like bench/run.ps1 does, for the 3 axes in the VM.
     if ($Mode -ne 'prepare') {
@@ -136,11 +142,12 @@ try {
 rm -rf $Root/nexus && mkdir -p $Root/nexus/vm
 cp $agentSrc/deploy_vm.py $agentSrc/container_run.sh $agentSrc/summarize.py $agentSrc/supervise.py $agentSrc/rehearsal.json $agentSrc/requirements.txt $Root/nexus/
 cp $agentSrc/vm/nwbridge.py $Root/nexus/vm/
-cp $stageWsl/NexusWindows-win-x64.zip $Root/nexus/
+cp $stageWsl/NexusWindows-win-x64.zip $stageWsl/nexuswindows.txt $Root/nexus/
 if [ -f $stageWsl/compare.zip ]; then cp $stageWsl/compare.zip $Root/nexus/; fi
 sed -i 's/\r$//' $Root/nexus/*.sh $Root/nexus/*.py $Root/nexus/vm/*.py
 rm -rf $client/mm_agents/nexus_claude && cp -r $agentSrc/nexus_claude $client/mm_agents/
 python3 $agentSrc/patch_run.py $client/run.py
+python3 $agentSrc/patch_run.py $client/desktop_env/controllers/setup.py
 if [ -f $stageWsl/tasks.json ]; then cp $stageWsl/tasks.json $client/$tasksName; fi
 "@ | Out-Null
 } finally {
@@ -246,8 +253,11 @@ $destWsl = Get-WslPath $dest
 Invoke-Wsl @"
 cd $Root/runs/$Run/results
 for f in summary.json summary.md cost-ledger.jsonl supervise.jsonl; do [ -f `$f ] && cp -f `$f $destWsl/; done
+cp -f $Root/nexus/nexuswindows.txt $destWsl/ 2>/dev/null || true
 find . -name result.txt -o -name nexus-transcript.jsonl | while read f; do mkdir -p "$destWsl/tasks/`$(dirname "`$f" | sed 's#^\./pyautogui/screenshot/[^/]*/0/##')"; cp "`$f" "$destWsl/tasks/`$(dirname "`$f" | sed 's#^\./pyautogui/screenshot/[^/]*/0/##')/"; done
 "@ -Quiet | Out-Null
+# Pages read in the VM can show where this PC is (it is the VM's way to the Internet): masked before anything is committed.
+& (Join-Path $Here 'scrub_results.ps1') -Folder $dest
 $elapsed = (Get-Date) - $started
 Write-Host ("Run {0} took {1:hh\:mm\:ss}. Results: {2}" -f $Run, $elapsed, $dest)
 if (Test-Path (Join-Path $dest 'summary.md')) { Get-Content (Join-Path $dest 'summary.md') | Select-Object -First 4 | ForEach-Object { Write-Host $_ } }

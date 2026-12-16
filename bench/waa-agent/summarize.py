@@ -46,7 +46,16 @@ def axes(done):
     """The scripted bench's 3 axes, per run: tasks where the bench observer (hooks) saw real mouse, injected keys,
     another window held in front; plus NexusWindows' own route reports and the false successes."""
     measured = [r for r in done if r["intrusion"] and r["intrusion"].get("measured")]
+    launches = [r["intrusion"].get("launch") or {} for r in measured]
     return {
+        "launch_calls": sum(l.get("calls", 0) for l in launches),
+        "launch_foreground_held": sum(l.get("foregroundHeld", 0) for l in launches),
+        "launch_foreground_tasks": sum(1 for l in launches if l.get("foregroundHeld", 0)),
+        "launch_mouse_events": sum(l.get("injectedMouseEvents", 0) for l in launches),
+        "launch_key_events": sum(l.get("injectedKeyEvents", 0) for l in launches),
+        "launch_held_by": sorted({h.split(" for ")[0].split(" ms ", 1)[-1] for l in launches for h in l.get("heldBy", [])}),
+        "held_by": sorted({h.split(" for ")[0].split(" ms ", 1)[-1] for r in measured for h in r["intrusion"].get("heldBy", [])}),
+        "blocked": sum(1 for r in done if r.get("finish_status") == "blocked"),
         "tasks": len(done), "tasks_measured_by_hooks": len(measured),
         "mouse_tasks": sum(1 for r in measured if r["intrusion"]["injectedMouseEvents"] or r["intrusion"]["cursorMoved"]),
         "mouse_events": sum(r["intrusion"]["injectedMouseEvents"] for r in measured),
@@ -74,6 +83,11 @@ def axes_lines(x):
         "| Steps NexusWindows ran with real input (its own report) | %d steps in %d/%d tasks; %d steps in the background |" % (
             x["real_input_steps"], x["real_input_tasks"], x["tasks"], x["background_steps"]),
         "| False successes (done, evaluator 0) | %d/%d |" % (x["false_successes"], x["tasks"]),
+        "| Finished « blocked » (no background route left) | %d/%d |" % (x.get("blocked", 0), x["tasks"]),
+        "| During launch (counted apart: the opened app takes the foreground as it starts) | %s |" % (
+            "%d calls; window held in front %d times in %d tasks; mouse %d, keys %d events" % (
+                x.get("launch_calls", 0), x.get("launch_foreground_held", 0), x.get("launch_foreground_tasks", 0),
+                x.get("launch_mouse_events", 0), x.get("launch_key_events", 0)) if hooks else "not measured"),
         "| Routes reported | %s |" % ", ".join("%s %d" % (k, v) for k, v in x["routes"].items()),
     ]
 
@@ -119,6 +133,7 @@ def main():
                 except ValueError:
                     score = 0.0
             finish = None
+            finish_status = None
             intrusion = None
             routes = {}
             transcript = os.path.join(folder, "nexus-transcript.jsonl")
@@ -129,6 +144,8 @@ def main():
                         actions = record.get("actions") or []
                         if actions:
                             finish = actions[0]
+                        if (record.get("logs") or {}).get("finish"):
+                            finish_status = record["logs"]["finish"]
                         if "task_intrusion" in record:
                             intrusion = record["task_intrusion"]
                         for technique, n in (record.get("logs", {}).get("routes") or _routes(record.get("results") or [])).items():
@@ -145,7 +162,8 @@ def main():
                          "background_steps": sum(n for k, n in routes.items() if k.startswith("background")),
                          "routes": routes,
                          # The agent said done; the arena's evaluator said failure.
-                         "false_success": finish == "DONE" and score is not None and score == 0})
+                         "finish_status": finish_status,
+                         "false_success": (finish_status == "done" if finish_status else finish == "DONE") and score is not None and score == 0})
 
     done = [r for r in rows if r["score"] is not None]
     costs = [r["cost_usd"] for r in done if r["model_calls"]]

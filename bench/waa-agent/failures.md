@@ -17,7 +17,7 @@ prompt, **(c)** model (wrong reasoning), **(d)** harness, VM or WAA evaluator. A
 | r3, r4 | windows_calc (days between two dates) | 0 | a, c | A2: the calendar's month buttons were clicked one per act because act stops at the first « ~ » step; month by month navigation used all 15 steps (230 days was read in r3, the file never saved). |
 | r4 | clock (add Munich) | 0 | a | A6 again: suggestion clicked ✓, the « Add » never took; then real keyboard and clicks, steps ran out. |
 | r4 | vlc | 0.06 | a, b | A7: VLC's Qt controls « have no stable runtime identity » (refused), its menu is not a Win32 menu; the privacy dialog took 4 steps; snapshot not taken in time. |
-| r5 | chrome (profile name) | 0, said done | a (probable), b | A9: « Thomas » typed in the background (`typeText`, posted messages) and read back ✓ in the field, Enter sent, the field still read « Thomas » after a reload click; Chrome's own profile name did not change. Passed r2–r4 where the text went in through another route. |
+| r5 | chrome (profile name) | 0, said done | d, b (was a) | A9, reclassified on 16/12: the evaluator kills Chrome (taskkill /F) right after the agent finished, before Chrome wrote its profile name to disk; the field and Chrome's own state held « Thomas ». Not a NexusWindows cause; the prompt now asks to check a changed setting again before finishing. First reading: « Thomas » typed in the background (`typeText`, posted messages) and read back ✓ in the field, Enter sent, the field still read « Thomas » after a reload click; Chrome's own profile name did not change. Passed r2–r4 where the text went in through another route. |
 | r5 | libreoffice_writer, windows_calc, msedge, vlc | 0, 0, 0, 0.91 | as above | Same scenarios as r2–r4. |
 
 Counts over the 22 failed or partial results (60 task runs, r1–r5): (a) 12, (b) 6, (c) 13, (d) 10 (most have two
@@ -60,3 +60,34 @@ causes). Without the Edge task (evaluator reading a preference the task does not
 - **A8 — look fails entirely on a COM error.** Scenario: with the screen-reader flag on (SPI_SETSCREENREADER),
   LibreOffice publishes its accessibility tree and every `look`, even show="image", fails after 4 s with
   « COMException: Unexpected HRESULT ». Change: on a tree error, still return the image and say the tree failed.
+
+## Status in NexusWindows 3.20.12
+
+| | Done | How |
+|---|---|---|
+| A1 | yes | `typeText` without target posts its characters (`WM_CHAR`) to the window holding the keyboard focus; `setValue` still needs a field. |
+| A2 | yes | Keys and text without target go on after an image-point click or a text sent to the focus. |
+| A3 | yes | Visible owned dialogs without title are listed as `(untitled dialog) <first text>` with `dialogOf`. |
+| A4 | yes | A batch whose steps all name one control (plus waits) is bound like a single step; a refusal for a stale look answers with the fresh observation. |
+| A5 | yes | A dialog's window or title bar is no guard trigger; its buttons still are. |
+| A6 | yes | Invoked / handled clicks are `~` with their own message; ✓ needs a state read back. |
+| A7 | partly | A plain click by index on a control without runtime identity goes to its center; Qt controls whose identity changes between look and act (VLC) are still refused. |
+| A8 | no | Seen only with the screen-reader flag set by hand; the arena never sets it. |
+| A9 | n/a | Not a NexusWindows cause (see above). |
+| new | yes | A key without modifier is posted to a window in front when nobody touched the mouse or keyboard for 2 s (File Explorer's Enter in its address bar and rename box). |
+
+## Strict background mode (rehearsals r6 to r8)
+
+The agent may no longer use `foreground`, `interaction`, `fallback` or the window tool's `front` (removed by the
+harness, every act step sent with `fallback:false`). What still blocks, by cause (general, none per task):
+
+- **Chromium and Electron, first input of a process** (VS Code, Edge's menus and settings pages): NexusWindows hands
+  over before a process's first simulated activation, because Edge then uses its launch right to come in front once
+  (Julien's rule of 14/12/2026). Editing keys in VS Code's editor are not applied while its window is inactive. In
+  strict mode these steps are refused: VS Code 0/3, Edge 0/3 in r6–r8.
+- **Drag in a Windows drag loop** (Paint's shapes): needs the real mouse; refused.
+- **Alt and system keys** (LibreOffice's menus by keyboard): no safe background technique; menus by image clicks work.
+- **Qt controls whose identity changes** (VLC): refused by index; image points work, one gesture at a time.
+- **The arena itself**: the notepad evaluator's `/setup/open_file` never answered in r5 and r8 (the server's
+  `os.startfile` hangs); `patch_run.py` gives the setup controller's requests a 180 s timeout, `supervise.py` restarts a
+  stalled client after 1200 s.

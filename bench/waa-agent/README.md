@@ -21,12 +21,15 @@ Ours:
   `clipboard`, plus `finish` (done or infeasible). No pyautogui, shell or file access; the arena's screenshot and
   accessibility tree are not used. The first step gets the `windows` list as its observation.
 - `vm/nwbridge.py`, started in the VM by `deploy_vm.py` through the arena server's own setup endpoints: a TCP relay to
-  `NexusWindows.exe --mcp --agent claude` (the published release, checked by SHA-256), one MCP session per task.
+  `NexusWindows.exe --mcp --agent claude` (the published release 3.20.12, checked by SHA-256), one MCP session per task.
 - `patch_run.py`: two insertions in `run.py` (the agent choice, and naming the task for the agent's ledger).
 - `waa.ps1`: the single command (WSL 2 + Docker + KVM, golden image, run, summary).
 - `supervise.py`: the arena client sends its requests without timeouts, and one never answered stopped r5 for good.
   With no new result file for 1200 s (the arena's own `time_limit`), run.py is restarted; its resume runs the stalled
   task again from its setup, once; a second stall scores it 0. Every restart is in `supervise.jsonl` and the summary.
+- `scrub_results.ps1`: the VM reaches the Internet through this PC, so a page can show where the PC is (Edge's weather);
+  before results are kept, gitleaks (the publication guard's own rules) finds such data and the transcript records
+  holding it lose their screen text; scores, costs and the 3 axes are untouched.
 - `bench/Compare/Watch.cs`: `NexusCompare watch`, the bench's Observer served over TCP for the 3 axes.
 
 ## Honesty rules
@@ -76,7 +79,28 @@ background step is refused. Every summary.md carries this table; r1–r4 ran bef
 route reports and false successes. Causes of every rehearsal failure, and the NexusWindows changes they call for:
 [failures.md](failures.md).
 
-Effort `high` did not help on this set; `medium` stays. About 0.25 $ and one minute per task: about 40 $ and
+Effort `high` did not help on this set; `medium` stays.
+
+### Strict background mode (since 16/12/2026, NexusWindows 3.20.12)
+
+Julien's rule for the official pass: the agent never uses the real mouse, keyboard or foreground. The prompt says so
+and the harness enforces it: `foreground`, `interaction` and `fallback` are removed from every call, every act step is
+sent with `fallback:false` (which also turns off NexusWindows' brief foreground key), the window tool's `front` is
+refused. When no background route is left, the agent finishes « blocked » (evaluated as it is, never counted as a
+success claim). The observer measures every tool call apart; `launch` is counted separately (the app it opens comes
+in front as it starts).
+
+| Run | NexusWindows | Score | Real mouse | Keys injected | Window held in front (launch apart) | False successes | Cost |
+|---|---|---|---|---|---|---|---|
+| r6 | 3.20.12 (A1–A7) | 6.1/12 | 1 task, 4 events | 0 | 3 tasks, 7 times | 0 | 3.90 $ |
+| r7 | + stale-look answer, Enter in front when idle | 7.1/12 | 1 task, 4 events | 0 | 3 tasks, 8 times | 0 | 3.64 $ |
+| r8 | + batch ending with a wait (final 3.20.12) | 5.1/12 | 0 | 0 | 4 tasks, 10 times | 0 | 4.07 $ |
+
+No window was brought in front by real input or by NexusWindows activating it: after a background gesture, the
+applications activated their own windows (Chrome's new window once its intro page closed, LibreOffice's « Confirm
+File Format » box after a posted click on Save, then its document again), or the desktop took the foreground when
+Clock closed itself. They are counted here all the same. The 4 mouse events of r6 and r7
+came during Paint's drawing steps. What still blocks in strict mode, by cause: [failures.md](failures.md#strict-background-mode-rehearsals-r6-to-r8). About 0.25 $ and one minute per task: about 40 $ and
 2.5 hours for the 154 tasks. Sonnet 5.5 would halve the cost, but the full pass already fits five times in the credit,
 so the stronger model is kept.
 

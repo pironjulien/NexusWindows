@@ -31,6 +31,29 @@ TASK_CODE = '''            if hasattr(agent, "begin_task"):  ''' + MARK + '''
 '''
 
 
+SETUP_MARK = "# timeouts (bench/waa-agent/patch_run.py)"
+
+
+def patch_setup(path):
+    """The arena's setup controller posts to the VM's server without timeouts. Rehearsals r5 and r8 (16/12/2026):
+    the notepad evaluator's postconfig /setup/open_file never answered (the server's os.startfile hung) and the whole
+    run stopped there. Each request now gets 180 s (the server's own /execute gives a command 120 s); a request that
+    times out is logged and the evaluation goes on, as for any other request error the controller already catches."""
+    import re
+    with open(path, encoding="utf-8") as f:
+        source = f.read()
+    if SETUP_MARK in source:
+        print("setup.py already patched")
+        return
+    patched, count = re.subn(r'(requests\.post\(self\.http_server \+ "/setup" \+ "/\w+", headers=headers, data=(?:payload|form))\)',
+                             r'\1, timeout=180)', source)
+    if count < 10:
+        sys.exit("setup.py changed: only %d setup requests found" % count)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(SETUP_MARK + "\n" + patched)
+    print("setup.py: %d setup requests get a 180 s timeout" % count)
+
+
 def main(path):
     with open(path, encoding="utf-8") as f:
         source = f.read()
@@ -48,4 +71,7 @@ def main(path):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if sys.argv[1].endswith("setup.py"):
+        patch_setup(sys.argv[1])
+    else:
+        main(sys.argv[1])
