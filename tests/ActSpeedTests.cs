@@ -141,7 +141,9 @@ public class ActSpeedTests
                 var reply = Structured(server.Rpc("tools/call", new { name = "act", arguments = new { window, observation = look["observation"]!.GetValue<string>(), steps = new[] { step(i) }, fallback = false } }));
                 acts.Add(clock.ElapsedMilliseconds);
                 var first = reply["steps"]!.AsArray()[0]!.AsObject();
-                Assert.True(first["status"]!.GetValue<string>() == "verified", $"{name}: {first.ToJsonString()}");
+                // A menu command is acknowledged by its Invoked event, its effect not read back: « ~ » since 16/12/2026.
+                Assert.True(first["status"]!.GetValue<string>() == "verified" || name == "menu" && first["status"]!.GetValue<string>() == "sent-unconfirmed" &&
+                    first["message"]!.GetValue<string>().Contains("not read back", StringComparison.Ordinal), $"{name}: {first.ToJsonString()}");
                 Assert.Equal("background:uia", first["technique"]!.GetValue<string>());
                 Assert.False(first["foregroundTaken"]!.GetValue<bool>());
                 Assert.NotNull(reply["observation"]); // the act still returns the settled window

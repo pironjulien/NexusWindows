@@ -12,7 +12,7 @@ using System.Text.Json.Nodes;
 // - applies the common guardrails (GardeFous.cs), logs every action (Journal.cs) and drives Windows in process through Program.Execute.
 static partial class McpServer
 {
-    public const string Version = "3.20.11";
+    public const string Version = "3.20.12";
     static readonly string[] ModernProtocolVersions = ["2026-07-28"];
     static readonly string[] LegacyProtocolVersions = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
     const string ProtocolVersionMeta = "io.modelcontextprotocol/protocolVersion";
@@ -284,7 +284,7 @@ static partial class McpServer
         var kinds = string.Join(",", StepKinds.Select(k => "\"" + k + "\""));
         return JsonNode.Parse("""
         {"type":"object","required":["kind"],
-         "description":"One action, proved before the next. kind: click (button left|right|middle, count 1|2), double_click, right_click, setValue (value: replaces the field), clear, typeText (text, appended at the end; replace:true replaces it with keystrokes), key (key: \"ctrl+s\", \"enter\"; without target it goes to the focused element), select (option), check, uncheck, expand, collapse, secondary (action: Expand, Collapse or ScrollIntoView), menu (path: \"File > Save\"), scroll (scrollY > 0 down, scrollX > 0 right, in wheel notches), drag (from, to), hover, focus, wait (only its expect). Element: target (\"[N]\" from the last look, a visible name \"OK\", a role-qualified name \"button:OK\", or \"x,y\" pixels of the last image with its screenshotId) or selector. Optional: expect (postcondition), timeoutMs, refresh, fallback:false (never the real mouse or keyboard), confirm and accord for sensitive gestures (see the refusal).",
+         "description":"One action, proved before the next. kind: click (button left|right|middle, count 1|2), double_click, right_click, setValue (value: replaces the field), clear, typeText (text, appended at the end; replace:true replaces it with keystrokes; without target, posted to the keyboard focus of a window without text fields), key (key: \"ctrl+s\", \"enter\"; without target it goes to the focused element), select (option), check, uncheck, expand, collapse, secondary (action: Expand, Collapse or ScrollIntoView), menu (path: \"File > Save\"), scroll (scrollY > 0 down, scrollX > 0 right, in wheel notches), drag (from, to), hover, focus, wait (only its expect). Element: target (\"[N]\" from the last look, a visible name \"OK\", a role-qualified name \"button:OK\", or \"x,y\" pixels of the last image with its screenshotId) or selector. Optional: expect (postcondition), timeoutMs, refresh, fallback:false (never the real mouse or keyboard), confirm and accord for sensitive gestures (see the refusal).",
          "properties":{
           "kind":{"type":"string","enum":[__KINDS__]},
           "target":{"type":["string","integer"],"description":"\"[N]\" from the last look, a visible name, \"role:name\", or \"x,y\" pixels of the last image"},

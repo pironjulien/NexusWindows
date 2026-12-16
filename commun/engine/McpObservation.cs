@@ -18,9 +18,22 @@ static partial class McpServer
     // Keep the broad guard for batches, routines, keyboard, OCR and pixels: they have no single observed UIA scope.
     static JsonObject? BindObservedNativeTarget(JsonObject observed, JsonObject current, JsonObject args, JsonArray steps)
     {
-        if (Str(args, "operation", "run") != "run" || args["routine"] != null || args["remember"] != null || steps.Count != 1)
+        if (Str(args, "operation", "run") != "run" || args["routine"] != null || args["remember"] != null || steps.Count == 0)
             return null;
         var step = steps[0]!.AsObject();
+        // Several steps on that one control (a field set, then its Enter) are one gesture on one observed scope (Edge's
+        // address bar, WindowsAgentArena rehearsals 16/12/2026: refused 3 to 5 times in a row, « Interface structure
+        // changed », while its new tab page rewrote other parts of itself). Each later step names the same control and is
+        // a gesture or its key; a batch over several controls keeps the broad guard.
+        if (steps.Count > 1)
+        {
+            var named = step["selector"] as JsonObject ?? step["focus"] as JsonObject;
+            if (named == null || steps.Skip(1).Any(n => n is not JsonObject later ||
+                Str(later, "kind") is not ("click" or "setValue" or "typeText" or "select" or "secondary" or "key") ||
+                new[] { "point", "x", "y", "from", "to", "screenshotId", "ocrTarget" }.Any(later.ContainsKey) || Bool(later, "placeOnly") ||
+                !JsonNode.DeepEquals(later["selector"] as JsonObject ?? later["focus"] as JsonObject, named)))
+                return null;
+        }
         if (Str(step, "kind") is not ("click" or "setValue" or "typeText" or "select" or "secondary" or "scroll" or "hover" or "focus") ||
             new[] { "point", "x", "y", "from", "to", "screenshotId", "ocrTarget" }.Any(step.ContainsKey) || Bool(step, "placeOnly")) return null;
         var selector = step["selector"] as JsonObject ?? step["focus"] as JsonObject;
@@ -38,6 +51,7 @@ static partial class McpServer
             .Single(e => Number(e, "index", -1) == i!.GetValue<int>())["runtimeId"] is not JsonArray { Count: > 0 })) return null;
         if (step["observedIdentity"] == null) UniqueNative(current, selector); // named targets must remain unambiguous
         step["observedIdentity"] ??= ElementIdentity(observed, target);
+        foreach (var later in steps.Skip(1).OfType<JsonObject>()) later["observedIdentity"] ??= step["observedIdentity"]!.DeepClone();
         var fresh = StepTarget(current, step, selector);
         if (Bool(fresh, "disabled") || Bool(fresh, "password"))
             throw new ActionRefusedException("The observed target is disabled or protected; no input sent");
@@ -157,4 +171,5 @@ static partial class McpServer
         if (EveryStepOnItsOwnHandle(observed, current, args, steps)) return false;
         throw new ActionRefusedException("Interface structure changed in the observed target/context; observe again before input");
     }
+
 }

@@ -5,8 +5,9 @@ using System.Text.Json.Nodes;
 namespace NexusWindows.Tests;
 
 // Bench of 13/12/2026: every Win32 click and menu command, and every UI Automation menu command, was reported "~"
-// (unconfirmed) although it had happened. A command is now proved only by the application itself: its window returned
-// from the WM_COMMAND (sent as a real button sends it), or the menu item raised Invoked. Hidden windows only.
+// (unconfirmed) although it had happened. A command's delivery is acknowledged by the application itself: its window
+// returned from the WM_COMMAND (sent as a real button sends it), or the menu item raised Invoked. Since 16/12/2026 that
+// acknowledgement stays « ~ » (the effect is not read back); only a read-back state or an expect makes ✓. Hidden windows only.
 [Collection("Engine")]
 public class CommandProofTests
 {
@@ -70,19 +71,39 @@ public class CommandProofTests
         }
     }
 
+    // 16/12/2026 (WindowsAgentArena rehearsals): an Invoked event or a handled command says the control received the click,
+    // not what the click did (Clock's search suggestion: ✓ « Invoked », no city added). They are « ~ » with their own
+    // message; only a state read back (Toggle, SelectionItem) proves a click without expect.
     [Theory]
-    [InlineData("menu", Program.CommandHandled, true)]
-    [InlineData("menu", ComWorker.InvokedMechanism, true)]
-    [InlineData("menu", "WM_COMMAND", false)]
-    [InlineData("menu", "Invoke (menu path)", false)]
-    [InlineData("menu", "Toggle", false)]
-    [InlineData("click", Program.CommandHandled, true)]
-    [InlineData("click", "BN_CLICKED", false)]
-    [InlineData("click", "Toggle", true)]
-    public void Only_the_applications_own_answer_proves_a_command(string kind, string mechanism, bool proved)
+    [InlineData("menu", Program.CommandHandled, false, true)]
+    [InlineData("menu", ComWorker.InvokedMechanism, false, true)]
+    [InlineData("menu", "WM_COMMAND", false, false)]
+    [InlineData("menu", "Invoke (menu path)", false, false)]
+    [InlineData("menu", "Toggle", false, false)]
+    [InlineData("click", Program.CommandHandled, false, true)]
+    [InlineData("click", ComWorker.InvokedMechanism, false, true)]
+    [InlineData("click", "BN_CLICKED", false, false)]
+    [InlineData("click", "Toggle", true, false)]
+    [InlineData("click", "SelectionItem.Select", true, false)]
+    public void Only_a_state_read_back_proves_a_click(string kind, string mechanism, bool proved, bool acknowledged)
     {
         var step = new JsonObject { ["kind"] = kind };
-        Assert.Equal(proved, McpServer.SelfProvedClick(step, new JsonObject { ["effect"] = "applied", ["mechanism"] = mechanism }));
+        var outcome = new JsonObject { ["effect"] = "applied", ["mechanism"] = mechanism };
+        Assert.Equal(proved, McpServer.SelfProvedClick(step, outcome));
+        Assert.Equal(acknowledged, McpServer.AcknowledgedOnly(step, outcome));
         Assert.False(McpServer.SelfProvedClick(step, new JsonObject { ["effect"] = "sent", ["mechanism"] = mechanism }));
+        // Proved and acknowledged clicks are both read once after the gesture (a closed dialog proves them); only the
+        // proved one is then ✓.
+        var unread = McpServer.NativeResultWithoutProofRead(step, outcome, null);
+        if (proved || acknowledged) Assert.Null(unread);
+        else Assert.Equal("~", unread!["mark"]!.GetValue<string>());
+        var after = McpServer.AcknowledgedResult(step, outcome);
+        if (!acknowledged) Assert.Null(after);
+        else
+        {
+            Assert.Equal("~", after!["mark"]!.GetValue<string>());
+            Assert.Equal("sent-unconfirmed", after["status"]!.GetValue<string>());
+            Assert.Contains("its effect was not read back", after["message"]!.GetValue<string>());
+        }
     }
 }

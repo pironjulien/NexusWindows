@@ -11,6 +11,37 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.20.12] - 2026-12-16
+
+Fixes found by Claude driving WindowsAgentArena's Windows 11 VM through NexusWindows (rehearsals of 16/12/2026,
+`bench/waa-agent/failures.md`).
+
+### Changed
+- A click or menu command the application only acknowledged (UI Automation « Invoked » event, a Win32 window returning
+  from its `WM_COMMAND`) is now `~`, with its own message, never ✓: it says the click arrived, not what it did (Clock's
+  search suggestion was ✓ « Invoked » while no city was added). ✓ needs a state read back: the control's own
+  Toggle or SelectionItem state, its dialog closing, or the step's `expect`. The window is still read once after the
+  click, and the act's final observation adds no image for that sole uncertainty.
+
+### Fixed
+- `typeText` without a target in a window that exposes no text field (LibreOffice, VLC and other apps their toolkit
+  draws) was refused (« Text input needs a named field »). Its characters are now posted as `WM_CHAR` to the window
+  holding the keyboard focus, in the background, after the same focus and password checks as a key; `~` unless an
+  `expect` reads it back. `setValue` still needs a named field.
+- An act no longer stops after a click on an image point or a text sent to the keyboard focus when the next step is a
+  key or a text without target: each such step reads the keyboard focus again before input (one agent step per
+  gesture in canvas apps before).
+- A visible dialog without a title (LibreOffice's message boxes) was missing from `windows` and unreachable by `look`
+  and `act`. It is listed with `dialogOf` its owner, named « (untitled dialog) » and its first text, never by its
+  owner's title.
+- A batch whose steps all name the same control (a field set, then its Enter) is bound to that control like a single
+  step: other parts of the window may change meanwhile (Edge's new tab page refused the address bar's act 3 to 5 times
+  in a row, « Interface structure changed »). A batch over several controls keeps the whole-window guard.
+- A click whose target is a dialog's window or title bar (LibreOffice's « Confirm File Format », whose tree holds only
+  the window) was refused as an irreversible action because of the dialog's title. The surface of a dialog is no
+  trigger; its buttons, links and menu items still are.
+- A plain left click by index on a control listed without a runtime identity (VLC's Qt buttons) was refused; it goes
+  to the control's visible center, with a point's own guards.
 ## [3.20.11] - 2026-12-16
 
 ### Changed
@@ -1489,7 +1520,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.11...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.12...HEAD
+[3.20.12]: https://github.com/pironjulien/NexusWindows/compare/v3.20.11...v3.20.12
 [3.20.11]: https://github.com/pironjulien/NexusWindows/compare/v3.20.10...v3.20.11
 [3.20.10]: https://github.com/pironjulien/NexusWindows/compare/v3.20.9...v3.20.10
 [3.20.9]: https://github.com/pironjulien/NexusWindows/compare/v3.20.8...v3.20.9

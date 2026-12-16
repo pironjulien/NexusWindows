@@ -617,7 +617,11 @@ static partial class McpServer
                 WaitWindowSettled(() => InspectNative(state), s => Elements(s).ToJsonString(), SettleCapMs, proofRead?.Snapshot, proofRead?.Ticks ?? 0, out var lastRead);
                 settled = lastRead;
             }
-            var presentation = Str(args, "then", "auto"); if (status is "unverified" or "failed" && presentation == "auto") presentation = "both";
+            // An uncertain or failed batch shows the window's image too, except when its only uncertainty is a click the
+            // application acknowledged (its message says so; the elements read after it are the useful part).
+            var acknowledgedOnly = status == "unverified" && result["structuredContent"]?["steps"] is JsonArray done && done.OfType<JsonObject>()
+                .All(s => Str(s, "mark") != "~" || Str(s, "message") is InvokedProof or HandledProof);
+            var presentation = Str(args, "then", "auto"); if (status is "unverified" or "failed" && presentation == "auto" && !acknowledgedOnly) presentation = "both";
             var observed = ObserveCompatibleNative(state, new JsonObject { ["window"] = target.Id, ["show"] = presentation }, false, fresh: settled);
             foreach (var block in observed["content"]!.AsArray()) result["content"]!.AsArray().Add(block!.DeepClone());
             result["structuredContent"]!["observation"] = observed["structuredContent"]?.DeepClone();
