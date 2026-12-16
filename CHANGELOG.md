@@ -22,6 +22,9 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
   front to press the keys. The table is read from the executable's resources, the module loaded as data only; a
   shortcut it does not map to exactly one command of the menu bar, an Alt shortcut, or a disabled command still goes
   as posted keys.
+- Bench of 16/12/2026, afternoon (`bench/results/2026-12-16-nexuswindows-3.20.11`): 60/60, mouse, keyboard and
+  foreground untouched; Notepad's type and save 647 ms (1442 ms with 3.20.10 in the morning) against 1099 ms for Cua
+  Driver 0.76.3 the same afternoon; WindowsAgentArena in both start modes unchanged (90/105, Edge apart 90/90).
 - The 300 ms watch that follows a single posted shortcut (a window of the target that takes the foreground is given
   back at once) runs beside the step's proof, under the foreground token still held, instead of before it: the same
   watch, every 10 ms from the gesture, collected once the proof has read the window or the saved file back.

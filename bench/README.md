@@ -19,9 +19,12 @@ truly held, median 532 ms; 0.73.7: 50/60) and [Windows-MCP 0.9.1](results/2026-1
 (51/60, 3 false successes, 55 mouse, 15 key, 56 foreground, 55 truly held, median 1309 ms; 55/60 before, Settings
 now 0/5: its `App` switch fails to bring Settings forward); WindowsAgentArena below.
 
-Latest NexusWindows run: [`results/2026-12-16-nexuswindows-3.20.10/summary.md`](results/2026-12-16-nexuswindows-3.20.10/summary.md)
-(NexusWindows alone, the release gate of 3.20.10: 60/60, 0 mouse, 0 key, 0 foreground, median 271 ms; WPF check box,
-list and menu 279, 291 and 289 ms against 372, 467 and 302 ms for Cua Driver 0.76.3; raw trials in `results.json`;
+Latest NexusWindows run: [`results/2026-12-16-nexuswindows-3.20.11/summary.md`](results/2026-12-16-nexuswindows-3.20.11/summary.md)
+(NexusWindows alone, the release gate of 3.20.11: 60/60, 0 mouse, 0 key, 0 foreground, median 291 ms on a busier
+afternoon; Notepad's type and save 647 ms; WPF check box, list and menu 305, 314 and 318 ms; Cua Driver 0.76.3 on the
+same tasks that afternoon: [650, 483, 318 and 1099 ms](results/2026-12-16-compare-cua-0.76.3-afternoon/summary.md);
+raw trials in `results.json`; [3.20.10](results/2026-12-16-nexuswindows-3.20.10/summary.md): 271 ms in the morning,
+WPF 279, 291 and 289 ms against 372, 467 and 302 ms for Cua Driver, Notepad 1442 ms against 1387 ms;
 [3.20.9](results/2026-12-15-nexuswindows-3.20.9/summary.md): 421 ms, WPF 429, 488 and 442 ms; [3.20.8](results/2026-12-15-nexuswindows-3.20.8/summary.md): 424 ms, [3.20.7](results/2026-12-15-nexuswindows-3.20.7-guard/summary.md): 411 ms, [3.20.6](results/2026-12-15-nexuswindows-3.20.6/summary.md): 420 ms, [3.20.4](results/2026-12-14-nexuswindows-3.20.4/summary.md): 423 ms, [3.20.3](results/2026-12-14-nexuswindows-3.20.3/summary.md): 427 ms). It is the first with the user's window in a process of its own (see
 [WindowsAgentArena tasks](#windowsagentarena-tasks)); 3.20.2 on that same bench:
 [424 ms](results/2026-12-14-nexuswindows-3.20.2-before-3.20.3/summary.md). Earlier runs are kept:

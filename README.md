@@ -59,15 +59,16 @@ measure the mouse, keyboard and foreground ([method and raw data](bench/README.m
 
 | | Real effect | Mouse taken | Keys injected | Foreground taken | Median time |
 |---|---|---|---|---|---|
-| [NexusWindows 3.20.10](bench/results/2026-12-16-nexuswindows-3.20.10/summary.md) | 60/60 | 0 | 0 | 0 | 271 ms |
+| [NexusWindows 3.20.11](bench/results/2026-12-16-nexuswindows-3.20.11/summary.md) | 60/60 | 0 | 0 | 0 | 291 ms |
 | [Cua Driver 0.76.3](bench/results/2026-12-16-compare-cua-0.76.3/summary.md) | 55/60 | 0 | 10 | 20 (25 truly held) | 532 ms |
 | [Windows-MCP 0.9.1](bench/results/2026-12-16-compare-windows-mcp-0.9.1/summary.md) | 51/60 | 55 | 15 | 56 (55 truly held) | 1309 ms |
 
 Measured on 16 December 2026, each tool alone in its own sandbox. NexusWindows is the only one that never touched the
-mouse, keyboard or foreground, and while it reads every effect back it is now the fastest on every task but Notepad's
-save (1442 ms against 1387 ms for Cua Driver, which injects its keys there): a WPF check box, list and menu take 279,
-291 and 289 ms against 372, 467 and 302 ms for Cua Driver, which reads nothing back (NexusWindows 3.20.9:
-[429, 488 and 442 ms](bench/results/2026-12-15-nexuswindows-3.20.9/summary.md)). Cua Driver
+mouse, keyboard or foreground, and while it reads every effect back it is as fast as Cua Driver or faster on every task. Measured the
+same afternoon, on a busier PC than the morning's runs above, a WPF check box, list and menu and Notepad's type and
+save take 305, 314, 318 and 647 ms against [650, 483, 318 and 1099 ms](bench/results/2026-12-16-compare-cua-0.76.3-afternoon/summary.md)
+for Cua Driver, which reads nothing back and brings Notepad in front to press its keys (NexusWindows 3.20.9 on 15
+December: [429, 488, 442 and 1521 ms](bench/results/2026-12-15-nexuswindows-3.20.9/summary.md)). Cua Driver
 progresses (50/60 with 0.73.7; it now saves in Notepad); its Win32 menu still fails. Windows-MCP completes
 most tasks by taking the real mouse and the foreground, now with 3 false successes (55/60 and 2 before); it cannot
 bring Settings forward ("Failed to bring Paramètres to the foreground", 0/5).
@@ -82,10 +83,10 @@ The same bench also measures what the comparison does not ([results](bench/resul
   or file and put back: the [Windows pages map](docs/windows-pages.md).
 - **Tasks written by others**: 21 tasks of Microsoft's [WindowsAgentArena](https://github.com/microsoft/WindowsAgentArena)
   (Settings, File Explorer, Notepad, Edge), with WAA's instructions, starting states and judges, our steps (not an
-  official WAA score, which needs a model), the user typing in their own window first: NexusWindows 3.20.10 90/105
+  official WAA score, which needs a model), the user typing in their own window first: NexusWindows 3.20.11 90/105
   without the mouse or keyboard, with no window truly in front, Cua Driver 0.76.3 75/105 (80/105 with the bench starting
   the apps, against 45/105 for 0.73.7; keys injected in 35, a window truly in front in 35), Windows-MCP 0.9.1 75/105 (taking the mouse in 95); no false
-  success ([NexusWindows](bench/results/2026-12-16-waa-nexuswindows-3.20.10-start-user/summary.md),
+  success ([NexusWindows](bench/results/2026-12-16-waa-nexuswindows-3.20.11-start-user/summary.md),
   [Cua Driver and Windows-MCP](bench/results/2026-12-16-waa-cua-0.76.3-windows-mcp-0.9.1-start-user/summary.md)). NexusWindows' 15 failures are the Edge tasks: it reads an
   Edge page in front only after the user's yes, which the bench does not give (10 of those 15 pass with it). They led to
   3.20.1 to 3.20.9 ([details](bench/README.md#windowsagentarena-tasks)).
