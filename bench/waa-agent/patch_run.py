@@ -22,6 +22,10 @@ AGENT_CODE = '''    elif cfg_args["agent_name"] == "nexus-claude":  ''' + MARK +
             ledger_path=os.path.join(args.result_dir, "cost-ledger.jsonl"),
             max_steps=args.max_steps,
         )
+    elif cfg_args["agent_name"] == "nexus-replay":  ''' + MARK + '''
+        # Replay of a recorded run's NexusWindows calls, no model (bench/waa-agent/nexus_claude/replay.py).
+        from mm_agents.nexus_claude.replay import ReplayAgent
+        agent = ReplayAgent(vm_ip=args.emulator_ip, ledger_path=os.path.join(args.result_dir, "cost-ledger.jsonl"), max_steps=args.max_steps)
     elif cfg_args["agent_name"] == "navi-claude":  ''' + MARK + '''
         # Control run: the arena's Navi exactly as built for "navi" above, its planner answered by the same Claude.
         from mm_agents.nexus_claude.navi_claude import NaviClaudeAgent

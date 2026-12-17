@@ -43,7 +43,7 @@ if [ "$agent" = "navi-claude" ]; then
 else
   echo "[nexus] deploying NexusWindows in the VM"
   python /nexus/deploy_vm.py --zip /nexus/NexusWindows-win-x64.zip --bridge /nexus/vm/nwbridge.py --compare /nexus/compare.zip
-  agent_args=(--agent_name nexus-claude --observation_type screenshot)
+  agent_args=(--agent_name "$agent" --observation_type screenshot)   # nexus-claude, or nexus-replay (no model)
 fi
 
 cd /client

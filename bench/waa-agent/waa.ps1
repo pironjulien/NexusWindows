@@ -33,11 +33,17 @@ param(
     [switch]$Strict,
     # Control run: the arena's own reference agent (Navi: screenshots, Set-of-Marks, pyautogui = the VM's real mouse
     # and keyboard) with the same model and effort, without NexusWindows: what NexusWindows adds, on the same tasks.
-    [switch]$Control
+    [switch]$Control,
+    # Replay without a model: the NexusWindows calls recorded in that run's results folder (tasks\<domain>\<id>\
+    # nexus-transcript.jsonl) are sent again to the engine under test (-NexusZip), in the arena's loop and with its
+    # evaluator: what an engine change wins or loses on the very gestures of a real run, for no API credit.
+    [string]$Replay = ''
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 if ($Control -and $Strict) { throw '-Control runs the arena''s own agent: -Strict does not apply to it.' }
+if ($Replay -and $Control) { throw '-Replay replays nexus-claude runs only.' }
+if ($Replay -and -not (Test-Path -LiteralPath (Join-Path $Replay 'tasks'))) { throw "-Replay: no tasks folder in $Replay." }
 
 # Pinned inputs: the arena's code and the NexusWindows release measured.
 $Distro = 'Ubuntu-24.04'
@@ -154,6 +160,8 @@ cp $stageWsl/NexusWindows-win-x64.zip $stageWsl/nexuswindows.txt $Root/nexus/
 if [ -f $stageWsl/compare.zip ]; then cp $stageWsl/compare.zip $Root/nexus/; fi
 sed -i 's/\r$//' $Root/nexus/*.sh $Root/nexus/*.py $Root/nexus/vm/*.py
 rm -rf $client/mm_agents/nexus_claude && cp -r $agentSrc/nexus_claude $client/mm_agents/
+rm -rf $Root/nexus/replay
+$(if ($Replay) { "mkdir -p $Root/nexus/replay && cp -r '$(Get-WslPath $Replay)/tasks' $Root/nexus/replay/" })
 python3 $agentSrc/patch_run.py $client/run.py
 python3 $agentSrc/patch_run.py $client/desktop_env/controllers/setup.py
 if [ -f $stageWsl/tasks.json ]; then cp $stageWsl/tasks.json $client/$tasksName; fi
@@ -215,13 +223,14 @@ ls -la `$golden
 }
 
 # 4. A run: its own copy of the golden image, the arena container, the arena client with nexus-claude.
-$key = (Get-Content -Raw -LiteralPath $KeyFile).Trim()
+$key = if ($Replay) { 'replay-makes-no-api-call' } else { (Get-Content -Raw -LiteralPath $KeyFile).Trim() }
 $env:ANTHROPIC_API_KEY = $key
 $env:NEXUS_WAA_BUDGET_USD = "$BudgetUsd"
 $env:NEXUS_WAA_EFFORT = $Effort
 $env:NEXUS_WAA_STRICT = $(if ($Strict) { '1' } else { '0' })
-$env:NEXUS_WAA_AGENT = $(if ($Control) { 'navi-claude' } else { 'nexus-claude' })
-$env:WSLENV = 'ANTHROPIC_API_KEY/u:NEXUS_WAA_BUDGET_USD/u:NEXUS_WAA_EFFORT/u:NEXUS_WAA_STRICT/u:NEXUS_WAA_AGENT/u'
+$env:NEXUS_WAA_AGENT = $(if ($Control) { 'navi-claude' } elseif ($Replay) { 'nexus-replay' } else { 'nexus-claude' })
+$env:NEXUS_WAA_REPLAY = '/nexus/replay'
+$env:WSLENV = 'ANTHROPIC_API_KEY/u:NEXUS_WAA_BUDGET_USD/u:NEXUS_WAA_EFFORT/u:NEXUS_WAA_STRICT/u:NEXUS_WAA_AGENT/u:NEXUS_WAA_REPLAY/u'
 $started = Get-Date
 Write-Host "Run $Run : $Mode, $(if ($Control) { 'control (the arena''s Navi agent, no NexusWindows)' } elseif ($Strict) { 'strict background' } else { 'normal (background first)' }), $Model, effort $Effort, $MaxSteps steps, cap $BudgetUsd `$, container on $cpus of $cores logical processors"
 $containerExit = -1
@@ -239,7 +248,7 @@ name=winarena-nexus
 docker rm -f `$name >/dev/null 2>&1 || true
 docker run -d --name `$name --platform linux/amd64 --device=/dev/kvm \
   -e RAM_SIZE=8G -e CPU_CORES=8 --cpus $cpus -p 127.0.0.1:8006:8006 \
-  -e ANTHROPIC_API_KEY -e NEXUS_WAA_BUDGET_USD -e NEXUS_WAA_EFFORT -e NEXUS_WAA_STRICT -e NEXUS_WAA_AGENT \
+  -e ANTHROPIC_API_KEY -e NEXUS_WAA_BUDGET_USD -e NEXUS_WAA_EFFORT -e NEXUS_WAA_STRICT -e NEXUS_WAA_AGENT -e NEXUS_WAA_REPLAY \
   -v `$run/storage/.:/storage -v $Root/WindowsAgentArena/src/win-arena-container/vm/setup/.:/shared \
   -v $client/.:/client -v $Root/nexus/.:/nexus -v `$run/results/.:/results \
   --cap-add NET_ADMIN --stop-timeout 120 --entrypoint /bin/bash \
