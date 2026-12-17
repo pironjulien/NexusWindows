@@ -110,9 +110,14 @@ so the stronger model is kept.
 pwsh -NoProfile -File bench\waa-agent\waa.ps1 -Mode prepare     # once, about an hour
 pwsh -NoProfile -File bench\waa-agent\waa.ps1 -Mode rehearsal
 pwsh -NoProfile -File bench\waa-agent\waa.ps1 -Mode full        # the 154 tasks
+pwsh -NoProfile -File bench\waa-agent\waa.ps1 -Mode full -Strict # never the real mouse, keyboard or foreground
+pwsh -NoProfile -File bench\waa-agent\waa.ps1 -Mode full -Control # the arena's Navi agent, same model, no NexusWindows
+# several runs in a row, detached (no window, survives the app that starts it), resumable with the same command:
+pwsh -NoProfile -File bench\waa-agent\waa-chain.ps1 -Start -Runs 'full-normal|-Mode full -BudgetUsd 70','full-strict|-Mode full -Strict -BudgetUsd 70'
 ```
 
-Keep the PowerShell window open during a run: it holds the WSL session that keeps the arena container alive (closed,
-the run stops; the same command with the same `-Run` resumes it). The VM can be watched at http://127.0.0.1:8006
+A run in a terminal needs that terminal open: it holds the WSL session that keeps the arena container alive (closed,
+the run stops; the same command with the same `-Run` resumes it, from a fresh copy of the golden image). `waa-chain.ps1`
+runs detached through WMI and logs to `~\.nexus\waa\chain.log`. The VM can be watched at http://127.0.0.1:8006
 while it runs. Results land in `bench\waa-agent\results\<run>\`
 (`summary.md`, `summary.json`, the ledger, and per task `result.txt` and `nexus-transcript.jsonl`).

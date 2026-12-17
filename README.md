@@ -90,6 +90,23 @@ The same bench also measures what the comparison does not ([results](bench/resul
   [Cua Driver and Windows-MCP](bench/results/2026-12-16-waa-cua-0.76.3-windows-mcp-0.9.1-start-user/summary.md)). NexusWindows' 15 failures are the Edge tasks: it reads an
   Edge page in front only after the user's yes, which the bench does not give (10 of those 15 pass with it). They led to
   3.20.1 to 3.20.9 ([details](bench/README.md#windowsagentarena-tasks)).
+- **WindowsAgentArena with a model**: the 154 tasks with the arena's own setups, judges and 15-step limit, Claude Opus
+  5.5 (effort medium) as the agent and NexusWindows 3.20.12 as its only hands, one attempt per task. 9 Chrome tasks
+  never started in either mode, because the arena's setup cannot reach the Chrome of its own image (Chrome 159 ignores
+  remote debugging on the default profile). They count 0 below. 12 tasks were used to tune the agent beforehand; the
+  scores without them are given too. Normal mode (foreground only when no background route exists): 72.8/154
+  (47.3 %), 66.0/142 without the 12; 12 false successes (the agent said done, the judge said no: 3 infeasible tasks
+  declared done, 1 change claimed without reading it back, 8 where the judge disagreed with the agent: 3 judges
+  that cannot pass, 4 Edge settings read back as changed, 1 flaky judge); real
+  mouse in 12 tasks, keys injected in 53, another window held in front in 56. Strict background mode (never the real
+  mouse, keyboard or foreground): 59.0/154 (38.3 %), 52.0/142 without the 12; 5 false successes (3 infeasible tasks
+  declared done, 2 judges that cannot pass); real mouse in 1
+  task (4 events Paint generates itself), no key injected, a window held in front in 26 (applications activating
+  their own windows). Cost: 48 $ and 54 $. Most failures come from NexusWindows itself (menus outside Win32, modifier
+  shortcuts in the background, guards that are too strict on live windows): the
+  [analysis](bench/waa-agent/failures-full.md) lists them, with the fixes they call for. These scores are not compared
+  with published agents (other models, settings and runs); the [results](bench/waa-agent/results/) and the
+  [harness](bench/waa-agent/README.md) are in this repository.
 - **Synthetic pen** (`InjectSyntheticPointerInput`, the technique behind Cua Driver's WPF double and right clicks):
   9/10 gestures arrived, but every one moved the real cursor (673 px), hid it and took the foreground:
   not used.
