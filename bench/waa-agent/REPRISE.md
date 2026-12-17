@@ -79,17 +79,21 @@ précis de l'agent) ; le banc le rattrape désormais au lieu de le subir.
 - Un rejeu ne peut pas montrer les gains de VLC (menus vus, noms utilisables) ni ceux du Calc gelé : ils changent ce
   que l'agent verrait, donc ses gestes ; seul le passage du 7 les mesurera.
 
-## 4. Reste à faire, par tâches gagnées (estimations sur les passages)
+## 4. Reste à faire, classé par gain attendu en mode STRICT (consigne de Julien, 17/12/2026)
 
-1. **Abandons de l'agent** (« blocked » 52/117 en 3.20.13) : vérifier dans la répétition du 7 que l'avis corrigé ne
-   fait plus abandonner.
-2. **LibreOffice** (43 tâches, 15 réussies au mieux) : menus, boîtes de dialogue, enregistrement « Keep current format ».
-3. **Chrome** (16 tâches) : la cause des `look` de plus de 150 s sur `chrome://settings` (à reproduire avec la tâche
-   telle que l'arène la prépare, `chrome://settings/security` atteint par Entrée au premier plan).
-4. **VS Code** (24) : menus de la barre de titre.
-5. **Faux succès du modèle** (12 et 13) : détail dans `failures-full.md` ; aucun ne vient d'un ✓ de NexusWindows.
-6. Message clair quand l'application cible ne répond plus (aujourd'hui « Unexpected HRESULT ») : l'agent saurait
-   pourquoi plutôt que de réessayer.
+Règles : aucun correctif qui rende NexusWindows plus visible (souris réelle, touches injectées, premier plan pris) pour
+gagner des points en mode normal ; un correctif n'est retenu que s'il sert un vrai utilisateur hors du banc ; une
+régression d'usage réel compte plus qu'un point WAA. Ce qui ne gagne qu'en mode normal passe en dernier.
+
+1. **Abandons de l'agent** (« blocked » 52/117 en 3.20.13, souvent « pas de route en arrière-plan ») : gain direct en
+   strict ; vérifier dans la répétition du 7 que l'avis corrigé ne fait plus abandonner.
+2. **LibreOffice** (43 tâches) : menus, boîtes de dialogue, enregistrement « Keep current format », tous en arrière-plan.
+3. **VS Code** (24) : menus de la barre de titre en arrière-plan (Electron, sans premier plan).
+4. **Chrome** (16) : la cause des `look` de plus de 150 s sur `chrome://settings` (à reproduire avec la tâche telle
+   que l'arène la prépare) ; les lectures de page qui exigent aujourd'hui `foreground:true` ne comptent qu'en normal.
+5. Message clair quand l'application cible ne répond plus (aujourd'hui « Unexpected HRESULT »).
+6. **Faux succès du modèle** (12 et 13) : détail dans `failures-full.md` ; aucun ne vient d'un ✓ de NexusWindows.
+7. En dernier : tout ce qui ne gagne qu'en mode normal (premier plan agréé, Edge lu au premier plan).
 
 ## 5. Méthode
 
@@ -114,8 +118,9 @@ après, une seule commande (refuse de partir avant) :
 pwsh -NoProfile -File C:\Nexus\NexusHarness\NexusWindows\bench\waa-agent\run-2027-01-07.ps1
 ```
 
-Elle enchaîne, dans cet ordre de priorité et avec ces plafonds (195 $ sur 200 $) : répétition normale 5 $ → passage
-complet NORMAL 60 $ → passage complet STRICT 65 $ → témoin Navi 65 $. La même commande reprend ce qui n'est pas fini.
+Elle enchaîne, dans cet ordre de priorité et avec ces plafonds (195 $ sur 200 $, inchangé) : répétition normale 5 $ →
+passage complet **STRICT 65 $** (la note qui porte l'argument « sans jamais toucher ta souris ni ton écran », passée en
+premier sur consigne de Julien du 17/12) → passage complet NORMAL 60 $ → témoin Navi 65 $. La même commande reprend ce qui n'est pas fini.
 Un passage arrêté par son plafond n'est pas une note finale. Vérifier la répétition (≥ 9/12, 0 faux succès NexusWindows,
 moins d'abandons « blocked ») avant de laisser filer les passages complets ; en cas de problème, arrêter la chaîne
 (`docker stop winarena-nexus` dans WSL) et corriger avant de relancer.
