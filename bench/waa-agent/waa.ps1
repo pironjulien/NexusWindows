@@ -6,7 +6,8 @@
 #   pwsh -NoProfile -File bench\waa-agent\waa.ps1 -Mode tasks -Tasks 'notepad/a7d4...-WOS'
 #
 # Same run name (-Run) again = resume: the arena client skips tasks that have a result.txt, the ledger keeps the
-# spending of the earlier part, and the run's VM disk is the one it left.
+# spending of the earlier part; the VM starts again from a fresh copy of the golden image (each run's disk is freed
+# once its results are saved).
 #
 # Environment: the official arena container (windowsarena/winarena, QEMU/KVM) in Docker inside WSL 2 (distro
 # Ubuntu-24.04), never the user's own Windows. The VM gets the arena's defaults (8 GB, 8 cores); the container is
@@ -264,6 +265,10 @@ cd $Root/runs/$Run/results
 for f in summary.json summary.md cost-ledger.jsonl supervise.jsonl; do [ -f `$f ] && cp -f `$f $destWsl/; done
 cp -f $Root/nexus/nexuswindows.txt $destWsl/ 2>/dev/null || true
 find . -name result.txt -o -name nexus-transcript.jsonl | while read f; do mkdir -p "$destWsl/tasks/`$(dirname "`$f" | sed 's#^\./pyautogui/[^/]*/[^/]*/0/##')"; cp "`$f" "$destWsl/tasks/`$(dirname "`$f" | sed 's#^\./pyautogui/[^/]*/[^/]*/0/##')/"; done
+# The run's VM disk (a 30 GB copy of the golden image) is never read again once the run is over: freed, and the freed
+# blocks handed back to Windows (WSL sparse disk), so runs do not pile up on C: (456 GB after 21 runs, 16/12/2026).
+rm -rf $Root/runs/$Run/storage
+fstrim / 2>/dev/null || true
 "@ -Quiet | Out-Null
 # Pages read in the VM can show where this PC is (it is the VM's way to the Internet): masked before anything is committed.
 & (Join-Path $Here 'scrub_results.ps1') -Folder $dest
