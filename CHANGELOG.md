@@ -11,6 +11,40 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.20.13] - 2026-12-17
+
+Fixes found in the two full WindowsAgentArena runs of 16-17/12/2026 (154 tasks each, Claude Opus 5.5 driving the
+arena's Windows 11 VM through NexusWindows 3.20.12: `bench/waa-agent/failures-full.md`).
+
+### Added
+- Menus and drop-downs that an application draws itself (LibreOffice, Qt) are listed by `windows` as « (popup) »
+  windows of their owner: `look` reads their items (from their image) and `act` clicks them, in the background. Such a
+  menu closing after a click is `~` (the command's effect is not read back), never ✓.
+
+### Changed
+- Alt+letter (a menu's access key) now goes in the background to any window that takes posted keys, as it did for
+  Chromium: `WM_SYSKEYDOWN` with the Alt context bit under the target thread's simulated keyboard state (measured in
+  the arena's VM: LibreOffice Calc's Edit and Insert menus opened behind Notepad, which kept the foreground). Alt alone,
+  Alt+Tab, Esc, Space and F4, and the Windows key are still refused.
+- Shortcuts with Ctrl or Shift to an application whose window is in front now go, posted, when nobody has touched the
+  mouse or keyboard for 2 s, as single keys already did (« The target shares the foreground thread: posted keys
+  refused » in some forty background-only tasks with nobody at the keyboard). The simulated state stays that thread's,
+  and a key the user presses meanwhile keeps its real state.
+- The guard against acting on a changed window is limited to what the gesture means: the live text of a label or an
+  image beside the target (a running timer, a counter, a caption) and the value the batch itself just set no longer
+  refuse the act (Clock was refused from step 2 to 12 while its timer ran); a target bound to the runtime identity of
+  the look's `[N]` is found again after changes elsewhere in the window. Commands, fields, selection, check and expand
+  states around the target, and any new dialog, still require a new look.
+- A batch goes on after a `~` step when the next step is a point of the latest image (date pickers and wizards cost
+  one call per click).
+- In Qt windows (VLC), whose controls get a new UI Automation id at every read, a click by `[N]` goes to the control's
+  visible center, as for a control listed without an id (« Target is no longer present (control identity changed) »
+  in all 28 VLC runs).
+
+### Fixed
+- The WPF speed test is no longer measured with the screens asleep (WPF does not render and its menu settles late:
+  red on every night run, green whenever the screens were on).
+
 ## [3.20.12] - 2026-12-16
 
 Fixes found by Claude driving WindowsAgentArena's Windows 11 VM through NexusWindows (rehearsals of 16/12/2026,
@@ -1520,7 +1554,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.12...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.13...HEAD
+[3.20.13]: https://github.com/pironjulien/NexusWindows/compare/v3.20.12...v3.20.13
 [3.20.12]: https://github.com/pironjulien/NexusWindows/compare/v3.20.11...v3.20.12
 [3.20.11]: https://github.com/pironjulien/NexusWindows/compare/v3.20.10...v3.20.11
 [3.20.10]: https://github.com/pironjulien/NexusWindows/compare/v3.20.9...v3.20.10

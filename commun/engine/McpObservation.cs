@@ -76,7 +76,10 @@ static partial class McpServer
         return null;
     }
 
-    static string NativeContextDigest(JsonObject snapshot, JsonObject context)
+    // With the gesture's target given: its own value (the batch may just have set it) and the text of the context's live
+    // labels and images (a running timer, a counter, a carousel caption) do not count; the commands, fields, selection,
+    // check and expand states around it still do.
+    static string NativeContextDigest(JsonObject snapshot, JsonObject context, JsonObject? gestureTarget = null)
     {
         var index = Number(context, "index", -1);
         var nodes = new JsonArray();
@@ -87,7 +90,11 @@ static partial class McpServer
             // Geometry, published indexes and focus can change without changing the semantic gesture. Values,
             // selection and local command structure belong to its context and must still agree with the look.
             foreach (var key in new[] { "depth", "role", "name", "automationId", "value", "valueTruncated", "checked", "selected", "expanded", "disabled", "password" })
-                node[key] = element[key]?.DeepClone();
+            {
+                var live = gestureTarget != null && (Number(element, "index", -2) == Number(gestureTarget, "index", -3) && key is "value" or "valueTruncated" ||
+                    Str(element, "role") is "text" or "image" && key is "name" or "value" or "valueTruncated");
+                if (!live) node[key] = element[key]?.DeepClone();
+            }
             nodes.Add(EngineJson.Node(node));
         }
         return Routines.Digest(nodes.ToJsonString(JsonOut));
@@ -115,8 +122,13 @@ static partial class McpServer
             var freshContext = NativeTargetContext(current, freshTarget);
             var ancestors = (target["ancestors"] as JsonArray ?? new()).Select(i => Elements(observed).OfType<JsonObject>().Single(e => Number(e, "index", -1) == i!.GetValue<int>())).ToList();
             var freshAncestors = (freshTarget["ancestors"] as JsonArray ?? new()).Select(i => Elements(current).OfType<JsonObject>().Single(e => Number(e, "index", -1) == i!.GetValue<int>())).ToList();
+            // The context must agree with the look except for its live text: a label or image of the same container (Clock's
+            // running timer, a counter, a carousel caption) or the field the batch itself just set changed while the agent
+            // thought, and every act was refused (full runs of 16-17/12/2026: Clock 02F1 refused from step 2 to 12). The
+            // target is still bound to its identity (StepTarget), its container to its own, the commands, fields and states
+            // around it to the look's, and the window's dialogs too.
             if (freshContext != null && JsonNode.DeepEquals(StableIdentityPart(observed, context), StableIdentityPart(current, freshContext)) &&
-                NativeContextDigest(observed, context) == NativeContextDigest(current, freshContext) &&
+                NativeContextDigest(observed, context, target) == NativeContextDigest(current, freshContext, freshTarget) &&
                 NativeWindowContext(observed) == NativeWindowContext(current) &&
                 ancestors.Zip(freshAncestors).All(pair => Bool(pair.First, "disabled") == Bool(pair.Second, "disabled") && Bool(pair.First, "password") == Bool(pair.Second, "password"))) return true;
             throw new ActionRefusedException("The observed target/context changed since look; no input sent");
@@ -175,7 +187,34 @@ static partial class McpServer
         if (ValidateNativeTargetContext(observed, current, args, steps)) return true;
         if (StructureNative(observed) == StructureNative(current)) return false;
         if (EveryStepOnItsOwnHandle(observed, current, args, steps)) return false;
+        if (EveryStepResolvesAgain(observed, current, args, steps)) return false;
         throw new ActionRefusedException("Interface structure changed in the observed target/context; observe again before input");
+    }
+
+    // The window changed somewhere since the look (a live region, a list that refreshed), but every step of the batch still
+    // finds what it means: a target bound to its identity is found again with it, a named target is found once and is the
+    // element the look showed under that name, a key or a text without target goes to the keyboard focus (read again
+    // before input), a point comes from the latest image (its own guard), a wait sends nothing. The window's dialogs must
+    // be the look's. Full runs of 16-17/12/2026: « Interface structure changed » refused acts in some thirty tasks while
+    // the agent thought (Edge, Chrome, Calc, Writer, VLC), each refusal costing one of the 15 steps.
+    static bool EveryStepResolvesAgain(JsonObject observed, JsonObject current, JsonObject args, JsonArray steps)
+    {
+        if (Str(args, "operation", "run") != "run" || args["routine"] != null || args["remember"] != null || steps.Count == 0) return false;
+        if (NativeWindowContext(observed) != NativeWindowContext(current)) return false;
+        foreach (var node in steps)
+        {
+            // Only targets bound to the runtime identity the look showed ([N] of the look): a key, a point or a name alone
+            // keeps the whole-window guard (the focus or the place may have moved with the change).
+            if (node is not JsonObject step || step["observedIdentity"] == null || step["ocrTarget"] != null || Bool(step, "indexAsPoint") || Bool(step, "placeOnly") ||
+                (step["selector"] as JsonObject ?? step["focus"] as JsonObject) is not { } selector) return false;
+            try
+            {
+                var fresh = StepTarget(current, step, selector);
+                if (Bool(fresh, "disabled") || Bool(fresh, "password")) return false;
+            }
+            catch (ActionRefusedException) { return false; }
+        }
+        return true;
     }
 
 }

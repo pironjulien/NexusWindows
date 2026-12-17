@@ -293,8 +293,11 @@ static partial class McpServer
             // so nothing goes blind (05/11: paste then key took one call per step). Routines keep stopping.
             // Keys in a row (alt+n, ctrl+a, ctrl+v: 05/11, the batch stopped after alt+n) go on like one key sequence: each key
             // delivered is acknowledged, the next one reads its focus again before input, a key not delivered stops the batch.
+            // A point of the latest image goes on too (3.20.13): it is the place the agent chose on the screen it saw, guarded
+            // by that image's id before input (full runs of 16-17/12/2026: date pickers, wizards and canvas apps cost one call
+            // per click, Calculator 28b9 spent its 15 steps on two dates).
             if (Str(stepResult, "status") == "sent-unconfirmed" && routine == null && remember == null && i + 1 < steps.Count &&
-                (NamesOwnTarget(steps[i + 1]) || KeyFollowsDeliveredKey(step, stepResult, steps[i + 1])))
+                (NamesOwnTarget(steps[i + 1]) || KeyFollowsDeliveredKey(step, stepResult, steps[i + 1]) || PointOfLatestImage(steps[i + 1])))
             {
                 completedThisCall++;
                 continue;
@@ -353,6 +356,7 @@ static partial class McpServer
         Str(step, "kind") == "key" && next is JsonObject following && Str(following, "kind", Str(following, "do", Str(following, "action", ""))) == "key" &&
         result["keySequence"] is JsonObject sequence && Number(sequence, "delivered") == Number(sequence, "total") && Number(sequence, "total") > 0 &&
         (sequence["deliveries"] as JsonArray ?? new()).OfType<JsonObject>().All(d => Str(d, "delivery") == "confirmed");
+    internal static bool PointOfLatestImage(JsonNode? step) => step is JsonObject s && (s["point"] != null || s["target"] is JsonArray || s["x"] != null || s["box_2d"] != null) && !Bool(s, "indexAsPoint") && !Bool(s, "placeOnly") && !NamesOwnTarget(s) || step is JsonObject t && t["target"] is JsonValue v && v.TryGetValue<string>(out var text) && Regex.IsMatch(text, @"^-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?$");
     internal static bool NamesOwnTarget(JsonNode? step) => step is JsonObject s && (s["target"] != null || s["selector"] is JsonObject || s["focus"] is JsonObject);
 
     internal static JsonObject RoutinePauseFailure(SessionState state, JsonArray results, int total, int next, Exception error)

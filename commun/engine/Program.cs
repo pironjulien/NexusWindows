@@ -821,6 +821,29 @@ static partial class Program
         ? (object)new ProgramListAllWindowsJson2(id: w.Id, app: w.App, title: w.Title, pid: w.Pid)
         : new ProgramListAllWindowsJson3(id: w.Id, app: w.App, title: w.Title, pid: w.Pid, owner: w.Owner, ownerTitle: Win32.Title((nint)w.Owner))));
     internal const string UntitledDialog = "(untitled dialog)";
+    internal const string Popup = "(popup)";
+    // A visible pop-up tool window of an application (a menu or a drop-down its toolkit draws itself), readable in size, not a
+    // tooltip or a shadow, belonging to the process of a visible application window: its owner, or that process's window
+    // when the toolkit leaves it unowned (Qt). The owner is returned through `owner`.
+    internal static bool PopupOfApplication(nint hwnd, int ex, string cls, ref nint owner)
+    {
+        const int WS_EX_TOOLWINDOW = 0x80; const uint WS_POPUP = 0x80000000;
+        if ((ex & WS_EX_TOOLWINDOW) == 0 || ((uint)Win32.GetWindowLongW(hwnd, -16) & WS_POPUP) == 0 || !Win32.IsWindowVisible(hwnd)) return false;
+        if (cls.Contains("tooltip", StringComparison.OrdinalIgnoreCase) || cls.Contains("Shadow", StringComparison.OrdinalIgnoreCase) || cls.StartsWith("Chrome_", StringComparison.Ordinal)) return false;
+        if (!Win32.GetWindowRect(hwnd, out var box) || box.Width < 60 || box.Height < 40) return false;
+        var pid = Win32.ProcessOf(hwnd);
+        if (owner != 0) return Win32.IsWindowVisible(owner) && Win32.ProcessOf(owner) == pid && Win32.Title(owner).Length > 0;
+        nint main = 0;
+        Win32.EnumWindows((w, _) =>
+        {
+            if (w != hwnd && Win32.IsWindowVisible(w) && Win32.ProcessOf(w) == pid && Win32.GetWindow(w, Win32.GW_OWNER) == 0 &&
+                (Win32.GetWindowLongW(w, -20) & WS_EX_TOOLWINDOW) == 0 && Win32.Title(w).Length > 0) { main = w; return false; }
+            return true;
+        }, 0);
+        if (main == 0) return false;
+        owner = main;
+        return true;
+    }
     // A window a person can read: visible, with a real size (not a 1 px helper or a drop-down shadow).
     internal static bool UntitledDialogShown(nint hwnd) => Win32.IsWindowVisible(hwnd) && Win32.GetWindowRect(hwnd, out var box) && box.Width >= 120 && box.Height >= 60;
     // The first text a child window carries (a static label, a button), shortened; else a neutral name.
@@ -867,10 +890,16 @@ static partial class Program
             // A captioned dialog whose owner is hidden is the program's own window (rundll32's Environment Variables, a
             // Control Panel applet): listed as a main window, never skipped (pages campaign, 13/12/2026).
             if (dialog && !Win32.IsWindowVisible(owner) && Win32.IsWindowVisible(hwnd) && (Win32.GetWindowLongW(hwnd, -16) & 0x00C00000) == 0x00C00000) dialog = false;
-            if (!hiddenApplication && (ex & WS_EX_APPWINDOW) == 0 && ((ex & WS_EX_TOOLWINDOW) != 0 || (dialog && !(dialogs && Win32.IsWindowVisible(owner))))) return true;
             var cls = Win32.ClassName(hwnd);
+            // An open menu or drop-down of an application drawn by its own toolkit (LibreOffice's SALTMPSUBFRAME, Qt's
+            // popups: full runs of 16-17/12/2026, menus opened in the background that no tool listed, so the agent
+            // could neither see nor click their items): listed with its owner as « (popup) », to look at and act on.
+            var popup = dialogs && PopupOfApplication(hwnd, ex, cls, ref owner);
+            if (popup) dialog = true;
+            else if (!hiddenApplication && (ex & WS_EX_APPWINDOW) == 0 && ((ex & WS_EX_TOOLWINDOW) != 0 || (dialog && !(dialogs && Win32.IsWindowVisible(owner))))) return true;
             var title = Win32.Title(hwnd);
             if (IgnoredClasses.Contains(cls)) return true;
+            if (popup && title.Length == 0) title = Popup; // never its owner's title: a name would then match two windows
             // A dialog without a title (LibreOffice's message boxes, WindowsAgentArena rehearsals 16/12/2026: its formula
             // error box was in front of Calc, absent from windows, unreachable by look and act): listed with its owner,
             // named by its first text, never by its owner's title (« Calc » would then match two windows).

@@ -144,7 +144,7 @@ public class NativeObservationTests
     }
 
     [Theory]
-    [InlineData("value")]
+    [InlineData("expanded")]
     [InlineData("selected")]
     public void A_local_change_after_binding_still_refuses_before_the_primary_gesture(string field)
     {
@@ -152,7 +152,7 @@ public class NativeObservationTests
         Validate(observed, beforeLease, steps);
         Assert.IsType<JsonObject>(steps[0]!["observedIdentity"]);
         var afterLease = beforeLease.DeepClone().AsObject();
-        Node(afterLease, 4)[field] = field == "selected" ? JsonValue.Create(true) : JsonValue.Create("new local value");
+        Node(afterLease, 4)[field] = JsonValue.Create(true);
         Refused(observed, afterLease, steps);
     }
 
@@ -267,6 +267,7 @@ public class NativeObservationTests
     public void A_field_change_inside_a_nested_modal_window_requires_a_new_look()
     {
         var observed = Snapshot(); Node(observed, 2)["role"] = "window";
+        Node(observed, 4)["role"] = "edit"; // a field: its value counts, unlike a label's live text
         var current = ChangedChat(observed); Node(current, 4)["value"] = "changed modal field";
         Refused(observed, current);
     }
@@ -279,11 +280,21 @@ public class NativeObservationTests
         Refused(observed, current);
     }
 
+    // A label's own text is live (a running timer, a counter): it may change; what it is, and every state around the
+    // command, may not (3.20.13, full runs of 16-17/12/2026: Clock refused from step 2 to 12 while its timer ran).
+    [Theory]
+    [InlineData("name", "00:00:07")]
+    [InlineData("value", "Changed value")]
+    public void The_live_text_of_a_label_beside_the_command_does_not_require_a_new_look(string field, string value)
+    {
+        var observed = Snapshot(); var current = ChangedChat(observed);
+        Node(current, 4)[field] = value;
+        Assert.True(Validate(observed, current));
+    }
+
     [Theory]
     [InlineData("role", "button")]
-    [InlineData("name", "A different sidebar status")]
     [InlineData("automationId", "another-status")]
-    [InlineData("value", "Changed value")]
     [InlineData("checked", true)]
     [InlineData("selected", true)]
     [InlineData("expanded", true)]
@@ -421,8 +432,10 @@ public class NativeObservationTests
         Refused(observed, ChangedChat(observed));
     }
 
+    // Under the window root alone, a command bound to its runtime identity is found again with it after changes elsewhere
+    // in the window (3.20.13, EveryStepResolvesAgain); a new dialog still requires a new look.
     [Fact]
-    public void The_window_root_alone_is_not_a_local_context_for_a_semantic_exception()
+    public void A_bound_command_under_the_window_root_survives_changes_elsewhere_but_not_a_new_dialog()
     {
         var observed = Snapshot(); var elements = observed["elements"]!.AsArray();
         elements.Remove(Node(observed, 1)); elements.Remove(Node(observed, 2));
@@ -432,6 +445,8 @@ public class NativeObservationTests
             Node(observed, index)["depth"] = 1;
         }
         Node(observed, 6)["ancestors"] = new JsonArray(0, 5); Node(observed, 6)["depth"] = 2;
-        Refused(observed, ChangedChat(observed));
+        Assert.False(Validate(observed, ChangedChat(observed)));
+        var withDialog = ChangedChat(observed); withDialog["elements"]!.AsArray().Add(Element(9, "dialog", "Confirmation", "confirmation", 0, 0));
+        Refused(observed, withDialog);
     }
 }

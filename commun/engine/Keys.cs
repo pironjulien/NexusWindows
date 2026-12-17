@@ -6,9 +6,9 @@ using System.Runtime.InteropServices;
 // (AttachThreadInput to the target's thread only, never to the foreground one's), held through WaitForInputIdle (2 s at
 // most) then at least HoldMs, then only the simulated keys get their value back. WaitForInputIdle is not an
 // acknowledgement: the effect is still read back by the session, never announced ("sent"). Tk: simulated focus
-// (WM_SETFOCUS sent, WM_KILLFOCUS posted after the keys). Chromium: simulated activation (ChromiumInput.Keys). Alt and
-// Windows: refused (system shortcuts expect WM_SYSKEYDOWN). WPF, UWP, Firefox: not applicable (they ignore posted keys,
-// measured).
+// (WM_SETFOCUS sent, WM_KILLFOCUS posted after the keys). Chromium: simulated activation (ChromiumInput.Keys). Alt+key:
+// WM_SYSKEYDOWN with the Alt context bit and the simulated state (since 3.20.13); Alt alone, Windows' own Alt shortcuts
+// and the Windows key: refused. WPF, UWP, Firefox: not applicable (they ignore posted keys, measured).
 static partial class Keys
 {
     [StructLayout(LayoutKind.Sequential)]
@@ -67,7 +67,7 @@ static partial class Keys
         "win" or "super" or "meta" or "windows" => 0x5B,
         _ => 0,
     };
-    internal static (List<int> Mods, int Vk) ParseCore(string spec, bool physical, Func<char, short> scanCharacter)
+    internal static (List<int> Mods, int Vk) ParseCore(string spec, bool physical, Func<char, short> scanCharacter, bool backgroundAlt = false)
     {
         var text = spec.Trim().Replace(" ", "");
         string[] parts = text == "+" ? ["+"] : text.Length > 2 && text.EndsWith("++", StringComparison.Ordinal)
@@ -76,7 +76,7 @@ static partial class Keys
         var mods = new List<int>();
         void RequireAllowed(int vk)
         {
-            if (!physical && vk is 0x12 or 0x5B or 0x5C) throw new BackgroundNotApplicableException("Alt/Windows keys have no safe background technique (system keys)");
+            if (!physical && (vk is 0x5B or 0x5C || vk == 0x12 && !backgroundAlt)) throw new BackgroundNotApplicableException("Alt/Windows keys have no safe background technique (system keys)");
         }
         foreach (var m in parts[..^1])
         {
@@ -154,7 +154,7 @@ static partial class Keys
         {
             this.vks = vks;
             thread = Win32.GetWindowThreadProcessId(window, out pid);
-            if (thread == 0 || InFront(thread)) throw new BackgroundNotApplicableException("The target shares the foreground thread: simulated keyboard state refused");
+            if (thread == 0 || InFront(thread) && !UserIdleFor(ForegroundKeyIdleMs)) throw new BackgroundNotApplicableException("The target shares the foreground thread and the user is active: simulated keyboard state refused");
             if (!Win32.AttachThreadInput(own, thread, true)) throw new BackgroundNotApplicableException("AttachThreadInput refused: nothing was sent");
             attached = true;
             GetKeyboardState(saved);
@@ -213,10 +213,18 @@ static partial class Keys
         return mods.Count > 0 ? "WM_KEYDOWN/WM_KEYUP, simulated keyboard state" : "WM_KEYDOWN/WM_KEYUP";
     }
 
+    // Alt+letter in the background for any window that takes posted keys (WindowsAgentArena full runs, 16-17/12/2026:
+    // LibreOffice and VLC menus, « Alt/Windows keys have no safe background technique », in nearly every Calc, Writer and
+    // VLC task): WM_SYSKEYDOWN with the Alt context bit under the target thread's simulated keyboard state, as for Chromium
+    // since 05/11. Measured on 17/12/2026 in the arena's VM: Alt+E posted so to LibreOffice Calc behind Notepad opened its
+    // Edit menu, Notepad kept the foreground. Alt alone (the menu bar's keyboard mode), Alt+Tab, Esc, Space and F4 (Windows'
+    // own) and the Windows key are still refused.
     public static (List<int> Mods, int Vk, nint Layout) ParseForWindow(nint window, string spec)
     {
         var layout = GetKeyboardLayout(Win32.GetWindowThreadProcessId(window, out _));
-        var (mods, vk) = Parse(spec, layout);
+        var (mods, vk) = ParseCore(spec, false, ch => VkKeyScanExW(ch, layout), backgroundAlt: true);
+        if (vk == 0x12) throw new BackgroundNotApplicableException("Alt alone has no safe background technique (it would open the menu)");
+        if (mods.Contains(0x12) && AltForWindows.Contains(vk)) throw new BackgroundNotApplicableException("Alt+Tab, Esc, Space and F4 belong to Windows: no background technique");
         return (mods, vk, layout);
     }
 
@@ -231,12 +239,14 @@ static partial class Keys
         var thread = Win32.GetWindowThreadProcessId(window, out _);
         if (thread == 0) throw new BackgroundNotApplicableException("Window thread unknown");
         // In front, the window's thread also gets what the user types: posted keys could interleave with theirs. A key
-        // without modifier (no keyboard state to simulate) still goes, posted, when the user has not touched the mouse or
-        // keyboard for 2 s, read again right before sending (WindowsAgentArena rehearsals, 16/12/2026: Enter in File
-        // Explorer's address bar and rename box, refused because Explorer was in front, with nobody at the keyboard).
-        if (InFront(thread) && (mods.Count > 0 || !UserIdleFor(ForegroundKeyIdleMs)))
-            throw new BackgroundNotApplicableException(mods.Count > 0 ? "The target shares the foreground thread: posted keys refused"
-                : "The target shares the foreground thread and the user is active: posted keys refused");
+        // still goes, posted, when the user has not touched the mouse or keyboard for 2 s, read again right before sending
+        // (WindowsAgentArena rehearsals, 16/12/2026: Enter in File Explorer's address bar and rename box, refused because
+        // Explorer was in front, with nobody at the keyboard). With modifiers too since 3.20.13 (full runs of 16-17/12/2026:
+        // Ctrl+S, Ctrl+D, Ctrl+Z, Shift+arrows refused in some forty strict-mode tasks whose application was in front, nobody
+        // at the keyboard): the simulated state is that thread's, held 0.5 s, and a key the user presses meanwhile keeps its
+        // real state when it is given back (SimulatedModifiers).
+        if (InFront(thread) && !UserIdleFor(ForegroundKeyIdleMs))
+            throw new BackgroundNotApplicableException("The target shares the foreground thread and the user is active: posted keys refused");
         EmergencyStop.ThrowIfStopped();
         nint Focused()
         {

@@ -267,6 +267,11 @@ static partial class McpServer
             throw new InvalidOperationException($"Unsupported native action {action}: kind is one of {string.Join(", ", StepKinds)}");
         return kind;
     }
+    // Qt (VLC) gives its controls a new UI Automation runtime id at every read: a control bound to the id of the look is
+    // never found again (full runs of 16-17/12/2026: « Target is no longer present (control identity changed) » in all 28
+    // VLC runs, and on VLC's first-start dialog in the arena's VM on 17/12). Its index clicks go to the visible center,
+    // as for a control listed without any id.
+    internal static bool UnstableRuntimeIds(nint window) => Win32.ClassName(window) is var cls && cls.StartsWith("Qt", StringComparison.Ordinal) && cls.Contains("QWindow", StringComparison.Ordinal);
     internal static JsonObject NormalizeStep(SessionState state, JsonObject snapshot, JsonObject original, bool allowFutureTarget = false)
     {
         // type keeps its insertion at the end (rich editors, documents, the shared bench); replace:true asks for the whole field.
@@ -309,13 +314,13 @@ static partial class McpServer
                     if (!LookMemory(state, state.BoundWindow!.Value.Id).Shown.Contains((int)Number(target, "index"))) throw new ActionRefusedException("This index was not displayed in the previous look");
                     if (!Bool(target, "ocr") && !placeOnly)
                     {
-                        if (target["runtimeId"] is not JsonArray runtime || runtime.Count == 0)
+                        if (target["runtimeId"] is not JsonArray runtime || runtime.Count == 0 || UnstableRuntimeIds((nint)state.BoundWindow!.Value.Id))
                         {
                             // A control its toolkit lists without a runtime identity (VLC's Qt buttons, WindowsAgentArena
                             // rehearsals 16/12/2026: refused by index): a plain left click goes to its visible center, as a
                             // click on that image point would, with the point's own guards.
                             if (kind == "click" && PlainClick(step) && action == "click" && VisibleCenterOf(snapshot, target) is { } middle)
-                            { step["x"] = middle.X; step["y"] = middle.Y; step["placeOnly"] = true; placeOnly = true; step["indexAsPoint"] = true; }
+                            { step["x"] = middle.X; step["y"] = middle.Y; step["placeOnly"] = true; placeOnly = true; step["indexAsPoint"] = true; selector = null; }
                             else throw new ActionRefusedException("The shown index has no stable runtime identity; no input sent");
                         }
                         else step["observedIdentity"] = ElementIdentity(snapshot, target);
@@ -590,7 +595,12 @@ static partial class McpServer
         }
     }
     static JsonObject? ClosedAfterGesture(SessionState state, JsonObject step, JsonObject? outcome) =>
-        state.BoundWindow is { } window ? ClosedWindowProof(step, outcome, (nint)window.Id) : null;
+        state.BoundWindow is { } window ? PopupClosedIsNoProof(window.Title, ClosedWindowProof(step, outcome, (nint)window.Id), outcome) : null;
+    // A pop-up menu closes on any chosen item: its closing says the click arrived, not what the command did (« ~ »).
+    internal const string PopupClosedNote = "The menu closed after the click; the command's effect was not read back (look at the window it acts on)";
+    internal static JsonObject? PopupClosedIsNoProof(string title, JsonObject? closed, JsonObject? outcome) =>
+        closed != null && title == Program.Popup && Str(closed, "message") == ClosedProof
+            ? StepResult("sent-unconfirmed", "~", null, false, PopupClosedNote, outcome) : closed;
     internal const string ClosedProof = "The window closed after the gesture: its handle was destroyed (read back)";
     internal static JsonObject? ClosedWindowProof(JsonObject step, JsonObject? outcome, nint window)
     {
