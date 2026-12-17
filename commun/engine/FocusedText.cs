@@ -24,12 +24,35 @@ static partial class McpServer
 
     static JsonObject PerformFocusedText(SessionState state, JsonObject step, JsonObject snapshot)
     {
+        // A field of a Qt window (McpSession.AsPointOfUnstableControl): its click first, so that it holds the focus.
+        if (step["focusPoint"] is JsonObject point)
+            PerformNative(state, new JsonObject { ["kind"] = "click", ["x"] = point["x"]!.DeepClone(), ["y"] = point["y"]!.DeepClone(), ["placeOnly"] = true, ["indexAsPoint"] = true }, snapshot, physicalAllowed: false);
         var focus = ReadKeyFocus(state, snapshot, new JsonObject { ["kind"] = "key" }, requireReady: true, devtools: false);
         if (focus["nativeWindow"] is not JsonValue native) throw new ActionRefusedException("The keyboard focus cannot be verified in the named window; no text sent");
         CheckGesture(state, step, snapshot, null);
         var hwnd = (nint)native.GetValue<long>();
         var sent = 0;
         Program.InputStarted = true;
+        // A set replaces the field's content: End, then one Backspace per character the field held (keys without modifier:
+        // a posted Ctrl+A did not select in Qt, lab of 17/12/2026, the text went in the middle of the old one).
+        if (Number(step, "clearCount") is var clear and > 0)
+        {
+            Keys.PostPlainKey(hwnd, 0x23 /* VK_END */);
+            for (var i = 0; i < clear; i++) { EmergencyStop.ThrowIfStopped(); Keys.PostPlainKey(hwnd, 0x08 /* VK_BACK */); }
+            // Characters wait until the field is read empty: a key down takes the next character of the queue as its own
+            // (Qt peeks WM_CHAR after each WM_KEYDOWN), so text posted behind the Backspaces was swallowed by them.
+            if (step["expect"]?["selector"] is JsonObject field)
+            {
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                while (clock.ElapsedMilliseconds < 3000)
+                {
+                    EmergencyStop.ThrowIfStopped();
+                    var found = FindNative(InspectNative(state), field);
+                    if (found.Count == 1 && ChromiumInput.WithoutPlaceholder(Str(found[0], "value"), Str(found[0], "name")).Length == 0) break;
+                    Thread.Sleep(60);
+                }
+            }
+        }
         foreach (var unit in FocusedTextUnits(Str(step, "text")))
         {
             EmergencyStop.ThrowIfStopped();

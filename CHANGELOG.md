@@ -11,6 +11,29 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.20.14] - 2026-12-18
+
+Fixes found in a WindowsAgentArena lab VM (`bench/waa-agent/lab.ps1`: the arena's Windows 11 image and apps,
+NexusWindows driven by scripts, no model), from the failures of the full runs of 16-17/12/2026.
+
+### Fixed
+- VLC's menus (Qt) are listed by `windows` as « (popup) »: they opened in the background, but Qt's menu windows were
+  taken for drop-down shadows and its title (« vlc ») kept, so no tool showed the open menu. Tools > Preferences now
+  opens from the menu bar behind another window, the menu's items read by name.
+- In Qt windows, a control named in the look (`button:…`, `checkbox:…`) is found at the gesture: its runtime id
+  changes at every read, so every gesture on a name failed with « control identity changed ». A plain click goes to
+  its visible center; `check`/`uncheck` too, proved by its checked state read again by role and name (`=` when already
+  so). `set`/`clear` on a Qt field clicks it, erases its content key by key and types the text to the keyboard focus,
+  proved by the field's value read again; `type` appends. A Qt drop-down cannot be picked by name: refused before any
+  input, with the route (click it, then the option in its « (popup) »).
+- Text and keys for an edit field that has the keyboard focus go to it even when it is laid out of view, without
+  scrolling it first: an editor's input sink is kept out of view on purpose (VS Code's Monaco: « Target still out of
+  view after scrolling » in 11 VS Code runs of the full runs). A click still needs the target shown.
+- A window with more than 4,096 accessible elements no longer fails `look` and every `act` (« Accessibility tree
+  exceeds inspection bound »): the tree read so far is kept, the parents of what was left are flagged `unreadable`
+  (use the image there). A level-by-level read (a provider that cannot answer in one round trip) stops after 20 s the
+  same way, and a branch deeper than 64 levels is cut alone.
+
 ## [3.20.13] - 2026-12-17
 
 Fixes found in the two full WindowsAgentArena runs of 16-17/12/2026 (154 tasks each, Claude Opus 5.5 driving the
@@ -1554,7 +1577,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.13...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.14...HEAD
+[3.20.14]: https://github.com/pironjulien/NexusWindows/compare/v3.20.13...v3.20.14
 [3.20.13]: https://github.com/pironjulien/NexusWindows/compare/v3.20.12...v3.20.13
 [3.20.12]: https://github.com/pironjulien/NexusWindows/compare/v3.20.11...v3.20.12
 [3.20.11]: https://github.com/pironjulien/NexusWindows/compare/v3.20.10...v3.20.11

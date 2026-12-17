@@ -122,6 +122,12 @@ static partial class Keys
     public static (List<int> Mods, int Vk) ParseFor(string spec, nint layout) => ParseCore(spec, true, ch => VkKeyScanExW(ch, layout));
     public static bool IsExtended(int vk) => Extended.Contains(vk);
 
+    // A key without modifier posted to a window (down, then up): End and Backspace into a Qt field (FocusedText.cs).
+    internal static void PostPlainKey(nint hwnd, int vk)
+    {
+        Win32.Post(hwnd, 0x0100, vk, KeyLparam(vk, false, 0));
+        Win32.Post(hwnd, 0x0101, vk, KeyLparam(vk, true, 0));
+    }
     static nint KeyLparam(int vk, bool up, nint layout)
     {
         long lp = 1 | ((long)(MapVirtualKeyExW((uint)vk, 0, layout) & 0xFF) << 16);

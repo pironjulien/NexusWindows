@@ -19,11 +19,12 @@ truly held, median 532 ms; 0.73.7: 50/60) and [Windows-MCP 0.9.1](results/2026-1
 (51/60, 3 false successes, 55 mouse, 15 key, 56 foreground, 55 truly held, median 1309 ms; 55/60 before, Settings
 now 0/5: its `App` switch fails to bring Settings forward); WindowsAgentArena below.
 
-Latest NexusWindows run: [`results/2026-12-17-nexuswindows-3.20.13/summary.md`](results/2026-12-17-nexuswindows-3.20.13/summary.md)
-(the release gate of 3.20.13: 60/60, 0 mouse, 0 key, 0 foreground, median 294 ms, 20 uncertain claims against 0 false
-success; WindowsAgentArena [both](results/2026-12-17-waa-nexuswindows-3.20.13-start-nexus/summary.md)
-[start modes](results/2026-12-17-waa-nexuswindows-3.20.13-start-user/summary.md): 90/105, Edge apart 90/90, 0 false success,
-0 mouse, 0 key, 0 truly held). Before it, the gate of 3.20.12:
+Latest NexusWindows run: [`results/2026-12-18-nexuswindows-3.20.14/summary.md`](results/2026-12-18-nexuswindows-3.20.14/summary.md)
+(the release gate of 3.20.14: 60/60, 0 mouse, 0 key, 0 foreground, median 286 ms, 20 uncertain claims against 0 false
+success; WindowsAgentArena [both](results/2026-12-18-waa-nexuswindows-3.20.14-start-nexus/summary.md)
+[start modes](results/2026-12-18-waa-nexuswindows-3.20.14-start-user/summary.md): 90/105, Edge apart 90/90, 0 false success,
+0 mouse, 0 key, 0 truly held). Before it, the gate of 3.20.13:
+[`results/2026-12-17-nexuswindows-3.20.13/summary.md`](results/2026-12-17-nexuswindows-3.20.13/summary.md) (60/60, 294 ms). Before it, the gate of 3.20.12:
 [`results/2026-12-16-nexuswindows-3.20.12/summary.md`](results/2026-12-16-nexuswindows-3.20.12/summary.md) (60/60, 308 ms). Before it,
 [`results/2026-12-16-nexuswindows-3.20.11/summary.md`](results/2026-12-16-nexuswindows-3.20.11/summary.md)
 (NexusWindows alone, the release gate of 3.20.11: 60/60, 0 mouse, 0 key, 0 foreground, median 291 ms on a busier

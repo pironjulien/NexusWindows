@@ -829,7 +829,7 @@ static partial class Program
     {
         const int WS_EX_TOOLWINDOW = 0x80; const uint WS_POPUP = 0x80000000;
         if ((ex & WS_EX_TOOLWINDOW) == 0 || ((uint)Win32.GetWindowLongW(hwnd, -16) & WS_POPUP) == 0 || !Win32.IsWindowVisible(hwnd)) return false;
-        if (cls.Contains("tooltip", StringComparison.OrdinalIgnoreCase) || cls.Contains("Shadow", StringComparison.OrdinalIgnoreCase) || cls.StartsWith("Chrome_", StringComparison.Ordinal)) return false;
+        if (cls.Contains("tooltip", StringComparison.OrdinalIgnoreCase) || ShadowClass(cls) || cls.StartsWith("Chrome_", StringComparison.Ordinal)) return false;
         if (!Win32.GetWindowRect(hwnd, out var box) || box.Width < 60 || box.Height < 40) return false;
         var pid = Win32.ProcessOf(hwnd);
         if (owner != 0) return Win32.IsWindowVisible(owner) && Win32.ProcessOf(owner) == pid && Win32.Title(owner).Length > 0;
@@ -844,6 +844,10 @@ static partial class Program
         owner = main;
         return true;
     }
+    // A drop-down's shadow (SysShadow), never the menu itself: Qt names its menus « Qt5QWindowPopupDropShadowSaveBits »
+    // (lab of 17/12/2026: VLC's menus opened in the background, listed by no tool, so its menu bar seemed dead).
+    static bool Captioned(nint hwnd) => (Win32.GetWindowLongW(hwnd, -16) & 0x00C00000) == 0x00C00000;
+    internal static bool ShadowClass(string cls) => cls.EndsWith("Shadow", StringComparison.OrdinalIgnoreCase);
     // A window a person can read: visible, with a real size (not a 1 px helper or a drop-down shadow).
     internal static bool UntitledDialogShown(nint hwnd) => Win32.IsWindowVisible(hwnd) && Win32.GetWindowRect(hwnd, out var box) && box.Width >= 120 && box.Height >= 60;
     // The first text a child window carries (a static label, a button), shortened; else a neutral name.
@@ -899,7 +903,9 @@ static partial class Program
             else if (!hiddenApplication && (ex & WS_EX_APPWINDOW) == 0 && ((ex & WS_EX_TOOLWINDOW) != 0 || (dialog && !(dialogs && Win32.IsWindowVisible(owner))))) return true;
             var title = Win32.Title(hwnd);
             if (IgnoredClasses.Contains(cls)) return true;
-            if (popup && title.Length == 0) title = Popup; // never its owner's title: a name would then match two windows
+            // « (popup) », never its owner's title (a name would then match two windows) nor, without a caption, the one its
+            // toolkit gives it (Qt titles its menus with the program's name, « vlc »: the agent looking for the menu missed it).
+            if (popup && (title.Length == 0 || !Captioned(hwnd))) title = Popup;
             // A dialog without a title (LibreOffice's message boxes, WindowsAgentArena rehearsals 16/12/2026: its formula
             // error box was in front of Calc, absent from windows, unreachable by look and act): listed with its owner,
             // named by its first text, never by its owner's title (« Calc » would then match two windows).

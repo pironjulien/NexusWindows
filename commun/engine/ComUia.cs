@@ -261,6 +261,7 @@ unsafe sealed partial class ComUia
         // parents (Explorer context menu, bench of 28/10: « Propriétés » twice, an ambiguous target then "Control
         // ancestry changed"). Only its first place, in document order, is kept, with its subtree.
         var seen = new HashSet<string>(StringComparer.Ordinal);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         try
         {
             while (pending.Count > 0 || popups.Count > 0)
@@ -279,8 +280,27 @@ unsafe sealed partial class ComUia
                     continue;
                 }
                 var (element, depth, ancestors) = pending.Peek();
-                if (tree.Nodes.Count >= MaxNodes || depth > MaxDepth)
-                    throw new InvalidOperationException("Accessibility tree exceeds inspection bound; target a smaller window");
+                // Past the bounds (nodes, depth, the level-by-level read's time), the tree read so far is kept and the
+                // parents of what was left are flagged unreadable: the look still lists them and gives the image, where a
+                // heavy page used to fail the whole look and every act (« Accessibility tree exceeds inspection bound »,
+                // full run of 16/12/2026, Chrome's history: 3 calls lost before the agent opened another window).
+                if (TreeBounds.Reached(tree.Nodes.Count, depth, levels, clock.ElapsedMilliseconds) is var bound and not TreeBound.Within)
+                {
+                    if (bound == TreeBound.TooDeep)
+                    {
+                        pending.Pop(); Release(element);
+                        if (ancestors.Length > 0) tree.Nodes[ancestors[^1]].Unreadable = true;
+                        continue;
+                    }
+                    while (pending.Count > 0)
+                    {
+                        var (left, _, under) = pending.Pop();
+                        Release(left);
+                        if (under.Length > 0) tree.Nodes[under[^1]].Unreadable = true;
+                    }
+                    popups.Clear();
+                    break;
+                }
                 var node = Describe(element, depth, ancestors, currentDefaultState: wpf);
                 pending.Pop();
                 if (node.RuntimeId.Length > 0 && !seen.Add(string.Join(",", node.RuntimeId)))
@@ -1105,6 +1125,16 @@ sealed class UiTree : IDisposable
         foreach (var node in Nodes) { ComUia.Release(node.Element); node.Element = 0; }
         Nodes.Clear();
     }
+}
+// Bounds of one tree read: nodes, depth, and the time of a level-by-level read (one round trip per element, each of
+// which a stalling provider makes wait). Full run of 17/12/2026: « look » on Chrome's settings pages timed out at
+// 150 s; the cause was not reproduced in the lab VM, and this caps the one path of a read that could last that long.
+enum TreeBound { Within, TooDeep, Full }
+static class TreeBounds
+{
+    public const int LevelsBudgetMs = 20000;
+    public static TreeBound Reached(int nodes, int depth, bool levels, long elapsedMs) =>
+        nodes >= ComUia.MaxNodes || levels && elapsedMs > LevelsBudgetMs ? TreeBound.Full : depth > ComUia.MaxDepth ? TreeBound.TooDeep : TreeBound.Within;
 }
 
 // Provider faults while UI Automation builds a cached tree: the whole-subtree request is replaced by a read level by

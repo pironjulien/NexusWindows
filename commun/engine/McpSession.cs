@@ -271,6 +271,50 @@ static partial class McpServer
     // never found again (full runs of 16-17/12/2026: « Target is no longer present (control identity changed) » in all 28
     // VLC runs, and on VLC's first-start dialog in the arena's VM on 17/12). Its index clicks go to the visible center,
     // as for a control listed without any id.
+    // A plain click on such a control goes to its visible center, as a click on that image point would, with the point's own
+    // guards. A check or uncheck too, proved by the control's checked state read again by its role and name after the click
+    // (already in that state: « = », nothing sent); never a ✓ the tree did not show. Text for one of its fields: a click at
+    // the field's center, then the characters to the keyboard focus (FocusedText.cs), after selecting the field's content
+    // for a set; a set is proved by the field's value read again by role and name (lab of 17/12/2026, VLC's record folder).
+    internal static bool AsPointOfUnstableControl(JsonObject snapshot, JsonObject step, JsonObject target, ref string kind, ref string action)
+    {
+        // Its drop-down lists are drawn in a (popup) without items in the tree (lab of 17/12/2026): said before any input.
+        if (kind == "select") throw new ActionRefusedException("This Qt drop-down cannot be picked by name (nothing was sent): click it, then click the option in its « (popup) » window (look with show:both reads the options)");
+        if (VisibleCenterOf(snapshot, target) is not { } middle) return false;
+        if (kind is "setValue" or "typeText")
+        {
+            if (Str(target, "role") is not ("edit" or "document" or "combobox") || Bool(target, "password")) return false;
+            var replace = kind == "setValue" || Bool(step, "replace");
+            // What the field holds is erased key by key: a value the tree cut short cannot be counted.
+            if (replace && Bool(target, "valueTruncated")) return false;
+            var text = action == "clear" ? "" : Str(step, kind == "setValue" ? "value" : "text", Str(step, "text"));
+            step["kind"] = "typeText"; step["text"] = text; step.Remove("value"); step.Remove("replace");
+            step["focusPoint"] = new JsonObject { ["x"] = middle.X, ["y"] = middle.Y };
+            if (replace) step["clearCount"] = ChromiumInput.WithoutPlaceholder(Str(target, "value"), Str(target, "name")).Length;
+            if (replace && step["expect"] == null && Str(target, "name").Length > 0)
+                step["expect"] = new JsonObject
+                {
+                    ["selector"] = new JsonObject { ["role"] = Str(target, "role"), ["name"] = Str(target, "name") },
+                    ["field"] = "value", ["equals"] = text,
+                };
+            kind = "typeText"; action = "type";
+            return true;
+        }
+        if (kind != "click" || !PlainClick(step)) return false;
+        if (action is "check" or "uncheck")
+        {
+            if (target["checked"] is not JsonValue || Str(target, "name").Length == 0 || step["expect"] != null) return false;
+            step["expect"] = new JsonObject
+            {
+                ["selector"] = new JsonObject { ["role"] = Str(target, "role"), ["name"] = Str(target, "name") },
+                ["field"] = "checked", ["equals"] = action == "check",
+            };
+            action = "click";
+        }
+        else if (action != "click") return false;
+        step["x"] = middle.X; step["y"] = middle.Y; step["placeOnly"] = true; step["indexAsPoint"] = true;
+        return true;
+    }
     internal static bool UnstableRuntimeIds(nint window) => Win32.ClassName(window) is var cls && cls.StartsWith("Qt", StringComparison.Ordinal) && cls.Contains("QWindow", StringComparison.Ordinal);
     internal static JsonObject NormalizeStep(SessionState state, JsonObject snapshot, JsonObject original, bool allowFutureTarget = false)
     {
@@ -278,7 +322,7 @@ static partial class McpServer
         var replaceField = original["replace"] is JsonValue replaceValue && replaceValue.TryGetValue<bool>(out var replaceWanted) && replaceWanted;
         // kind skips the older form's translation: a check beside it would be dropped without a word, so it is refused.
         if (original["kind"] != null && original["check"] != null) throw new InvalidOperationException("check belongs to the older do form; with kind, prove the step with expect");
-        var step = LegacyStep(original); step.Remove("observedIdentity"); step.Remove("focusedText"); step.Remove("indexAsPoint"); step.Remove("ocrTarget"); step.Remove("observedDestination"); step.Remove("placeOnly"); step.Remove("futureIntent");
+        var step = LegacyStep(original); step.Remove("observedIdentity"); step.Remove("focusedText"); step.Remove("indexAsPoint"); step.Remove("ocrTarget"); step.Remove("observedDestination"); step.Remove("placeOnly"); step.Remove("futureIntent"); step.Remove("focusPoint"); step.Remove("clearCount");
         var action = Str(step, "kind", Str(step, "do", Str(step, "action", "")));
         if (action.Length == 0) throw new InvalidOperationException("Every step needs action or kind");
         var kind = StepKind(action);
@@ -319,13 +363,16 @@ static partial class McpServer
                             // A control its toolkit lists without a runtime identity (VLC's Qt buttons, WindowsAgentArena
                             // rehearsals 16/12/2026: refused by index): a plain left click goes to its visible center, as a
                             // click on that image point would, with the point's own guards.
-                            if (kind == "click" && PlainClick(step) && action == "click" && VisibleCenterOf(snapshot, target) is { } middle)
-                            { step["x"] = middle.X; step["y"] = middle.Y; step["placeOnly"] = true; placeOnly = true; step["indexAsPoint"] = true; selector = null; }
+                            if (AsPointOfUnstableControl(snapshot, step, target, ref kind, ref action)) { placeOnly = true; selector = null; }
                             else throw new ActionRefusedException("The shown index has no stable runtime identity; no input sent");
                         }
                         else step["observedIdentity"] = ElementIdentity(snapshot, target);
                     }
                 }
+                // A control named in a Qt window: its runtime id is a new one at every read, so the name finds it in the look
+                // but never again at the gesture (« control identity changed », lab of 17/12/2026 on VLC's Preferences).
+                else if (!Bool(target, "ocr") && !placeOnly && state.BoundWindow is { } bound && UnstableRuntimeIds((nint)bound.Id) &&
+                         AsPointOfUnstableControl(snapshot, step, target, ref kind, ref action)) { placeOnly = true; selector = null; }
                 // A repeated control named with its row is bound to that very control, like an index.
                 else if (Str(target, "context").Length > 0 && !placeOnly && target["runtimeId"] is JsonArray { Count: > 0 } && step["target"]!.ToString().EndsWith(')'))
                     step["observedIdentity"] = ElementIdentity(snapshot, target);

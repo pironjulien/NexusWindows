@@ -496,6 +496,8 @@ static partial class McpServer
     internal static int[] RuntimeIdInts(JsonArray id) => [.. id.Select(n => n is JsonValue v && v.TryGetValue<long>(out var l) ? (int)l : n is JsonValue d && d.TryGetValue<double>(out var x) ? (int)x : 0)];
     internal static bool ScrollTakesForeground(JsonObject element, JsonObject? observation = null) =>
         TreeViewOf(element, observation) is var tree and not 0 && Win32.ClassName(Win32.GetAncestor(tree, Win32.GA_ROOT)) == "#32770";
+    internal static bool FocusedInputSink(JsonObject step, JsonObject target) =>
+        Str(step, "kind") is "typeText" or "key" && Str(target, "role") is "edit" or "document" && Bool(target, "focused");
     static JsonObject PrepareNativeTarget(SessionState state, JsonObject step, JsonObject before, Action beforeInput)
     {
         if (step["ocrTarget"] != null) return before;
@@ -524,6 +526,10 @@ static partial class McpServer
         if (already.Count == 1 && Str(step, "futureIntent") == "toggle" && already[0]["checked"] == null && Str(already[0], "role") != "radio")
             throw new ActionRefusedException("Target exposes no checked state; nothing was sent");
         if (already.Count == 1 && Bool(already[0], "visible")) return before;
+        // Text and keys for an edit field that already has the keyboard focus go to that focus, wherever the field is laid
+        // out: an editor's input sink is kept out of view on purpose (VS Code's Monaco textarea, Chromium: « Target still
+        // out of view after scrolling » in 11 VS Code runs of the full runs of 16-17/12/2026, though the focus was there).
+        if (already.Count == 1 && FocusedInputSink(step, already[0])) return before;
         if (already.Count == 1)
         {
             if (state.Interaction == null && ScrollTakesForeground(already[0], before))

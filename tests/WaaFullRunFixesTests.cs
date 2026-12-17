@@ -41,6 +41,19 @@ public class WaaFullRunFixesTests
         Assert.Same(closed, McpServer.PopupClosedIsNoProof("Folder Options", closed, outcome));
     }
 
+    // VS Code's Monaco keeps its input sink out of view: text and keys for a focused edit field go to the focus without
+    // first scrolling it into view (« Target still out of view after scrolling »); a click still needs it shown.
+    [Fact]
+    public void Text_and_keys_for_a_focused_field_out_of_view_go_to_the_focus()
+    {
+        var sink = new JsonObject { ["role"] = "edit", ["focused"] = true, ["visible"] = false };
+        Assert.True(McpServer.FocusedInputSink(new JsonObject { ["kind"] = "typeText" }, sink));
+        Assert.True(McpServer.FocusedInputSink(new JsonObject { ["kind"] = "key" }, sink));
+        Assert.False(McpServer.FocusedInputSink(new JsonObject { ["kind"] = "click" }, sink));
+        Assert.False(McpServer.FocusedInputSink(new JsonObject { ["kind"] = "typeText" }, new JsonObject { ["role"] = "edit", ["focused"] = false }));
+        Assert.False(McpServer.FocusedInputSink(new JsonObject { ["kind"] = "typeText" }, new JsonObject { ["role"] = "button", ["focused"] = true }));
+    }
+
     // Only Qt's top-level windows get index clicks as points (their runtime ids change at every read).
     [Fact]
     public void Only_qt_windows_have_unstable_runtime_ids() => Assert.False(McpServer.UnstableRuntimeIds(0));
