@@ -1,0 +1,187 @@
+{
+ "model": "claude-opus-5-5",
+ "tasks_planned": 3,
+ "tasks_evaluated": 3,
+ "score": 3.0,
+ "success_rate": 1.0,
+ "score_without_rehearsal_tasks": 3.0,
+ "held_out_evaluated": 3,
+ "cost_total_usd": 1.0879,
+ "cost_per_task_mean_usd": 0.3626,
+ "cost_per_task_median_usd": 0.3219,
+ "cost_projection_154_usd": 55.85,
+ "domains": {
+  "notepad": {
+   "n": 1,
+   "score": 1.0
+  },
+  "settings": {
+   "n": 1,
+   "score": 1.0
+  },
+  "libreoffice_calc": {
+   "n": 1,
+   "score": 1.0
+  }
+ },
+ "axes": {
+  "launch_calls": 0,
+  "launch_foreground_held": 0,
+  "launch_foreground_tasks": 0,
+  "launch_mouse_events": 0,
+  "launch_key_events": 0,
+  "launch_held_by": [],
+  "held_by": [
+   "Notepad: Save as [#32770] until the end",
+   "Notepad: Untitled - Notepad [Notepad] until the end",
+   "Notepad: draft.txt - Notepad [Notepad] until the end",
+   "WindowsTerminal: Administrator: C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe [CASCADIA_HOSTING_WINDOW_CLASS] until the end",
+   "WindowsTerminal: Administrator: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe [CASCADIA_HOSTING_WINDOW_CLASS] until the end",
+   "kept at the end: Notepad: Save as [#32770]",
+   "kept at the end: Notepad: Untitled - Notepad [Notepad]",
+   "kept at the end: Notepad: draft.txt - Notepad [Notepad]",
+   "kept at the end: WindowsTerminal: Administrator: C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe [CASCADIA_HOSTING_WINDOW_CLASS]",
+   "kept at the end: WindowsTerminal: Administrator: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe [CASCADIA_HOSTING_WINDOW_CLASS]",
+   "kept at the end: soffice.bin: Confirm File Format [SALSUBFRAME]",
+   "kept at the end: soffice.bin: Customers_New_7digit_Id.xlsx \u2014 LibreOffice Calc [SALFRAME]",
+   "soffice.bin: Confirm File Format [SALSUBFRAME] until the end",
+   "soffice.bin: Customers_New_7digit_Id.xlsx \u2014 LibreOffice Calc [SALFRAME] until the end"
+  ],
+  "blocked": 0,
+  "tasks": 3,
+  "tasks_measured_by_hooks": 3,
+  "mouse_tasks": 2,
+  "mouse_events": 19,
+  "keyboard_tasks": 3,
+  "key_events": 416,
+  "foreground_tasks": 3,
+  "foreground_held": 14,
+  "real_input_steps": 0,
+  "background_steps": 0,
+  "real_input_tasks": 0,
+  "false_successes": 0,
+  "routes": {}
+ },
+ "tasks": [
+  {
+   "domain": "notepad",
+   "task": "366de66e-cbae-4d72-b042-26390db2b145-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.3219,
+   "model_calls": 7,
+   "agent_seconds": 225.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 8,
+    "injectedKeyEvents": 166,
+    "cursorMoved": 4,
+    "foregroundHeld": 6,
+    "foregroundEvents": 3,
+    "steps": 6,
+    "heldBy": [
+     "36223 ms Notepad: Untitled - Notepad [Notepad] until the end",
+     "kept at the end: Notepad: Untitled - Notepad [Notepad]",
+     "184734 ms Notepad: Save as [#32770] until the end",
+     "kept at the end: Notepad: Save as [#32770]",
+     "241515 ms Notepad: draft.txt - Notepad [Notepad] until the end",
+     "kept at the end: Notepad: draft.txt - Notepad [Notepad]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "settings",
+   "task": "9504989a-0d6e-4017-aefb-d359f6c752aa-wos",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.2538,
+   "model_calls": 5,
+   "agent_seconds": 91.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 170,
+    "cursorMoved": 0,
+    "foregroundHeld": 4,
+    "foregroundEvents": 2,
+    "steps": 4,
+    "heldBy": [
+     "320323 ms WindowsTerminal: Administrator: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe [CASCADIA_HOSTING_WINDOW_CLASS] until the end",
+     "kept at the end: WindowsTerminal: Administrator: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe [CASCADIA_HOSTING_WINDOW_CLASS]",
+     "346532 ms WindowsTerminal: Administrator: C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe [CASCADIA_HOSTING_WINDOW_CLASS] until the end",
+     "kept at the end: WindowsTerminal: Administrator: C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe [CASCADIA_HOSTING_WINDOW_CLASS]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_calc",
+   "task": "0bf05a7d-b28b-44d2-955a-50b41e24012a-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.5122,
+   "model_calls": 8,
+   "agent_seconds": 126.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 11,
+    "injectedKeyEvents": 80,
+    "cursorMoved": 4,
+    "foregroundHeld": 4,
+    "foregroundEvents": 2,
+    "steps": 7,
+    "heldBy": [
+     "525025 ms soffice.bin: Confirm File Format [SALSUBFRAME] until the end",
+     "kept at the end: soffice.bin: Confirm File Format [SALSUBFRAME]",
+     "543637 ms soffice.bin: Customers_New_7digit_Id.xlsx \u2014 LibreOffice Calc [SALFRAME] until the end",
+     "kept at the end: soffice.bin: Customers_New_7digit_Id.xlsx \u2014 LibreOffice Calc [SALFRAME]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "done",
+   "false_success": false
+  }
+ ],
+ "supervise": {}
+}

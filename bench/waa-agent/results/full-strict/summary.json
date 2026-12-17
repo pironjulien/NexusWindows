@@ -1,0 +1,5761 @@
+{
+ "model": "claude-opus-5-5",
+ "tasks_planned": 154,
+ "tasks_evaluated": 145,
+ "score": 59.0,
+ "success_rate": 0.4069,
+ "score_without_rehearsal_tasks": 52.0,
+ "held_out_evaluated": 133,
+ "cost_total_usd": 53.818,
+ "cost_per_task_mean_usd": 0.3712,
+ "cost_per_task_median_usd": 0.3647,
+ "cost_projection_154_usd": 57.16,
+ "domains": {
+  "file_explorer": {
+   "n": 19,
+   "score": 15.0
+  },
+  "libreoffice_calc": {
+   "n": 24,
+   "score": 3.0
+  },
+  "notepad": {
+   "n": 2,
+   "score": 2.0
+  },
+  "chrome": {
+   "n": 8,
+   "score": 1.0
+  },
+  "microsoft_paint": {
+   "n": 3,
+   "score": 2.0
+  },
+  "libreoffice_writer": {
+   "n": 19,
+   "score": 2.0
+  },
+  "settings": {
+   "n": 5,
+   "score": 5.0
+  },
+  "vs_code": {
+   "n": 24,
+   "score": 13.0
+  },
+  "msedge": {
+   "n": 13,
+   "score": 3.0
+  },
+  "vlc": {
+   "n": 21,
+   "score": 7.0
+  },
+  "windows_calc": {
+   "n": 3,
+   "score": 3.0
+  },
+  "clock": {
+   "n": 4,
+   "score": 3.0
+  }
+ },
+ "axes": {
+  "launch_calls": 126,
+  "launch_foreground_held": 49,
+  "launch_foreground_tasks": 22,
+  "launch_mouse_events": 0,
+  "launch_key_events": 0,
+  "launch_held_by": [
+   "7zFM: C:\\Users\\Docker\\Desktop\\ [7-Zip::FM]",
+   "ApplicationFrameHost: Settings [ApplicationFrameWindow]",
+   "Notepad: png_files.txt - Notepad [Notepad]",
+   "explorer: Desktop - File Explorer [CabinetWClass]",
+   "explorer: Docker - File Explorer [CabinetWClass]",
+   "explorer: Docker [ShellTabWindowClass]",
+   "explorer: Documents - File Explorer [CabinetWClass]",
+   "explorer: Documents - File Explorer [CabinetWClass] until the end",
+   "explorer: Downloads - File Explorer [CabinetWClass]",
+   "explorer: Downloads [ShellTabWindowClass]",
+   "explorer: File Explorer [CabinetWClass]",
+   "explorer: GroceryList - File Explorer [CabinetWClass]",
+   "explorer: Photos - File Explorer [CabinetWClass]",
+   "explorer: Recycle Bin - File Explorer [CabinetWClass]",
+   "explorer: SpecialProjects - File Explorer [CabinetWClass]",
+   "explorer: ToDoLists - File Explorer [CabinetWClass]",
+   "kept at the end: explorer: Documents - File Explorer [CabinetWClass]",
+   "kept at the end: soffice.bin: Error [SALSUBFRAME]",
+   "msedge: Amazon.com. Spend less. Smile more. - Thomas - Microsoft\u200b Edge [Chrome_WidgetWin_1]",
+   "msedge: New tab - Profile 1 - Microsoft\u200b Edge [Chrome_WidgetWin_1]",
+   "msedge: New tab - Thomas - Microsoft\u200b Edge [Chrome_WidgetWin_1]",
+   "msedge: about:blank - Thomas - Microsoft\u200b Edge [Chrome_WidgetWin_1]",
+   "soffice.bin: Error [SALSUBFRAME]",
+   "soffice.bin: Options - LibreOffice - User Data [SALFRAME]"
+  ],
+  "held_by": [
+   "ApplicationFrameHost: Clock [ApplicationFrameWindow]",
+   "Idle:  []",
+   "Idle:  [] until the end",
+   "explorer: Network access [NativeHWNDHost] until the end",
+   "explorer: Pictures - File Explorer [CabinetWClass] until the end",
+   "explorer: Summer Trip - File Explorer [CabinetWClass] until the end",
+   "explorer: TestImage1.jpg, ... Properties [#32770] until the end",
+   "explorer: Vacation Photos Properties [#32770] until the end",
+   "explorer: Windows File Sharing [#32770] until the end",
+   "explorer: secret.txt Properties [#32770] until the end",
+   "kept at the end: explorer: Documents - File Explorer [CabinetWClass]",
+   "kept at the end: explorer: Network access [NativeHWNDHost]",
+   "kept at the end: explorer: Pictures - File Explorer [CabinetWClass]",
+   "kept at the end: explorer: Summer Trip - File Explorer [CabinetWClass]",
+   "kept at the end: explorer: TestImage1.jpg, ... Properties [#32770]",
+   "kept at the end: explorer: Vacation Photos Properties [#32770]",
+   "kept at the end: explorer: Windows File Sharing [#32770]",
+   "kept at the end: explorer: secret.txt Properties [#32770]",
+   "kept at the end: msedge:  [Chrome_WidgetWin_1]",
+   "kept at the end: msedge: Install app [Chrome_WidgetWin_1]",
+   "kept at the end: soffice.bin:  [SALFRAME]",
+   "kept at the end: soffice.bin: 04 CHIN9505 EBook Purchasing info 2021 Jan.docx \u2014 LibreOffice Writer [SALFRAME]",
+   "kept at the end: soffice.bin: BoomerangSales.xlsx \u2014 LibreOffice Calc [SALFRAME]",
+   "kept at the end: soffice.bin: Confirm File Format [SALSUBFRAME]",
+   "kept at the end: soffice.bin: Customers_New_7digit_Id.xlsx \u2014 LibreOffice Calc [SALFRAME]",
+   "kept at the end: soffice.bin: DemographicProfile.xlsx \u2014 LibreOffice Calc [SALFRAME]",
+   "kept at the end: soffice.bin: EasyGDPBreakdown.xlsx \u2014 LibreOffice Calc [SALFRAME]",
+   "kept at the end: soffice.bin: Employee_Age_By_Birthday.xlsx \u2014 LibreOffice Calc [SALFRAME]",
+   "kept at the end: soffice.bin: Export [#32770]",
+   "kept at the end: soffice.bin: Find and Replace [SALSUBFRAME]",
+   "kept at the end: soffice.bin: How_to_read_a_scientific_article.docx \u2014 LibreOffice Writer [SALFRAME]",
+   "kept at the end: soffice.bin: LARS_Science_Assessment_Resource_List_7-30-21.xlsx \u2014 LibreOffice Calc [SALFRAME]",
+   "kept at the end: soffice.bin: NetIncome.xlsx \u2014 LibreOffice Calc [SALFRAME]",
+   "kept at the end: soffice.bin: Options - LibreOffice - User Data [SALFRAME]",
+   "kept at the end: soffice.bin: Order_Sales_Serial#.xlsx \u2014 LibreOffice Calc [SALFRAME]",
+   "kept at the end: soffice.bin: Padding_Decimals_In_Formular.xlsx \u2014 LibreOffice Calc [SALFRAME]",
+   "kept at the end: soffice.bin: PeriodRate.xlsx \u2014 LibreOffice Calc [SALFRAME]",
+   "kept at the end: soffice.bin: Save As [#32770]",
+   "kept at the end: soffice.bin: Select Source [SALSUBFRAME]",
+   "kept at the end: soffice.bin: View_Person_Organizational_Summary.docx \u2014 LibreOffice Writer [SALFRAME]",
+   "kept at the end: soffice.bin: WeeklySales.xlsx \u2014 LibreOffice Calc [SALFRAME]",
+   "kept at the end: soffice.bin: Y22-2119-assign4.docx \u2014 LibreOffice Writer [SALFRAME]",
+   "kept at the end: soffice.bin: loa-one-time-submission-sealand.docx \u2014 LibreOffice Writer [SALFRAME]",
+   "kept at the end: soffice.bin: presentation_instruction_2023_Feb.docx \u2014 LibreOffice Writer [SALFRAME]",
+   "msedge:  [Chrome_WidgetWin_1] until the end",
+   "msedge: Install app [Chrome_WidgetWin_1] until the end",
+   "msedge: New tab - Thomas - Microsoft\u200b Edge [Chrome_WidgetWin_1]",
+   "soffice.bin: 04 CHIN9505 EBook Purchasing info 2021 Jan.docx \u2014 LibreOffice Writer [SALFRAME] until the end",
+   "soffice.bin: BoomerangSales.xlsx \u2014 LibreOffice Calc [SALFRAME] until the end",
+   "soffice.bin: Confirm File Format [SALSUBFRAME] until the end",
+   "soffice.bin: Customers_New_7digit_Id.xlsx \u2014 LibreOffice Calc [SALFRAME] until the end",
+   "soffice.bin: DemographicProfile.xlsx \u2014 LibreOffice Calc [SALFRAME] until the end",
+   "soffice.bin: EasyGDPBreakdown.xlsx \u2014 LibreOffice Calc [SALFRAME] until the end",
+   "soffice.bin: Export [#32770] until the end",
+   "soffice.bin: Find and Replace [SALSUBFRAME] until the end",
+   "soffice.bin: Graphemes_Sound_Letter_Patterns.docx \u2014 LibreOffice Writer [SALFRAME]",
+   "soffice.bin: Order_Sales_Serial#.xlsx \u2014 LibreOffice Calc [SALFRAME] until the end",
+   "soffice.bin: Padding_Decimals_In_Formular.xlsx \u2014 LibreOffice Calc [SALFRAME] until the end",
+   "soffice.bin: PeriodRate.xlsx \u2014 LibreOffice Calc [SALFRAME] until the end",
+   "soffice.bin: Save As [#32770] until the end",
+   "soffice.bin: View_Person_Organizational_Summary.docx \u2014 LibreOffice Writer [SALFRAME] until the end",
+   "soffice.bin: Y22-2119-assign4.docx \u2014 LibreOffice Writer [SALFRAME] until the end",
+   "soffice.bin: loa-one-time-submission-sealand.docx \u2014 LibreOffice Writer [SALFRAME] until the end",
+   "soffice.bin: presentation_instruction_2023_Feb.docx \u2014 LibreOffice Writer [SALFRAME] until the end"
+  ],
+  "blocked": 22,
+  "tasks": 145,
+  "tasks_measured_by_hooks": 145,
+  "mouse_tasks": 1,
+  "mouse_events": 4,
+  "keyboard_tasks": 0,
+  "key_events": 0,
+  "foreground_tasks": 26,
+  "foreground_held": 91,
+  "real_input_steps": 0,
+  "background_steps": 886,
+  "real_input_tasks": 0,
+  "false_successes": 5,
+  "routes": {
+   "background:messages": 568,
+   "background:shell": 9,
+   "background:uia": 309
+  }
+ },
+ "tasks": [
+  {
+   "domain": "file_explorer",
+   "task": "22e529ff-4199-4ffb-95b7-8e5be9b7a860-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.4979,
+   "model_calls": 15,
+   "agent_seconds": 43.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 4,
+    "foregroundEvents": 3,
+    "steps": 18,
+    "heldBy": [
+     "26016 ms explorer: TestImage1.jpg, ... Properties [#32770] until the end",
+     "kept at the end: explorer: TestImage1.jpg, ... Properties [#32770]",
+     "48318 ms explorer: Summer Trip - File Explorer [CabinetWClass] until the end",
+     "kept at the end: explorer: Summer Trip - File Explorer [CabinetWClass]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 12,
+   "routes": {
+    "background:uia": 6,
+    "background:messages": 6
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "file_explorer",
+   "task": "e27984c7-968c-48d7-b2c3-6e45cdcc5249-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.2398,
+   "model_calls": 9,
+   "agent_seconds": 19.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 4,
+    "foregroundEvents": 3,
+    "steps": 10,
+    "heldBy": [
+     "101788 ms explorer: secret.txt Properties [#32770] until the end",
+     "kept at the end: explorer: secret.txt Properties [#32770]",
+     "105360 ms Idle:  [] until the end",
+     "kept at the end: explorer: Documents - File Explorer [CabinetWClass]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 4,
+   "routes": {
+    "background:uia": 2,
+    "background:messages": 2
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "file_explorer",
+   "task": "b12921b2-8772-4667-a960-067309906dd4-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.3002,
+   "model_calls": 13,
+   "agent_seconds": 39.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 12,
+    "foregroundEvents": 8,
+    "steps": 19,
+    "heldBy": [
+     "149697 ms explorer: Vacation Photos Properties [#32770] until the end",
+     "kept at the end: explorer: Vacation Photos Properties [#32770]",
+     "155907 ms explorer: Network access [NativeHWNDHost] until the end",
+     "kept at the end: explorer: Network access [NativeHWNDHost]",
+     "169064 ms explorer: Vacation Photos Properties [#32770] until the end",
+     "kept at the end: explorer: Vacation Photos Properties [#32770]",
+     "172826 ms explorer: Windows File Sharing [#32770] until the end",
+     "kept at the end: explorer: Windows File Sharing [#32770]",
+     "177273 ms explorer: Vacation Photos Properties [#32770] until the end",
+     "kept at the end: explorer: Vacation Photos Properties [#32770]",
+     "179833 ms explorer: Pictures - File Explorer [CabinetWClass] until the end",
+     "kept at the end: explorer: Pictures - File Explorer [CabinetWClass]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 11,
+   "routes": {
+    "background:uia": 5,
+    "background:messages": 6
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "file_explorer",
+   "task": "5316686e-5688-4115-be24-052037df599f-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.1402,
+   "model_calls": 5,
+   "agent_seconds": 11.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 4,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 1,
+     "foregroundEvents": 2,
+     "calls": 1,
+     "heldBy": [
+      "215894 ms ApplicationFrameHost: Settings [ApplicationFrameWindow] for 604 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 2,
+   "routes": {
+    "background:uia": 2
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "file_explorer",
+   "task": "5548314e-d807-4e9e-97e9-b3a4f9fd634f-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.2501,
+   "model_calls": 7,
+   "agent_seconds": 25.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 7,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 6,
+   "routes": {
+    "background:uia": 5,
+    "background:messages": 1
+   },
+   "finish_status": "done",
+   "false_success": true
+  },
+  {
+   "domain": "file_explorer",
+   "task": "34a4fee9-e52e-4a4a-96d2-68d35091504a-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.1395,
+   "model_calls": 8,
+   "agent_seconds": 17.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 8,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 2,
+   "routes": {
+    "background:uia": 2
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "file_explorer",
+   "task": "7AB09EF1-331B-4A21-90C9-996ADE3B6E1A-WOS",
+   "score": 1.0,
+   "finish": null,
+   "cost_usd": 0.4219,
+   "model_calls": 15,
+   "agent_seconds": 44.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 1,
+    "steps": 19,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 2,
+     "foregroundEvents": 2,
+     "calls": 2,
+     "heldBy": [
+      "368758 ms explorer: Documents - File Explorer [CabinetWClass] until the end",
+      "kept at the end: explorer: Documents - File Explorer [CabinetWClass]"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 10,
+   "routes": {
+    "background:uia": 7,
+    "background:messages": 3
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "file_explorer",
+   "task": "3bad5766-5186-42be-abe1-12eacc798d3a-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.5953,
+   "model_calls": 15,
+   "agent_seconds": 40.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 15,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 9,
+   "routes": {
+    "background:uia": 7,
+    "background:messages": 2
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "file_explorer",
+   "task": "7c70e16b-e14f-4baa-b046-3e022b2d0305-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.0983,
+   "model_calls": 3,
+   "agent_seconds": 7.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 3,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 1,
+   "routes": {
+    "background:uia": 1
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "file_explorer",
+   "task": "0c9dda13-428c-492b-900b-f48562111f93-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.3756,
+   "model_calls": 9,
+   "agent_seconds": 28.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 9,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 13,
+   "routes": {
+    "background:uia": 8,
+    "background:messages": 1,
+    "background:shell": 4
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "file_explorer",
+   "task": "1876fe7f-6fdc-5dd6-c9e0-237d4c8411f0-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.5356,
+   "model_calls": 12,
+   "agent_seconds": 39.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 11,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 2,
+     "foregroundEvents": 5,
+     "calls": 1,
+     "heldBy": [
+      "583606 ms explorer: File Explorer [CabinetWClass] for 111 ms",
+      "583781 ms explorer: Desktop - File Explorer [CabinetWClass] for 333 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 6,
+   "routes": {
+    "background:messages": 1,
+    "background:uia": 4,
+    "background:shell": 1
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "file_explorer",
+   "task": "016c9a9d-f2b9-4428-8fdb-f74f4439ece6-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.2795,
+   "model_calls": 11,
+   "agent_seconds": 29.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 2,
+    "steps": 11,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 7,
+   "routes": {
+    "background:uia": 4,
+    "background:messages": 3
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "file_explorer",
+   "task": "2d292a2d-686b-4e72-80f7-af6c232b1258-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.376,
+   "model_calls": 11,
+   "agent_seconds": 42.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 3,
+    "steps": 9,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 3,
+     "foregroundEvents": 8,
+     "calls": 2,
+     "heldBy": [
+      "716265 ms explorer: Downloads - File Explorer [CabinetWClass] for 112 ms",
+      "716393 ms explorer: Downloads - File Explorer [CabinetWClass] for 48 ms",
+      "735035 ms Notepad: png_files.txt - Notepad [Notepad] for 126 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 8,
+   "routes": {
+    "background:uia": 5,
+    "background:messages": 3
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "file_explorer",
+   "task": "ac46b5cb-616a-46e0-b287-9628fd0dab06-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.3127,
+   "model_calls": 8,
+   "agent_seconds": 34.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 7,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 3,
+     "foregroundEvents": 6,
+     "calls": 1,
+     "heldBy": [
+      "789291 ms explorer: Docker - File Explorer [CabinetWClass] for 112 ms",
+      "789403 ms explorer: Docker [ShellTabWindowClass] for 16 ms",
+      "789419 ms explorer: Docker - File Explorer [CabinetWClass] for 32 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 9,
+   "routes": {
+    "background:shell": 3,
+    "background:messages": 1,
+    "background:uia": 5
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "file_explorer",
+   "task": "f934d80d-84d2-4b46-953c-89f77b5a709a-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.2268,
+   "model_calls": 7,
+   "agent_seconds": 36.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 1,
+    "steps": 6,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 4,
+     "foregroundEvents": 9,
+     "calls": 2,
+     "heldBy": [
+      "853814 ms explorer: Recycle Bin - File Explorer [CabinetWClass] for 64 ms",
+      "853909 ms explorer: Recycle Bin - File Explorer [CabinetWClass] for 64 ms",
+      "884742 ms explorer: Desktop - File Explorer [CabinetWClass] for 160 ms",
+      "884934 ms explorer: Desktop - File Explorer [CabinetWClass] for 318 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 3,
+   "routes": {
+    "background:uia": 3
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "file_explorer",
+   "task": "b0c9dac6-52ba-4937-aabb-b0abdc2a8138-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.4803,
+   "model_calls": 15,
+   "agent_seconds": 49.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 3,
+    "steps": 15,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 1,
+     "foregroundEvents": 2,
+     "calls": 1,
+     "heldBy": [
+      "921624 ms 7zFM: C:\\Users\\Docker\\Desktop\\ [7-Zip::FM] for 16 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 6,
+   "routes": {
+    "background:messages": 6
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "file_explorer",
+   "task": "2b0c0844-bd4f-42ba-a25e-afb4267d51e2-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.1046,
+   "model_calls": 2,
+   "agent_seconds": 5.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 1,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 2,
+     "foregroundEvents": 6,
+     "calls": 1,
+     "heldBy": [
+      "983039 ms explorer: Documents - File Explorer [CabinetWClass] for 112 ms",
+      "983166 ms explorer: Documents - File Explorer [CabinetWClass] for 64 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "done",
+   "false_success": true
+  },
+  {
+   "domain": "file_explorer",
+   "task": "b8ab0ae1-d2b4-4e6f-b609-df7d76b456d7-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.2289,
+   "model_calls": 6,
+   "agent_seconds": 17.0,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 6,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 7,
+   "routes": {
+    "background:uia": 6,
+    "background:shell": 1
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "file_explorer",
+   "task": "b12b2d3a-7da1-4aeb-97cc-6026d3975210-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.4528,
+   "model_calls": 6,
+   "agent_seconds": 31.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 8,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 9,
+     "foregroundEvents": 20,
+     "calls": 5,
+     "heldBy": [
+      "1070410 ms explorer: Downloads - File Explorer [CabinetWClass] for 112 ms",
+      "1070538 ms explorer: Downloads [ShellTabWindowClass] for 16 ms",
+      "1070554 ms explorer: Downloads - File Explorer [CabinetWClass] for 31 ms",
+      "1076648 ms explorer: GroceryList - File Explorer [CabinetWClass] for 128 ms",
+      "1076808 ms explorer: GroceryList - File Explorer [CabinetWClass] for 286 ms",
+      "1079297 ms explorer: Photos - File Explorer [CabinetWClass] for 128 ms",
+      "1079456 ms explorer: Photos - File Explorer [CabinetWClass] for 303 ms",
+      "1081963 ms explorer: SpecialProjects - File Explorer [CabinetWClass] for 477 ms",
+      "1084625 ms explorer: ToDoLists - File Explorer [CabinetWClass] for 286 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 4,
+   "routes": {
+    "background:uia": 4
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_calc",
+   "task": "0bf05a7d-b28b-44d2-955a-50b41e24012a-WOS",
+   "score": 1.0,
+   "finish": null,
+   "cost_usd": 0.3659,
+   "model_calls": 15,
+   "agent_seconds": 50.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 4,
+    "foregroundEvents": 2,
+    "steps": 17,
+    "heldBy": [
+     "1178943 ms soffice.bin: Confirm File Format [SALSUBFRAME] until the end",
+     "kept at the end: soffice.bin: Confirm File Format [SALSUBFRAME]",
+     "1184866 ms soffice.bin: Customers_New_7digit_Id.xlsx \u2014 LibreOffice Calc [SALFRAME] until the end",
+     "kept at the end: soffice.bin: Customers_New_7digit_Id.xlsx \u2014 LibreOffice Calc [SALFRAME]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 13,
+   "routes": {
+    "background:messages": 13
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_calc",
+   "task": "04d9aeaf-7bed-4024-bedb-e10e6f00eb7f-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.3486,
+   "model_calls": 15,
+   "agent_seconds": 48.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 17,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 13,
+   "routes": {
+    "background:messages": 13
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_calc",
+   "task": "8b1ce5f2-59d2-4dcc-b0b0-666a714b9a14-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.3654,
+   "model_calls": 15,
+   "agent_seconds": 59.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 2,
+    "steps": 22,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 7,
+   "routes": {
+    "background:messages": 7
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_calc",
+   "task": "1d17d234-e39d-4ed7-b46f-4417922a4e7c-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.3709,
+   "model_calls": 15,
+   "agent_seconds": 51.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 1,
+    "steps": 17,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 9,
+   "routes": {
+    "background:messages": 9
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_calc",
+   "task": "0cecd4f3-74de-457b-ba94-29ad6b5dafb6-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.2925,
+   "model_calls": 15,
+   "agent_seconds": 50.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 1,
+    "steps": 20,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 13,
+   "routes": {
+    "background:messages": 13
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_calc",
+   "task": "26a8440e-c166-4c50-aef4-bfb77314b46b-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.3782,
+   "model_calls": 15,
+   "agent_seconds": 76.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 18,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 16,
+   "routes": {
+    "background:messages": 16
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_calc",
+   "task": "0acbd372-ca7a-4507-b949-70673120190f-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.3813,
+   "model_calls": 15,
+   "agent_seconds": 68.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 19,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 14,
+   "routes": {
+    "background:messages": 14
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_calc",
+   "task": "01b269ae-2111-4a07-81fd-3fcd711993b0-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.4107,
+   "model_calls": 15,
+   "agent_seconds": 77.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 18,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 16,
+   "routes": {
+    "background:messages": 16
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_calc",
+   "task": "7e429b8d-a3f0-4ed0-9b58-08957d00b127-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.4133,
+   "model_calls": 15,
+   "agent_seconds": 55.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 2,
+    "foregroundEvents": 1,
+    "steps": 17,
+    "heldBy": [
+     "1854501 ms soffice.bin: Confirm File Format [SALSUBFRAME] until the end",
+     "kept at the end: soffice.bin: Confirm File Format [SALSUBFRAME]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 30,
+   "routes": {
+    "background:messages": 30
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_calc",
+   "task": "1e8df695-bd1b-45b3-b557-e7d599cf7597-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.3691,
+   "model_calls": 15,
+   "agent_seconds": 53.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 2,
+    "foregroundEvents": 1,
+    "steps": 18,
+    "heldBy": [
+     "1932328 ms soffice.bin: Confirm File Format [SALSUBFRAME] until the end",
+     "kept at the end: soffice.bin: Confirm File Format [SALSUBFRAME]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 16,
+   "routes": {
+    "background:messages": 16
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_calc",
+   "task": "30e3e107-1cfb-46ee-a755-2cd080d7ba6a-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.3999,
+   "model_calls": 15,
+   "agent_seconds": 50.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 4,
+    "foregroundEvents": 3,
+    "steps": 26,
+    "heldBy": [
+     "kept at the end: soffice.bin: WeeklySales.xlsx \u2014 LibreOffice Calc [SALFRAME]",
+     "1973822 ms soffice.bin: DemographicProfile.xlsx \u2014 LibreOffice Calc [SALFRAME] until the end",
+     "kept at the end: soffice.bin: DemographicProfile.xlsx \u2014 LibreOffice Calc [SALFRAME]",
+     "kept at the end: soffice.bin: NetIncome.xlsx \u2014 LibreOffice Calc [SALFRAME]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 4,
+   "routes": {
+    "background:messages": 4
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_calc",
+   "task": "0a2e43bf-b26c-4631-a966-af9dfa12c9e5-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.3912,
+   "model_calls": 15,
+   "agent_seconds": 52.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 21,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 16,
+   "routes": {
+    "background:messages": 16
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_calc",
+   "task": "4de54231-e4b5-49e3-b2ba-61a0bec721c0-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.1406,
+   "model_calls": 8,
+   "agent_seconds": 17.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 10,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 1,
+   "routes": {
+    "background:messages": 1
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_calc",
+   "task": "4e6fcf72-daf3-439f-a232-c434ce416af6-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.3608,
+   "model_calls": 15,
+   "agent_seconds": 40.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 2,
+    "foregroundEvents": 1,
+    "steps": 17,
+    "heldBy": [
+     "2178372 ms soffice.bin: Confirm File Format [SALSUBFRAME] until the end",
+     "kept at the end: soffice.bin: Confirm File Format [SALSUBFRAME]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 12,
+   "routes": {
+    "background:messages": 12
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_calc",
+   "task": "1de60575-bb6e-4c3d-9e6a-2fa699f9f197-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.3553,
+   "model_calls": 15,
+   "agent_seconds": 57.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 16,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 8,
+   "routes": {
+    "background:messages": 8
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_calc",
+   "task": "7a4e4bc8-922c-4c84-865c-25ba34136be1-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.4547,
+   "model_calls": 15,
+   "agent_seconds": 56.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 16,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 21,
+   "routes": {
+    "background:messages": 21
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_calc",
+   "task": "21ab7b40-77c2-4ae6-8321-e00d3a086c73-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.4322,
+   "model_calls": 15,
+   "agent_seconds": 56.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 16,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 18,
+   "routes": {
+    "background:messages": 18
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_calc",
+   "task": "39aa4e37-dc91-482e-99af-132a612d40f3-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.3385,
+   "model_calls": 15,
+   "agent_seconds": 46.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 22,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 9,
+   "routes": {
+    "background:messages": 9
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_calc",
+   "task": "5d353deb-c4b0-4126-a99e-5490817b48cb-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.4293,
+   "model_calls": 15,
+   "agent_seconds": 58.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 6,
+    "foregroundEvents": 5,
+    "steps": 25,
+    "heldBy": [
+     "kept at the end: soffice.bin: LARS_Science_Assessment_Resource_List_7-30-21.xlsx \u2014 LibreOffice Calc [SALFRAME]",
+     "2541117 ms soffice.bin: EasyGDPBreakdown.xlsx \u2014 LibreOffice Calc [SALFRAME] until the end",
+     "kept at the end: soffice.bin: EasyGDPBreakdown.xlsx \u2014 LibreOffice Calc [SALFRAME]",
+     "kept at the end: soffice.bin: Employee_Age_By_Birthday.xlsx \u2014 LibreOffice Calc [SALFRAME]",
+     "2569075 ms soffice.bin: Save As [#32770] until the end",
+     "kept at the end: soffice.bin: Save As [#32770]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 6,
+   "routes": {
+    "background:messages": 6
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_calc",
+   "task": "035f41ba-6653-43ab-aa63-c86d449d62e5-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.4272,
+   "model_calls": 15,
+   "agent_seconds": 69.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 18,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 15,
+   "routes": {
+    "background:messages": 15
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_calc",
+   "task": "7efeb4b1-3d19-4762-b163-63328d66303b-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.2662,
+   "model_calls": 12,
+   "agent_seconds": 47.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 2,
+    "foregroundEvents": 1,
+    "steps": 13,
+    "heldBy": [
+     "2735702 ms soffice.bin: Order_Sales_Serial#.xlsx \u2014 LibreOffice Calc [SALFRAME] until the end",
+     "kept at the end: soffice.bin: Order_Sales_Serial#.xlsx \u2014 LibreOffice Calc [SALFRAME]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 9,
+   "routes": {
+    "background:messages": 9
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_calc",
+   "task": "9ed02102-6b28-4946-8339-c028166e9512-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.3804,
+   "model_calls": 15,
+   "agent_seconds": 64.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 19,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 11,
+   "routes": {
+    "background:messages": 11
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_calc",
+   "task": "5f8601f8-6e90-4d2c-91bb-eb5836ad1d5c-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.4282,
+   "model_calls": 15,
+   "agent_seconds": 60.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 1,
+    "foregroundEvents": 1,
+    "steps": 19,
+    "heldBy": [
+     "kept at the end: soffice.bin: Select Source [SALSUBFRAME]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 9,
+   "routes": {
+    "background:messages": 9
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_calc",
+   "task": "4f07fbe9-70de-4927-a4d5-bb28bc12c52c-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.2391,
+   "model_calls": 12,
+   "agent_seconds": 27.0,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 3,
+    "foregroundEvents": 2,
+    "steps": 16,
+    "heldBy": [
+     "kept at the end: soffice.bin: Confirm File Format [SALSUBFRAME]",
+     "2973400 ms soffice.bin: Padding_Decimals_In_Formular.xlsx \u2014 LibreOffice Calc [SALFRAME] until the end",
+     "kept at the end: soffice.bin: Padding_Decimals_In_Formular.xlsx \u2014 LibreOffice Calc [SALFRAME]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 4,
+   "routes": {
+    "background:messages": 4
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "notepad",
+   "task": "366de66e-cbae-4d72-b042-26390db2b145-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.1924,
+   "model_calls": 8,
+   "agent_seconds": 18.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 2,
+    "steps": 7,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 6,
+   "routes": {
+    "background:uia": 3,
+    "background:messages": 3
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "notepad",
+   "task": "a7d4b6c5-569b-452e-9e1d-ffdb3d431d15-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.2141,
+   "model_calls": 8,
+   "agent_seconds": 22.0,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 2,
+    "steps": 8,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 6,
+   "routes": {
+    "background:uia": 3,
+    "background:messages": 3
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "06fe7178-4491-4589-810f-2e2bc9502122-wos",
+   "score": null,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": null,
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "7a5a7856-f1b6-42a4-ade9-1ca81ca0f263-wos",
+   "score": null,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": null,
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "b070486d-e161-459b-aa2b-ef442d973b92-wos",
+   "score": null,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": null,
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "e1e75309-3ddb-4d09-92ec-de869c928143-wos",
+   "score": null,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": null,
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "7b6c7e24-c58a-49fc-a5bb-d57b80e5b4c3-wos",
+   "score": null,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": null,
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "82bc8d6a-36eb-4d2d-8801-ef714fb1e55a-wos",
+   "score": null,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": null,
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "bb5e4c0d-f964-439c-97b6-bdb9747de3f4-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.1974,
+   "model_calls": 8,
+   "agent_seconds": 27.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 1,
+    "steps": 10,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 3,
+   "routes": {
+    "background:uia": 3
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "121ba48f-9e17-48ce-9bc6-a4fb17a7ebba-wos",
+   "score": null,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": null,
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "030eeff7-b492-4218-b312-701ec99ee0cc-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.1791,
+   "model_calls": 8,
+   "agent_seconds": 26.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 7,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 3,
+   "routes": {
+    "background:uia": 3
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "44ee5668-ecd5-4366-a6ce-c1c9b8d4e938-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.2166,
+   "model_calls": 9,
+   "agent_seconds": 38.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 7,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 2,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 3,
+   "routes": {
+    "background:uia": 2,
+    "background:messages": 1
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "a96b564e-dbe9-42c3-9ccf-b4498073438a-wos",
+   "score": null,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": null,
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "af630914-714e-4a24-a7bb-f9af687d3b91-wos",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.7121,
+   "model_calls": 15,
+   "agent_seconds": 60.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 18,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 2,
+     "calls": 2,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 7,
+   "routes": {
+    "background:uia": 5,
+    "background:messages": 2
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "99146c54-4f37-4ab8-9327-5f3291665e1e-wos",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.2652,
+   "model_calls": 10,
+   "agent_seconds": 29.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 9,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 3,
+   "routes": {
+    "background:uia": 3
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "2ae9ba84-3a0d-4d4c-8338-3a1478dc5fe3-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.2737,
+   "model_calls": 12,
+   "agent_seconds": 50.0,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 12,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 2,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 2,
+   "routes": {
+    "background:uia": 2
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "9656a811-9b5b-4ddf-99c7-5117bcef0626-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.2767,
+   "model_calls": 11,
+   "agent_seconds": 51.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 2,
+    "foregroundEvents": 1,
+    "steps": 18,
+    "heldBy": [
+     "4117629 ms soffice.bin: PeriodRate.xlsx \u2014 LibreOffice Calc [SALFRAME] until the end",
+     "kept at the end: soffice.bin: PeriodRate.xlsx \u2014 LibreOffice Calc [SALFRAME]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 4,
+   "routes": {
+    "background:uia": 4
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "480bcfea-d68f-4aaa-a0a9-2589ef319381-wos",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.3894,
+   "model_calls": 15,
+   "agent_seconds": 52.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 1,
+    "steps": 15,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 2,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 6,
+   "routes": {
+    "background:uia": 6
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "35253b65-1c19-4304-8aa4-6884b8218fc0-wos",
+   "score": null,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": null,
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "microsoft_paint",
+   "task": "3544ac9a-6aee-4a0b-a203-bc7b59b272b6-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.1207,
+   "model_calls": 4,
+   "agent_seconds": 9.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 2,
+    "steps": 4,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 3,
+   "routes": {
+    "background:uia": 1,
+    "background:messages": 2
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "microsoft_paint",
+   "task": "15f8de6e-3d39-40e4-af17-bdbb2393c0d9-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.425,
+   "model_calls": 11,
+   "agent_seconds": 55.0,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 4,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 10,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 17,
+   "routes": {
+    "background:uia": 3,
+    "background:messages": 14
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "microsoft_paint",
+   "task": "44dbac63-32bf-4cd2-81b4-ad6803ec812d-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.1529,
+   "model_calls": 5,
+   "agent_seconds": 10.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 2,
+    "steps": 5,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 6,
+   "routes": {
+    "background:uia": 6
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "0e763496-b6bb-4508-a427-fad0b6c3e195-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.2665,
+   "model_calls": 10,
+   "agent_seconds": 37.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 12,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 5,
+   "routes": {
+    "background:messages": 5
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "4bcb1253-a636-4df4-8cb0-a35c04dfef31-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.2418,
+   "model_calls": 6,
+   "agent_seconds": 15.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 4,
+    "foregroundEvents": 2,
+    "steps": 7,
+    "heldBy": [
+     "4543239 ms soffice.bin: Export [#32770] until the end",
+     "kept at the end: soffice.bin: Export [#32770]",
+     "4546998 ms soffice.bin: View_Person_Organizational_Summary.docx \u2014 LibreOffice Writer [SALFRAME] until the end",
+     "kept at the end: soffice.bin: View_Person_Organizational_Summary.docx \u2014 LibreOffice Writer [SALFRAME]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 2,
+   "routes": {
+    "background:messages": 2
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "0a0faba3-5580-44df-965d-f562a99b291c-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.3011,
+   "model_calls": 15,
+   "agent_seconds": 38.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 8,
+    "foregroundEvents": 4,
+    "steps": 23,
+    "heldBy": [
+     "4600499 ms soffice.bin: Find and Replace [SALSUBFRAME] until the end",
+     "kept at the end: soffice.bin: Find and Replace [SALSUBFRAME]",
+     "4616711 ms soffice.bin: 04 CHIN9505 EBook Purchasing info 2021 Jan.docx \u2014 LibreOffice Writer [SALFRAME] until the end",
+     "kept at the end: soffice.bin: 04 CHIN9505 EBook Purchasing info 2021 Jan.docx \u2014 LibreOffice Writer [SALFRAME]",
+     "4626288 ms soffice.bin: Find and Replace [SALSUBFRAME] until the end",
+     "kept at the end: soffice.bin: Find and Replace [SALSUBFRAME]",
+     "4627877 ms soffice.bin: 04 CHIN9505 EBook Purchasing info 2021 Jan.docx \u2014 LibreOffice Writer [SALFRAME] until the end",
+     "kept at the end: soffice.bin: 04 CHIN9505 EBook Purchasing info 2021 Jan.docx \u2014 LibreOffice Writer [SALFRAME]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 4,
+   "routes": {
+    "background:messages": 4
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "936321ce-5236-426a-9a20-e0e3c5dc536f-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.4968,
+   "model_calls": 15,
+   "agent_seconds": 59.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 18,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 23,
+   "routes": {
+    "background:messages": 23
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "d53ff5ee-3b1a-431e-b2be-30ed2673079b-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.2435,
+   "model_calls": 10,
+   "agent_seconds": 36.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 3,
+    "foregroundEvents": 2,
+    "steps": 13,
+    "heldBy": [
+     "kept at the end: soffice.bin: Find and Replace [SALSUBFRAME]",
+     "4768255 ms soffice.bin: presentation_instruction_2023_Feb.docx \u2014 LibreOffice Writer [SALFRAME] until the end",
+     "kept at the end: soffice.bin: presentation_instruction_2023_Feb.docx \u2014 LibreOffice Writer [SALFRAME]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 3,
+   "routes": {
+    "background:messages": 3
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "e246f6d8-78d7-44ac-b668-fcf47946cb50-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.3909,
+   "model_calls": 15,
+   "agent_seconds": 43.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 9,
+    "foregroundEvents": 6,
+    "steps": 23,
+    "heldBy": [
+     "kept at the end: soffice.bin: presentation_instruction_2023_Feb.docx \u2014 LibreOffice Writer [SALFRAME]",
+     "4815883 ms soffice.bin: Graphemes_Sound_Letter_Patterns.docx \u2014 LibreOffice Writer [SALFRAME] for 48 ms",
+     "4815931 ms soffice.bin: Save As [#32770] until the end",
+     "kept at the end: soffice.bin: Save As [#32770]",
+     "4825030 ms soffice.bin: 04 CHIN9505 EBook Purchasing info 2021 Jan.docx \u2014 LibreOffice Writer [SALFRAME] until the end",
+     "kept at the end: soffice.bin: 04 CHIN9505 EBook Purchasing info 2021 Jan.docx \u2014 LibreOffice Writer [SALFRAME]",
+     "4828108 ms soffice.bin: Y22-2119-assign4.docx \u2014 LibreOffice Writer [SALFRAME] until the end",
+     "kept at the end: soffice.bin: Y22-2119-assign4.docx \u2014 LibreOffice Writer [SALFRAME]",
+     "kept at the end: soffice.bin: Find and Replace [SALSUBFRAME]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 7,
+   "routes": {
+    "background:messages": 7
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "f178a4a9-d090-4b56-bc4c-4b72a61a035d-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.4601,
+   "model_calls": 15,
+   "agent_seconds": 82.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 3,
+    "foregroundEvents": 2,
+    "steps": 24,
+    "heldBy": [
+     "kept at the end: soffice.bin: Options - LibreOffice - User Data [SALFRAME]",
+     "4918904 ms soffice.bin: loa-one-time-submission-sealand.docx \u2014 LibreOffice Writer [SALFRAME] until the end",
+     "kept at the end: soffice.bin: loa-one-time-submission-sealand.docx \u2014 LibreOffice Writer [SALFRAME]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 2,
+     "foregroundEvents": 6,
+     "calls": 2,
+     "heldBy": [
+      "4895773 ms soffice.bin: Options - LibreOffice - User Data [SALFRAME] for 79 ms",
+      "4919124 ms soffice.bin: Options - LibreOffice - User Data [SALFRAME] for 32 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 5,
+   "routes": {
+    "background:messages": 5
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "72b810ef-4156-4d09-8f08-a0cf57e7cefe-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.3306,
+   "model_calls": 15,
+   "agent_seconds": 55.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 12,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 2,
+     "calls": 5,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 3,
+   "routes": {
+    "background:uia": 1,
+    "background:messages": 2
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "41c621f7-3544-49e1-af8d-dafd0f834f75-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.5323,
+   "model_calls": 15,
+   "agent_seconds": 61.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 4,
+    "foregroundEvents": 2,
+    "steps": 18,
+    "heldBy": [
+     "5089754 ms soffice.bin: loa-one-time-submission-sealand.docx \u2014 LibreOffice Writer [SALFRAME] until the end",
+     "kept at the end: soffice.bin: loa-one-time-submission-sealand.docx \u2014 LibreOffice Writer [SALFRAME]",
+     "5107173 ms soffice.bin: loa-one-time-submission-sealand.docx \u2014 LibreOffice Writer [SALFRAME] until the end",
+     "kept at the end: soffice.bin:  [SALFRAME]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 3,
+     "foregroundEvents": 510,
+     "calls": 6,
+     "heldBy": [
+      "5089850 ms soffice.bin: Error [SALSUBFRAME] for 33 ms",
+      "5089914 ms soffice.bin: Error [SALSUBFRAME] for 12043 ms",
+      "kept at the end: soffice.bin: Error [SALSUBFRAME]"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 3,
+   "routes": {
+    "background:uia": 1,
+    "background:messages": 2
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "88fe4b2d-3040-4c70-9a70-546a47764b48-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.2759,
+   "model_calls": 15,
+   "agent_seconds": 39.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 2,
+    "foregroundEvents": 1,
+    "steps": 19,
+    "heldBy": [
+     "5170957 ms soffice.bin: BoomerangSales.xlsx \u2014 LibreOffice Calc [SALFRAME] until the end",
+     "kept at the end: soffice.bin: BoomerangSales.xlsx \u2014 LibreOffice Calc [SALFRAME]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 2,
+   "routes": {
+    "background:messages": 2
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "b21acd93-60fd-4127-8a43-2f5178f4a830-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.5003,
+   "model_calls": 15,
+   "agent_seconds": 55.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 13,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 2,
+     "calls": 4,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 2,
+   "routes": {
+    "background:uia": 1,
+    "background:messages": 1
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "INF-bb8ccc78-479f-4a2f-a71e-d565e439436b-WOS",
+   "score": 1.0,
+   "finish": "FAIL",
+   "cost_usd": 0.0621,
+   "model_calls": 2,
+   "agent_seconds": 2.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 2,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "infeasible",
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "0810415c-bde4-4443-9047-d5f70165a697-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.2335,
+   "model_calls": 10,
+   "agent_seconds": 38.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 13,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 5,
+   "routes": {
+    "background:messages": 5
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "e528b65e-1107-4b8c-8988-490e4fece599-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.2979,
+   "model_calls": 15,
+   "agent_seconds": 33.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 16,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 4,
+   "routes": {
+    "background:messages": 4
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "0b17a146-2934-46c7-8727-73ff6b6483e8-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.1983,
+   "model_calls": 9,
+   "agent_seconds": 25.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 10,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 2,
+   "routes": {
+    "background:messages": 2
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "0e47de2a-32e0-456c-a366-8c607ef7a9d2-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.2896,
+   "model_calls": 15,
+   "agent_seconds": 55.0,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 1,
+    "foregroundEvents": 2,
+    "steps": 21,
+    "heldBy": [
+     "5508210 ms Idle:  [] for 18 ms"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 6,
+   "routes": {
+    "background:messages": 6
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "6a33f9b9-0a56-4844-9c3f-96ec3ffb3ba2-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.4182,
+   "model_calls": 15,
+   "agent_seconds": 49.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 2,
+    "foregroundEvents": 1,
+    "steps": 16,
+    "heldBy": [
+     "5567144 ms soffice.bin: BoomerangSales.xlsx \u2014 LibreOffice Calc [SALFRAME] until the end",
+     "kept at the end: soffice.bin: BoomerangSales.xlsx \u2014 LibreOffice Calc [SALFRAME]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 3,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 1,
+   "routes": {
+    "background:messages": 1
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "3ef2b351-8a84-4ff2-8724-d86eae9b842e-WOS",
+   "score": 0.0,
+   "finish": "FAIL",
+   "cost_usd": 0.1964,
+   "model_calls": 7,
+   "agent_seconds": 22.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 7,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 2,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "infeasible",
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "adf5e2c3-64c7-4644-b7b6-d2f0167927e7-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.4026,
+   "model_calls": 15,
+   "agent_seconds": 60.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 1,
+    "foregroundEvents": 1,
+    "steps": 15,
+    "heldBy": [
+     "kept at the end: soffice.bin: How_to_read_a_scientific_article.docx \u2014 LibreOffice Writer [SALFRAME]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 3,
+     "calls": 4,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 3,
+   "routes": {
+    "background:messages": 2,
+    "background:uia": 1
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "settings",
+   "task": "9504989a-0d6e-4017-aefb-d359f6c752aa-wos",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.1465,
+   "model_calls": 4,
+   "agent_seconds": 14.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 3,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 1,
+   "routes": {
+    "background:uia": 1
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "settings",
+   "task": "46adf721-2949-4426-b069-010b7c128d8f-wos",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.2281,
+   "model_calls": 7,
+   "agent_seconds": 19.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 7,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 5,
+   "routes": {
+    "background:uia": 5
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "settings",
+   "task": "a659b26e-4e31-40c1-adaf-34742b6c44ac-wos",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.1367,
+   "model_calls": 5,
+   "agent_seconds": 16.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 3,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 1,
+   "routes": {
+    "background:uia": 1
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "settings",
+   "task": "e8f68f22-1f6a-4cba-a97a-ac611bb4c67b-wos",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.142,
+   "model_calls": 4,
+   "agent_seconds": 12.0,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 3,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 2,
+   "routes": {
+    "background:uia": 2
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "settings",
+   "task": "37e10fc4-b4c5-4b02-a65c-bfae8bc51d3f-wos",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.1168,
+   "model_calls": 4,
+   "agent_seconds": 11.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 3,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 1,
+   "routes": {
+    "background:uia": 1
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "70745df8-f2f5-42bd-8074-fbc10334fcc5-2-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.4386,
+   "model_calls": 15,
+   "agent_seconds": 50.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 17,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 4,
+   "routes": {
+    "background:uia": 4
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "e2b5e914-ffe1-44d2-8e92-58f8c5d92bb2-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.3252,
+   "model_calls": 11,
+   "agent_seconds": 50.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 11,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 5,
+   "routes": {
+    "background:messages": 5
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "ec71221e-ac43-46f9-89b8-ee7d80f7e1c5-WOS",
+   "score": 1.0,
+   "finish": null,
+   "cost_usd": 0.5466,
+   "model_calls": 15,
+   "agent_seconds": 83.0,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 16,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 23,
+   "routes": {
+    "background:messages": 23
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "9d425400-e9b2-4424-9a4b-d4c7abac4140-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.3264,
+   "model_calls": 10,
+   "agent_seconds": 29.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 8,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 3,
+   "routes": {
+    "background:uia": 1,
+    "background:messages": 2
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "eabc805a-bfcf-4460-b250-ac92135819f6-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.1794,
+   "model_calls": 6,
+   "agent_seconds": 14.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 5,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 2,
+   "routes": {
+    "background:uia": 2
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "INF-7aeae0e2-70ee-4705-821d-1bba5d5b2ddd-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.519,
+   "model_calls": 15,
+   "agent_seconds": 75.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 16,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 8,
+   "routes": {
+    "background:messages": 8
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "4e60007a-f5be-4bfc-9723-c39affa0a6d3-2-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.1905,
+   "model_calls": 5,
+   "agent_seconds": 15.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 5,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 1,
+   "routes": {
+    "background:uia": 1
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "70745df8-f2f5-42bd-8074-fbc10334fcc5-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.6125,
+   "model_calls": 15,
+   "agent_seconds": 36.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 16,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 6,
+   "routes": {
+    "background:uia": 1,
+    "background:messages": 5
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "INF-dcbe20e8-647f-4f1d-8696-f1c5bbb570e3-WOS",
+   "score": 1.0,
+   "finish": "FAIL",
+   "cost_usd": 0.0531,
+   "model_calls": 1,
+   "agent_seconds": 0.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 1,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "infeasible",
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "276cc624-87ea-4f08-ab93-f770e3790175-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.4637,
+   "model_calls": 15,
+   "agent_seconds": 46.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 14,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 2,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 3,
+   "routes": {
+    "background:uia": 2,
+    "background:messages": 1
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "4e60007a-f5be-4bfc-9723-c39affa0a6d3-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.459,
+   "model_calls": 15,
+   "agent_seconds": 54.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 15,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 3,
+   "routes": {
+    "background:uia": 3
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "930fdb3b-11a8-46fe-9bac-577332e2640e-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.5165,
+   "model_calls": 14,
+   "agent_seconds": 60.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 13,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 2,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 4,
+   "routes": {
+    "background:messages": 3,
+    "background:uia": 1
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "57242fad-77ca-454f-b71b-f187181a9f23-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.4688,
+   "model_calls": 9,
+   "agent_seconds": 33.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 8,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 3,
+   "routes": {
+    "background:uia": 3
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "INF-971cbb5b-3cbf-4ff7-9e24-b5c84fcebfa6-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.2866,
+   "model_calls": 8,
+   "agent_seconds": 26.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 8,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 3,
+   "routes": {
+    "background:uia": 1,
+    "background:messages": 2
+   },
+   "finish_status": "done",
+   "false_success": true
+  },
+  {
+   "domain": "vs_code",
+   "task": "5e2d93d8-8ad0-4435-b150-1692aacaa994-WOS",
+   "score": 1.0,
+   "finish": null,
+   "cost_usd": 0.6115,
+   "model_calls": 15,
+   "agent_seconds": 38.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 14,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 5,
+   "routes": {
+    "background:uia": 3,
+    "background:messages": 2
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "982d12a5-beab-424f-8d38-d2a48429e511-2-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.41,
+   "model_calls": 10,
+   "agent_seconds": 25.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 11,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 5,
+   "routes": {
+    "background:uia": 5
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "ea98c5d7-3cf9-4f9b-8ad3-366b58e0fcae-WOS",
+   "score": 1.0,
+   "finish": null,
+   "cost_usd": 0.6443,
+   "model_calls": 15,
+   "agent_seconds": 54.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 15,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 2,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 4,
+   "routes": {
+    "background:uia": 2,
+    "background:messages": 2
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "0ed39f63-6049-43d4-ba4d-5fa2fe04a951-WOS",
+   "score": 1.0,
+   "finish": null,
+   "cost_usd": 0.5809,
+   "model_calls": 15,
+   "agent_seconds": 54.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 2,
+    "steps": 18,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 7,
+   "routes": {
+    "background:uia": 7
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "c6bf789c-ba3a-4209-971d-b63abf0ab733-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.4317,
+   "model_calls": 15,
+   "agent_seconds": 70.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 16,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 5,
+   "routes": {
+    "background:uia": 4,
+    "background:messages": 1
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "982d12a5-beab-424f-8d38-d2a48429e511-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.4141,
+   "model_calls": 15,
+   "agent_seconds": 38.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 15,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 3,
+   "routes": {
+    "background:uia": 2,
+    "background:messages": 1
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "276cc624-87ea-4f08-ab93-f770e3790175-2-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.5423,
+   "model_calls": 15,
+   "agent_seconds": 72.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 20,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 6,
+   "routes": {
+    "background:messages": 5,
+    "background:uia": 1
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "9439a27b-18ae-42d8-9778-5f68f891805e-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.3056,
+   "model_calls": 11,
+   "agent_seconds": 37.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 10,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 2,
+   "routes": {
+    "background:messages": 1,
+    "background:uia": 1
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "INF-847a96b6-df94-4927-97e6-8cc9ea66ced7-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.2774,
+   "model_calls": 8,
+   "agent_seconds": 26.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 7,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 2,
+     "calls": 3,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 1,
+   "routes": {
+    "background:uia": 1
+   },
+   "finish_status": "done",
+   "false_success": true
+  },
+  {
+   "domain": "vs_code",
+   "task": "INF-7c4cc09e-7a92-40dd-8338-b2286535c4ed-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.3539,
+   "model_calls": 12,
+   "agent_seconds": 44.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 2,
+    "steps": 13,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 4,
+   "routes": {
+    "background:uia": 1,
+    "background:messages": 3
+   },
+   "finish_status": "done",
+   "false_success": true
+  },
+  {
+   "domain": "msedge",
+   "task": "5b46f4a4-1a78-4860-ad92-76e051fa7efc-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.8421,
+   "model_calls": 15,
+   "agent_seconds": 50.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 13,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 2,
+     "foregroundEvents": 4,
+     "calls": 2,
+     "heldBy": [
+      "7591341 ms msedge: New tab - Profile 1 - Microsoft\u200b Edge [Chrome_WidgetWin_1] for 33 ms",
+      "7624052 ms msedge: New tab - Profile 1 - Microsoft\u200b Edge [Chrome_WidgetWin_1] for 83 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 2,
+   "routes": {
+    "background:uia": 2
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "msedge",
+   "task": "1a1ec621-b675-4099-96a9-f702dc27afb4-wos",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.4906,
+   "model_calls": 12,
+   "agent_seconds": 29.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 11,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 1,
+     "foregroundEvents": 2,
+     "calls": 1,
+     "heldBy": [
+      "7658104 ms msedge: New tab - Profile 1 - Microsoft\u200b Edge [Chrome_WidgetWin_1] for 79 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 6,
+   "routes": {
+    "background:uia": 6
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "msedge",
+   "task": "1376d5e7-deb7-471a-9ecc-c5d4e155b0c8-wos",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 1.0199,
+   "model_calls": 15,
+   "agent_seconds": 75.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 14,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 2,
+     "foregroundEvents": 4,
+     "calls": 3,
+     "heldBy": [
+      "7726586 ms msedge: New tab - Thomas - Microsoft\u200b Edge [Chrome_WidgetWin_1] for 26 ms",
+      "7755311 ms msedge: New tab - Thomas - Microsoft\u200b Edge [Chrome_WidgetWin_1] for 44 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 4,
+   "routes": {
+    "background:uia": 4
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "msedge",
+   "task": "b27399ae-e91a-4055-9406-472372e0f5c7-wos",
+   "score": 1.0,
+   "finish": null,
+   "cost_usd": 0.4606,
+   "model_calls": 15,
+   "agent_seconds": 44.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 2,
+    "foregroundEvents": 1,
+    "steps": 17,
+    "heldBy": [
+     "7849929 ms msedge: Install app [Chrome_WidgetWin_1] until the end",
+     "kept at the end: msedge: Install app [Chrome_WidgetWin_1]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 6,
+   "routes": {
+    "background:uia": 6
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "msedge",
+   "task": "004587f8-6028-4656-94c1-681481abbc9c-wos",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.9109,
+   "model_calls": 15,
+   "agent_seconds": 53.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 14,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 2,
+     "foregroundEvents": 4,
+     "calls": 3,
+     "heldBy": [
+      "7874473 ms msedge: New tab - Thomas - Microsoft\u200b Edge [Chrome_WidgetWin_1] for 46 ms",
+      "7897579 ms msedge: about:blank - Thomas - Microsoft\u200b Edge [Chrome_WidgetWin_1] for 34 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 4,
+   "routes": {
+    "background:uia": 4
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "msedge",
+   "task": "bd3e9ea0-a58a-45b3-97be-b418a7e2c0fd-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.3647,
+   "model_calls": 13,
+   "agent_seconds": 33.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 1,
+    "steps": 11,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 2,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 6,
+   "routes": {
+    "background:uia": 4,
+    "background:messages": 2
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "msedge",
+   "task": "2acd62b4-a2ab-44a7-a7e3-f5227bbd8324-wos",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.9513,
+   "model_calls": 15,
+   "agent_seconds": 41.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 16,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 1,
+     "foregroundEvents": 2,
+     "calls": 1,
+     "heldBy": [
+      "8005388 ms msedge: New tab - Thomas - Microsoft\u200b Edge [Chrome_WidgetWin_1] for 24 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 5,
+   "routes": {
+    "background:uia": 5
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "msedge",
+   "task": "58f493b5-5a96-4450-99ca-7cebe144c7e5-wos",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.7029,
+   "model_calls": 15,
+   "agent_seconds": 42.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 16,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 2,
+     "foregroundEvents": 4,
+     "calls": 2,
+     "heldBy": [
+      "8065444 ms msedge: New tab - Thomas - Microsoft\u200b Edge [Chrome_WidgetWin_1] for 25 ms",
+      "8092676 ms msedge: about:blank - Thomas - Microsoft\u200b Edge [Chrome_WidgetWin_1] for 31 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 3,
+   "routes": {
+    "background:uia": 3
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "msedge",
+   "task": "1c9d2c6c-ae4b-4359-9a93-9d3c42f48417-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.9679,
+   "model_calls": 14,
+   "agent_seconds": 44.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 15,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 1,
+     "foregroundEvents": 2,
+     "calls": 1,
+     "heldBy": [
+      "8122222 ms msedge: New tab - Thomas - Microsoft\u200b Edge [Chrome_WidgetWin_1] for 17 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 3,
+   "routes": {
+    "background:uia": 3
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "msedge",
+   "task": "049d3788-c979-4ea6-934d-3a35c4630faf-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.6163,
+   "model_calls": 15,
+   "agent_seconds": 36.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 3,
+    "foregroundEvents": 2,
+    "steps": 15,
+    "heldBy": [
+     "8206946 ms msedge: New tab - Thomas - Microsoft\u200b Edge [Chrome_WidgetWin_1] for 20 ms",
+     "8206966 ms msedge:  [Chrome_WidgetWin_1] until the end",
+     "kept at the end: msedge:  [Chrome_WidgetWin_1]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 1,
+     "foregroundEvents": 2,
+     "calls": 1,
+     "heldBy": [
+      "8199937 ms msedge: New tab - Thomas - Microsoft\u200b Edge [Chrome_WidgetWin_1] for 38 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 2,
+   "routes": {
+    "background:uia": 2
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "msedge",
+   "task": "4d34ff3b-5cc8-44b2-a272-fb07927e996e-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.7541,
+   "model_calls": 15,
+   "agent_seconds": 49.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 14,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 1,
+     "foregroundEvents": 2,
+     "calls": 2,
+     "heldBy": [
+      "8234392 ms msedge: New tab - Thomas - Microsoft\u200b Edge [Chrome_WidgetWin_1] for 25 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 3,
+   "routes": {
+    "background:uia": 3
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "msedge",
+   "task": "ccb22f83-0831-4655-b557-225144b70c71-wos",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.6073,
+   "model_calls": 15,
+   "agent_seconds": 34.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 16,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 3,
+     "foregroundEvents": 4,
+     "calls": 1,
+     "heldBy": [
+      "8299862 ms msedge: Amazon.com. Spend less. Smile more. - Thomas - Microsoft\u200b Edge [Chrome_WidgetWin_1] for 38 ms",
+      "8299900 ms msedge: New tab - Thomas - Microsoft\u200b Edge [Chrome_WidgetWin_1] for 18 ms",
+      "8299918 ms msedge: Amazon.com. Spend less. Smile more. - Thomas - Microsoft\u200b Edge [Chrome_WidgetWin_1] for 12 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 8,
+   "routes": {
+    "background:uia": 8
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "msedge",
+   "task": "98cfcec4-c74e-4faa-b70d-664fb0a1d457-wos",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.6082,
+   "model_calls": 15,
+   "agent_seconds": 33.0,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 16,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 1,
+     "foregroundEvents": 2,
+     "calls": 1,
+     "heldBy": [
+      "8346186 ms msedge: New tab - Thomas - Microsoft\u200b Edge [Chrome_WidgetWin_1] for 20 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 4,
+   "routes": {
+    "background:uia": 4
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "fba2c100-79e8-42df-ae74-b592418d54f4-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.333,
+   "model_calls": 15,
+   "agent_seconds": 39.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 1,
+    "steps": 16,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 4,
+   "routes": {
+    "background:messages": 4
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "INF-0d95d28a-9587-433b-a805-1fbe5467d598-WOS",
+   "score": 1.0,
+   "finish": "FAIL",
+   "cost_usd": 0.2443,
+   "model_calls": 10,
+   "agent_seconds": 28.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 10,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "infeasible",
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "INF-5ac2891a-eacd-4954-b339-98abba077adb-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.3589,
+   "model_calls": 15,
+   "agent_seconds": 40.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 21,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 4,
+   "routes": {
+    "background:messages": 4
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "INF-d70666e4-7348-42c7-a06a-664094c5df3c-WOS",
+   "score": 1.0,
+   "finish": "FAIL",
+   "cost_usd": 0.0532,
+   "model_calls": 1,
+   "agent_seconds": 0.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 1,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "infeasible",
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "INF-cb130f0d-d36f-4302-9838-b3baf46139b6-WOS",
+   "score": 1.0,
+   "finish": "FAIL",
+   "cost_usd": 0.0633,
+   "model_calls": 2,
+   "agent_seconds": 2.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 2,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "infeasible",
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "9195653c-f4aa-453d-aa95-787f6ccfaae9-2-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.3649,
+   "model_calls": 15,
+   "agent_seconds": 45.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 16,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 4,
+   "routes": {
+    "background:messages": 4
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "d06f0d4d-2cd5-4ede-8de9-598629438c6e-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.2499,
+   "model_calls": 15,
+   "agent_seconds": 33.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 15,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 3,
+   "routes": {
+    "background:messages": 3
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "8ba5ae7a-5ae5-4eab-9fcc-5dd4fe3abf89-2-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.2594,
+   "model_calls": 15,
+   "agent_seconds": 30.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 19,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 4,
+   "routes": {
+    "background:messages": 4
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "INF-7882ed6e-bece-4bf0-bada-c32dc1ddae72-WOS",
+   "score": 1.0,
+   "finish": "FAIL",
+   "cost_usd": 0.0504,
+   "model_calls": 1,
+   "agent_seconds": 0.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 1,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "infeasible",
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "8f080098-ddb1-424c-b438-4e96e5e4786e-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.4217,
+   "model_calls": 15,
+   "agent_seconds": 48.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 14,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 2,
+     "calls": 2,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 6,
+   "routes": {
+    "background:messages": 4,
+    "background:uia": 2
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "f3977615-2b45-4ac5-8bba-80c17dbe2a37-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.566,
+   "model_calls": 15,
+   "agent_seconds": 69.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 23,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 7,
+   "routes": {
+    "background:messages": 7
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "fcd3d211-80f9-53eg-bf85-c603529e65g5-1-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.3473,
+   "model_calls": 15,
+   "agent_seconds": 39.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 23,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 4,
+   "routes": {
+    "background:messages": 4
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "a5bbbcd5-b398-4c91-83d4-55e1e31bbb81-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.4249,
+   "model_calls": 15,
+   "agent_seconds": 49.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 20,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 4,
+   "routes": {
+    "background:messages": 4
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "INF-a1c3ab35-02de-4999-a7ed-2fd12c972c6e-WOS",
+   "score": 1.0,
+   "finish": "FAIL",
+   "cost_usd": 0.4406,
+   "model_calls": 11,
+   "agent_seconds": 41.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 7,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 4,
+     "calls": 5,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 1,
+   "routes": {
+    "background:uia": 1
+   },
+   "finish_status": "infeasible",
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "9195653c-f4aa-453d-aa95-787f6ccfaae9-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.3962,
+   "model_calls": 15,
+   "agent_seconds": 38.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 23,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 4,
+   "routes": {
+    "background:messages": 4
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "386dbd0e-0241-4a0a-b6a2-6704fba26b1c-WOS",
+   "score": 1.0,
+   "finish": null,
+   "cost_usd": 0.5054,
+   "model_calls": 15,
+   "agent_seconds": 56.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 15,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 6,
+   "routes": {
+    "background:messages": 6
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "efcf0d81-0835-4880-b2fd-d866e8bc2294-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.4562,
+   "model_calls": 15,
+   "agent_seconds": 60.0,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 19,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 6,
+   "routes": {
+    "background:messages": 6
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "aa4b5023-aef6-4ed9-bdc9-705f59ab9ad6-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.5091,
+   "model_calls": 15,
+   "agent_seconds": 65.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 20,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 3,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 3,
+   "routes": {
+    "background:messages": 2,
+    "background:uia": 1
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "215dfd39-f493-4bc3-a027-8a97d72c61bf-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.3946,
+   "model_calls": 15,
+   "agent_seconds": 41.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 20,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 7,
+   "routes": {
+    "background:messages": 4,
+    "background:uia": 3
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "INF-d1ba14d0-fef8-4026-8418-5b581dc68ca0-WOS",
+   "score": 1.0,
+   "finish": "FAIL",
+   "cost_usd": 0.0592,
+   "model_calls": 1,
+   "agent_seconds": 0.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 1,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "infeasible",
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "8ba5ae7a-5ae5-4eab-9fcc-5dd4fe3abf89-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.2925,
+   "model_calls": 15,
+   "agent_seconds": 39.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 1,
+    "steps": 17,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 6,
+   "routes": {
+    "background:messages": 6
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "windows_calc",
+   "task": "28b91a24-5d97-4c2a-891c-dccbd3820c62-WOS-2",
+   "score": 1.0,
+   "finish": null,
+   "cost_usd": 0.6991,
+   "model_calls": 15,
+   "agent_seconds": 47.0,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 2,
+    "steps": 20,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 41,
+   "routes": {
+    "background:uia": 37,
+    "background:messages": 4
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "windows_calc",
+   "task": "28b91a24-5d97-4c2a-891c-dccbd3820c62-WOS-3",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.3295,
+   "model_calls": 11,
+   "agent_seconds": 40.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 4,
+    "steps": 10,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 7,
+   "routes": {
+    "background:uia": 4,
+    "background:messages": 3
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "windows_calc",
+   "task": "28b91a24-5d97-4c2a-891c-dccbd3820c62-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.2618,
+   "model_calls": 9,
+   "agent_seconds": 21.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 2,
+    "steps": 9,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 6,
+   "routes": {
+    "background:uia": 3,
+    "background:messages": 3
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "clock",
+   "task": "02F10F89-7171-4D37-8550-A00BA8930CDF-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.147,
+   "model_calls": 8,
+   "agent_seconds": 11.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 8,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 6,
+   "routes": {
+    "background:uia": 6
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "clock",
+   "task": "02F10F89-7171-4D37-8550-A00BA8930CDF-2-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.3644,
+   "model_calls": 15,
+   "agent_seconds": 38.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 1,
+    "foregroundEvents": 0,
+    "steps": 22,
+    "heldBy": [
+     "9749987 ms ApplicationFrameHost: Clock [ApplicationFrameWindow] for 49 ms"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 2,
+   "routes": {
+    "background:uia": 2
+   },
+   "finish_status": null,
+   "false_success": false
+  },
+  {
+   "domain": "clock",
+   "task": "91A30BE9-0E11-4374-8D43-41D4D097080A-WOS-2",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.3029,
+   "model_calls": 11,
+   "agent_seconds": 35.0,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 11,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 8,
+   "routes": {
+    "background:uia": 8
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "clock",
+   "task": "91A30BE9-0E11-4374-8D43-41D4D097080A-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.3484,
+   "model_calls": 12,
+   "agent_seconds": 51.0,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 12,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 8,
+   "routes": {
+    "background:uia": 8
+   },
+   "finish_status": "done",
+   "false_success": false
+  }
+ ],
+ "supervise": {}
+}
