@@ -20,6 +20,7 @@ AGENT_CODE = '''    elif cfg_args["agent_name"] == "nexus-claude":  ''' + MARK +
             effort=os.environ.get("NEXUS_WAA_EFFORT", "medium"),
             vm_ip=args.emulator_ip,
             ledger_path=os.path.join(args.result_dir, "cost-ledger.jsonl"),
+            max_steps=args.max_steps,
         )
     elif cfg_args["agent_name"] == "navi-claude":  ''' + MARK + '''
         # Control run: the arena's Navi exactly as built for "navi" above, its planner answered by the same Claude.
@@ -66,9 +67,30 @@ def patch_setup(path):
                              r'\1, timeout=180)', source)
     if count < 10:
         sys.exit("setup.py changed: only %d setup requests found" % count)
+    if patched.count(LAUNCH_ANCHOR) != 1:
+        sys.exit("setup.py changed: _launch_setup not found once")
+    patched = patched.replace(LAUNCH_ANCHOR, LAUNCH_ANCHOR + LAUNCH_CODE)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(SETUP_MARK + "\n" + patched)
-    print("setup.py: %d setup requests get a 180 s timeout" % count)
+    print("setup.py: %d setup requests get a 180 s timeout; Chrome's remote debugging gets its profile path" % count)
+
+
+# Chrome 136 and later ignore --remote-debugging-port on the default profile folder ("User Data"): the arena's Chrome
+# tasks launch `google-chrome --remote-debugging-port=1337` and their setups and judges then reach it over CDP (port 9222,
+# socat), which answered 502 for 9 of the 17 Chrome tasks on 16-17/12/2026 (Chrome 159 in the golden image: nothing
+# listened on 1337). The same profile is passed through a junction (deploy_vm.py creates it): Chrome accepts a folder
+# that is not the default path, and the judges that read the profile's files (Preferences, History, Bookmarks) under
+# "User Data" read the same files.
+CHROME_PROFILE = r"C:\Users\Docker\ChromeDebugProfile"
+LAUNCH_ANCHOR = '''    def _launch_setup(self, command: Union[str, List[str]], shell: bool = False):
+        if not command:
+            raise Exception("Empty command to launch.")
+'''
+LAUNCH_CODE = '''        if isinstance(command, list) and command and command[0] == "google-chrome" and \\
+                any(str(a).startswith("--remote-debugging-port") for a in command) and \\
+                not any(str(a).startswith("--user-data-dir") for a in command):
+            command = list(command) + [r"--user-data-dir=''' + CHROME_PROFILE + '''"]  # Chrome 136+ (patch_run.py)
+'''
 
 
 def main(path):

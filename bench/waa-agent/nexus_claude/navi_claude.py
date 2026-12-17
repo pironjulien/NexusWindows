@@ -19,7 +19,7 @@ import os
 import anthropic
 
 from mm_agents.navi.agent import NaviAgent
-from mm_agents.nexus_claude.agent import (BudgetExhausted, FALLBACK_CEILING, Watcher, _price)
+from mm_agents.nexus_claude.agent import (BudgetExhausted, FALLBACK_CEILING, Watcher, _price, close_leftovers)
 
 logger = logging.getLogger("desktopenv.agent.navi_claude")
 
@@ -127,6 +127,7 @@ class NaviClaudeAgent(NaviAgent):
     def begin_task(self, domain, example_id, result_dir):
         self.vision.task = {"domain": domain, "id": example_id}
         self.task_dir = result_dir
+        close_leftovers(self.watch.ip)
 
     def _reset_task(self):
         self.vision.step = 0

@@ -86,6 +86,17 @@ def main():
     if health.get("returncode") != 0:
         sys.exit("Could not turn LibreOffice's online update off: %s" % health)
 
+    # Chrome 136+ ignores --remote-debugging-port on its default profile folder: the arena's Chrome launches get this
+    # junction to the same folder as their --user-data-dir (patch_run.py, patch_setup), so CDP answers again and the
+    # judges that read "User Data" read the same profile.
+    chrome = powershell(server, (
+        "$ud = Join-Path $env:LOCALAPPDATA 'Google\\Chrome\\User Data'; $j = 'C:\\Users\\Docker\\ChromeDebugProfile'; "
+        "if (-not (Test-Path $j)) { cmd /c mklink /J \"$j\" \"$ud\" | Out-Null }; "
+        "if ((Get-Item $j).Target -notcontains $ud) { throw ('unexpected ' + $j) }; 'Chrome debug profile junction ok'"))
+    print(chrome)
+    if chrome.get("returncode") != 0:
+        sys.exit("Could not create Chrome's debug profile junction: %s" % chrome)
+
     print(powershell(server, "New-Item -ItemType Directory -Force '%s' | Out-Null; 'ok'" % VM_DIR))
     if not a.no_nexus:
         deploy_nexus(server, a)
