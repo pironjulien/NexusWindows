@@ -11,13 +11,77 @@
 #   4. the control run: the arena's own Navi agent, same model, no NexusWindows (0.36 $ a task measured);    65 $
 # 195 $ in all, under the 200 $. A run that reaches its cap stops with its summary written; the next one starts. If the
 # credit runs short, the order above is the priority: never a partial score presented as final.
-param([switch]$Force)
+#
+# -DryRun goes through everything but the model, the same day or any day before: the date rule, the key (present, not
+# shown, not past its expiry on 15 January 2027), the pinned release (waa.ps1's version and SHA-256 against the
+# release's SHA256SUMS.txt), the plan (order, caps, total), then the same chain with each run replaced by a replay of
+# one recorded task (VM start from the golden image, NexusWindows pinned, the arena's loop and evaluator, results
+# saved), then the same chain again, which must skip every run (resume). The control run needs the model: its place
+# and cap are checked, it is not started.
+param([switch]$Force, [switch]$DryRun)
 $ErrorActionPreference = 'Stop'
-if ((Get-Date) -lt [datetime]'2027-01-07' -and -not $Force) { throw 'Not before 7 January 2027 (the API credit is renewed that day).' }
-$version = (Select-String -Path (Join-Path $PSScriptRoot 'waa.ps1') -Pattern "^\`$NexusVersion = '([0-9.]+)'").Matches[0].Groups[1].Value
-& (Join-Path $PSScriptRoot 'waa-chain.ps1') -Start -Runs @(
-    "r20-$version-normal|-Mode rehearsal -BudgetUsd 5",
-    "jan-full-strict-$version|-Mode full -Strict -BudgetUsd 65",
-    "jan-full-normal-$version|-Mode full -BudgetUsd 60",
-    "jan-full-control|-Mode full -Control -BudgetUsd 65"
+$KeyExpires = [datetime]'2027-01-15'
+$CreditDay = [datetime]'2027-01-07'
+$waa = Join-Path $PSScriptRoot 'waa.ps1'
+$version = (Select-String -Path $waa -Pattern "^\`$NexusVersion = '([0-9.]+)'").Matches[0].Groups[1].Value
+$sha = (Select-String -Path $waa -Pattern "^\`$NexusSha256 = '([0-9a-f]{64})'").Matches[0].Groups[1].Value
+$keyFile = (Select-String -Path $waa -Pattern '\[string\]\$KeyFile = "(.+)"').Matches[0].Groups[1].Value -replace '\$env:OneDrive', $env:OneDrive
+# name | waa.ps1 arguments | cap: in order of priority (the strict full run first: the product's promise).
+$plan = @(
+    @{ Name = "r20-$version-normal"; Args = '-Mode rehearsal'; Cap = 5 },
+    @{ Name = "jan-full-strict-$version"; Args = '-Mode full -Strict'; Cap = 65 },
+    @{ Name = "jan-full-normal-$version"; Args = '-Mode full'; Cap = 60 },
+    @{ Name = 'jan-full-control'; Args = '-Mode full -Control'; Cap = 65 }
 )
+$total = ($plan | Measure-Object -Property Cap -Sum).Sum
+if ($total -gt 195) { throw "Caps add up to $total `$, over the 195 `$ kept under the 200 `$ credit." }
+if ((Get-Date) -ge $KeyExpires) { throw "The API key expired on $($KeyExpires.ToString('dd/MM/yyyy')): a new key is needed (NexusSecure)." }
+
+if ($DryRun) {
+    $ok = { param($what) Write-Host "OK  $what" }
+    if ((Get-Date) -lt $CreditDay) { & $ok "date: the real command refuses before 07/01/2027 (today $((Get-Date).ToString('dd/MM/yyyy'))); -DryRun goes on" }
+    else { & $ok 'date: on or after 07/01/2027, the real command starts' }
+    if (-not (Test-Path -LiteralPath $keyFile)) { throw "No API key file at the path waa.ps1 reads (-KeyFile)." }
+    $key = (Get-Content -Raw -LiteralPath $keyFile).Trim()
+    if ($key.Length -lt 40 -or -not $key.StartsWith('sk-ant-')) { throw 'The API key file does not hold an Anthropic key.' }
+    Remove-Variable key
+    & $ok "key: present, not shown, valid until $($KeyExpires.ToString('dd/MM/yyyy')) ($([int]($KeyExpires - (Get-Date)).TotalDays) days left)"
+    $content = (Invoke-WebRequest -UseBasicParsing "https://github.com/pironjulien/NexusWindows/releases/download/v$version/SHA256SUMS.txt").Content
+    $sums = if ($content -is [byte[]]) { [Text.Encoding]::UTF8.GetString($content) } else { [string]$content }
+    $line = [string](($sums -split "`n" | Where-Object { $_ -match 'NexusWindows-win-x64\.zip' } | Select-Object -First 1) -replace '\s+.*', '')
+    if ($line.Trim() -ne $sha) { throw "waa.ps1 pins $version with SHA-256 $sha; the release says $line." }
+    & $ok "pinned release: NexusWindows $version, SHA-256 matches the release's SHA256SUMS.txt"
+    & $ok ("plan: " + (($plan | ForEach-Object { "$($_.Name) $($_.Cap) `$" }) -join ' -> ') + " = $total `$")
+    # The same chain, each run replaced by one recorded task replayed (no model): rehearsal from r19, strict from
+    # full-strict, normal from full-normal; the control run is the model's own agent and is not started.
+    $sources = @{ 'r20' = @('results\r19-3.20.13-normal', 'notepad/a7d4b6c5-569b-452e-9e1d-ffdb3d431d15-WOS');
+                  'jan-full-strict' = @('results\full-strict', 'notepad/366de66e-cbae-4d72-b042-26390db2b145-WOS');
+                  'jan-full-normal' = @('results\full-normal', 'notepad/366de66e-cbae-4d72-b042-26390db2b145-WOS') }
+    $dry = foreach ($run in $plan) {
+        $source = $sources.Keys | Where-Object { $run.Name.StartsWith($_) } | Select-Object -First 1
+        if (-not $source) { Write-Host "--  $($run.Name): needs the model, not started (place and cap checked)"; continue }
+        $replay, $task = $sources[$source]
+        $flags = ($run.Args -replace '-Mode \w+', '').Trim()
+        "dry-$($run.Name)|-Mode tasks -Tasks $task -Replay $(Join-Path $PSScriptRoot $replay) $flags -BudgetUsd $($run.Cap)".Trim()
+    }
+    foreach ($d in $dry) { Remove-Item -Recurse -Force (Join-Path $PSScriptRoot ('results\' + ($d -split '\|')[0])) -ErrorAction SilentlyContinue }
+    & (Join-Path $PSScriptRoot 'waa-chain.ps1') -Runs $dry
+    foreach ($d in $dry) {
+        $name = ($d -split '\|')[0]
+        $summary = Join-Path $PSScriptRoot "results\$name\summary.json"
+        if (-not (Test-Path $summary)) { throw "$name left no summary." }
+        $s = Get-Content -Raw $summary | ConvertFrom-Json
+        if ($s.tasks_evaluated -lt $s.tasks_planned) { throw "$name evaluated $($s.tasks_evaluated) of $($s.tasks_planned) tasks." }
+        if ((Get-Content -Raw (Join-Path $PSScriptRoot "results\$name\nexuswindows.txt")) -notmatch [regex]::Escape("v$version sha256 $sha")) { throw "$name did not run the pinned release." }
+        & $ok "$name : VM, pinned NexusWindows, arena loop and evaluator, results saved ($($s.tasks_evaluated)/$($s.tasks_planned))"
+    }
+    $again = & (Join-Path $PSScriptRoot 'waa-chain.ps1') -Runs $dry
+    if (@($again | Where-Object { $_ -match 'complete, skipped' }).Count -ne @($dry).Count) { throw "Resume: the chain did not skip every finished run: $again" }
+    & $ok 'resume: the same command again skips every finished run'
+    foreach ($d in $dry) { Remove-Item -Recurse -Force (Join-Path $PSScriptRoot ('results\' + ($d -split '\|')[0])) -ErrorAction SilentlyContinue }
+    Write-Host 'Dry run passed: on 7 January only the command is left to run.'
+    return
+}
+
+if ((Get-Date) -lt $CreditDay -and -not $Force) { throw 'Not before 7 January 2027 (the API credit is renewed that day).' }
+& (Join-Path $PSScriptRoot 'waa-chain.ps1') -Start -Runs ($plan | ForEach-Object { "$($_.Name)|$($_.Args) -BudgetUsd $($_.Cap)" })
