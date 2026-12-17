@@ -79,6 +79,19 @@ précis de l'agent) ; le banc le rattrape désormais au lieu de le subir.
 - Un rejeu ne peut pas montrer les gains de VLC (menus vus, noms utilisables) ni ceux du Calc gelé : ils changent ce
   que l'agent verrait, donc ses gestes ; seul le passage du 7 les mesurera.
 
+## 3 bis. Contrôles de bout en bout avant le 7 (18/12)
+
+- **Essai à blanc** `run-2027-01-07.ps1 -DryRun` : passé. Date, clé (présente, non affichée, valable jusqu'au
+  15/01/2027), épinglage 3.20.14 et SHA-256 contre la release, plan STRICT 65 $ → NORMAL 60 $ → témoin 65 $ (195 $ avec
+  la répétition), puis la même chaîne avec une tâche rejouée par passage (VM, moteur épinglé, boucle et évaluateur de
+  l'arène) et la reprise (tout sauté au 2e lancement). Le témoin Navi a besoin du modèle : place et plafond vérifiés.
+- **Mini-passage STRICT avec le modèle** (reste du crédit actuel, `results/mini-strict-3.20.14`, **pas une note**) :
+  3 tâches jouées sur 5 avant la réserve du plafond (0,85 $ dépensés sur 2 $ : la réserve d'un appel au prix de repli
+  bloque le reste). Calc ✓ ; Writer ✗ ; VLC ✗, faux succès **du modèle** (NexusWindows a répondu « ~ », jamais ✓) ;
+  les menus de VLC apparaissent bien en « (popup) » et se cliquent par index. 0 souris, 0 touche ; 1 fenêtre devant
+  dans Calc : la boîte « Confirm File Format » de LibreOffice ouverte par son propre Ctrl+S. Chaîne de bout en bout
+  vérifiée : VM, épinglage, clé, agent, mode strict.
+
 ## 4. Reste à faire, classé par gain attendu en mode STRICT (consigne de Julien, 17/12/2026)
 
 Règles : aucun correctif qui rende NexusWindows plus visible (souris réelle, touches injectées, premier plan pris) pour
