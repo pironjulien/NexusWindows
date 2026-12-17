@@ -114,7 +114,19 @@ pwsh -NoProfile -File bench\waa-agent\waa.ps1 -Mode full -Strict # never the rea
 pwsh -NoProfile -File bench\waa-agent\waa.ps1 -Mode full -Control # the arena's Navi agent, same model, no NexusWindows
 # several runs in a row, detached (no window, survives the app that starts it), resumable with the same command:
 pwsh -NoProfile -File bench\waa-agent\waa-chain.ps1 -Start -Runs 'full-normal|-Mode full -BudgetUsd 70','full-strict|-Mode full -Strict -BudgetUsd 70'
+# without a model (no API call): replay a recorded run on another engine, or drive the arena's VM by script
+pwsh -NoProfile -File bench\waa-agent\waa.ps1 -Mode tasks -Tasks <domain/id,...> -Replay <results folder> -NexusZip <zip>
+python3 bench/waa-agent/replay_compare.py <reference results> <replay results>
+pwsh -NoProfile -File bench\waa-agent\lab.ps1 -Action start -NexusZip <zip>   # then -Action run -Script <exp.py>, -Action stop
 ```
+
+`lab.ps1` starts the arena's VM alone (a fresh copy of the golden image, its apps, NexusWindows and its bridge) and runs
+Python experiments in the container (`lab_call.py`: NexusWindows calls through the bridge, the arena server's `/setup`
+routes); `-Action engine` swaps the engine in the same VM. A replay is faithful only where the recorded gestures meet
+the same state again: LibreOffice's 43 tasks replay to the recorded scores (one task, Calc 01b269ae, scored 1 then 0
+in two replays with the same engine), VS Code and Chrome do not (live pages,
+timing): there a change is judged against a replay of the same tasks with the released engine, never against the
+recording.
 
 A run in a terminal needs that terminal open: it holds the WSL session that keeps the arena container alive (closed,
 the run stops; the same command with the same `-Run` resumes it, from a fresh copy of the golden image). `waa-chain.ps1`

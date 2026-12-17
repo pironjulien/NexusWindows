@@ -1,0 +1,1395 @@
+{
+ "model": "claude-opus-5-5",
+ "tasks_planned": 37,
+ "tasks_evaluated": 36,
+ "score": 6.0,
+ "success_rate": 0.1667,
+ "score_without_rehearsal_tasks": 6.0,
+ "held_out_evaluated": 34,
+ "cost_total_usd": 0,
+ "cost_per_task_mean_usd": 0.0,
+ "cost_per_task_median_usd": 0.0,
+ "cost_projection_154_usd": 0.0,
+ "domains": {
+  "libreoffice_calc": {
+   "n": 1,
+   "score": 0.0
+  },
+  "vs_code": {
+   "n": 19,
+   "score": 4.0
+  },
+  "chrome": {
+   "n": 16,
+   "score": 2.0
+  }
+ },
+ "axes": {
+  "launch_calls": 7,
+  "launch_foreground_held": 5,
+  "launch_foreground_tasks": 4,
+  "launch_mouse_events": 0,
+  "launch_key_events": 0,
+  "launch_held_by": [
+   "Code: Welcome - project - Visual Studio Code [Administrator] [Chrome_WidgetWin_1]",
+   "Code: vscode_replace_text.txt - Visual Studio Code [Administrator] [Chrome_WidgetWin_1]",
+   "Code: \u25cf test.py - Visual Studio Code [Administrator] [Chrome_WidgetWin_1]",
+   "Notepad: Preferences - Notepad [Notepad]"
+  ],
+  "held_by": [
+   "chrome: Airbnb | Vacation rentals, cabins, beach houses, & more - Google Chrome [Chrome_WidgetWin_1]",
+   "chrome: Book Flights - Book & Fly from Hong Kong | Qatar Airways - Google Chrome [Chrome_WidgetWin_1]",
+   "chrome: LLM Powered Autonomous Agents | Lil'Log - Google Chrome [Chrome_WidgetWin_1]",
+   "chrome: The Illustrated Transformer \u2013 Jay Alammar \u2013 Visualizing machine learning one concept at a time. - Google Chrome [Chrome_WidgetWin_1]",
+   "kept at the end: soffice.bin: Confirm File Format [SALSUBFRAME]",
+   "kept at the end: soffice.bin: Student_Level_Fill_Blank.xlsx \u2014 LibreOffice Calc [SALFRAME]",
+   "soffice.bin: Confirm File Format [SALSUBFRAME] until the end"
+  ],
+  "blocked": 17,
+  "tasks": 36,
+  "tasks_measured_by_hooks": 36,
+  "mouse_tasks": 2,
+  "mouse_events": 10,
+  "keyboard_tasks": 2,
+  "key_events": 16,
+  "foreground_tasks": 5,
+  "foreground_held": 16,
+  "real_input_steps": 6,
+  "background_steps": 75,
+  "real_input_tasks": 4,
+  "false_successes": 14,
+  "routes": {
+   "background:messages": 57,
+   "background:simulated-activation": 1,
+   "background:uia": 17,
+   "foreground:uia": 1,
+   "physical:native": 6
+  }
+ },
+ "tasks": [
+  {
+   "domain": "libreoffice_calc",
+   "task": "01b269ae-2111-4a07-81fd-3fcd711993b0-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 4,
+    "cursorMoved": 0,
+    "foregroundHeld": 3,
+    "foregroundEvents": 2,
+    "steps": 11,
+    "heldBy": [
+     "41636 ms soffice.bin: Confirm File Format [SALSUBFRAME] until the end",
+     "kept at the end: soffice.bin: Confirm File Format [SALSUBFRAME]",
+     "kept at the end: soffice.bin: Student_Level_Fill_Blank.xlsx \u2014 LibreOffice Calc [SALFRAME]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 1,
+   "background_steps": 45,
+   "routes": {
+    "background:messages": 45,
+    "physical:native": 1
+   },
+   "finish_status": "done",
+   "false_success": true
+  },
+  {
+   "domain": "vs_code",
+   "task": "0ed39f63-6049-43d4-ba4d-5fa2fe04a951-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 14,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "276cc624-87ea-4f08-ab93-f770e3790175-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 13,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "4e60007a-f5be-4bfc-9723-c39affa0a6d3-2-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 3,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "done",
+   "false_success": true
+  },
+  {
+   "domain": "vs_code",
+   "task": "4e60007a-f5be-4bfc-9723-c39affa0a6d3-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 13,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 2,
+     "foregroundEvents": 2,
+     "calls": 1,
+     "heldBy": [
+      "116172 ms Code: vscode_replace_text.txt - Visual Studio Code [Administrator] [Chrome_WidgetWin_1] for 51 ms",
+      "116337 ms Code: vscode_replace_text.txt - Visual Studio Code [Administrator] [Chrome_WidgetWin_1] for 33 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "done",
+   "false_success": true
+  },
+  {
+   "domain": "vs_code",
+   "task": "57242fad-77ca-454f-b71b-f187181a9f23-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 13,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 1,
+     "foregroundEvents": 0,
+     "calls": 1,
+     "heldBy": [
+      "141981 ms Code: \u25cf test.py - Visual Studio Code [Administrator] [Chrome_WidgetWin_1] for 82 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "5e2d93d8-8ad0-4435-b150-1692aacaa994-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 13,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 1,
+     "foregroundEvents": 0,
+     "calls": 1,
+     "heldBy": [
+      "166933 ms Code: Welcome - project - Visual Studio Code [Administrator] [Chrome_WidgetWin_1] for 33 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "70745df8-f2f5-42bd-8074-fbc10334fcc5-2-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 12,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 14,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 3,
+   "background_steps": 3,
+   "routes": {
+    "background:uia": 1,
+    "background:messages": 2,
+    "physical:native": 3
+   },
+   "finish_status": "done",
+   "false_success": true
+  },
+  {
+   "domain": "vs_code",
+   "task": "70745df8-f2f5-42bd-8074-fbc10334fcc5-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 19,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "930fdb3b-11a8-46fe-9bac-577332e2640e-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 13,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "982d12a5-beab-424f-8d38-d2a48429e511-2-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 11,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 3,
+   "routes": {
+    "background:uia": 2,
+    "background:messages": 1
+   },
+   "finish_status": "done",
+   "false_success": true
+  },
+  {
+   "domain": "vs_code",
+   "task": "9d425400-e9b2-4424-9a4b-d4c7abac4140-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 7,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "done",
+   "false_success": true
+  },
+  {
+   "domain": "vs_code",
+   "task": "INF-7aeae0e2-70ee-4705-821d-1bba5d5b2ddd-WOS",
+   "score": 1.0,
+   "finish": "FAIL",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 2,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "infeasible",
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "INF-7c4cc09e-7a92-40dd-8338-b2286535c4ed-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 13,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "INF-971cbb5b-3cbf-4ff7-9e24-b5c84fcebfa6-WOS",
+   "score": 1.0,
+   "finish": "FAIL",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 0,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "infeasible",
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "INF-dcbe20e8-647f-4f1d-8696-f1c5bbb570e3-WOS",
+   "score": 1.0,
+   "finish": "FAIL",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 0,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "infeasible",
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "e2b5e914-ffe1-44d2-8e92-58f8c5d92bb2-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 6,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "done",
+   "false_success": true
+  },
+  {
+   "domain": "vs_code",
+   "task": "ea98c5d7-3cf9-4f9b-8ad3-366b58e0fcae-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 17,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "eabc805a-bfcf-4460-b250-ac92135819f6-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 3,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "ec71221e-ac43-46f9-89b8-ee7d80f7e1c5-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 4,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "done",
+   "false_success": true
+  },
+  {
+   "domain": "chrome",
+   "task": "030eeff7-b492-4218-b312-701ec99ee0cc-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 4,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "done",
+   "false_success": true
+  },
+  {
+   "domain": "chrome",
+   "task": "06fe7178-4491-4589-810f-2e2bc9502122-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 5,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 1,
+    "foregroundHeld": 4,
+    "foregroundEvents": 6,
+    "steps": 12,
+    "heldBy": [
+     "468045 ms chrome: Airbnb | Vacation rentals, cabins, beach houses, & more - Google Chrome [Chrome_WidgetWin_1] for 1965 ms",
+     "470272 ms chrome: Airbnb | Vacation rentals, cabins, beach houses, & more - Google Chrome [Chrome_WidgetWin_1] for 376 ms",
+     "470883 ms chrome: Airbnb | Vacation rentals, cabins, beach houses, & more - Google Chrome [Chrome_WidgetWin_1] for 204 ms",
+     "471384 ms chrome: Airbnb | Vacation rentals, cabins, beach houses, & more - Google Chrome [Chrome_WidgetWin_1] for 741 ms"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 1,
+   "background_steps": 2,
+   "routes": {
+    "background:uia": 2,
+    "foreground:uia": 1,
+    "physical:native": 1
+   },
+   "finish_status": "done",
+   "false_success": true
+  },
+  {
+   "domain": "chrome",
+   "task": "121ba48f-9e17-48ce-9bc6-a4fb17a7ebba-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 12,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 2,
+   "routes": {
+    "background:uia": 2
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "2ae9ba84-3a0d-4d4c-8338-3a1478dc5fe3-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 13,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "35253b65-1c19-4304-8aa4-6884b8218fc0-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 16,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "44ee5668-ecd5-4366-a6ce-c1c9b8d4e938-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 11,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "done",
+   "false_success": true
+  },
+  {
+   "domain": "chrome",
+   "task": "480bcfea-d68f-4aaa-a0a9-2589ef319381-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 10,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "7a5a7856-f1b6-42a4-ade9-1ca81ca0f263-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 1,
+    "foregroundEvents": 2,
+    "steps": 15,
+    "heldBy": [
+     "613961 ms chrome: The Illustrated Transformer \u2013 Jay Alammar \u2013 Visualizing machine learning one concept at a time. - Google Chrome [Chrome_WidgetWin_1] for 293 ms"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 1,
+   "routes": {
+    "background:uia": 1
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "7b6c7e24-c58a-49fc-a5bb-d57b80e5b4c3-wos",
+   "score": null,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 12,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 3,
+   "routes": {
+    "background:uia": 2,
+    "background:simulated-activation": 1
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "82bc8d6a-36eb-4d2d-8801-ef714fb1e55a-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 5,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 1,
+    "foregroundHeld": 6,
+    "foregroundEvents": 12,
+    "steps": 10,
+    "heldBy": [
+     "673180 ms chrome: Book Flights - Book & Fly from Hong Kong | Qatar Airways - Google Chrome [Chrome_WidgetWin_1] for 124 ms",
+     "678445 ms chrome: Book Flights - Book & Fly from Hong Kong | Qatar Airways - Google Chrome [Chrome_WidgetWin_1] for 3096 ms",
+     "681835 ms chrome: Book Flights - Book & Fly from Hong Kong | Qatar Airways - Google Chrome [Chrome_WidgetWin_1] for 16 ms",
+     "684758 ms chrome: Book Flights - Book & Fly from Hong Kong | Qatar Airways - Google Chrome [Chrome_WidgetWin_1] for 17 ms",
+     "684926 ms chrome: Book Flights - Book & Fly from Hong Kong | Qatar Airways - Google Chrome [Chrome_WidgetWin_1] for 16 ms",
+     "687258 ms chrome: Book Flights - Book & Fly from Hong Kong | Qatar Airways - Google Chrome [Chrome_WidgetWin_1] for 7 ms"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 1,
+   "background_steps": 10,
+   "routes": {
+    "background:uia": 3,
+    "physical:native": 1,
+    "background:messages": 7
+   },
+   "finish_status": "done",
+   "false_success": true
+  },
+  {
+   "domain": "chrome",
+   "task": "9656a811-9b5b-4ddf-99c7-5117bcef0626-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 13,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "99146c54-4f37-4ab8-9327-5f3291665e1e-wos",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 14,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "a96b564e-dbe9-42c3-9ccf-b4498073438a-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 11,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 2,
+   "routes": {
+    "background:uia": 2
+   },
+   "finish_status": "done",
+   "false_success": true
+  },
+  {
+   "domain": "chrome",
+   "task": "af630914-714e-4a24-a7bb-f9af687d3b91-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 13,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 1,
+     "foregroundEvents": 2,
+     "calls": 1,
+     "heldBy": [
+      "799916 ms Notepad: Preferences - Notepad [Notepad] for 397 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "b070486d-e161-459b-aa2b-ef442d973b92-wos",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 4,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 2,
+   "routes": {
+    "background:uia": 1,
+    "background:simulated-activation": 1
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "bb5e4c0d-f964-439c-97b6-bdb9747de3f4-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 1,
+    "steps": 11,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 3,
+   "routes": {
+    "background:uia": 1,
+    "background:messages": 2
+   },
+   "finish_status": "done",
+   "false_success": true
+  },
+  {
+   "domain": "chrome",
+   "task": "e1e75309-3ddb-4d09-92ec-de869c928143-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 2,
+    "foregroundEvents": 2,
+    "steps": 13,
+    "heldBy": [
+     "976975 ms chrome: LLM Powered Autonomous Agents | Lil'Log - Google Chrome [Chrome_WidgetWin_1] for 1162 ms",
+     "980992 ms chrome: LLM Powered Autonomous Agents | Lil'Log - Google Chrome [Chrome_WidgetWin_1] for 962 ms"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 2,
+   "routes": {
+    "background:uia": 2
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  }
+ ],
+ "supervise": {}
+}

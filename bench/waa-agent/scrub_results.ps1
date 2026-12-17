@@ -38,7 +38,7 @@ try
             }
             [IO.File]::WriteAllLines($path, $lines, [Text.UTF8Encoding]::new($false))
         }
-        Write-Host ("Results scrubbed: {0} transcript records cleared of screen text" -f ($findings | ForEach-Object { "$($_.File):$($_.StartLine)" } | Sort-Object -Unique).Count)
+        Write-Host ("Results scrubbed: {0} transcript records cleared of screen text" -f @($findings | ForEach-Object { "$($_.File):$($_.StartLine)" } | Sort-Object -Unique).Count)
     }
     throw "Private data still found in $Folder after scrubbing: commit nothing from it."
 }

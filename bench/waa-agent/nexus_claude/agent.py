@@ -84,7 +84,7 @@ points and [N] indexes must come from the latest look.
 - Store apps (Settings, Calculator, Clock...) and Chromium-based apps (Chrome, Edge, VS Code) may refuse keys sent in \
 the background: prefer their buttons, menus, lists and fields by name, and open a file, folder or settings page \
 directly with launch when you can.
-- Some windows expose almost nothing to UI Automation (LibreOffice, VLC and other apps drawn by their own toolkit: \
+- Some windows expose almost nothing to UI Automation (LibreOffice and other apps drawn by their own toolkit: \
 look lists only the title bar). See them with look show="both" and click by "x,y" on that image (with its \
 screenshotId). typeText without a target sends text to such a window's keyboard focus, and keys and text may follow \
 an image click in the same act. Open menus with their access key (alt+letter, the underlined letter) or by clicking \
@@ -583,10 +583,15 @@ def close_leftovers(vm_ip):
     """Between tasks (harness side, for every agent): ends the leftover processes above in the VM, and any application
     that no longer responds. A hung application leaves a « Not Responding » ghost window that the arena's own reset
     (/setup/close_all) cannot close (« Error code from Windows: 5 - Access is denied », full run of 17/12/2026): the
-    reset then stopped at it for every later task, and the hung LibreOffice stayed for all the Calc and Writer tasks."""
+    reset then stopped at it for every later task, and the hung LibreOffice stayed for all the Calc and Writer tasks.
+    Lab of 17/12/2026 (lab.ps1, soffice.bin frozen): every NexusWindows call on it answers « Unexpected HRESULT », as in
+    the run; taskkill's « STATUS eq NOT RESPONDING » filter missed it (it ended another process), the main window's
+    own answer (Process.Responding: a message answered within 5 s) found it, and the next task's file opened in a
+    fresh Calc."""
     import requests
     commands = [["taskkill", "/F", "/IM", name] for name in LEFTOVER_PROCESSES]
-    commands.append(["taskkill", "/F", "/FI", "STATUS eq NOT RESPONDING"])
+    commands.append(["powershell", "-NoProfile", "-Command",
+                     "Get-Process | Where-Object { $_.MainWindowHandle -ne 0 -and -not $_.Responding } | Stop-Process -Force"])
     for command in commands:
         try:
             requests.post("http://%s:5000/setup/execute" % vm_ip, json={"command": command, "shell": False}, timeout=60)
