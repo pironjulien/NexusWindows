@@ -116,6 +116,11 @@ public class ActSpeedTests
     public void A_wpf_check_box_list_item_and_menu_command_take_three_reads_and_the_settle()
     {
         Assert.SkipWhen(Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true", "Live windows: run on a desktop (test.ps1).");
+        // With the screens asleep WPF does not render, and its menu's popup settles late: measured on 17/12/2026, the
+        // suite's menu act took 256 to 363 ms against a 176 ms bound on every run from 01:00 to 07:39 (screens asleep),
+        // then 4 runs out of 4 passed on the same sources once the screens were on; the 3.20.11 and 3.20.12 release
+        // engines alone did the menu in 139 to 141 ms. A time measured without rendering says nothing of the user's.
+        Assert.SkipWhen(DisplayState.IsOff(), "Screens asleep: WPF does not render and its menu settles late; measure while the screens are on.");
         using var lab = new SpeedLab();
         using var server = new McpStdioTests.Server(["--mcp", "--agent", "claude"]);
         server.Rpc("initialize", new { protocolVersion = "2025-06-18", capabilities = new { }, clientInfo = new { name = "speed-test", version = "1" } });
