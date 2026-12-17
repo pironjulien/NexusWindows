@@ -1,97 +1,114 @@
-# Reprise du dossier WindowsAgentArena (état au 17/12/2026)
+# Reprise du dossier WindowsAgentArena (état au 18/12/2026)
 
 Fichier de reprise pour Claude, Codex et Antigravity. Tout chiffre ci-dessous vient des dossiers `results/` de ce
-répertoire (résumés `summary.md` / `summary.json`, registres `cost-ledger.jsonl`).
+répertoire (résumés `summary.md` / `summary.json`, registres `cost-ledger.jsonl`) et de `bench/results/`.
 
 ## 1. État
 
-**Versions publiées de NexusWindows** : 3.20.12 (16/12) et 3.20.13 (17/12, stable, épinglée dans NexusSystem). Barrières
-de 3.20.13 : banc scripté 60/60, 0 souris, 0 touche, 0 premier plan, médiane 294 ms ; WAA scripté 90/105 (90/90 hors
-Edge), 0 faux succès, 0 premier plan réellement tenu (`bench/results/2026-12-17-*-3.20.13*`).
+**Versions publiées de NexusWindows** : 3.20.13 (17/12) et **3.20.14** (18/12, épinglée dans `waa.ps1` et dans
+NexusSystem). Barrières de 3.20.14 : `test.ps1` vert (557 réussis, 10 ignorés), banc scripté 60/60, 0 souris, 0 touche,
+0 premier plan, médiane 286 ms (`bench/results/2026-12-18-nexuswindows-3.20.14`) ; WAA scripté 90/105 (90/90 hors
+Edge), 0 faux succès, 0 premier plan réellement tenu, dans les deux modes de démarrage
+(`bench/results/2026-12-18-waa-nexuswindows-3.20.14-start-*`).
 
-**Passages officiels** (Claude Opus 5.5, effort medium, 15 étapes, protocole de l'arène inchangé) :
+**Passages officiels** (Claude Opus 5.5, effort medium, 15 étapes, protocole de l'arène inchangé) : aucun nouveau
+depuis le 17/12 (crédit épuisé). Notes inchangées :
 
-| Passage | Version | Note | Sans les 12 tâches de répétition | Faux succès | Souris réelle | Touches injectées | Autre fenêtre devant | Coût |
-|---|---|---|---|---|---|---|---|---|
-| `full-normal` | 3.20.12 | 72,8/154 (47,3 %) | 66,0/142 | 12 | 12 tâches | 53 tâches | 56 tâches | 48,23 $ |
-| `full-strict` | 3.20.12 | 59,0/154 (38,3 %) | 52,0/142 | 5 | 1 tâche (Paint, 4 év.) | 0 | 26 tâches | 53,82 $ |
-| `full-normal-3.20.13` | 3.20.13 | **partiel** : 51,0/117 (43,6 %), arrêté au plafond | 46,0/109 | 13 | 9 tâches | 16 tâches | 45 tâches | 36,78 $ |
+| Passage | Version | Note | Sans les 12 tâches de répétition | Faux succès | Coût |
+|---|---|---|---|---|---|
+| `full-normal` | 3.20.12 | 72,8/154 (47,3 %) | 66,0/142 | 12 | 48,23 $ |
+| `full-strict` | 3.20.12 | 59,0/154 (38,3 %) | 52,0/142 | 5 | 53,82 $ |
+| `full-normal-3.20.13` | 3.20.13 | **partiel** : 51,0/117 (43,6 %), arrêté au plafond | 46,0/109 | 13 | 36,78 $ |
 
-- Le passage 3.20.13 n'est **pas une note finale** : 37 tâches non jouées (vs_code 5, msedge 3, vlc 21, windows_calc 3,
-  clock 4). Il a régressé sur LibreOffice (Calc 5/24, Writer 1/19, contre 8/24 et 7/19 en 3.20.12), voir §3.
-- 9 tâches Chrome n'avaient pas pu démarrer dans les deux passages 3.20.12 (Chrome 159 ignore le port de débogage sur le
-  profil par défaut) ; corrigé dans le banc (jonction `C:\Users\Docker\ChromeDebugProfile`, `patch_run.py`, `deploy_vm.py`) :
-  les 16 tâches Chrome se jouent depuis, 4/16 réussies.
-- Répétition 3.20.13 (`r19-3.20.13-normal`) : 9,1/12, 3,22 $. Témoin (agent Navi de l'arène, même modèle) : mesure sur
-  3 tâches, 3/3, 0,36 $ par tâche (`control-probe`), passage complet non lancé.
+Aucune note de 3.20.14 n'existe : les rejeux ci-dessous ne sont ni une note ni une projection.
 
-**Crédit API** : 197,68 $ dépensés sur les 200 $ du crédit actuel (registres) ; le reste (~2 $) expire le 06/01/2027.
-Nouveau crédit de 200 $ le 07/01/2027. La clé est dans le coffre NexusSecure (le fichier par défaut du paramètre
-`-KeyFile` de `waa.ps1`), sur une organisation sans moyen de paiement ; **elle expire le 15/01/2027**. Ne jamais l'afficher, la copier ni la committer : `waa.ps1` la lit et la passe par
-l'environnement.
+**Crédit API** : épuisé jusqu'au 07/01/2027 (nouveau crédit de 200 $). La clé est dans le coffre NexusSecure (fichier
+par défaut du paramètre `-KeyFile` de `waa.ps1`), **elle expire le 15/01/2027**. Ne jamais l'afficher, la copier ni la
+committer.
 
-## 2. Corrigé et vérifié
+## 2. Ce que 3.20.14 corrige (trouvé dans la VM de l'arène sans modèle, `lab.ps1`)
 
-Dans 3.20.13 (publiée) : Alt+lettre en arrière-plan (menus LibreOffice), Ctrl/Maj vers une appli au premier plan quand
-personne ne tape, menus « (popup) » listés et cliquables, garde-fous limités au geste, suites qui continuent après un
-« ~ » vers un point de la dernière image, clics `[N]` au centre visible dans Qt (VLC). Chaque correctif a son test
-(`tests/WaaFullRunFixesTests.cs`, `NativeObservationTests.cs`). Banc : Chrome réparé, processus OpenWith fermés entre les
-tâches, réserve du plafond corrigée (les images ne comptent plus comme du texte), chaîne de passages détachée et
-reprenable (`waa-chain.ps1`), arrêt propre de la VM.
+- **VLC (21 tâches)** : ses menus s'ouvraient bien en arrière-plan, mais la fenêtre de menu de Qt
+  (`Qt5QWindowPopupDropShadowSaveBits`, titrée « vlc ») était prise pour une ombre : aucun outil ne la listait, l'agent
+  croyait les menus morts. Elle est maintenant listée « (popup) » ; dans le labo, Outils > Préférences s'ouvre derrière
+  le Bloc-notes, menu lu par nom. L'activation simulée (`WM_ACTIVATE`/`WM_NCACTIVATE`/`WM_SETFOCUS`) n'était donc pas
+  nécessaire et n'a pas été ajoutée.
+- **VLC, contrôles nommés** : dans Qt, l'identifiant UI Automation change à chaque lecture ; tout geste sur un nom
+  (`checkbox:…`, `button:…`) échouait (« control identity changed », 32 fois dans les tâches VLC de `full-normal`).
+  Clic, coche (prouvée par l'état relu par nom, « = » si déjà fait), saisie dans un champ (clic, effacement touche par
+  touche, texte vers le focus, valeur relue) : vérifiés dans le labo sur les Préférences de VLC (dossier
+  d'enregistrement, « Start in minimal view mode »). Liste déroulante Qt : refusée avec la marche à suivre (clic, puis
+  l'option dans sa « (popup) »).
+- **Chrome** : une fenêtre de plus de 4 096 éléments faisait échouer `look` et tout `act` (« Accessibility tree exceeds
+  inspection bound », 3 appels perdus dans `full-normal`, tâche 44ee5668) ; l'arbre lu jusque-là est rendu, le reste
+  marqué `unreadable`. Une lecture niveau par niveau s'arrête à 20 s. Le dépassement de 150 s de `look` avec
+  `foreground:true` sur les pages `chrome://settings` (6 tâches du passage 3.20.13) **n'a pas été reproduit** dans le
+  labo (0,2 à 0,5 s sur lonelyplanet, airbnb, bing, couverts ou non) : cause inconnue, la borne ne couvre qu'une piste.
+- **VS Code** : texte et touches vers le champ qui a le focus même hors de vue (Monaco, `McpServer.FocusedInputSink`).
+  Rejeu des 19 tâches VS Code contre le rejeu de référence 3.20.13 : 0 tâche gagnée ou perdue, 2 étapes en moins en
+  échec, 0 en plus ; « Target still out of view after scrolling » 1 → 0.
+- **Banc (pas le moteur)** : entre deux tâches, toute application qui ne répond plus est fermée
+  (`close_leftovers`, `agent.py`). Labo : un Calc gelé (processus suspendu) répond « Unexpected HRESULT » à tout appel,
+  exactement l'erreur du passage 3.20.13 ; le filtre `taskkill STATUS eq NOT RESPONDING` l'a raté, `Process.Responding`
+  l'a trouvé, et la tâche suivante a rouvert un Calc sain. Dans le passage, le Calc gelé avait coûté les 5 dernières
+  tâches Calc et 7 Writer. L'avis « N étapes restantes » ne pousse plus l'agent à abandonner (non vérifiable sans
+  crédit). `scrub_results.ps1` ne plante plus quand une seule ligne est nettoyée.
 
-**Rejeu sans modèle** (`waa.ps1 -Replay <dossier de résultats>`, `replay_compare.py`) : vérifié fidèle. Rejouer les 43
-tâches LibreOffice du passage 3.20.13 avec le moteur 3.20.13 redonne exactement les mêmes notes (6,0/43, 0 gagnée, 0
-perdue, `results/replay-lo-3.20.13`).
+**Non retenu : `ComUia.SelfDrawnPopup`** (branche `waa-wip`, « les menus de LibreOffice lus par UI Automation allument
+son pont d'accessibilité et le figent ») : réfuté dans le labo. 30 lectures de menus « (popup) » d'un Calc avec
+classeur, puis la lecture d'un menu : aucun blocage, et le pont d'accessibilité de LibreOffice (`UAccCOM.dll`) jamais
+chargé. Le correctif aurait en plus retiré l'arbre des menus Qt de VLC, qui donne leurs éléments par nom. Cause du gel
+du 17/12 : inconnue (il a suivi l'enregistrement Ctrl+S de l'évaluateur et la fermeture de l'arène, pas un geste
+précis de l'agent) ; le banc le rattrape désormais au lieu de le subir.
 
-## 3. Non validé (branche `waa-wip`, non publié)
+## 3. Rejeux sans modèle de 3.20.14 (18/12)
 
-- **Régression LibreOffice de 3.20.13** : la lecture des menus « (popup) » de LibreOffice par UI Automation envoie
-  `WM_GETOBJECT(OBJID_CLIENT)` (prouvé par `tests/SelfDrawnPopupTests.cs`), ce qui allume le pont d'accessibilité de
-  LibreOffice ; dans le passage, après quelques menus lus, Calc a répondu « Unexpected HRESULT » à toute lecture, s'est
-  figé, et la remise à zéro de l'arène a échoué ensuite (« Access is denied », 53 fois) : toutes les tâches Calc et
-  Writer suivantes ont échoué. Correctif écrit (`ComUia.SelfDrawnPopup` : ces menus sont lus sur leur image seulement) et
-  testé, mais **le rejeu n'a pas reproduit le blocage** (0 « HRESULT » au rejeu de référence) : cause seulement probable,
-  correctif non validé, 3.20.14 non publiée. Le rejeu du correctif (`replay-lo-dev`) a été arrêté après 2 tâches.
-- Banc : fermeture des applications qui ne répondent plus entre les tâches (`close_leftovers`).
-- VS Code : texte et touches vers un champ qui a le focus mais hors de vue (zone de saisie de Monaco) sans le faire
-  défiler (`McpServer.FocusedInputSink`, testé, non rejoué).
-- Agent : l'avis « N étapes restantes » faisait abandonner l'agent (« blocked » dans 52/117 tâches, plus aucune tâche
-  à court d'étapes) ; il ne demande plus que d'enregistrer et de continuer. Non vérifiable sans crédit.
+| Rejeu | Moteur | LibreOffice (43) | VS Code (19) | Chrome (17) |
+|---|---|---|---|---|
+| enregistré (`full-normal-3.20.13`) | 3.20.13 | 6,0 | 10,0 | 4,0 |
+| `replay-lo-3.20.13` / `replay-ref-3.20.13-vc` | 3.20.13 publiée | 6,0 | 4,0 | 2,0 |
+| `replay-dev-3.20.14` | 3.20.14 (paquet local) | 5,0 | 4,0 | 2,0 |
+
+- Rejeu fidèle seulement pour LibreOffice : VS Code et Chrome redonnent 4 et 2 avec le même moteur 3.20.13 (pages en
+  direct, minutage) ; on compare donc 3.20.14 au rejeu de référence, jamais à l'enregistrement.
+- Contre la référence : **0 tâche perdue** sur VS Code et Chrome ; LibreOffice : Calc 01b269ae 1 → 0 avec des marques
+  identiques à chaque étape, et le rejeu de référence 3.20.13 du 17/12 au soir la donne aussi à 0 : bruit de
+  l'environnement, pas le moteur. Étapes en échec : LibreOffice 8 de moins, 0 de plus ; VS Code 2 de moins, 0 de plus ;
+  Chrome 5 de moins, 8 de plus, dans 4 tâches : 2 où la fenêtre de Chrome était désactivée par une boîte modale dès
+  le début (état de la VM), 2 où la page n'était plus dans le même état ; aucune n'a changé de note.
+- Un rejeu ne peut pas montrer les gains de VLC (menus vus, noms utilisables) ni ceux du Calc gelé : ils changent ce
+  que l'agent verrait, donc ses gestes ; seul le passage du 7 les mesurera.
 
 ## 4. Reste à faire, par tâches gagnées (estimations sur les passages)
 
-1. **LibreOffice** (43 tâches ; 15 réussies au mieux) : valider le correctif ci-dessus en reproduisant le blocage dans
-   la VM de test (`look` répété sur les menus d'un Calc avec un gros classeur), puis rejouer Calc et Writer ; ensuite les
-   menus, boîtes de dialogue et l'enregistrement « Keep current format ».
-2. **Abandons de l'agent** (« blocked » 52/117 en 3.20.13) : vérifier au premier passage payant que l'avis corrigé ne
+1. **Abandons de l'agent** (« blocked » 52/117 en 3.20.13) : vérifier dans la répétition du 7 que l'avis corrigé ne
    fait plus abandonner.
-3. **VLC** (21 tâches, ~7,8) : les menus Qt ne s'ouvrent pas en arrière-plan (ni Alt+M ni clic) ; piste : activation
-   simulée (`WM_ACTIVATE`/`WM_NCACTIVATE`) comme pour Chromium, à tester dans la VM.
-4. **Chrome** (16 tâches, 4) : `look` avec `foreground:true` dépasse 150 s sur les pages lourdes (lonelyplanet, airbnb)
-   ouvertes par la préparation ; borner la lecture UI Automation dans le temps et rendre un arbre partiel. Règle de la
-   première saisie au premier plan : par conception.
-5. **VS Code** (24, 10 à 14) : correctif Monaco ci-dessus à rejouer ; menus de la barre de titre.
-6. **Faux succès du modèle** (12 et 13) : tâches impossibles déclarées faites (VS Code), réglages Edge relus comme faits
-   mais contredits par l'évaluateur (profil probable), évaluateurs qui ne peuvent pas réussir (détail dans
-   `failures-full.md`). Aucun faux succès ne vient d'un ✓ de NexusWindows.
+2. **LibreOffice** (43 tâches, 15 réussies au mieux) : menus, boîtes de dialogue, enregistrement « Keep current format ».
+3. **Chrome** (16 tâches) : la cause des `look` de plus de 150 s sur `chrome://settings` (à reproduire avec la tâche
+   telle que l'arène la prépare, `chrome://settings/security` atteint par Entrée au premier plan).
+4. **VS Code** (24) : menus de la barre de titre.
+5. **Faux succès du modèle** (12 et 13) : détail dans `failures-full.md` ; aucun ne vient d'un ✓ de NexusWindows.
+6. Message clair quand l'application cible ne répond plus (aujourd'hui « Unexpected HRESULT ») : l'agent saurait
+   pourquoi plutôt que de réessayer.
 
 ## 5. Méthode
 
-- Un correctif est retenu seulement s'il gagne au rejeu sans perdre ailleurs : rejeu de référence avec la version
-  publiée, rejeu du correctif avec `-NexusZip` (paquet local, `commun/package.ps1`), puis
-  `python3 replay_compare.py <référence> <correctif>` (dans WSL). Ensuite les barrières : `test.ps1`, banc scripté
-  (`bench/run.ps1 -Tools nexuswindows`, 60/60, 0/0/0), WAA scripté (`bench/run.ps1 -Suite waa -WaaStart user` et
-  `nexus`, 90/90 hors Edge), CI verte, publication selon `NexusSystem/RELEASING.md` (épinglage `pin-plugin.ps1`,
-  installation locale par la tâche « NexusSystem Update » lancée par WMI).
-- Un seul VM à la fois (moitié des cœurs) ; les passages tournent par `waa-chain.ps1` (détaché, reprenable, journal
-  `~\.nexus\waa\chain.log`) ; les copies de disque de VM sont libérées après chaque passage.
+- Un correctif moteur est retenu seulement s'il gagne sans perdre ailleurs : labo (`lab.ps1`) pour le prouver sur
+  l'application, rejeu de référence avec la version publiée (`waa.ps1 -Replay`, sans `-NexusZip`), rejeu du correctif
+  avec `-NexusZip` (paquet local, `commun/package.ps1`), comparaison tâche par tâche et étape par étape. Ensuite les
+  barrières : `test.ps1`, banc scripté (`bench/run.ps1 -Tools nexuswindows`, 60/60, 0/0/0), WAA scripté
+  (`bench/run.ps1 -Suite waa -WaaStart user` et `nexus`, 90/90 hors Edge), CI verte, publication selon
+  `NexusSystem/RELEASING.md`.
+- Une seule VM à la fois (moitié des cœurs) ; le labo garde la distribution WSL éveillée tant que son conteneur tourne
+  (WSL l'arrêtait 5 min après le dernier `wsl.exe`) ; les copies de disque de VM sont libérées après chaque passage
+  (`lab.ps1 -Action stop`).
 - Règles : 0 faux succès venant de NexusWindows (un effet non relu est « ~ », jamais ✓) ; rien de propre à une tâche ;
   jamais une note partielle présentée comme finale.
 
 ## 6. Plan du 7 janvier 2027
 
-Avant : publier la version validée, épingler `waa.ps1` dessus (`$NexusVersion`, `$NexusSha256` du `SHA256SUMS.txt` de
-la release). Puis, le 7 janvier ou après, une seule commande (refuse de partir avant) :
+`waa.ps1` est épinglé sur 3.20.14 (`$NexusVersion`, `$NexusSha256` du `SHA256SUMS.txt` de la release). Le 7 janvier ou
+après, une seule commande (refuse de partir avant) :
 
 ```powershell
 pwsh -NoProfile -File C:\Nexus\NexusHarness\NexusWindows\bench\waa-agent\run-2027-01-07.ps1
@@ -99,6 +116,6 @@ pwsh -NoProfile -File C:\Nexus\NexusHarness\NexusWindows\bench\waa-agent\run-202
 
 Elle enchaîne, dans cet ordre de priorité et avec ces plafonds (195 $ sur 200 $) : répétition normale 5 $ → passage
 complet NORMAL 60 $ → passage complet STRICT 65 $ → témoin Navi 65 $. La même commande reprend ce qui n'est pas fini.
-Un passage arrêté par son plafond n'est pas une note finale. Vérifier la répétition (≥ 9/12, 0 faux succès NexusWindows)
-avant de laisser filer les passages complets ; en cas de problème, arrêter la chaîne (`docker stop winarena-nexus` dans
-WSL) et corriger avant de relancer.
+Un passage arrêté par son plafond n'est pas une note finale. Vérifier la répétition (≥ 9/12, 0 faux succès NexusWindows,
+moins d'abandons « blocked ») avant de laisser filer les passages complets ; en cas de problème, arrêter la chaîne
+(`docker stop winarena-nexus` dans WSL) et corriger avant de relancer.
