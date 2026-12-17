@@ -1,0 +1,583 @@
+{
+ "model": "claude-opus-5-5",
+ "tasks_planned": 12,
+ "tasks_evaluated": 12,
+ "score": 9.059,
+ "success_rate": 0.7549,
+ "score_without_rehearsal_tasks": 0,
+ "held_out_evaluated": 0,
+ "cost_total_usd": 3.2158,
+ "cost_per_task_mean_usd": 0.268,
+ "cost_per_task_median_usd": 0.2452,
+ "cost_projection_154_usd": 41.27,
+ "domains": {
+  "chrome": {
+   "n": 1,
+   "score": 1.0
+  },
+  "clock": {
+   "n": 1,
+   "score": 1.0
+  },
+  "file_explorer": {
+   "n": 1,
+   "score": 1.0
+  },
+  "libreoffice_calc": {
+   "n": 1,
+   "score": 1.0
+  },
+  "libreoffice_writer": {
+   "n": 1,
+   "score": 1.0
+  },
+  "microsoft_paint": {
+   "n": 1,
+   "score": 1.0
+  },
+  "msedge": {
+   "n": 1,
+   "score": 0.0
+  },
+  "notepad": {
+   "n": 1,
+   "score": 1.0
+  },
+  "settings": {
+   "n": 1,
+   "score": 1.0
+  },
+  "vlc": {
+   "n": 1,
+   "score": 0.05927778726883819
+  },
+  "vs_code": {
+   "n": 1,
+   "score": 1.0
+  },
+  "windows_calc": {
+   "n": 1,
+   "score": 0.0
+  }
+ },
+ "axes": {
+  "launch_calls": 5,
+  "launch_foreground_held": 6,
+  "launch_foreground_tasks": 4,
+  "launch_mouse_events": 0,
+  "launch_key_events": 0,
+  "launch_held_by": [
+   "Notepad: example_count.txt - Notepad [Notepad]",
+   "Notepad: largefile.txt - Notepad [Notepad]",
+   "explorer: File Explorer [CabinetWClass]",
+   "explorer: Pictures - File Explorer [CabinetWClass]",
+   "kept at the end: mspaint: Untitled - Paint [MSPaintApp]",
+   "mspaint: Untitled - Paint [MSPaintApp] until the end"
+  ],
+  "held_by": [
+   "ApplicationFrameHost: Clock [ApplicationFrameWindow] until the end",
+   "Code: test.py - Visual Studio Code [Administrator] [Chrome_WidgetWin_1]",
+   "chrome: New Tab - Google Chrome [Chrome_WidgetWin_1] until the end",
+   "explorer: Program Manager [Progman]",
+   "kept at the end: ApplicationFrameHost: Clock [ApplicationFrameWindow]",
+   "kept at the end: chrome: New Tab - Google Chrome [Chrome_WidgetWin_1]",
+   "vlc: VLC media player [Qt5QWindowIcon]",
+   "vlc: VLM configurator [Qt5QWindowIcon]"
+  ],
+  "blocked": 2,
+  "tasks": 12,
+  "tasks_measured_by_hooks": 12,
+  "mouse_tasks": 3,
+  "mouse_events": 42,
+  "keyboard_tasks": 4,
+  "key_events": 102,
+  "foreground_tasks": 4,
+  "foreground_held": 21,
+  "real_input_steps": 34,
+  "background_steps": 74,
+  "real_input_tasks": 5,
+  "false_successes": 1,
+  "routes": {
+   "background:messages": 31,
+   "background:shell": 1,
+   "background:uia": 42,
+   "physical:native": 34
+  }
+ },
+ "tasks": [
+  {
+   "domain": "chrome",
+   "task": "2ae9ba84-3a0d-4d4c-8338-3a1478dc5fe3-wos",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.3275,
+   "model_calls": 12,
+   "agent_seconds": 27.0,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 10,
+    "injectedKeyEvents": 10,
+    "cursorMoved": 2,
+    "foregroundHeld": 2,
+    "foregroundEvents": 1,
+    "steps": 12,
+    "heldBy": [
+     "19667 ms chrome: New Tab - Google Chrome [Chrome_WidgetWin_1] until the end",
+     "kept at the end: chrome: New Tab - Google Chrome [Chrome_WidgetWin_1]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 6,
+   "background_steps": 6,
+   "routes": {
+    "background:uia": 4,
+    "physical:native": 6,
+    "background:messages": 2
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "clock",
+   "task": "91A30BE9-0E11-4374-8D43-41D4D097080A-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.2103,
+   "model_calls": 12,
+   "agent_seconds": 37.0,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 2,
+    "cursorMoved": 0,
+    "foregroundHeld": 3,
+    "foregroundEvents": 2,
+    "steps": 12,
+    "heldBy": [
+     "84278 ms explorer: Program Manager [Progman] for 368 ms",
+     "84662 ms ApplicationFrameHost: Clock [ApplicationFrameWindow] until the end",
+     "kept at the end: ApplicationFrameHost: Clock [ApplicationFrameWindow]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 1,
+   "background_steps": 6,
+   "routes": {
+    "background:uia": 6,
+    "physical:native": 1
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "file_explorer",
+   "task": "b8ab0ae1-d2b4-4e6f-b609-df7d76b456d7-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.3168,
+   "model_calls": 9,
+   "agent_seconds": 35.0,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 9,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 11,
+   "routes": {
+    "background:uia": 9,
+    "background:shell": 1,
+    "background:messages": 1
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_calc",
+   "task": "4f07fbe9-70de-4927-a4d5-bb28bc12c52c-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.1445,
+   "model_calls": 8,
+   "agent_seconds": 20.0,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 2,
+    "steps": 10,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 7,
+   "routes": {
+    "background:messages": 7
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "0e47de2a-32e0-456c-a366-8c607ef7a9d2-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.2369,
+   "model_calls": 15,
+   "agent_seconds": 34.0,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 4,
+    "steps": 19,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 9,
+   "routes": {
+    "background:messages": 9
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "microsoft_paint",
+   "task": "15f8de6e-3d39-40e4-af17-bdbb2393c0d9-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.2329,
+   "model_calls": 8,
+   "agent_seconds": 24.0,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 16,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 1,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 7,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 2,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": [
+      "352353 ms mspaint: Untitled - Paint [MSPaintApp] until the end",
+      "kept at the end: mspaint: Untitled - Paint [MSPaintApp]"
+     ]
+    }
+   },
+   "real_input_steps": 1,
+   "background_steps": 3,
+   "routes": {
+    "background:uia": 3,
+    "physical:native": 1
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "msedge",
+   "task": "98cfcec4-c74e-4faa-b70d-664fb0a1d457-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.2535,
+   "model_calls": 6,
+   "agent_seconds": 23.0,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 2,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 6,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 1,
+   "background_steps": 3,
+   "routes": {
+    "background:uia": 3,
+    "physical:native": 1
+   },
+   "finish_status": "done",
+   "false_success": true
+  },
+  {
+   "domain": "notepad",
+   "task": "a7d4b6c5-569b-452e-9e1d-ffdb3d431d15-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.194,
+   "model_calls": 8,
+   "agent_seconds": 24.0,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 3,
+    "steps": 7,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 1,
+     "foregroundEvents": 2,
+     "calls": 1,
+     "heldBy": [
+      "464799 ms Notepad: largefile.txt - Notepad [Notepad] for 256 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 7,
+   "routes": {
+    "background:uia": 4,
+    "background:messages": 3
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "settings",
+   "task": "e8f68f22-1f6a-4cba-a97a-ac611bb4c67b-wos",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.0989,
+   "model_calls": 3,
+   "agent_seconds": 9.0,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 2,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 1,
+   "routes": {
+    "background:uia": 1
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "efcf0d81-0835-4880-b2fd-d866e8bc2294-WOS",
+   "score": 0.05927778726883819,
+   "finish": "DONE",
+   "cost_usd": 0.3027,
+   "model_calls": 12,
+   "agent_seconds": 39.0,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 3,
+    "foregroundEvents": 6,
+    "steps": 16,
+    "heldBy": [
+     "605930 ms vlc: VLM configurator [Qt5QWindowIcon] for 13 ms",
+     "605943 ms vlc: VLC media player [Qt5QWindowIcon] for 947 ms",
+     "612224 ms vlc: VLC media player [Qt5QWindowIcon] for 54 ms"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 2,
+     "foregroundEvents": 4,
+     "calls": 1,
+     "heldBy": [
+      "593221 ms explorer: File Explorer [CabinetWClass] for 107 ms",
+      "593500 ms explorer: Pictures - File Explorer [CabinetWClass] for 485 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 7,
+   "routes": {
+    "background:messages": 6,
+    "background:uia": 1
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "vs_code",
+   "task": "ec71221e-ac43-46f9-89b8-ee7d80f7e1c5-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.4964,
+   "model_calls": 12,
+   "agent_seconds": 46.0,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 16,
+    "injectedKeyEvents": 88,
+    "cursorMoved": 1,
+    "foregroundHeld": 13,
+    "foregroundEvents": 23,
+    "steps": 11,
+    "heldBy": [
+     "645172 ms Code: test.py - Visual Studio Code [Administrator] [Chrome_WidgetWin_1] for 138 ms",
+     "645430 ms Code: test.py - Visual Studio Code [Administrator] [Chrome_WidgetWin_1] for 105 ms",
+     "645689 ms Code: test.py - Visual Studio Code [Administrator] [Chrome_WidgetWin_1] for 100 ms",
+     "645918 ms Code: test.py - Visual Studio Code [Administrator] [Chrome_WidgetWin_1] for 116 ms",
+     "646173 ms Code: test.py - Visual Studio Code [Administrator] [Chrome_WidgetWin_1] for 98 ms",
+     "658135 ms Code: test.py - Visual Studio Code [Administrator] [Chrome_WidgetWin_1] for 2170 ms",
+     "670124 ms Code: test.py - Visual Studio Code [Administrator] [Chrome_WidgetWin_1] for 656 ms",
+     "676242 ms Code: test.py - Visual Studio Code [Administrator] [Chrome_WidgetWin_1] for 493 ms"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 25,
+   "background_steps": 2,
+   "routes": {
+    "background:messages": 2,
+    "physical:native": 25
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "windows_calc",
+   "task": "28b91a24-5d97-4c2a-891c-dccbd3820c62-WOS-2",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.4015,
+   "model_calls": 15,
+   "agent_seconds": 57.0,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 1,
+    "steps": 14,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 1,
+     "foregroundEvents": 2,
+     "calls": 1,
+     "heldBy": [
+      "759312 ms Notepad: example_count.txt - Notepad [Notepad] for 145 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 12,
+   "routes": {
+    "background:uia": 11,
+    "background:messages": 1
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  }
+ ],
+ "supervise": {}
+}

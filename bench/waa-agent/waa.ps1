@@ -43,8 +43,8 @@ if ($Control -and $Strict) { throw '-Control runs the arena''s own agent: -Stric
 $Distro = 'Ubuntu-24.04'
 $WaaRepo = 'https://github.com/microsoft/WindowsAgentArena'
 $WaaCommit = 'eb220c4dcf64babefc1bfc287edda91ab04132ed'
-$NexusVersion = '3.20.12'
-$NexusSha256 = 'f4b9f192951c2d9b6f2cdaebc058d1947438e43e3791df2405e29cd6bef84151'
+$NexusVersion = '3.20.13'
+$NexusSha256 = 'deb4a7ecb26d452951b23df8b4d5f37742cce1d1f3368c8dc7aba3a0ba8ee18f'
 $IsoUrl = 'https://go.microsoft.com/fwlink/?LinkId=2382600&clcid=0x409&culture=en-us&country=us'
 $Root = '/root/waa'                      # in the WSL distro (ext4: fast bind mounts for the 30 GB disk)
 $Here = $PSScriptRoot
