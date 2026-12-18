@@ -257,6 +257,7 @@ static partial class McpServer
                 // foreground:true is the user's yes to the hand-off: it also covers a Chromium process's first simulated activation.
                 var agreed = stepPhysical && Bool(step, "fallback", true);
                 var stepFirst = agreed && !physicalAllowed && ChromiumInput.IsChromium((nint)named.Id) ? ChromiumInput.PrimeAgreed((nint)named.Id, null) : null;
+                Program.LastDialogWatch = null; // only this step's watch is journaled with it
                 using (ChromiumInput.AgreeFirstActivation(agreed))
                     stepResult = PerformNative(state, step, before, agreed);
                 // A click at a point of a page Chrome does not publish in the background: nothing can read its effect back,

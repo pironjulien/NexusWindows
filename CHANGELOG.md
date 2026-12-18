@@ -16,12 +16,13 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 ### Fixed
 - A type that adds text to a field of a Qt window (VLC) no longer lands in the middle of what the field holds: the
   click that gives the field the focus put the caret under it, and « ...\monday » typed « \clip.mp4 » became
-  « ...\mond\clip.mp4ay » (WindowsAgentArena lab, 18/12/2026). End is now sent and handled before the text is posted,
-  still in the background.
+  « ...\mond\clip.mp4ay » (WindowsAgentArena lab, 18/12/2026). In a one-line field, End is now sent and handled
+  before the text is posted, still in the background (a combo box or a multi-line field is left as it was).
 - A LibreOffice menu item that is greyed takes the click and leaves its menu open: that menu is now closed again, and
-  the step says the command most likely did not run (« ~ », never ✓). A menu already open before a `menu` step (left by
-  an earlier gesture) is closed first and never taken for the menu the step opens; the next `menu` step failed on it
-  (« Window has no size », lab of 18/12/2026).
+  the step says the command most likely did not run (« ~ », never ✓). A menu of the same window already open before a
+  `menu` step (left by an earlier gesture) gets Escape first, and a pop-up still showing is never taken for the menu
+  the step opens; the next `menu` step failed on it (« Window has no size », lab of 18/12/2026). Another document's
+  menu is left alone.
 - An engine message that starts with the parameter it is about (« within: element absent from current observation »)
   is logged and journaled past its first colon, instead of « within » alone.
 

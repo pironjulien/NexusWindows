@@ -25,10 +25,19 @@ public class WaaAuditFixesTests
     public void Only_a_type_after_the_focus_click_of_a_field_goes_to_its_end_first()
     {
         var point = new JsonObject { ["x"] = 300, ["y"] = 260 };
-        Assert.True(McpServer.AppendsAfterFocusClick(new JsonObject { ["kind"] = "typeText", ["focusPoint"] = point.DeepClone() }));
-        Assert.True(McpServer.AppendsAfterFocusClick(new JsonObject { ["kind"] = "typeText", ["focusPoint"] = point.DeepClone(), ["clearCount"] = 0 }));
-        Assert.False(McpServer.AppendsAfterFocusClick(new JsonObject { ["kind"] = "typeText", ["focusPoint"] = point.DeepClone(), ["clearCount"] = 7 }));
+        Assert.True(McpServer.AppendsAfterFocusClick(new JsonObject { ["kind"] = "typeText", ["focusPoint"] = point.DeepClone(), ["appendAtEnd"] = true }));
+        Assert.False(McpServer.AppendsAfterFocusClick(new JsonObject { ["kind"] = "typeText", ["focusPoint"] = point.DeepClone(), ["appendAtEnd"] = true, ["clearCount"] = 7 }));
+        Assert.False(McpServer.AppendsAfterFocusClick(new JsonObject { ["kind"] = "typeText", ["focusPoint"] = point.DeepClone() }));
         Assert.False(McpServer.AppendsAfterFocusClick(new JsonObject { ["kind"] = "typeText", ["text"] = "x" }));
+        // Marked by the Qt route for a one-line field only: End in a combo box would pick its last item.
+        var snapshot = new JsonObject { ["frame"] = new JsonObject { ["left"] = 100.0, ["top"] = 50.0, ["width"] = 800.0, ["height"] = 600.0 } };
+        foreach (var (role, marked) in new[] { ("edit", true), ("combobox", false), ("document", false) })
+        {
+            var step = new JsonObject { ["kind"] = "typeText", ["text"] = "abc" };
+            var (kind, action) = ("typeText", "type");
+            Assert.True(McpServer.AsPointOfUnstableControl(snapshot, step, new JsonObject { ["role"] = role, ["name"] = "Field", ["bounds"] = new JsonArray(300.0, 250.0, 200.0, 20.0) }, ref kind, ref action));
+            Assert.Equal(marked, McpServer.AppendsAfterFocusClick(step));
+        }
     }
 
     // A real hidden edit control on its own thread with its own message loop, as a field of another application: caret
@@ -58,7 +67,7 @@ public class WaaAuditFixesTests
             Assert.NotNull(Win32.SendText(edit, 0x000C /* WM_SETTEXT */, 0, @"C:\Videos\monday"));
             Assert.NotNull(Win32.Send(edit, Win32.EM_SETSEL, 0, 0));
             var step = new JsonObject { ["kind"] = "typeText", ["text"] = @"\clip.mp4" };
-            if (focusClick) step["focusPoint"] = new JsonObject { ["x"] = 10, ["y"] = 10 };
+            if (focusClick) { step["focusPoint"] = new JsonObject { ["x"] = 10, ["y"] = 10 }; step["appendAtEnd"] = true; }
             McpServer.PlaceFocusedTextAtEnd(edit, step);
             foreach (var unit in McpServer.FocusedTextUnits(@"\clip.mp4")) Win32.Post(edit, 0x0102 /* WM_CHAR */, unit, 1);
             var clock = System.Diagnostics.Stopwatch.StartNew();

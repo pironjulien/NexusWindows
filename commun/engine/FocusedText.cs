@@ -26,10 +26,16 @@ static partial class McpServer
     // in the middle of what the field held (lab of 18/12/2026, VLC's « Record directory or filename »: « ...\monday » typed
     // « \clip.mp4 » became « ...\mond\clip.mp4ay »). End first, sent and waited for so that no character is taken as its
     // text; a set erases the field from its end on its own (clearCount).
-    internal static bool AppendsAfterFocusClick(JsonObject step) => step["focusPoint"] is JsonObject && Number(step, "clearCount") <= 0;
+    // Only a one-line field (role edit, appendAtEnd from McpSession.AsPointOfUnstableControl): End in a combo box would pick
+    // its last item, and in a multi-line field it reaches the end of the clicked line only.
+    internal static bool AppendsAfterFocusClick(JsonObject step) => step["focusPoint"] is JsonObject && Bool(step, "appendAtEnd") && Number(step, "clearCount") <= 0;
     internal static void PlaceFocusedTextAtEnd(nint hwnd, JsonObject step)
     {
-        if (AppendsAfterFocusClick(step) && !Keys.SendPlainKey(hwnd, 0x23 /* VK_END */))
+        if (!AppendsAfterFocusClick(step)) return;
+        // The focus click was posted: a message sent now would be handled before it, and the click would then put the caret
+        // back where it lands. Two sent messages first, each answered only when the thread retrieves its messages again,
+        // so that the posted click has been taken before End is sent.
+        if (Win32.Send(hwnd, 0x0000 /* WM_NULL */) is null || Win32.Send(hwnd, 0x0000) is null || !Keys.SendPlainKey(hwnd, 0x23 /* VK_END */))
             throw new InvalidOperationException("The field did not answer the End key that puts the text at its end: its click was sent, no text sent; outcome unknown");
     }
 

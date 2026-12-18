@@ -60,12 +60,21 @@ static class DrawnMenu
         var bar = Capture.ReadText(window) ?? throw new BackgroundNotApplicableException("This window's drawn menu bar could not be read (no OCR text): nothing was sent");
         var at = Find(bar.Lines, segments[0], anywhereInLine: true, maxTop: bar.Area.Top + MenuBarBand)
             ?? throw new BackgroundNotApplicableException($"No menu « {segments[0]} » read exactly once in this window's drawn menu bar: nothing was sent");
-        // A menu of this process already showing (one an earlier gesture left open) is closed first, and one that stays is
-        // never taken for the menu this walk opens (lab of 18/12/2026: « Edit > Redo », greyed, left the Edit menu open and
-        // the next call, « Sheet > Insert Sheet at End... », failed on it with « Window has no size »; an Edit menu opened by
-        // a click on the bar made « Sheet » look unopened, VCL showing it in the same window).
-        var opened = new List<nint>(); var shownBefore = Popups(pid);
-        if (shownBefore.Count > 0) { Close(window, shownBefore, at); shownBefore = Popups(pid); }
+        // A menu of this window already showing (one an earlier gesture left open) gets Escape first, and nothing else; any
+        // pop-up of the process still showing is never taken for the menu this walk opens (lab of 18/12/2026: « Edit >
+        // Redo », greyed, left the Edit menu open and the next call, « Sheet > Insert Sheet at End... », failed on it with
+        // « Window has no size »; an Edit menu opened by a click on the bar made « Sheet » look unopened, VCL showing it in
+        // the same window). Only pop-ups this frame owns (VCL's menus are, lab of 18/12/2026): another document's menu,
+        // the same process, is left to the user, and no Escape goes to the frame (it would cancel a cell being edited).
+        var opened = new List<nint>();
+        var stale = Popups(pid).Where(p => Win32.GetWindow(p, Win32.GW_OWNER) == window).ToList();
+        if (stale.Count > 0)
+        {
+            foreach (var popup in stale) Keys.PostPlainKey(popup, 0x1B);
+            var wait = System.Diagnostics.Stopwatch.StartNew();
+            while (stale.Any(Open) && wait.ElapsedMilliseconds < 400) Thread.Sleep(50);
+        }
+        var shownBefore = Popups(pid);
         Click(window, at);
         for (var i = 1; i < segments.Length; i++)
         {

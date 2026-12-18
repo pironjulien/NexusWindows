@@ -34,6 +34,7 @@ static class Journal
     };
 
     static readonly Regex CutRegex = new(@"[«""“'’(\[:{]", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+    static readonly object WriteLock = new();
     static readonly Regex ParameterLabelRegex = new(@"^([a-z][A-Za-z]{1,19}): ", RegexOptions.Compiled | RegexOptions.CultureInvariant);
     static readonly Regex QuotedRegex = new("\"[^\"]*\"|«[^»]*»|“[^”]*”", RegexOptions.Compiled | RegexOptions.CultureInvariant);
     static readonly Regex TrimPunctRegex = new(@"^[\s.,;-]+|[\s.,;-]+$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
@@ -152,7 +153,9 @@ static class Journal
             var dir = JournalRoot(agent);
             Directory.CreateDirectory(dir);
             var file = Path.Combine(dir, $"{ts:yyyy-MM}.jsonl");
-            File.AppendAllText(file, EngineJson.Serialize(line, JsonOptions) + "\n", new UTF8Encoding(false));
+            // One writer at a time in this process: a foreground watch's line (McpRoutines.JournalDialogWatch) is written
+            // from another thread, and two appends at once lost one of them.
+            lock (WriteLock) File.AppendAllText(file, EngineJson.Serialize(line, JsonOptions) + "\n", new UTF8Encoding(false));
         }
         catch
         {

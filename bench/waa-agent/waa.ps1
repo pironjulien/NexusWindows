@@ -43,7 +43,10 @@ param(
     # evaluator: what an engine change wins or loses on the very gestures of a real run, for no API credit.
     [string]$Replay = '',
     # Touched (waa-chain.ps1 -Stop) after this run started: the run ends before its next task, summary written.
-    [string]$StopFile = (Join-Path $HOME '.nexus\waa\chain.stop')
+    [string]$StopFile = (Join-Path $HOME '.nexus\waa\chain.stop'),
+    # A stop file touched after this time (seconds since the epoch) stops the run; by default this run's start.
+    # waa-chain.ps1 gives its own start: a stop asked while this run was still being prepared is not missed.
+    [long]$StopAfter = 0
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -241,7 +244,7 @@ $started = Get-Date
 $stopDir = Split-Path -Parent ([IO.Path]::GetFullPath($StopFile))
 New-Item -ItemType Directory -Force $stopDir | Out-Null
 $env:NEXUS_WAA_STOP_FILE = '/control/' + (Split-Path -Leaf $StopFile)
-$env:NEXUS_WAA_STOP_AFTER = [string]([DateTimeOffset]$started).ToUnixTimeSeconds()
+$env:NEXUS_WAA_STOP_AFTER = [string]$(if ($StopAfter -gt 0) { $StopAfter } else { ([DateTimeOffset]$started).ToUnixTimeSeconds() })
 $env:WSLENV = 'ANTHROPIC_API_KEY/u:NEXUS_WAA_BUDGET_USD/u:NEXUS_WAA_EFFORT/u:NEXUS_WAA_STRICT/u:NEXUS_WAA_AGENT/u:NEXUS_WAA_REPLAY/u:NEXUS_WAA_STOP_FILE/u:NEXUS_WAA_STOP_AFTER/u'
 Write-Host "Run $Run : $Mode, $(if ($Control) { 'control (the arena''s Navi agent, no NexusWindows)' } elseif ($Strict) { 'strict background' } else { 'normal (background first)' }), $Model, effort $Effort, $MaxSteps steps, cap $BudgetUsd `$, container on $cpus of $cores logical processors"
 $containerExit = -1
@@ -251,12 +254,18 @@ golden=$Root/golden
 test -f `$golden/windows.boot || { echo "No golden image: run waa.ps1 -Mode prepare first"; exit 5; }
 run=$Root/runs/$Run
 mkdir -p `$run/results
-rm -f `$run/results/run-stop.json   # a resumed run starts with no stop reason of its earlier part
+# A resumed run starts with no stop reason and no summary of its earlier part: a part that fails before its summary
+# must not be read as the earlier part's end (a stale « budget » would let the chain go on).
+rm -f `$run/results/run-stop.json `$run/results/summary.json `$run/results/summary.md
 if [ ! -f `$run/storage/windows.boot ]; then
   echo "Copying the golden image for this run"
   rm -rf `$run/storage && cp -a --sparse=always `$golden `$run/storage
 fi
 name=winarena-nexus
+# One VM at a time: a run (or a dry run, or the lab) already up is never removed by another one.
+for other in `$name winarena-lab winarena-nexus-prepare; do
+  if docker ps --format '{{.Names}}' | grep -qx `$other; then echo "A VM is already up (`$other): one run at a time, nothing started"; exit 6; fi
+done
 docker rm -f `$name >/dev/null 2>&1 || true
 docker run -d --name `$name --platform linux/amd64 --device=/dev/kvm \
   -e RAM_SIZE=8G -e CPU_CORES=8 --cpus $cpus -p 127.0.0.1:8006:8006 \
@@ -296,7 +305,7 @@ fstrim / 2>/dev/null || true
 & (Join-Path $Here 'scrub_results.ps1') -Folder $dest
 $elapsed = (Get-Date) - $started
 Write-Host ("Run {0} took {1:hh\:mm\:ss}. Results: {2}" -f $Run, $elapsed, $dest)
-if (Test-Path (Join-Path $dest 'summary.md')) { Get-Content (Join-Path $dest 'summary.md') | Select-Object -First 4 | ForEach-Object { Write-Host $_ } }
+if (Test-Path (Join-Path $dest 'summary.md')) { Get-Content (Join-Path $dest 'summary.md') | Select-Object -First 5 | ForEach-Object { Write-Host $_ } }
 if ($containerExit -eq 0) { exit 0 }
 # Why it stopped early, from this run's own summary (summarize.py reads run-stop.json; a summary older than this run
 # is an earlier part's).

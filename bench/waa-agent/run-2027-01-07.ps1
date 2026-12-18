@@ -75,6 +75,9 @@ if ((Get-Date) -ge $KeyExpires) { throw "The API key expired on $($KeyExpires.To
 
 if ($DryRun) {
     $ok = { param($what) Write-Host "OK  $what" }
+    # Never beside the real chain: its VM would be removed (waa.ps1 also refuses to start beside a VM already up).
+    $realLock = Join-Path $HOME '.nexus\waa\chain.lock'
+    if ((Test-Path $realLock) -and (Get-Process -Id ([int](Get-Content -Raw $realLock)) -ErrorAction SilentlyContinue)) { throw 'The chain of 7 January is running: no dry run beside it.' }
     if ((Get-Date) -lt $CreditDay) { & $ok "date: the real command refuses before 07/01/2027 (today $((Get-Date).ToString('dd/MM/yyyy'))); -DryRun goes on" }
     else { & $ok 'date: on or after 07/01/2027, the real command starts' }
     if (-not (Test-Path -LiteralPath $keyFile)) { throw "No API key file at the path waa.ps1 reads (-KeyFile)." }

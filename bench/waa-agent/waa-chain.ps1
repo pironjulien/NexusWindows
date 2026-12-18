@@ -91,7 +91,8 @@ try {
                 "$(Get-Date -f s) $name : cap $cap `$ + $([Math]::Round($unspent, 2)) `$ left unspent by the runs before = $grown `$"
             }
             "$(Get-Date -f s) $name : waa.ps1 -Run $name $arguments"
-            $argList = @('-NoProfile', '-File', (Join-Path $PSScriptRoot 'waa.ps1'), '-Run', $name) + ($arguments -split '\s+' | Where-Object { $_ }) + @('-StopFile', $stopFile)
+            $argList = @('-NoProfile', '-File', (Join-Path $PSScriptRoot 'waa.ps1'), '-Run', $name) + ($arguments -split '\s+' | Where-Object { $_ }) +
+                @('-StopFile', $stopFile, '-StopAfter', [string]([DateTimeOffset]$chainStarted).ToUnixTimeSeconds())
             & pwsh @argList
             $code = $LASTEXITCODE
             "$(Get-Date -f s) $name ended (exit $code)"
@@ -106,11 +107,14 @@ try {
             $s = Read-Summary $name
         } else { "$(Get-Date -f s) $name complete, skipped" }
         # What this run left under its cap goes to the next one (its ledger, resumes included; no summary: nothing).
-        if ($null -ne $cap) { $spent = if ($s) { [double]$s.cost_total_usd } else { $cap }; $unspent += [Math]::Max(0.0, [double]($cap - $spent)) }
+        # Kept as the caps so far minus the ledgers so far: a run that spends what was carried to it uses it up.
+        if ($null -ne $cap) { $spent = if ($s) { [double]$s.cost_total_usd } else { $cap }; $unspent = [Math]::Max(0.0, [double]($unspent + $cap - $spent)) }
         if ($gates.ContainsKey($name)) {
             $min = $gates[$name]
-            $after = if ($s -and $s.axes) { [int]$s.axes.false_successes_after_check } else { 0 }
+            $checked = $s -and $s.axes -and $null -ne $s.axes.false_successes_after_check
+            $after = if ($checked) { [int]$s.axes.false_successes_after_check } else { 0 }
             $why = if (-not $s) { 'no summary' }
+                   elseif (-not $checked) { 'its summary does not count the false successes after a NexusWindows ✓ (summarize.py older than the gate)' }
                    elseif ($s.tasks_evaluated -lt $s.tasks_planned) { "only $($s.tasks_evaluated) of $($s.tasks_planned) tasks evaluated" }
                    elseif ([double]$s.score -lt $min) { "score $($s.score), under $min" }
                    elseif ($after -gt 0) { "$after false success(es) right after a NexusWindows ✓ (" + (($s.tasks | Where-Object { $_.false_success -and $_.done_after_check } | ForEach-Object { "$($_.domain)/$($_.task)" }) -join ', ') + ')' }

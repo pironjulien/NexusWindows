@@ -335,6 +335,7 @@ static partial class McpServer
             step["kind"] = "typeText"; step["text"] = text; step.Remove("value"); step.Remove("replace");
             step["focusPoint"] = new JsonObject { ["x"] = middle.X, ["y"] = middle.Y };
             if (replace) step["clearCount"] = ChromiumInput.WithoutPlaceholder(Str(target, "value"), Str(target, "name")).Length;
+            else if (Str(target, "role") == "edit") step["appendAtEnd"] = true; // FocusedText: End before the text
             if (replace && step["expect"] == null && Str(target, "name").Length > 0)
                 step["expect"] = new JsonObject
                 {

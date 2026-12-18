@@ -109,7 +109,7 @@ public class WaaChainTests
         using var chain = new Chain(new { a = Ok(cost: 3.5), b = Ok(exit: 2, cost: 66, evaluated: 140), c = Ok(cost: 50) });
         var (exit, _, calls) = chain.Run("-CarryOver", "-Runs", "a|-Mode rehearsal -BudgetUsd 6", "b|-Mode full -Strict -BudgetUsd 65", "c|-Mode full -BudgetUsd 60");
         Assert.Equal(0, exit);
-        Assert.Equal(["a 6", "b 67.5", "c 62.5"], calls);
+        Assert.Equal(["a 6", "b 67.5", "c 61.5"], calls);
     }
 
     [Theory]
