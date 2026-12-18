@@ -56,7 +56,9 @@ if ($DryRun) {
     # full-strict, normal from full-normal; the control run is the model's own agent and is not started.
     $sources = @{ 'r20' = @('results\r19-3.20.13-normal', 'notepad/a7d4b6c5-569b-452e-9e1d-ffdb3d431d15-WOS');
                   'jan-full-strict' = @('results\full-strict', 'notepad/366de66e-cbae-4d72-b042-26390db2b145-WOS');
-                  'jan-full-normal' = @('results\full-normal', 'notepad/366de66e-cbae-4d72-b042-26390db2b145-WOS') }
+                  'jan-full-normal' = @('results\full-normal-3.20.13', 'notepad/366de66e-cbae-4d72-b042-26390db2b145-WOS,chrome/06fe7178-4491-4589-810f-2e2bc9502122-wos') }
+    # A Chrome task too: its preparation opens pages through Chrome's debugging port (the profile junction of
+    # deploy_vm.py); a preparation that fails leaves no transcript, and the dry run fails (16 Chrome tasks at stake).
     $dry = foreach ($run in $plan) {
         $source = $sources.Keys | Where-Object { $run.Name.StartsWith($_) } | Select-Object -First 1
         if (-not $source) { Write-Host "--  $($run.Name): needs the model, not started (place and cap checked)"; continue }
@@ -73,6 +75,10 @@ if ($DryRun) {
         $s = Get-Content -Raw $summary | ConvertFrom-Json
         if ($s.tasks_evaluated -lt $s.tasks_planned) { throw "$name evaluated $($s.tasks_evaluated) of $($s.tasks_planned) tasks." }
         if ((Get-Content -Raw (Join-Path $PSScriptRoot "results\$name\nexuswindows.txt")) -notmatch [regex]::Escape("v$version sha256 $sha")) { throw "$name did not run the pinned release." }
+        foreach ($chrome in @(Get-ChildItem -Directory (Join-Path $PSScriptRoot "results\$name\tasks\chrome") -ErrorAction SilentlyContinue)) {
+            if (-not (Test-Path (Join-Path $chrome.FullName 'nexus-transcript.jsonl'))) { throw "$name : Chrome task $($chrome.Name) was not prepared (debugging port), it was never played." }
+        }
+        if ($d -match 'chrome/' -and -not (Test-Path (Join-Path $PSScriptRoot "results\$name\tasks\chrome"))) { throw "$name : the Chrome task left no result (its preparation failed)." }
         & $ok "$name : VM, pinned NexusWindows, arena loop and evaluator, results saved ($($s.tasks_evaluated)/$($s.tasks_planned))"
     }
     $again = & (Join-Path $PSScriptRoot 'waa-chain.ps1') -Runs $dry
