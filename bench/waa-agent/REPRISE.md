@@ -79,6 +79,34 @@ précis de l'agent) ; le banc le rattrape désormais au lieu de le subir.
 - Un rejeu ne peut pas montrer les gains de VLC (menus vus, noms utilisables) ni ceux du Calc gelé : ils changent ce
   que l'agent verrait, donc ses gestes ; seul le passage du 7 les mesurera.
 
+### Rejeux complets, appel par appel (nuit du 17 au 18/12, `replay_compare.py`)
+
+Les trois passages complets rejoués avec 3.20.13 publiée puis 3.20.14 (`results/rp-*`). Les nombres sont des réponses
+du moteur et des notes de rejeu, **pas une note WAA** : rejouer l'enregistrement 3.20.13 avec 3.20.13 elle-même donne
+51 → 23 et fait perdre un ✓ à 73 appels (fenêtres et pages qui ne sont plus les mêmes). On ne compare donc que les deux
+rejeux entre eux.
+
+| Mode (source) | Tâches | Note de rejeu 3.20.13 → 3.20.14 | ✓ | ✗ | menus | raccourcis | garde-fous | coupe de lot | identité | fenêtre inconnue |
+|---|---|---|---|---|---|---|---|---|---|---|
+| STRICT (`full-strict`) | 153 | 29 → 29 (+1 Paint, −1 Edge) | 78 → 70 | 303 → 305 | 38 → 37 | 24 → 19 | 38 → 33 | 0 → 0 | 37 → 27 | 478 → 466 |
+| NORMAL (`full-normal`) | 153 | 30 → 33 (+Calc 4f07fbe9, +Paint, +Réglages) | 78 → 75 | 179 → 173 | 15 → 16 | 16 → 16 | 32 → 36 | 0 → 0 | 37 → 31 | 583 → 583 |
+| NORMAL 3.20.13 (`full-normal-3.20.13`) | 118 | 24 → 25 (+Chrome, +Edge, −Réglages) | 40 → 38 | 103 → 97 | 3 → 3 | 4 → 5 | 7 → 8 | 0 → 0 | 1 → 0 | 554 → 548 |
+
+Les 17 appels qui perdent un ✓ (bloquants pour l'outil) ont tous été relus ; aucun ne vient du code de 3.20.14 :
+- 7 dans Chrome où la fenêtre est **désactivée dès le premier `look`** (une boîte modale de Chrome à l'ouverture, avant
+  tout geste), puis les index qui en découlent. Ça arrive aussi avec 3.20.13 (3 tâches Chrome sur 17 dans chacun des
+  deux rejeux `rp-n13`, 1 sur 17 dans le vrai passage 3.20.13) : état de la VM, à éclaircir avant le 7 (§4.4).
+- 4 « No window matches » : le rejeu redonne le numéro de fenêtre de l'enregistrement ; 1 dans Edge (hors périmètre,
+  lu au premier plan).
+- 3 où l'index rejoué désigne un autre élément (Explorateur : « Photos » au lieu de « SpecialProjects », donc « ~ »
+  honnête ; Réglages, Horloge).
+- 2 boîtes fermées par un clic (Writer 88fe4b2d, VLC fba2c100) : « ✓ fenêtre fermée » en 3.20.13, « ~ » en 3.20.14
+  parce que la boîte s'est fermée juste après la relecture ; code de cette relecture identique dans les deux versions.
+- Les tâches perdues changent de sens d'un rejeu à l'autre (Edge 1376d5e7, Réglages 46adf721) : bruit.
+- Chrome : les 17 tâches de `rp-n13` et les 8 tâches enregistrées de `full-strict`/`full-normal` ont toutes été
+  jouées (transcription présente) ; le 502 du port de débogage est passager (2e tentative bonne). **Aucun rejeu Chrome
+  à refaire.**
+
 ## 3 bis. Contrôles de bout en bout avant le 7 (18/12)
 
 - **Essai à blanc** `run-2027-01-07.ps1 -DryRun` : passé. Date, clé (présente, non affichée, valable jusqu'au
@@ -103,7 +131,9 @@ régression d'usage réel compte plus qu'un point WAA. Ce qui ne gagne qu'en mod
 2. **LibreOffice** (43 tâches) : menus, boîtes de dialogue, enregistrement « Keep current format », tous en arrière-plan.
 3. **VS Code** (24) : menus de la barre de titre en arrière-plan (Electron, sans premier plan).
 4. **Chrome** (16) : la cause des `look` de plus de 150 s sur `chrome://settings` (à reproduire avec la tâche telle
-   que l'arène la prépare) ; les lectures de page qui exigent aujourd'hui `foreground:true` ne comptent qu'en normal.
+   que l'arène la prépare) ; la boîte modale qui désactive Chrome dès l'ouverture dans 1 à 3 tâches sur 17 (vue dans
+   les rejeux du 18/12, avec 3.20.13 comme avec 3.20.14) : la nommer, puis la faire fermer par la préparation du banc
+   ou par l'agent ; les lectures de page qui exigent aujourd'hui `foreground:true` ne comptent qu'en normal.
 5. Message clair quand l'application cible ne répond plus (aujourd'hui « Unexpected HRESULT ») : **écrit et testé,
    non publié** (branche `waa-3.20.15`, `HungApplication.cs`) : ✗ « The application is not responding: soffice.bin
    (pid N) … Nothing was read or sent », test sur une fenêtre dont le fil ne répond plus. Même branche : un bouton
