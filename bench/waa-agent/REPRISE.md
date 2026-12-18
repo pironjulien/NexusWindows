@@ -10,7 +10,8 @@ soir, §3 ter). Barrières de 3.20.20 : `test.ps1` vert (599 tests, 591 réussis
 60/60, 0 souris, 0 touche, 0 premier plan, médiane 274 ms (`bench/results/2026-12-18-nexuswindows-3.20.20`) ; WAA scripté
 90/105 (90/90 hors Edge), 0 faux succès, 0 premier plan réellement tenu, dans les deux modes de démarrage ; rejeu des 64
 tâches touchées (LibreOffice et VLC, enregistrement `full-strict`) contre la 3.20.19 publiée : 0 tâche perdue, 0 ✓ perdu
-(§3 ter). L'épinglage de `waa.ps1` et l'essai à blanc suivent la publication (§3 bis).
+(§3 ter). Publiée le 18/12 (CI verte, 0 alerte), épinglée dans NexusSystem et dans `waa.ps1` (3.20.20, SHA-256
+714edbb4…), installée sur ce poste ; essai à blanc passé avec elle (§3 bis).
 
 **Passages officiels** (Claude Opus 5.5, effort medium, 15 étapes, protocole de l'arène inchangé) : aucun nouveau
 depuis le 17/12 (crédit épuisé). Notes inchangées :
@@ -142,7 +143,9 @@ publiées doit citer ces écarts.
   son résumé, chaîne arrêtée, code 4), le seuil de la répétition (la tâche rejouée est sous 9 : la chaîne s'arrête
   avant les passages payants, code 5) et la reprise. Chaque essai a ses propres noms de passages (`dry<horodatage>-…`) :
   un essai relancé avec la même version rejoue vraiment au lieu de reprendre les résultats laissés dans WSL par le
-  précédent. Résultat avec la version épinglée : voir §6.
+  précédent. **Passé le 18/12 à 22h20 avec 3.20.20 épinglée** (SHA-256 714edbb4…, 10 min 35, 0 $) : chaque contrôle
+  OK, chaque tâche rejouée pour de bon (noms `dry1218220934-…`), report 65 + 6 = 71 $ sur le STRICT, témoin arrêté au
+  401 (code 4), seuil non atteint (0 < 9, code 5), reprise qui saute tout.
 - **Mini-passage STRICT avec le modèle** (reste du crédit actuel, `results/mini-strict-3.20.14`, **pas une note**) :
   3 tâches jouées sur 5 avant la réserve du plafond (0,85 $ dépensés sur 2 $ : la réserve d'un appel au prix de repli
   bloque le reste). Calc ✓ ; Writer ✗ ; VLC ✗, faux succès **du modèle** (NexusWindows a répondu « ~ », jamais ✓) ;
