@@ -11,6 +11,19 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.20.15] - 2026-12-18
+
+Proved in the WindowsAgentArena lab VM (`bench/waa-agent/lab.ps1`), from the 3.20.14 runs.
+
+### Fixed
+- A call on an application that no longer answers (its window's thread frozen) now fails with ✗ « The application is
+  not responding: soffice.bin (pid N), window "…". Nothing was read or sent », instead of « Unexpected HRESULT » or a
+  timeout without a name; it may recover, or has to be ended and opened again.
+- A button, menu item, link or tab named with its role (`button:Use Excel 2007-365 Format`) in a dialog that draws its
+  controls itself and exposes none of them (LibreOffice's « Confirm File Format ») is found as the one text the look's
+  OCR read with the same words, case and punctuation aside (« use Excel 2007—365 Format »), and clicked there in the
+  background; never a part of the words, never one of two.
+
 ## [3.20.14] - 2026-12-18
 
 Fixes found in a WindowsAgentArena lab VM (`bench/waa-agent/lab.ps1`: the arena's Windows 11 image and apps,
@@ -1577,7 +1590,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.14...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.15...HEAD
+[3.20.15]: https://github.com/pironjulien/NexusWindows/compare/v3.20.14...v3.20.15
 [3.20.14]: https://github.com/pironjulien/NexusWindows/compare/v3.20.13...v3.20.14
 [3.20.13]: https://github.com/pironjulien/NexusWindows/compare/v3.20.12...v3.20.13
 [3.20.12]: https://github.com/pironjulien/NexusWindows/compare/v3.20.11...v3.20.12

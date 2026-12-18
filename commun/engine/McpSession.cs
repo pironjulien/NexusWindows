@@ -253,10 +253,14 @@ static partial class McpServer
     {
         var selector = LegacySelector(JsonValue.Create(target)!);
         if (Str(selector, "role") is not ("legacy/button" or "legacy/bouton" or "legacy/menuitem" or "legacy/menu" or "legacy/link" or "legacy/lien" or "legacy/tab")) return null;
-        var name = Program.Label(Str(selector, "name"));
-        var drawn = Elements(snapshot).OfType<JsonObject>().Where(e => Bool(e, "ocr") && string.Equals(Program.Label(Str(e, "name")), name, StringComparison.OrdinalIgnoreCase)).Take(2).ToList();
+        // Compared on letters and digits only, case ignored: OCR reads « Use Excel 2007-365 Format » as « use Excel
+        // 2007—365 Format » (lab of 18/12/2026, the arena's LibreOffice); the same words, never a part of them.
+        var name = OcrWords(Program.Label(Str(selector, "name")));
+        if (name.Length == 0) return null;
+        var drawn = Elements(snapshot).OfType<JsonObject>().Where(e => Bool(e, "ocr") && OcrWords(Program.Label(Str(e, "name"))) == name).Take(2).ToList();
         return drawn.Count == 1 ? drawn[0] : null;
     }
+    static string OcrWords(string text) => new(text.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
     static JsonObject ObserveNative(SessionState state, JsonObject args, bool modern)
         => ObserveCompatibleNative(state, args, modern);
     static JsonArray ImageRegion(JsonObject basis, JsonArray box, bool normalized)

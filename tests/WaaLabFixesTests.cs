@@ -112,6 +112,10 @@ public class WaaLabFixesTests
         var found = McpServer.ResolveTarget(snapshot, JsonValue.Create("button:Use Excel 2007-365!")!);
         Assert.Equal(2, (int)found["index"]!);
         Assert.True((bool)found["ocr"]!);
+        // OCR's own case and dashes (the arena's LibreOffice, lab of 18/12/2026): the same words; a part of them, never.
+        Elements(snapshot).Add(Ocr(5, "use Excel 2007—365 Format"));
+        Assert.Equal(5, (int)McpServer.ResolveTarget(snapshot, JsonValue.Create("button:Use Excel 2007-365 Format")!)["index"]!);
+        Assert.Null(McpServer.OcrForRoleName(snapshot, "button:Use Excel"));
         // A text no role asks for, or two OCR texts with the name: no fallback.
         Assert.Null(McpServer.OcrForRoleName(snapshot, "checkbox:Use ODF Format!"));
         Elements(snapshot).Add(Ocr(4, "Use ODF Format!"));
