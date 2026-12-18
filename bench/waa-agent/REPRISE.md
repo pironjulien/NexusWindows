@@ -5,12 +5,12 @@ répertoire (résumés `summary.md` / `summary.json`, registres `cost-ledger.jso
 
 ## 1. État
 
-**Versions publiées de NexusWindows** : 3.20.15, 3.20.16 et **3.20.17** (18/12 ; 3.20.17 épinglée dans `waa.ps1` et
-dans NexusSystem, installée sur ce poste, `-DryRun` passé avec elle). Barrières de 3.20.17 : `test.ps1` vert, banc
-scripté 60/60, 0 souris, 0 touche, 0 premier plan, médiane 267 ms (`bench/results/2026-12-18-nexuswindows-3.20.17`) ;
-WAA scripté 90/105 (90/90 hors Edge), 0 faux succès, 0 premier plan réellement tenu, dans les deux modes de démarrage
-(`bench/results/2026-12-18-waa-nexuswindows-3.20.17-start-*`) ; rejeux sans tâche perdue (STRICT complet en 3.20.15,
-VS Code en 3.20.16, Chrome en 3.20.17) ; CI verte, 0 alerte CodeQL ou Dependabot ouverte.
+**Versions publiées de NexusWindows** : 3.20.15 à **3.20.19** (18/12 ; 3.20.19 épinglée dans `waa.ps1` et dans
+NexusSystem, installée sur ce poste, `-DryRun` passé avec elle). Barrières de 3.20.19 : `test.ps1` vert, banc scripté
+60/60, 0 souris, 0 touche, 0 premier plan, médiane 293 ms (`bench/results/2026-12-18-nexuswindows-3.20.19`) ; WAA scripté
+90/105 (90/90 hors Edge), 0 faux succès, 0 premier plan réellement tenu, dans les deux modes de démarrage ; rejeux sans
+tâche perdue par le code (STRICT complet en 3.20.15, VS Code en 3.20.16, Chrome en 3.20.17, LibreOffice en 3.20.18) ;
+CI verte, 0 alerte CodeQL ou Dependabot ouverte.
 
 **Passages officiels** (Claude Opus 5.5, effort medium, 15 étapes, protocole de l'arène inchangé) : aucun nouveau
 depuis le 17/12 (crédit épuisé). Notes inchangées :
