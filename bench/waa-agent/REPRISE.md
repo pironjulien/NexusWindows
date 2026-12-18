@@ -13,6 +13,11 @@ tâches touchées (LibreOffice et VLC, enregistrement `full-strict`) contre la 3
 (§3 ter). Publiée le 18/12 (CI verte, 0 alerte), épinglée dans NexusSystem et dans `waa.ps1` (3.20.20, SHA-256
 714edbb4…), installée sur ce poste ; essai à blanc passé avec elle (§3 bis).
 
+**3.20.21** (19/12, menus Qt relus, §3 ter) : `test.ps1` vert (600 tests), banc scripté 60/60, 0/0/0, 287 ms
+(`bench/results/2026-12-19-nexuswindows-3.20.21`), WAA scripté 90/105 (90/90 hors Edge) dans les deux modes, 0 faux
+succès, 0 premier plan réellement tenu ; rejeu des 21 tâches VLC de `full-strict` contre 3.20.20 (`results/rp-vlc-strict-3.20.20`
+contre `rp-vlc-strict-3.20.21`) : 6,1 → 6,1, 0 tâche perdue, 0 ✓ perdu, ✓ 0 → 2 (les menus maintenant prouvés).
+
 **Passages officiels** (Claude Opus 5.5, effort medium, 15 étapes, protocole de l'arène inchangé) : aucun nouveau
 depuis le 17/12 (crédit épuisé). Notes inchangées :
 
@@ -175,9 +180,17 @@ publiées doit citer ces écarts.
   0b17a146, où le moteur n'a rien envoyé : toutes ses étapes visent une fenêtre absente) et a ouvert sa « Document
   Recovery » devant les 13 tâches Writer suivantes (1 perdue, Writer 4bcb1253). Ces 16 tâches Writer, rejouées seules
   sur une VM neuve (`rp-writer-strict-3.20.20`) : 2,0 → 2,0, 0 perdue, 0 ✓ perdu.
-- **Vu au labo, non corrigé** : avec le Bloc-notes devant, un clic sur « Tools » de VLC fait s'activer VLC ; le moteur
-  rend le premier plan au Bloc-notes, et ce rendu referme le menu Qt (même résultat en 3.20.19). Une fois le premier
-  plan sur le bureau, le menu reste ouvert. À reprendre (menus VLC en mode STRICT).
+- **Menus de VLC avec une autre fenêtre devant** (vu le 18/12 au soir, traité en **3.20.21**, demande de Julien du
+  19/12) : une fois, le clic sur « Tools » a fait prendre le premier plan à VLC ; le moteur l'a rendu au Bloc-notes, ce
+  qui a refermé le menu, et l'étape disait « ~ envoyé ». **Non reproduit le 19/12** dans le labo malgré huit états :
+  VLC neuf ou déjà utilisé, avec ou sans la boîte « Privacy », Bloc-notes, Calc, une boîte de Calc ou le bureau devant,
+  délai de verrou du premier plan à 0, menu déjà ouvert. Chaque fois, le menu s'ouvre derrière sans rien prendre
+  (posté, `foregroundTaken:false`), et « Preferences » s'y clique. La cause de la seule occurrence reste inconnue.
+  Ce que 3.20.21 change : un clic sur un article de la barre de menus Qt est relu. Si le menu s'affiche, c'est un ✓ qui
+  donne la fenêtre « (popup) » du menu. Si aucun menu ne s'affiche, c'est un ✗ qui dit pourquoi : premier plan pris puis
+  rendu (le menu s'est refermé ; voie en arrière-plan : le raccourci de la commande), menu déjà ouvert refermé par le
+  clic, ou rien d'ouvert. Il n'y a plus de « ~ » trompeur. Labo : ✓ sur « Tools », ✗ juste quand un second clic le
+  referme, Bloc-notes resté devant.
 
 ## 4. Reste à faire, classé par gain attendu en mode STRICT (consigne de Julien, 17/12/2026)
 

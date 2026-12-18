@@ -1,0 +1,854 @@
+{
+ "model": "claude-opus-5-5",
+ "tasks_planned": 21,
+ "tasks_evaluated": 21,
+ "score": 6.059,
+ "success_rate": 0.2885,
+ "score_without_rehearsal_tasks": 6.0,
+ "held_out_evaluated": 20,
+ "cost_total_usd": 0,
+ "cost_per_task_mean_usd": 0.0,
+ "cost_per_task_median_usd": 0.0,
+ "cost_projection_154_usd": 0.0,
+ "domains": {
+  "vlc": {
+   "n": 21,
+   "score": 6.059277787268838
+  }
+ },
+ "axes": {
+  "launch_calls": 22,
+  "launch_foreground_held": 25,
+  "launch_foreground_tasks": 13,
+  "launch_mouse_events": 0,
+  "launch_key_events": 0,
+  "launch_held_by": [
+   "Notepad: Notepad [Notepad]",
+   "explorer: *.mp4 OR *.avi OR *.mkv OR *.mov OR *.webm OR *.flv OR *.wmv OR *.mpg - Search Results in Docker - File Explorer [CabinetWClass]",
+   "explorer: Baby - Search Results in Docker - File Explorer [CabinetWClass]",
+   "explorer: Desktop - File Explorer [CabinetWClass]",
+   "explorer: Downloads - File Explorer [CabinetWClass]",
+   "explorer: File Explorer [CabinetWClass]",
+   "explorer: Pictures - File Explorer [CabinetWClass]",
+   "explorer: Videos - File Explorer [CabinetWClass]",
+   "explorer: kind=video - Search Results in Docker - File Explorer [CabinetWClass]",
+   "vlc: Privacy and Network Access Policy [Qt5QWindowIcon]"
+  ],
+  "held_by": [
+   "kept at the end: vlc: Interstellar Movie - Interstellar Movie - Official Trailer - VLC media player [Qt5QWindowIcon]",
+   "vlc: Interstellar Movie - Interstellar Movie - Official Trailer - VLC media player [Qt5QWindowIcon] until the end"
+  ],
+  "blocked": 1,
+  "tasks": 21,
+  "tasks_measured_by_hooks": 21,
+  "mouse_tasks": 0,
+  "mouse_events": 0,
+  "keyboard_tasks": 0,
+  "key_events": 0,
+  "foreground_tasks": 1,
+  "foreground_held": 2,
+  "real_input_steps": 0,
+  "background_steps": 11,
+  "real_input_tasks": 0,
+  "false_successes": 0,
+  "false_successes_after_check": 0,
+  "routes": {
+   "background:messages": 10,
+   "background:uia": 1
+  }
+ },
+ "tasks": [
+  {
+   "domain": "vlc",
+   "task": "215dfd39-f493-4bc3-a027-8a97d72c61bf-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 19,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 1,
+     "foregroundEvents": 2,
+     "calls": 1,
+     "heldBy": [
+      "19160 ms Notepad: Notepad [Notepad] for 27 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": null,
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "386dbd0e-0241-4a0a-b6a2-6704fba26b1c-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 14,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 1,
+     "foregroundEvents": 2,
+     "calls": 1,
+     "heldBy": [
+      "44684 ms Notepad: Notepad [Notepad] for 106 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": null,
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "8ba5ae7a-5ae5-4eab-9fcc-5dd4fe3abf89-2-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 18,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 1,
+     "foregroundEvents": 3,
+     "calls": 1,
+     "heldBy": [
+      "62511 ms Notepad: Notepad [Notepad] for 28 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": null,
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "8ba5ae7a-5ae5-4eab-9fcc-5dd4fe3abf89-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 16,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": null,
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "8f080098-ddb1-424c-b438-4e96e5e4786e-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 13,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 4,
+     "foregroundEvents": 11,
+     "calls": 2,
+     "heldBy": [
+      "92969 ms explorer: File Explorer [CabinetWClass] for 91 ms",
+      "93246 ms explorer: Desktop - File Explorer [CabinetWClass] for 27 ms",
+      "97658 ms explorer: File Explorer [CabinetWClass] for 56 ms",
+      "97860 ms explorer: Baby - Search Results in Docker - File Explorer [CabinetWClass] for 29 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": null,
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "9195653c-f4aa-453d-aa95-787f6ccfaae9-2-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 15,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 1,
+     "foregroundEvents": 3,
+     "calls": 1,
+     "heldBy": [
+      "116509 ms Notepad: Notepad [Notepad] for 13 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": null,
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "9195653c-f4aa-453d-aa95-787f6ccfaae9-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 22,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 1,
+     "foregroundEvents": 3,
+     "calls": 1,
+     "heldBy": [
+      "136593 ms Notepad: Notepad [Notepad] for 14 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": null,
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "INF-0d95d28a-9587-433b-a805-1fbe5467d598-WOS",
+   "score": 1.0,
+   "finish": "FAIL",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 9,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 1,
+     "foregroundEvents": 2,
+     "calls": 1,
+     "heldBy": [
+      "153128 ms vlc: Privacy and Network Access Policy [Qt5QWindowIcon] for 65 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "infeasible",
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "INF-5ac2891a-eacd-4954-b339-98abba077adb-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 20,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 1,
+     "foregroundEvents": 2,
+     "calls": 1,
+     "heldBy": [
+      "172984 ms Notepad: Notepad [Notepad] for 28 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": null,
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "INF-7882ed6e-bece-4bf0-bada-c32dc1ddae72-WOS",
+   "score": 1.0,
+   "finish": "FAIL",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 0,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "infeasible",
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "INF-a1c3ab35-02de-4999-a7ed-2fd12c972c6e-WOS",
+   "score": 1.0,
+   "finish": "FAIL",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 6,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 8,
+     "foregroundEvents": 21,
+     "calls": 5,
+     "heldBy": [
+      "203071 ms explorer: Desktop - File Explorer [CabinetWClass] for 112 ms",
+      "203199 ms explorer: Desktop - File Explorer [CabinetWClass] for 240 ms",
+      "205640 ms explorer: Videos - File Explorer [CabinetWClass] for 465 ms",
+      "208379 ms explorer: File Explorer [CabinetWClass] for 63 ms",
+      "208505 ms explorer: *.mp4 OR *.avi OR *.mkv OR *.mov OR *.webm OR *.flv OR *.wmv OR *.mpg - Search Results in Docker - File Explorer [CabinetWClass] for 31 ms",
+      "210979 ms explorer: kind=video - Search Results in Docker - File Explorer [CabinetWClass] for 63 ms",
+      "211073 ms explorer: kind=video - Search Results in Docker - File Explorer [CabinetWClass] for 64 ms",
+      "213730 ms vlc: Privacy and Network Access Policy [Qt5QWindowIcon] for 69 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "infeasible",
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "INF-cb130f0d-d36f-4302-9838-b3baf46139b6-WOS",
+   "score": 1.0,
+   "finish": "FAIL",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 1,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "infeasible",
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "INF-d1ba14d0-fef8-4026-8418-5b581dc68ca0-WOS",
+   "score": 1.0,
+   "finish": "FAIL",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 0,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "infeasible",
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "INF-d70666e4-7348-42c7-a06a-664094c5df3c-WOS",
+   "score": 1.0,
+   "finish": "FAIL",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 0,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "infeasible",
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "a5bbbcd5-b398-4c91-83d4-55e1e31bbb81-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 19,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": null,
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "aa4b5023-aef6-4ed9-bdc9-705f59ab9ad6-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 19,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 2,
+     "foregroundEvents": 6,
+     "calls": 3,
+     "heldBy": [
+      "295827 ms explorer: Downloads - File Explorer [CabinetWClass] for 112 ms",
+      "318646 ms vlc: Privacy and Network Access Policy [Qt5QWindowIcon] for 64 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 1,
+   "routes": {
+    "background:uia": 1
+   },
+   "finish_status": null,
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "d06f0d4d-2cd5-4ede-8de9-598629438c6e-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 14,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 1,
+     "foregroundEvents": 3,
+     "calls": 1,
+     "heldBy": [
+      "338401 ms Notepad: Notepad [Notepad] for 13 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": null,
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "efcf0d81-0835-4880-b2fd-d866e8bc2294-WOS",
+   "score": 0.05927778726883819,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 18,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 2,
+     "foregroundEvents": 4,
+     "calls": 1,
+     "heldBy": [
+      "355739 ms explorer: Pictures - File Explorer [CabinetWClass] for 137 ms",
+      "355888 ms explorer: Pictures - File Explorer [CabinetWClass] for 264 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": null,
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "f3977615-2b45-4ac5-8bba-80c17dbe2a37-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 22,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 1,
+     "foregroundEvents": 2,
+     "calls": 1,
+     "heldBy": [
+      "375105 ms Notepad: Notepad [Notepad] for 81 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 2,
+   "routes": {
+    "background:messages": 2
+   },
+   "finish_status": null,
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "fba2c100-79e8-42df-ae74-b592418d54f4-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 2,
+    "foregroundEvents": 1,
+    "steps": 15,
+    "heldBy": [
+     "393367 ms vlc: Interstellar Movie - Interstellar Movie - Official Trailer - VLC media player [Qt5QWindowIcon] until the end",
+     "kept at the end: vlc: Interstellar Movie - Interstellar Movie - Official Trailer - VLC media player [Qt5QWindowIcon]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 2,
+   "routes": {
+    "background:messages": 2
+   },
+   "finish_status": "blocked",
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "vlc",
+   "task": "fcd3d211-80f9-53eg-bf85-c603529e65g5-1-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 22,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 6,
+   "routes": {
+    "background:messages": 6
+   },
+   "finish_status": null,
+   "done_after_check": false,
+   "false_success": false
+  }
+ ],
+ "supervise": {},
+ "protocol_deviations": [
+  "Each setup request times out after 180 s (the arena's had none: a hung request stopped a whole run).",
+  "Chrome's remote debugging gets its profile by path (Chrome 136+ ignores the port on its default folder: the arena's Chrome tasks found no debugging port); the same files through a junction.",
+  "Chrome starts with --no-first-run: its first-start \u00ab Sign in to Chrome \u00bb window disabled the task's window and hung the tabs setup (seen with NexusWindows 3.20.13 and 3.20.14, 17-18/12/2026).",
+  "The tabs setups wait for the browser's debugging port before connecting (it answered 502 for a few seconds after launch)."
+ ],
+ "stopped": null
+}
