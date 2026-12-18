@@ -104,7 +104,12 @@ régression d'usage réel compte plus qu'un point WAA. Ce qui ne gagne qu'en mod
 3. **VS Code** (24) : menus de la barre de titre en arrière-plan (Electron, sans premier plan).
 4. **Chrome** (16) : la cause des `look` de plus de 150 s sur `chrome://settings` (à reproduire avec la tâche telle
    que l'arène la prépare) ; les lectures de page qui exigent aujourd'hui `foreground:true` ne comptent qu'en normal.
-5. Message clair quand l'application cible ne répond plus (aujourd'hui « Unexpected HRESULT »).
+5. Message clair quand l'application cible ne répond plus (aujourd'hui « Unexpected HRESULT ») : **écrit et testé,
+   non publié** (branche `waa-3.20.15`, `HungApplication.cs`) : ✗ « The application is not responding: soffice.bin
+   (pid N) … Nothing was read or sent », test sur une fenêtre dont le fil ne répond plus. Même branche : un bouton
+   nommé avec son rôle dans une boîte dessinée par l'application (« button:Use Excel 2007-365! » de LibreOffice) est
+   trouvé comme le texte OCR de ce nom (clic seulement, « ~ »). Reste à prouver au labo puis rejouer (la VM tourne les
+   rejeux) avant toute 3.20.15.
 6. **Faux succès du modèle** (12 et 13) : détail dans `failures-full.md` ; aucun ne vient d'un ✓ de NexusWindows.
 7. En dernier : tout ce qui ne gagne qu'en mode normal (premier plan agréé, Edge lu au premier plan).
 
