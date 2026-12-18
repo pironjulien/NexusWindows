@@ -1,0 +1,686 @@
+{
+ "model": "claude-opus-5-5",
+ "tasks_planned": 17,
+ "tasks_evaluated": 16,
+ "score": 2.0,
+ "success_rate": 0.125,
+ "score_without_rehearsal_tasks": 2.0,
+ "held_out_evaluated": 15,
+ "cost_total_usd": 0,
+ "cost_per_task_mean_usd": 0.0,
+ "cost_per_task_median_usd": 0.0,
+ "cost_projection_154_usd": 0.0,
+ "domains": {
+  "chrome": {
+   "n": 16,
+   "score": 2.0
+  }
+ },
+ "axes": {
+  "launch_calls": 3,
+  "launch_foreground_held": 1,
+  "launch_foreground_tasks": 1,
+  "launch_mouse_events": 0,
+  "launch_key_events": 0,
+  "launch_held_by": [
+   "Notepad: Preferences - Notepad [Notepad]"
+  ],
+  "held_by": [
+   "chrome: Book Flights - Book & Fly from Hong Kong | Qatar Airways - Google Chrome [Chrome_WidgetWin_1]",
+   "chrome: LLM Powered Autonomous Agents | Lil'Log - Google Chrome [Chrome_WidgetWin_1]",
+   "chrome: Play Puzzle Game 2048 - Google Chrome [Chrome_WidgetWin_1]",
+   "chrome: The Illustrated Transformer \u2013 Jay Alammar \u2013 Visualizing machine learning one concept at a time. - Google Chrome [Chrome_WidgetWin_1]"
+  ],
+  "blocked": 9,
+  "tasks": 16,
+  "tasks_measured_by_hooks": 16,
+  "mouse_tasks": 2,
+  "mouse_events": 10,
+  "keyboard_tasks": 1,
+  "key_events": 2,
+  "foreground_tasks": 4,
+  "foreground_held": 13,
+  "real_input_steps": 3,
+  "background_steps": 25,
+  "real_input_tasks": 2,
+  "false_successes": 6,
+  "routes": {
+   "background:messages": 9,
+   "background:simulated-activation": 1,
+   "background:uia": 15,
+   "foreground:uia": 1,
+   "physical:native": 3
+  }
+ },
+ "tasks": [
+  {
+   "domain": "chrome",
+   "task": "030eeff7-b492-4218-b312-701ec99ee0cc-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 4,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "done",
+   "false_success": true
+  },
+  {
+   "domain": "chrome",
+   "task": "06fe7178-4491-4589-810f-2e2bc9502122-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 5,
+    "injectedKeyEvents": 2,
+    "cursorMoved": 1,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 12,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 2,
+   "background_steps": 2,
+   "routes": {
+    "background:uia": 2,
+    "physical:native": 2,
+    "foreground:uia": 1
+   },
+   "finish_status": "done",
+   "false_success": true
+  },
+  {
+   "domain": "chrome",
+   "task": "121ba48f-9e17-48ce-9bc6-a4fb17a7ebba-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 12,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 2,
+   "routes": {
+    "background:uia": 2
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "2ae9ba84-3a0d-4d4c-8338-3a1478dc5fe3-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 13,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "35253b65-1c19-4304-8aa4-6884b8218fc0-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 3,
+    "foregroundEvents": 4,
+    "steps": 16,
+    "heldBy": [
+     "111136 ms chrome: Play Puzzle Game 2048 - Google Chrome [Chrome_WidgetWin_1] for 454 ms",
+     "112942 ms chrome: Play Puzzle Game 2048 - Google Chrome [Chrome_WidgetWin_1] for 41 ms",
+     "113306 ms chrome: Play Puzzle Game 2048 - Google Chrome [Chrome_WidgetWin_1] for 142 ms"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 3,
+   "routes": {
+    "background:uia": 3
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "44ee5668-ecd5-4366-a6ce-c1c9b8d4e938-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 11,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "done",
+   "false_success": true
+  },
+  {
+   "domain": "chrome",
+   "task": "480bcfea-d68f-4aaa-a0a9-2589ef319381-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 10,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "7a5a7856-f1b6-42a4-ade9-1ca81ca0f263-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 1,
+    "foregroundEvents": 2,
+    "steps": 15,
+    "heldBy": [
+     "179804 ms chrome: The Illustrated Transformer \u2013 Jay Alammar \u2013 Visualizing machine learning one concept at a time. - Google Chrome [Chrome_WidgetWin_1] for 275 ms"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 1,
+   "routes": {
+    "background:uia": 1
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "7b6c7e24-c58a-49fc-a5bb-d57b80e5b4c3-wos",
+   "score": null,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 12,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 2,
+   "routes": {
+    "background:uia": 1,
+    "background:simulated-activation": 1
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "82bc8d6a-36eb-4d2d-8801-ef714fb1e55a-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 5,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 1,
+    "foregroundHeld": 7,
+    "foregroundEvents": 12,
+    "steps": 10,
+    "heldBy": [
+     "235135 ms chrome: Book Flights - Book & Fly from Hong Kong | Qatar Airways - Google Chrome [Chrome_WidgetWin_1] for 117 ms",
+     "240440 ms chrome: Book Flights - Book & Fly from Hong Kong | Qatar Airways - Google Chrome [Chrome_WidgetWin_1] for 3085 ms",
+     "243668 ms chrome: Book Flights - Book & Fly from Hong Kong | Qatar Airways - Google Chrome [Chrome_WidgetWin_1] for 25 ms",
+     "243818 ms chrome: Book Flights - Book & Fly from Hong Kong | Qatar Airways - Google Chrome [Chrome_WidgetWin_1] for 16 ms",
+     "246752 ms chrome: Book Flights - Book & Fly from Hong Kong | Qatar Airways - Google Chrome [Chrome_WidgetWin_1] for 15 ms",
+     "246889 ms chrome: Book Flights - Book & Fly from Hong Kong | Qatar Airways - Google Chrome [Chrome_WidgetWin_1] for 16 ms",
+     "249227 ms chrome: Book Flights - Book & Fly from Hong Kong | Qatar Airways - Google Chrome [Chrome_WidgetWin_1] for 17 ms"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 1,
+   "background_steps": 10,
+   "routes": {
+    "background:uia": 3,
+    "physical:native": 1,
+    "background:messages": 7
+   },
+   "finish_status": "done",
+   "false_success": true
+  },
+  {
+   "domain": "chrome",
+   "task": "9656a811-9b5b-4ddf-99c7-5117bcef0626-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 13,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "99146c54-4f37-4ab8-9327-5f3291665e1e-wos",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 14,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "a96b564e-dbe9-42c3-9ccf-b4498073438a-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 11,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "done",
+   "false_success": true
+  },
+  {
+   "domain": "chrome",
+   "task": "af630914-714e-4a24-a7bb-f9af687d3b91-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 13,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 1,
+     "foregroundEvents": 2,
+     "calls": 1,
+     "heldBy": [
+      "362055 ms Notepad: Preferences - Notepad [Notepad] for 255 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "blocked",
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "b070486d-e161-459b-aa2b-ef442d973b92-wos",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 4,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 2,
+   "routes": {
+    "background:uia": 1,
+    "background:simulated-activation": 1
+   },
+   "finish_status": "done",
+   "false_success": false
+  },
+  {
+   "domain": "chrome",
+   "task": "bb5e4c0d-f964-439c-97b6-bdb9747de3f4-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 1,
+    "steps": 11,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 3,
+   "routes": {
+    "background:uia": 1,
+    "background:messages": 2
+   },
+   "finish_status": "done",
+   "false_success": true
+  },
+  {
+   "domain": "chrome",
+   "task": "e1e75309-3ddb-4d09-92ec-de869c928143-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 2,
+    "foregroundEvents": 2,
+    "steps": 13,
+    "heldBy": [
+     "522087 ms chrome: LLM Powered Autonomous Agents | Lil'Log - Google Chrome [Chrome_WidgetWin_1] for 1118 ms",
+     "523758 ms chrome: LLM Powered Autonomous Agents | Lil'Log - Google Chrome [Chrome_WidgetWin_1] for 949 ms"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 2,
+   "routes": {
+    "background:uia": 2
+   },
+   "finish_status": "blocked",
+   "false_success": false
+  }
+ ],
+ "supervise": {},
+ "protocol_deviations": [
+  "Each setup request times out after 180 s (the arena's had none: a hung request stopped a whole run).",
+  "Chrome's remote debugging gets its profile by path (Chrome 136+ ignores the port on its default folder: the arena's Chrome tasks found no debugging port); the same files through a junction.",
+  "Chrome starts with --no-first-run: its first-start \u00ab Sign in to Chrome \u00bb window disabled the task's window and hung the tabs setup (seen with NexusWindows 3.20.13 and 3.20.14, 17-18/12/2026).",
+  "The tabs setups wait for the browser's debugging port before connecting (it answered 502 for a few seconds after launch)."
+ ]
+}

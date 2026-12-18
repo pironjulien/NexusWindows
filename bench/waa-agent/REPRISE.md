@@ -187,6 +187,22 @@ régression d'usage réel compte plus qu'un point WAA. Ce qui ne gagne qu'en mod
    fichier enregistré. La boîte elle-même s'était mise devant toute seule (Ctrl+S de LibreOffice).
 6. **Faux succès du modèle** (12 et 13) : détail dans `failures-full.md` ; aucun ne vient d'un ✓ de NexusWindows.
 7. En dernier : tout ce qui ne gagne qu'en mode normal (premier plan agréé, Edge lu au premier plan).
+8. **3.20.17 — l'étoile Gmail (session NexusBrowser, 18/12)**.
+   - (c) **corrigé et prouvé** : un `expect` écrit sur l'index d'un élément que la page recrée sous un nouveau nom se
+     lit sur l'élément à sa place (même rôle, mêmes ancêtres, même endroit). Labo : deux lignes avec un bouton « Off »
+     chacune, celui de la première recréé en « On » au clic : ✓ en `background:uia` (3.20.16 répondait « Ambiguous
+     postcondition target »). Le nom garde la main quand il désigne un seul élément des mêmes ancêtres (rejeu Chrome :
+     une radio dont la page bouge restait ✓ seulement ainsi).
+   - (a) **non reproduit** : au labo, Chrome 159 (profil normal et navigation privée, page non lisible en arrière-plan
+     ou lisible, cibles à `pointerup`, `mousedown` et `click`, Chrome en partie couvert, Bloc-notes devant), chaque clic
+     posté par le moteur ou à la main a eu son effet, sur le cadre comme sur `Chrome_RenderWidgetHostHWND`, sans
+     prendre le premier plan. Le refus prévu aurait donc supprimé une route qui marche : pas publié. Seule
+     l'honnêteté est livrée : sur une page non lisible, le « ~ » dit « its effect cannot be verified » et comment
+     vérifier (image, ou `foreground:true` avec l'accord). Cause réelle de l'échec sur Gmail : inconnue (compte et
+     page réels non reproductibles au labo sans connexion).
+   - (b) **écrit, pas publié** : relire la fenêtre après l'activation agréée puis cliquer l'élément sous le point par
+     UIA. Le labo n'a pas pu remettre Chrome dans l'état « page non lisible puis activation » (le processus était déjà
+     amorcé, la page lisible) : sans preuve, retiré de 3.20.17.
 
 ## 5. Méthode
 
