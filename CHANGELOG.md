@@ -11,6 +11,14 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.20.21] - 2026-12-19
+
+### Fixed
+- A click on an item of a Qt window's menu bar (VLC's « Tools ») is read back instead of « ~ sent »: its menu showing is a
+  ✓ that names the menu's « (popup) » window; no menu showing is a ✗ that says why. The application taking the
+  foreground for the click and the foreground given back to the user's window (which closes the menu) is said, with
+  the command's shortcut as the background route; a click that toggled an open menu closed is said too.
+
 ## [3.20.20] - 2026-12-18
 
 ### Fixed
@@ -1653,7 +1661,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.20...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.21...HEAD
+[3.20.21]: https://github.com/pironjulien/NexusWindows/compare/v3.20.20...v3.20.21
 [3.20.20]: https://github.com/pironjulien/NexusWindows/compare/v3.20.19...v3.20.20
 [3.20.19]: https://github.com/pironjulien/NexusWindows/compare/v3.20.18...v3.20.19
 [3.20.18]: https://github.com/pironjulien/NexusWindows/compare/v3.20.17...v3.20.18

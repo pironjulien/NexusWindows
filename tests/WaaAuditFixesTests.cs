@@ -110,4 +110,42 @@ public class WaaAuditFixesTests
     [InlineData("other-window", "observed")]
     [InlineData("failed", "failed")]
     public void The_foreground_watch_outcome_has_a_journal_status(string result, string status) => Assert.Equal(status, McpServer.JournalWatchStatus(result));
+
+    // VLC's menu bar (Qt), 3.20.21: a click on « Tools Alt+s » was « ~ sent » whether its menu opened or not, and once
+    // (audit of 18/12/2026) VLC took the foreground, whose give-back closed the menu, still « ~ ». The click on a menu
+    // bar item is now read back: its menu showing is a ✓ naming the menu's window, none a ✗ that says why.
+    [Fact]
+    public void A_click_on_a_qt_menu_bar_item_is_proved_by_its_menu()
+    {
+        var snapshot = new JsonObject
+        {
+            ["frame"] = new JsonObject { ["left"] = 100.0, ["top"] = 50.0, ["width"] = 800.0, ["height"] = 600.0 },
+            ["elements"] = new JsonArray(
+                new JsonObject { ["index"] = 1, ["role"] = "window", ["name"] = "VLC media player" },
+                new JsonObject { ["index"] = 3, ["role"] = "menubar", ["name"] = "System" },
+                new JsonObject { ["index"] = 8, ["role"] = "menubar", ["name"] = "" }),
+        };
+        JsonObject Item(string name, params int[] ancestors) => new() { ["role"] = "menuitem", ["name"] = name, ["ancestors"] = new JsonArray(ancestors.Select(a => (JsonNode)a).ToArray()), ["bounds"] = new JsonArray(300.0, 60.0, 44.0, 20.0) };
+        var tools = new JsonObject { ["kind"] = "click" };
+        var (kind, action) = ("click", "click");
+        Assert.True(McpServer.AsPointOfUnstableControl(snapshot, tools, Item("Tools Alt+s", 1, 8), ref kind, ref action));
+        Assert.True(McpServer.Bool(tools, "qtMenuBar"));
+        // The title bar's System menu is Windows' own, a plain button is no menu, and a caller's expect is kept as is.
+        var system = new JsonObject { ["kind"] = "click" }; (kind, action) = ("click", "click");
+        Assert.True(McpServer.AsPointOfUnstableControl(snapshot, system, Item("System", 1, 3), ref kind, ref action));
+        Assert.False(McpServer.Bool(system, "qtMenuBar"));
+        var expected = new JsonObject { ["kind"] = "click", ["expect"] = new JsonObject { ["window"] = "Preferences" } }; (kind, action) = ("click", "click");
+        Assert.True(McpServer.AsPointOfUnstableControl(snapshot, expected, Item("Tools Alt+s", 1, 8), ref kind, ref action));
+        Assert.False(McpServer.Bool(expected, "qtMenuBar"));
+
+        var opened = McpServer.QtMenuVerdict(1508340, false, null, null);
+        Assert.Equal("✓", (string)opened["mark"]!);
+        Assert.Contains("1508340", (string)opened["message"]!);
+        var closedByGiveBack = McpServer.QtMenuVerdict(null, true, "restored", null);
+        Assert.Equal("✗", (string)closedByGiveBack["mark"]!);
+        Assert.Contains("took the foreground", (string)closedByGiveBack["message"]!);
+        Assert.Contains("shortcut", (string)closedByGiveBack["message"]!);
+        Assert.Equal("✗", (string)McpServer.QtMenuVerdict(null, false, null, null)["mark"]!);
+        Assert.Contains("closed it", (string)McpServer.QtMenuVerdict(null, false, null, null, closedOpenMenu: true)["message"]!);
+    }
 }

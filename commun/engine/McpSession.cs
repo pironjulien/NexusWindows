@@ -358,7 +358,32 @@ static partial class McpServer
         }
         else if (action != "click") return false;
         step["x"] = middle.X; step["y"] = middle.Y; step["placeOnly"] = true; step["indexAsPoint"] = true;
+        if (action == "click" && step["expect"] == null && QtMenuBarItem(snapshot, target)) step["qtMenuBar"] = true;
         return true;
+    }
+    // An item of a Qt window's menu bar (VLC's « Tools Alt+s »): its menu opens in a « (popup) » window of the process,
+    // which is what the click is proved by (QtMenuVerdict). The title bar's « System » menu is Windows' own.
+    internal static bool QtMenuBarItem(JsonObject snapshot, JsonObject target)
+    {
+        if (Str(target, "role") != "menuitem" || target["ancestors"] is not JsonArray ancestors) return false;
+        var parents = ancestors.Select(a => a is JsonValue v && v.TryGetValue<double>(out var d) ? (int)d : a is JsonValue w && w.TryGetValue<int>(out var i) ? i : -1).ToHashSet();
+        return Elements(snapshot).OfType<JsonObject>().Any(e => parents.Contains((int)Number(e, "index", -1)) && Str(e, "role") == "menubar" && Str(e, "name") != "System");
+    }
+    // A click on a Qt menu bar item, read back: its menu showing is a ✓ that names the menu's window; no menu showing is
+    // a ✗ (nothing is open), never « ~ sent ». The audit of 18/12/2026 saw VLC take the foreground for such a click once
+    // (not reproduced since: in the lab its menu opens behind Notepad without taking anything); the foreground given back
+    // to the user then closes the menu, which is said with the route that stays in the background.
+    internal static JsonObject QtMenuVerdict(long? opened, bool taken, string? returned, JsonObject? outcome, bool closedOpenMenu = false)
+    {
+        if (opened is { } menu)
+            return StepResult("verified", "✓", true, true, $"Its menu opened in window {menu} « (popup) »: look at that window, then click the item", outcome);
+        // A menu was showing before the click: a click on its bar item toggles it closed (lab of 19/12/2026).
+        if (closedOpenMenu && !taken)
+            return StepResult("failed", "✗", false, false, "A menu of this window was open and the click closed it (a bar item toggles its menu): nothing is open now; click the item again to open its menu", outcome);
+        var why = taken && returned is not (null or "" or "not-taken")
+            ? "The application took the foreground to open its menu; the foreground was given back to the user's window, which closed the menu: nothing is open"
+            : "No menu of this window opened after the click: nothing is open";
+        return StepResult("failed", "✗", false, false, why + ". In the background, the command's keyboard shortcut (shown next to it in the menu) is the route; the menu needs the foreground otherwise", outcome);
     }
     // A menu bar a Chromium or Electron page draws itself (VS Code's « File », « Edit »…, lab of 18/12/2026): its items
     // expose no UI Automation pattern (no Invoke, no ExpandCollapse, no default action), a posted click does not open them
@@ -1013,6 +1038,8 @@ static partial class McpServer
         // The step reads the window back right after the gesture: the foreground watch that follows a background gesture
         // runs during that read, and only what is left of it is waited afterwards (FinishForegroundWatch).
         request["deferForegroundWatch"] = true;
+        uint? qtMenuPid = Bool(step, "qtMenuBar") && state.BoundWindow is { } menuOwner ? Win32.ProcessOf((nint)menuOwner.Id) : null;
+        var qtMenusBefore = qtMenuPid is { } beforePid ? DrawnMenu.Popups(beforePid) : null;
         try { outcome = ObjectOf(ExecuteInternal(request)); }
         catch (BackgroundNotApplicableException e) when (!Program.InputStarted && physicalAllowed && !HasClaudeDevtools(state))
         {
@@ -1037,6 +1064,24 @@ static partial class McpServer
         if (kind is "click" or "setValue" or "typeText" && target != null && Str(target, "role") is "edit" or "document") state.RetainedFocus = SelectorOf(target);
         if (webClick && step["expect"] == null && Str(outcome, "technique") == "background:uia" && WebClickChangedNothing(state, snapshot) is { } unchanged)
             return FinishForegroundWatch(state, outcome, StepResult("sent-unconfirmed", "~", null, false, unchanged, outcome));
+        if (qtMenuPid is { } menuPid)
+        {
+            // The foreground watch ends first (a give-back closes the menu), then the menu is looked for, 1 s at most.
+            FinishForegroundWatch(state, outcome, StepResult("sent-unconfirmed", "~", null, false, null, outcome));
+            long? opened = null;
+            var clock = Stopwatch.StartNew();
+            while (opened == null && clock.ElapsedMilliseconds < 1000)
+            {
+                if (DrawnMenu.NewPopup(DrawnMenu.Popups(menuPid), qtMenusBefore!) is var popup && popup != 0) opened = (long)popup;
+                else Thread.Sleep(50);
+            }
+            // A menu that was already showing and still shows: Qt may show the new menu in the same window.
+            var stillShowing = opened == null ? DrawnMenu.Popups(menuPid).FirstOrDefault() : 0;
+            if (stillShowing != 0)
+                return StepResult("observed", "~", null, false, $"A menu of this window was already showing and one still shows in window {stillShowing} « (popup) » (Qt may reuse that window): look at it to see which menu it is", outcome);
+            return QtMenuVerdict(opened, Bool(outcome, "foregroundTaken"), Str(outcome, "foregroundReturned"), outcome,
+                closedOpenMenu: qtMenusBefore!.Count > 0 && DrawnMenu.Popups(menuPid).Count == 0);
+        }
         return ProveNative(state, step, snapshot, outcome);
     }
     // The page (index of its RootWebArea document) an element belongs to, or -1 for the browser's own interface.
