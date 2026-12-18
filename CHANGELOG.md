@@ -11,6 +11,16 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.20.17] - 2026-12-18
+
+### Fixed
+- A postcondition written on an element by its index (`expect: {element: "[245]", field: "name", equals: "Suivis"}`)
+  is read on that element even when the page recreates it under a new name (Gmail's star), found by its place: same
+  role, same ancestors, same spot. A namesake in another row no longer makes it « Ambiguous postcondition target »
+  or « unmet » while the effect took place; an element no longer at its place stays unobserved, never guessed.
+- A click at an image point of a page Chrome does not publish in the background now says that its effect cannot be
+  verified, and how to check it (the image, or `foreground:true` with the user's agreement); it stays « ~ ».
+
 ## [3.20.16] - 2026-12-18
 
 ### Fixed
@@ -1599,7 +1609,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.16...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.17...HEAD
+[3.20.17]: https://github.com/pironjulien/NexusWindows/compare/v3.20.16...v3.20.17
 [3.20.16]: https://github.com/pironjulien/NexusWindows/compare/v3.20.15...v3.20.16
 [3.20.15]: https://github.com/pironjulien/NexusWindows/compare/v3.20.14...v3.20.15
 [3.20.14]: https://github.com/pironjulien/NexusWindows/compare/v3.20.13...v3.20.14

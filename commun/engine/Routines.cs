@@ -115,7 +115,7 @@ static class Routines
         if (expect["file"] != null || expect["newFileIn"] != null) { FileExpectation.Validate(expect); return; }
         if (expect["text"] is JsonValue text && text.TryGetValue<string>(out var t) && t.Length > 0 && expect.All(k => k.Key is "text" or "gone")) return;
         ValidateSelector(expect["selector"] as JsonObject);
-        var allowed = new HashSet<string>(StringComparer.Ordinal) { "selector", "exists", "field", "equals", "includes" };
+        var allowed = new HashSet<string>(StringComparer.Ordinal) { "selector", "exists", "field", "equals", "includes", "identity" };
         foreach (var kv in expect)
         {
             if (!allowed.Contains(kv.Key)) throw new InvalidOperationException("Unknown postcondition field");

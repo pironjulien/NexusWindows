@@ -259,6 +259,10 @@ static partial class McpServer
                 var stepFirst = agreed && !physicalAllowed && ChromiumInput.IsChromium((nint)named.Id) ? ChromiumInput.PrimeAgreed((nint)named.Id, null) : null;
                 using (ChromiumInput.AgreeFirstActivation(agreed))
                     stepResult = PerformNative(state, step, before, agreed);
+                // A click at a point of a page Chrome does not publish in the background: nothing can read its effect back,
+                // and the user's Gmail star stayed off after two such clicks (18/12/2026; not reproduced in the lab, where
+                // they took). Still « ~ », with what is true and how to check it, never a ✓ or a ✗ after input.
+                NoteUnreadablePoint(stepResult, step, before);
                 if (stepFirst != null) stepResult["firstActivation"] = stepFirst;
             }
             catch (Exception e) { stepResult = RoutineFailure(e, preparationInputAttempted || Program.InputStarted); }
@@ -338,6 +342,13 @@ static partial class McpServer
         return response;
     }
     static string ReviewKey(string app, string routine) => Routines.ApplicationKey(app) + "|" + routine;
+    internal static void NoteUnreadablePoint(JsonObject stepResult, JsonObject step, JsonObject before)
+    {
+        if (Str(stepResult, "status") == "sent-unconfirmed" && Str(step, "kind") == "click" && step["selector"] == null &&
+            Str(before, "publication") == "background-unreadable")
+            stepResult["message"] = UnreadablePagePointNote;
+    }
+    internal const string UnreadablePagePointNote = "Input sent; its effect cannot be verified: this page is not readable in the background. Check it in the image (look with show:image), or with the user's agreement look with foreground:true; never click it again blindly.";
     internal static bool BriefForegroundKey(SessionState state, JsonObject step, JsonObject result, bool physicalAllowed, string? routine) =>
         !physicalAllowed && routine == null && state.Interaction == null && Str(step, "kind") == "key"
         && Bool(step, "fallback", true) && Bool(result, "needsForeground") && Bool(result, "briefLease", true) && Str(result, "status") == "refused";

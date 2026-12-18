@@ -123,6 +123,52 @@ public class WaaLabFixesTests
     }
     static JsonArray Elements(JsonObject snapshot) => (JsonArray)snapshot["elements"]!;
 
+    // Gmail's star (18/12/2026): two clicks at an image point of a page Chrome did not publish in the background, « sent »,
+    // no effect. Nothing can read such a click back: still « ~ », saying so and how to check, never « ✓ » nor « ✗ ».
+    [Fact]
+    public void A_point_click_on_an_unreadable_page_says_its_effect_cannot_be_verified()
+    {
+        JsonObject Sent() => new() { ["status"] = "sent-unconfirmed", ["mark"] = "~", ["message"] = "Input sent; no exact postcondition was supplied." };
+        var point = new JsonObject { ["kind"] = "click", ["x"] = 10, ["y"] = 10 };
+        var result = Sent();
+        McpServer.NoteUnreadablePoint(result, point, new JsonObject { ["publication"] = "background-unreadable" });
+        Assert.Equal("~", (string)result["mark"]!);
+        Assert.Contains("cannot be verified", (string)result["message"]!);
+        Assert.Contains("foreground:true", (string)result["message"]!);
+        // A readable page, or a named element: the usual answer.
+        result = Sent(); McpServer.NoteUnreadablePoint(result, point, new JsonObject { ["publication"] = "requested" });
+        Assert.DoesNotContain("cannot be verified", (string)result["message"]!);
+        result = Sent(); McpServer.NoteUnreadablePoint(result, new JsonObject { ["kind"] = "click", ["selector"] = new JsonObject { ["name"] = "Star" } }, new JsonObject { ["publication"] = "background-unreadable" });
+        Assert.DoesNotContain("cannot be verified", (string)result["message"]!);
+    }
+
+    // Gmail's star (18/12/2026): « Non suivi » clicked, the page recreated the control as « Suivis » under a new index; the
+    // expect on [245] came back « unmet » although the effect took place. The element is found again by its place: same
+    // role, same ancestors, same spot; never another row's, never one of two.
+    [Fact]
+    public void A_postcondition_finds_a_recreated_element_by_its_place_not_its_old_index()
+    {
+        static JsonObject E(int index, string role, string name, double x, params int[] ancestors) => new()
+        {
+            ["index"] = index, ["role"] = role, ["name"] = name, ["runtimeId"] = new JsonArray(42, index),
+            ["ancestors"] = new JsonArray(ancestors.Select(a => (JsonNode)a).ToArray()), ["bounds"] = new JsonArray(x, 300.0, 20.0, 20.0),
+        };
+        var before = new JsonObject { ["elements"] = new JsonArray(E(10, "row", "Facture décembre", 0, 1), E(11, "row", "Réunion", 0, 1),
+            E(245, "button", "Non suivi", 360, 1, 10), E(246, "button", "Non suivi", 360, 1, 11)) };
+        // Two stars named alike: the expect is written on the shown index of the first row.
+        var expect = McpServer.NormalizeExpectation(before, new JsonObject { ["element"] = "[245]", ["field"] = "name", ["equals"] = "Suivis" });
+        Assert.NotNull(expect["identity"]);
+        var after = new JsonObject { ["elements"] = new JsonArray(E(12, "row", "Facture décembre", 0, 1), E(13, "row", "Réunion", 0, 1),
+            E(301, "button", "Suivis", 360, 1, 12), E(302, "button", "Non suivi", 360, 1, 13)) };
+        // Lab of 18/12/2026: the other row's star keeps the old name; the place, not the name, says which one was clicked.
+        Assert.True(McpServer.ExpectationHolds(null!, after, expect));
+        var found = McpServer.AtPlace(after, (JsonObject)expect["identity"]!);
+        Assert.Equal(301, (int)found.Single()["index"]!);
+        // Moved away, or another row's control only: nothing found, so the postcondition stays unobserved.
+        Elements(after).RemoveAt(2);
+        Assert.Empty(McpServer.AtPlace(after, (JsonObject)expect["identity"]!));
+    }
+
     // VS Code's title-bar menu (HTML in Electron, lab of 18/12/2026): its items expose no pattern. A menu path or a click
     // on one is refused with what is true, and the window's own command list when its tree offers one that can be invoked;
     // a menu whose items can be expanded or invoked (WinForms, WPF, Win32 through UIA) is left alone.

@@ -107,6 +107,33 @@ static partial class McpServer
         if (selector.Count == 1 && !(element["runtimeId"] is JsonArray { Count: > 0 })) throw new InvalidOperationException("This element has no stable semantic selector: use its current image point");
         return selector;
     }
+    // Where an element is, independent of its name and index: its role, automation id, the roles and names of its
+    // ancestors, and the center of its bounds.
+    internal static JsonObject? ElementPlace(JsonObject snapshot, JsonObject element)
+    {
+        if (element["bounds"] is not JsonArray { Count: 4 } b || Str(element, "role").Length == 0) return null;
+        var byIndex = Elements(snapshot).OfType<JsonObject>().GroupBy(e => (int)Number(e, "index", -1)).ToDictionary(g => g.Key, g => g.First());
+        var path = new JsonArray();
+        foreach (var i in element["ancestors"] as JsonArray ?? [])
+            if (byIndex.TryGetValue(i!.GetValue<int>(), out var a)) path.Add((JsonNode)JsonValue.Create(Str(a, "role") + ":" + Str(a, "name")));
+        return new JsonObject
+        {
+            ["role"] = Str(element, "role"), ["automationId"] = Str(element, "automationId"), ["path"] = path,
+            ["x"] = b[0]!.GetValue<double>() + b[2]!.GetValue<double>() / 2, ["y"] = b[1]!.GetValue<double>() + b[3]!.GetValue<double>() / 2,
+            ["w"] = b[2]!.GetValue<double>(), ["h"] = b[3]!.GetValue<double>(),
+        };
+    }
+    // The one element at that place after the gesture: same role, automation id and ancestor path, its center within half
+    // of its size of the old one. None or two: nothing (the postcondition is then not observed, never guessed).
+    internal static List<JsonObject> AtPlace(JsonObject snapshot, JsonObject place)
+    {
+        var found = Elements(snapshot).OfType<JsonObject>().Where(e =>
+            ElementPlace(snapshot, e) is { } p && Str(p, "role") == Str(place, "role") && Str(p, "automationId") == Str(place, "automationId") &&
+            JsonNode.DeepEquals(p["path"], place["path"]) &&
+            Math.Abs(Number(p, "x") - Number(place, "x")) <= Math.Max(4, Number(place, "w") / 2) &&
+            Math.Abs(Number(p, "y") - Number(place, "y")) <= Math.Max(4, Number(place, "h") / 2)).Take(2).ToList();
+        return found.Count == 1 ? found : [];
+    }
     static bool HasStableSelector(JsonObject element) => Str(element, "automationId").Length > 0 || Str(element, "name").Length > 0;
     // Center of the element's part inside the observed window frame, relative to that frame (pointer x/y of a step).
     internal static (int X, int Y)? VisibleCenterOf(JsonObject snapshot, JsonObject element)
@@ -528,7 +555,14 @@ static partial class McpServer
         if (converted["element"] != null)
         {
             var element = converted["element"]!;
-            try { converted["selector"] = SelectorOf(ResolveTarget(snapshot, element)); }
+            try
+            {
+                var resolved = ResolveTarget(snapshot, element);
+                converted["selector"] = SelectorOf(resolved);
+                // The element itself, beside its name: a page that recreates a control under a new name (Gmail's « Non
+                // suivi » becoming « Suivis », 18/12/2026) has the same role at the same place among the same ancestors.
+                if (ElementPlace(snapshot, resolved) is { } place) converted["identity"] = place;
+            }
             catch (ActionRefusedException) when (!IsLegacyIndex(element)) { converted["selector"] = LegacySelector(element); }
             converted.Remove("element");
         }
@@ -561,11 +595,17 @@ static partial class McpServer
             if (Bool(expect, "gone")) return !found;
             return found || ocr && wanted.Trim().Length > 0 && TextShownByOcr(state, snapshot, wanted);
         }
-        var title = Win32.Title((nint)state.BoundWindow!.Value.Id);
-        if (expect["title"] != null) return title == Str(expect, "title");
-        if (expect["title_contains"] != null) return title.Contains(Str(expect, "title_contains"), StringComparison.Ordinal);
+        if (expect["title"] != null) return Win32.Title((nint)state.BoundWindow!.Value.Id) == Str(expect, "title");
+        if (expect["title_contains"] != null) return Win32.Title((nint)state.BoundWindow!.Value.Id).Contains(Str(expect, "title_contains"), StringComparison.Ordinal);
         var matches = FindNative(snapshot, expect["selector"]!.AsObject());
         if (expect["exists"] != null && !Bool(expect, "exists")) return matches.Count == 0;
+        // The element the expect was written on: the one at its place (a page may recreate it under a new name, and a
+        // namesake in another row is another element), else a match of its name among the same ancestors.
+        if (expect["field"] != null && expect["identity"] is JsonObject place)
+        {
+            var here = AtPlace(snapshot, place);
+            matches = here.Count == 1 ? here : matches.Where(m => ElementPlace(snapshot, m) is { } p && JsonNode.DeepEquals(p["path"], place["path"])).ToList();
+        }
         if (matches.Count > 1) throw new ActionRefusedException("Ambiguous postcondition target");
         if (matches.Count == 0) return false;
         if (Bool(matches[0], "password") || Bool(matches[0], "valueTruncated") && Str(expect, "field", "name") == "value") return false;
