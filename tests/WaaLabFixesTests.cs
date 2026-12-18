@@ -123,6 +123,39 @@ public class WaaLabFixesTests
     }
     static JsonArray Elements(JsonObject snapshot) => (JsonArray)snapshot["elements"]!;
 
+    // VS Code's title-bar menu (HTML in Electron, lab of 18/12/2026): its items expose no pattern. A menu path or a click
+    // on one is refused with what is true, and the window's own command list when its tree offers one that can be invoked;
+    // a menu whose items can be expanded or invoked (WinForms, WPF, Win32 through UIA) is left alone.
+    [Fact]
+    public void A_menu_drawn_by_the_page_is_refused_with_the_command_list_of_its_window()
+    {
+        static JsonObject E(int index, string role, string name, int parent, bool invoke = false)
+        {
+            // As the observation holds it: the parent is the last of the ancestors (lab of 18/12/2026: « parent » is the look's).
+            var e = new JsonObject { ["index"] = index, ["role"] = role, ["name"] = name, ["ancestors"] = new JsonArray(parent), ["bounds"] = new JsonArray(10.0, 10.0, 30.0, 20.0) };
+            if (invoke) e["invoke"] = true;
+            return e;
+        }
+        var snapshot = new JsonObject { ["elements"] = new JsonArray(E(1, "window", "Welcome - Visual Studio Code", 0), E(20, "menubar", "", 1),
+            E(21, "menuitem", "File", 20), E(22, "menuitem", "Edit", 20), E(32, "button", "Open Quick Access", 1, invoke: true)) };
+        var file = (JsonObject)Elements(snapshot)[2]!;
+        var menu = McpServer.DrawnMenuRefusal(snapshot, "menu", "menu", null, false)!;
+        Assert.Contains("drawn by the application", menu);
+        Assert.Contains("nothing was sent", menu);
+        Assert.Contains("[32] button \"Open Quick Access\"", menu);
+        Assert.DoesNotContain("Win32", menu);
+        Assert.Contains("« File »", McpServer.DrawnMenuRefusal(snapshot, "click", "click", file, false)!);
+        // A click on its image point (placeOnly), a check, or a button: not this refusal.
+        Assert.Null(McpServer.DrawnMenuRefusal(snapshot, "click", "click", file, true));
+        Assert.Null(McpServer.DrawnMenuRefusal(snapshot, "click", "click", (JsonObject)Elements(snapshot)[4]!, false));
+        // Without a command list that can be invoked, it says so.
+        Elements(snapshot).RemoveAt(4);
+        Assert.Contains("No command list", McpServer.DrawnMenuRefusal(snapshot, "menu", "menu", null, false)!);
+        // A menu bar whose items expand (Win32, WinForms, WPF through UIA) is not drawn by the page.
+        file["expanded"] = false;
+        Assert.Null(McpServer.DrawnMenuRefusal(snapshot, "menu", "menu", null, false));
+    }
+
     // A frozen application (its window's thread answers no message): the failed call says which application and pid,
     // and that nothing was read or sent, instead of « Unexpected HRESULT » (full run of 17/12/2026, LibreOffice).
     [Fact]

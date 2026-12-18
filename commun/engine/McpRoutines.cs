@@ -84,7 +84,7 @@ static partial class McpServer
         var observed = ObjectOf(state.CurrentObservation.Value);
         var steps = new JsonArray();
         if (args["routine"] == null && args["steps"] is JsonArray raw)
-            foreach (var step in raw) steps.Add(EngineJson.Node(NormalizeStep(state, observed, step!.AsObject(), allowFutureTarget: true)));
+            foreach (var step in raw) steps.Add(EngineJson.Node(NormalizeStep(state, observed, step!.AsObject(), allowFutureTarget: true, actForeground: Bool(args, "foreground"))));
         ValidateNativeObservation(observed, InspectNative(state), args, steps);
     }
     static JsonObject ActNative(SessionState state, JsonObject args, bool modern, bool structureCheckedBeforeLease = false)
@@ -167,7 +167,7 @@ static partial class McpServer
                 if (args["steps"] is not JsonArray raw || raw.Count == 0) throw new InvalidOperationException("act needs a nonempty steps array");
                 // Normalize/validate the entire definition before any input.
                 steps = new JsonArray();
-                foreach (var n in raw) steps.Add(EngineJson.Node(NormalizeStep(state, observed, n as JsonObject ?? throw new InvalidOperationException("Invalid step"), allowFutureTarget: true)));
+                foreach (var n in raw) steps.Add(EngineJson.Node(NormalizeStep(state, observed, n as JsonObject ?? throw new InvalidOperationException("Invalid step"), allowFutureTarget: true, actForeground: Bool(args, "foreground"))));
                 if (remember != null)
                 {
                     if (!RoutineLearningAllowed(args)) throw new ActionRefusedException("Saving a routine requires staticUI:true");

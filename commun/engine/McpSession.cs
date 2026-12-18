@@ -332,8 +332,44 @@ static partial class McpServer
         step["x"] = middle.X; step["y"] = middle.Y; step["placeOnly"] = true; step["indexAsPoint"] = true;
         return true;
     }
+    // A menu bar a Chromium or Electron page draws itself (VS Code's « File », « Edit »…, lab of 18/12/2026): its items
+    // expose no UI Automation pattern (no Invoke, no ExpandCollapse, no default action), a posted click does not open them
+    // and keys would bring the window in front at Electron's first input. A menu path or a plain click on such an item is
+    // refused before anything is sent, saying so, with the window's own command list when its tree offers one that can be
+    // invoked (a button named for quick access or a command palette), found by what the tree exposes, never by the app.
+    internal static string? DrawnMenuRefusal(JsonObject snapshot, string kind, string action, JsonObject? target, bool placeOnly)
+    {
+        var elements = Elements(snapshot).OfType<JsonObject>().ToList();
+        static bool Actionable(JsonObject e) => Bool(e, "invoke") || e["expanded"] is JsonValue || e["actions"] is JsonArray { Count: > 0 } || e["checked"] is JsonValue;
+        // The observation names an element's parent as the last of its ancestors (the look prints it as « parent »).
+        static double Parent(JsonObject e) => e["ancestors"] is JsonArray { Count: > 0 } chain ? chain[^1]!.GetValue<int>() : Number(e, "parent", -2);
+        bool InDrawnBar(JsonObject item)
+        {
+            if (Str(item, "role") != "menuitem" || Actionable(item)) return false;
+            var bar = elements.FirstOrDefault(e => Number(e, "index", -1) == Parent(item));
+            return bar != null && Str(bar, "role") == "menubar" &&
+                   elements.Where(e => Parent(e) == Number(bar, "index", -2) && Str(e, "role") == "menuitem").All(e => !Actionable(e));
+        }
+        string what;
+        if (kind == "menu")
+        {
+            var bar = elements.FirstOrDefault(e => Str(e, "role") == "menubar" && elements.Any(i => Parent(i) == Number(e, "index", -2) && InDrawnBar(i)));
+            if (bar == null) return null;
+            what = "This window's menu bar is drawn by the application";
+        }
+        else if (kind == "click" && action == "click" && !placeOnly && target != null && InDrawnBar(target)) what = $"The menu « {Str(target, "name")} » is drawn by the application";
+        else return null;
+        var route = elements.FirstOrDefault(e => Bool(e, "invoke") && Str(e, "role") is "button" or "menuitem" or "link" &&
+            (e["flags"] as JsonArray)?.Any(f => f?.ToString() == "offscreen") != true &&
+            System.Text.RegularExpressions.Regex.IsMatch(Str(e, "name"), @"\b(quick access|command palette|show all commands)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase));
+        var message = what + " (no accessibility pattern): it cannot be opened in the background; nothing was sent.";
+        message += route != null
+            ? $" In the background, its commands are in [{Number(route, "index")}] {Str(route, "role")} \"{Str(route, "name")}\": click it, then type the command's name in the box it opens."
+            : " No command list of this window can be opened in the background.";
+        return message + " With the user's agreement, foreground:true clicks it with the real mouse.";
+    }
     internal static bool UnstableRuntimeIds(nint window) => Win32.ClassName(window) is var cls && cls.StartsWith("Qt", StringComparison.Ordinal) && cls.Contains("QWindow", StringComparison.Ordinal);
-    internal static JsonObject NormalizeStep(SessionState state, JsonObject snapshot, JsonObject original, bool allowFutureTarget = false)
+    internal static JsonObject NormalizeStep(SessionState state, JsonObject snapshot, JsonObject original, bool allowFutureTarget = false, bool actForeground = false)
     {
         // type keeps its insertion at the end (rich editors, documents, the shared bench); replace:true asks for the whole field.
         var replaceField = original["replace"] is JsonValue replaceValue && replaceValue.TryGetValue<bool>(out var replaceWanted) && replaceWanted;
@@ -412,6 +448,9 @@ static partial class McpServer
             else if (kind == "select") step["futureIntent"] = "select";
         }
         else if (kind == "typeText" && state.RetainedFocus != null) { selector = state.RetainedFocus.DeepClone().AsObject(); target = UniqueNative(snapshot, selector); }
+        if (!actForeground && !Bool(step, "foreground") && state.BoundWindow is { } menuWindow && Win32.ClassName((nint)menuWindow.Id).StartsWith("Chrome_WidgetWin", StringComparison.Ordinal) &&
+            DrawnMenuRefusal(snapshot, kind, action, target, placeOnly) is { } drawnMenu)
+            throw new ActionRefusedException(drawnMenu);
         if (selector != null)
         {
             step[kind == "typeText" ? "focus" : "selector"] = selector.DeepClone();

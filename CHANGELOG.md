@@ -11,6 +11,15 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.20.16] - 2026-12-18
+
+### Fixed
+- A menu bar that a Chromium or Electron page draws itself (VS Code's « File », « Edit »…) exposes no accessibility
+  pattern and cannot be opened in the background. A `menu` path or a click on one of its items was refused with « No
+  Win32 menu bar » or a bare « Needs the foreground »; it is now refused before anything is sent with what is true, and
+  the window's own command list when its tree offers one that can be clicked in the background (VS Code's « Open Quick
+  Access », with its index). `foreground:true`, with the user's agreement, still clicks it with the real mouse.
+
 ## [3.20.15] - 2026-12-18
 
 Proved in the WindowsAgentArena lab VM (`bench/waa-agent/lab.ps1`), from the 3.20.14 runs.
@@ -1590,7 +1599,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.15...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.16...HEAD
+[3.20.16]: https://github.com/pironjulien/NexusWindows/compare/v3.20.15...v3.20.16
 [3.20.15]: https://github.com/pironjulien/NexusWindows/compare/v3.20.14...v3.20.15
 [3.20.14]: https://github.com/pironjulien/NexusWindows/compare/v3.20.13...v3.20.14
 [3.20.13]: https://github.com/pironjulien/NexusWindows/compare/v3.20.12...v3.20.13
