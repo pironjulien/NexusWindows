@@ -56,7 +56,12 @@ if ($DryRun) {
     # full-strict, normal from full-normal; the control run is the model's own agent and is not started.
     $sources = @{ 'r20' = @('results\r19-3.20.13-normal', 'notepad/a7d4b6c5-569b-452e-9e1d-ffdb3d431d15-WOS');
                   'jan-full-strict' = @('results\full-strict', 'notepad/366de66e-cbae-4d72-b042-26390db2b145-WOS');
-                  'jan-full-normal' = @('results\full-normal-3.20.13', 'notepad/366de66e-cbae-4d72-b042-26390db2b145-WOS,chrome/06fe7178-4491-4589-810f-2e2bc9502122-wos') }
+                  'jan-full-normal' = @('results\full-normal-3.20.13', 'notepad/366de66e-cbae-4d72-b042-26390db2b145-WOS,chrome/06fe7178-4491-4589-810f-2e2bc9502122-wos');
+                  'jan-full-control' = @('control', 'chrome/06fe7178-4491-4589-810f-2e2bc9502122-wos') }
+    # The control run with a key the API refuses: its preparation (the same patched setup) runs, its model call fails
+    # and costs nothing; the check is its declared preparation and its Chrome task prepared, not a score.
+    $fakeKey = Join-Path ([IO.Path]::GetTempPath()) 'nexus-waa-dry-run-key.txt'
+    Set-Content -LiteralPath $fakeKey -Value ('sk-ant-dry-run-refused-by-the-api-' + ('0' * 40)) -NoNewline
     # A Chrome task too: its preparation opens pages through Chrome's debugging port (the profile junction of
     # deploy_vm.py); a preparation that fails leaves no transcript, and the dry run fails (16 Chrome tasks at stake).
     $dry = foreach ($run in $plan) {
@@ -64,6 +69,7 @@ if ($DryRun) {
         if (-not $source) { Write-Host "--  $($run.Name): needs the model, not started (place and cap checked)"; continue }
         $replay, $task = $sources[$source]
         $flags = ($run.Args -replace '-Mode \w+', '').Trim()
+        if ($replay -eq 'control') { "dry-$($run.Name)|-Mode tasks -Tasks $task $flags -KeyFile $fakeKey -BudgetUsd $($run.Cap)".Trim(); continue }
         "dry-$($run.Name)|-Mode tasks -Tasks $task -Replay $(Join-Path $PSScriptRoot $replay) $flags -BudgetUsd $($run.Cap)".Trim()
     }
     foreach ($d in $dry) { Remove-Item -Recurse -Force (Join-Path $PSScriptRoot ('results\' + ($d -split '\|')[0])) -ErrorAction SilentlyContinue }
@@ -73,12 +79,24 @@ if ($DryRun) {
         $summary = Join-Path $PSScriptRoot "results\$name\summary.json"
         if (-not (Test-Path $summary)) { throw "$name left no summary." }
         $s = Get-Content -Raw $summary | ConvertFrom-Json
-        if ($s.tasks_evaluated -lt $s.tasks_planned) { throw "$name evaluated $($s.tasks_evaluated) of $($s.tasks_planned) tasks." }
-        if ((Get-Content -Raw (Join-Path $PSScriptRoot "results\$name\nexuswindows.txt")) -notmatch [regex]::Escape("v$version sha256 $sha")) { throw "$name did not run the pinned release." }
-        foreach ($chrome in @(Get-ChildItem -Directory (Join-Path $PSScriptRoot "results\$name\tasks\chrome") -ErrorAction SilentlyContinue)) {
-            if (-not (Test-Path (Join-Path $chrome.FullName 'nexus-transcript.jsonl'))) { throw "$name : Chrome task $($chrome.Name) was not prepared (debugging port), it was never played." }
+        $control = $d -match ' -Control'
+        # A stalled client (restarted by supervise.py after 20 min) is a preparation that hung (Chrome's first start).
+        if ($s.supervise.stall) { throw "$name : the client stalled $($s.supervise.stall) time(s) (a task's preparation hung)." }
+        if ($control) {
+            # Navi with a refused key plays nothing: its Chrome task's preparation is read in the container's log.
+            $log = & wsl.exe -d Ubuntu-24.04 -u root -- cat "/root/waa/runs/$name/results/container.log" 2>$null
+            if (-not ($log | Select-String -SimpleMatch 'Opened tab 3')) { throw "$name : the control's Chrome task was not prepared (no tabs opened)." }
+        } else {
+            if ($s.tasks_evaluated -lt $s.tasks_planned) { throw "$name evaluated $($s.tasks_evaluated) of $($s.tasks_planned) tasks." }
+            if ((Get-Content -Raw (Join-Path $PSScriptRoot "results\$name\nexuswindows.txt")) -notmatch [regex]::Escape("v$version sha256 $sha")) { throw "$name did not run the pinned release." }
+            foreach ($chrome in @(Get-ChildItem -Directory (Join-Path $PSScriptRoot "results\$name\tasks\chrome") -ErrorAction SilentlyContinue)) {
+                if (-not (Test-Path (Join-Path $chrome.FullName 'nexus-transcript.jsonl'))) { throw "$name : Chrome task $($chrome.Name) was not prepared (debugging port), it was never played." }
+            }
+            if ($d -match 'chrome/' -and -not (Test-Path (Join-Path $PSScriptRoot "results\$name\tasks\chrome"))) { throw "$name : the Chrome task left no result (its preparation failed)." }
         }
-        if ($d -match 'chrome/' -and -not (Test-Path (Join-Path $PSScriptRoot "results\$name\tasks\chrome"))) { throw "$name : the Chrome task left no result (its preparation failed)." }
+        # The same declared preparation for every run, control included (read from the setup the run really used).
+        if (-not ($s.protocol_deviations | Where-Object { $_ -match 'no-first-run' })) { throw "$name : its summary does not declare Chrome's --no-first-run preparation." }
+        if ($control) { & $ok "$name : VM, the arena's Navi agent, Chrome prepared, same declared preparation (no model call)"; continue }
         & $ok "$name : VM, pinned NexusWindows, arena loop and evaluator, results saved ($($s.tasks_evaluated)/$($s.tasks_planned))"
     }
     $again = & (Join-Path $PSScriptRoot 'waa-chain.ps1') -Runs $dry

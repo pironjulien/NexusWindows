@@ -74,6 +74,11 @@ def patch_setup(path):
     if patched.count(LAUNCH_ANCHOR) != 1:
         sys.exit("setup.py changed: _launch_setup not found once")
     patched = patched.replace(LAUNCH_ANCHOR, LAUNCH_ANCHOR + LAUNCH_CODE)
+    for browser in ("Chrome", "Microsoft Edge"):
+        anchor = CDP_ANCHOR % browser
+        if patched.count(anchor) != 1:
+            sys.exit("setup.py changed: the %s tabs setup was not found once" % browser)
+        patched = patched.replace(anchor, anchor + CDP_WAIT)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(SETUP_MARK + "\n" + patched)
     print("setup.py: %d setup requests get a 180 s timeout; Chrome's remote debugging gets its profile path" % count)
@@ -84,8 +89,26 @@ def patch_setup(path):
 # socat), which answered 502 for 9 of the 17 Chrome tasks on 16-17/12/2026 (Chrome 159 in the golden image: nothing
 # listened on 1337). The same profile is passed through a junction (deploy_vm.py creates it): Chrome accepts a folder
 # that is not the default path, and the judges that read the profile's files (Preferences, History, Bookmarks) under
-# "User Data" read the same files.
+# "User Data" read the same files. With that folder, the first start of a run (fresh copy of the golden image) opened
+# Chrome's « Sign in to Chrome » window (chrome://intro) beside the task's window (lab of 18/12/2026): the tabs setup
+# then hung after its first tab until supervise.py restarted the client 20 min later (7 stalls on 17-18/12), and in 1 to
+# 3 Chrome tasks out of 17 the task's window was disabled from the agent's first look. --no-first-run skips it.
 CHROME_PROFILE = r"C:\Users\Docker\ChromeDebugProfile"
+# The tabs setups connect Playwright as soon as the browser is launched; on the first browser start after the VM boots
+# the port answers 502 for a few seconds and each failed attempt starts Playwright again (652 such lines in the chain of
+# 17-18/12/2026). The setup now waits for the port's /json/version to answer 200 (2 min at most, then the arena's own
+# attempts as before), so its first attempt finds the browser listening.
+CDP_ANCHOR = '''        remote_debugging_url = f"http://{host}:{port}"
+        logger.info("Connect to %s @: %%s", remote_debugging_url)
+'''
+CDP_WAIT = '''        for _ in range(60):  # the debugging port answers before Playwright connects (patch_run.py)
+            try:
+                if requests.get(remote_debugging_url + "/json/version", timeout=5).status_code == 200:
+                    break
+            except requests.exceptions.RequestException:
+                pass
+            time.sleep(2)
+'''
 LAUNCH_ANCHOR = '''    def _launch_setup(self, command: Union[str, List[str]], shell: bool = False):
         if not command:
             raise Exception("Empty command to launch.")
@@ -93,7 +116,7 @@ LAUNCH_ANCHOR = '''    def _launch_setup(self, command: Union[str, List[str]], s
 LAUNCH_CODE = '''        if isinstance(command, list) and command and command[0] == "google-chrome" and \\
                 any(str(a).startswith("--remote-debugging-port") for a in command) and \\
                 not any(str(a).startswith("--user-data-dir") for a in command):
-            command = list(command) + [r"--user-data-dir=''' + CHROME_PROFILE + '''"]  # Chrome 136+ (patch_run.py)
+            command = list(command) + [r"--user-data-dir=''' + CHROME_PROFILE + '''", "--no-first-run"]  # Chrome 136+ (patch_run.py)
 '''
 
 

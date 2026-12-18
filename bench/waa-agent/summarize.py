@@ -92,6 +92,28 @@ def axes_lines(x):
     ]
 
 
+# What this run's setup controller really held (read from the client, not assumed): the bench's changes to the arena's
+# setup, each with its reason, so that a score is read against the published ones knowing how its VM was prepared.
+DEVIATIONS = [
+    ("timeout=180", "Each setup request times out after 180 s (the arena's had none: a hung request stopped a whole run)."),
+    ("--user-data-dir=", "Chrome's remote debugging gets its profile by path (Chrome 136+ ignores the port on its default "
+                         "folder: the arena's Chrome tasks found no debugging port); the same files through a junction."),
+    ("--no-first-run", "Chrome starts with --no-first-run: its first-start « Sign in to Chrome » window disabled the task's "
+                       "window and hung the tabs setup (seen with NexusWindows 3.20.13 and 3.20.14, 17-18/12/2026)."),
+    ("the debugging port answers before Playwright", "The tabs setups wait for the browser's debugging port before "
+                                                      "connecting (it answered 502 for a few seconds after launch)."),
+]
+
+
+def protocol_deviations(client_dir):
+    path = os.path.join(client_dir, "desktop_env", "controllers", "setup.py")
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as f:
+        source = f.read()
+    return [text for marker, text in DEVIATIONS if marker in source]
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--result-dir", required=True)
@@ -195,6 +217,7 @@ def main():
                 event = json.loads(line).get("event")
                 restarts[event] = restarts.get(event, 0) + 1
     summary["supervise"] = restarts
+    summary["protocol_deviations"] = protocol_deviations(a.client_dir)
     with open(os.path.join(a.result_dir, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=1)
     if os.environ.get("NEXUS_WAA_AGENT") == "navi-claude":
@@ -212,6 +235,8 @@ def main():
                  total_cost, mean_cost, summary["cost_per_task_median_usd"], summary["cost_projection_154_usd"]),
              "Client stalls restarted by supervise.py: %d (tasks retried from setup: %d, scored 0 after a second stall: %d)." % (
                  restarts.get("stall", 0), restarts.get("retry from setup", 0), restarts.get("scored 0 after a second stall", 0)),
+             ""] + ["Declared deviations from the arena's own setup (bench/waa-agent/patch_run.py, the same for every agent "
+                    "of this bench, control included):"] + ["- " + d for d in summary["protocol_deviations"]] + [
              ""] + axes_lines(summary["axes"]) + [
              "", "| Domain | Task | Score | Finish | Calls | Cost $ | Agent s | Mouse ev. | Keys ev. | Fg held | Real-input steps | Background steps |",
              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
