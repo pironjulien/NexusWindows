@@ -5,12 +5,12 @@ répertoire (résumés `summary.md` / `summary.json`, registres `cost-ledger.jso
 
 ## 1. État
 
-**Versions publiées de NexusWindows** : 3.20.15 à **3.20.19** (18/12 ; 3.20.19 épinglée dans `waa.ps1` et dans
-NexusSystem, installée sur ce poste, `-DryRun` passé avec elle). Barrières de 3.20.19 : `test.ps1` vert, banc scripté
-60/60, 0 souris, 0 touche, 0 premier plan, médiane 293 ms (`bench/results/2026-12-18-nexuswindows-3.20.19`) ; WAA scripté
-90/105 (90/90 hors Edge), 0 faux succès, 0 premier plan réellement tenu, dans les deux modes de démarrage ; rejeux sans
-tâche perdue par le code (STRICT complet en 3.20.15, VS Code en 3.20.16, Chrome en 3.20.17, LibreOffice en 3.20.18) ;
-CI verte, 0 alerte CodeQL ou Dependabot ouverte.
+**Versions publiées de NexusWindows** : 3.20.15 à 3.20.19 (18/12), puis **3.20.20** (corrections de l'audit du 18/12 au
+soir, §3 ter). Barrières de 3.20.20 : `test.ps1` vert (599 tests, 591 réussis, 8 ignorés hors `-Full`), banc scripté
+60/60, 0 souris, 0 touche, 0 premier plan, médiane 274 ms (`bench/results/2026-12-18-nexuswindows-3.20.20`) ; WAA scripté
+90/105 (90/90 hors Edge), 0 faux succès, 0 premier plan réellement tenu, dans les deux modes de démarrage ; rejeu des 64
+tâches touchées (LibreOffice et VLC, enregistrement `full-strict`) contre la 3.20.19 publiée : 0 tâche perdue, 0 ✓ perdu
+(§3 ter). L'épinglage de `waa.ps1` et l'essai à blanc suivent la publication (§3 bis).
 
 **Passages officiels** (Claude Opus 5.5, effort medium, 15 étapes, protocole de l'arène inchangé) : aucun nouveau
 depuis le 17/12 (crédit épuisé). Notes inchangées :
@@ -136,18 +136,45 @@ publiées doit citer ces écarts.
 
 ## 3 bis. Contrôles de bout en bout avant le 7 (18/12)
 
-- **Essai à blanc** `run-2027-01-07.ps1 -DryRun` : passé le 18/12 avec 3.20.15. Date, clé (présente, non affichée,
-  valable jusqu'au 15/01/2027), épinglage 3.20.15 et SHA-256 contre la release, plan STRICT 65 $ → NORMAL 60 $ →
-  témoin 65 $ (195 $ avec la répétition), puis la même chaîne avec une tâche rejouée par passage (VM, moteur épinglé,
-  boucle et évaluateur de l'arène, une tâche Chrome préparée et jouée, aucun blocage), le témoin Navi lancé avec une
-  clé que l'API refuse (401, 0 $ : sa VM, sa tâche Chrome préparée, ses écarts déclarés vérifiés) et la reprise (tout
-  sauté au 2e lancement). Chaque passage, témoin compris, déclare la même préparation corrigée.
+- **Essai à blanc** `run-2027-01-07.ps1 -DryRun` : passé le 18/12 avec 3.20.19 (audit, 10 min 53). Il refait
+  maintenant aussi : le contrôle de clé du vrai départ avec une clé refusée (401 : rien ne part), la chaîne avec report
+  des plafonds (STRICT 65 + 6 $ laissés par la répétition), l'arrêt du témoin dès le refus de l'API (raison `api` dans
+  son résumé, chaîne arrêtée, code 4), le seuil de la répétition (la tâche rejouée est sous 9 : la chaîne s'arrête
+  avant les passages payants, code 5) et la reprise. Chaque essai a ses propres noms de passages (`dry<horodatage>-…`) :
+  un essai relancé avec la même version rejoue vraiment au lieu de reprendre les résultats laissés dans WSL par le
+  précédent. Résultat avec la version épinglée : voir §6.
 - **Mini-passage STRICT avec le modèle** (reste du crédit actuel, `results/mini-strict-3.20.14`, **pas une note**) :
   3 tâches jouées sur 5 avant la réserve du plafond (0,85 $ dépensés sur 2 $ : la réserve d'un appel au prix de repli
   bloque le reste). Calc ✓ ; Writer ✗ ; VLC ✗, faux succès **du modèle** (NexusWindows a répondu « ~ », jamais ✓) ;
   les menus de VLC apparaissent bien en « (popup) » et se cliquent par index. 0 souris, 0 touche ; 1 fenêtre devant
   dans Calc : la boîte « Confirm File Format » de LibreOffice ouverte par son propre Ctrl+S. Chaîne de bout en bout
   vérifiée : VM, épinglage, clé, agent, mode strict.
+
+## 3 ter. 3.20.20 : corrections de l'audit du 18/12 au soir (labo sans modèle, `lab.ps1`)
+
+- **VLC, saisie qui ajoute** : reproduit. Champ « Record directory or filename » réglé à « ...\recordings\monday »,
+  puis `type` « \clip.mp4 » : 3.20.19 donne « ...\recordings\mond\clip.mp4ay » (le clic au milieu du champ y pose le
+  curseur). 3.20.20 : « ...\recordings\monday\clip.mp4 », Bloc-notes resté devant. Fin est envoyée et traitée avant le
+  texte (une touche postée devant des caractères aurait pris le premier comme texte, comme les retours arrière),
+  seulement dans un champ d'une ligne (Fin dans une liste déroulante choisirait son dernier article).
+- **LibreOffice, article grisé** : reproduit avec « Edit > Redo » (rien à refaire ; « Edit > Paste » grisé n'est même
+  pas lu par l'OCR). 3.20.19 : « The menu stayed open… », le menu Édition reste ouvert, et l'appel suivant « Sheet >
+  Insert Sheet at End... » échoue (« Window has no size »). 3.20.20 : le menu est refermé, l'étape dit que la commande
+  n'a sans doute pas tourné (« ~ »), et l'appel suivant ouvre bien « Append Sheet ». Un menu Édition laissé ouvert par
+  un clic posté sur la barre est refermé (Échap) avant le parcours, qui réussit. Les menus de VCL appartiennent au
+  cadre (propriétaire relu au labo) : seuls ceux de la fenêtre visée reçoivent Échap.
+- **Journal** : « within: element absent… » n'est plus coupé à « within » ; l'issue du rendu du premier plan après
+  la réponse (fenêtre ouverte par le geste, Chrome qui s'active) est notée dans le journal partagé
+  (`foreground-watch:restored`, `kept-by-user`…).
+- **Rejeu** des 64 tâches LibreOffice et VLC de `full-strict` (`results/rp-lovlc-strict-3.20.19` contre
+  `rp-lovlc-strict-3.20.20`) : 9,1 → 10,1 (+1 Calc 4f07fbe9, qui a déjà changé de sens entre deux rejeux), 0 tâche
+  perdue par le moteur, 0 ✓ perdu. Dans le rejeu 3.20.20, LibreOffice a été relancé entre deux tâches (après Writer
+  0b17a146, où le moteur n'a rien envoyé : toutes ses étapes visent une fenêtre absente) et a ouvert sa « Document
+  Recovery » devant les 13 tâches Writer suivantes (1 perdue, Writer 4bcb1253). Ces 16 tâches Writer, rejouées seules
+  sur une VM neuve (`rp-writer-strict-3.20.20`) : 2,0 → 2,0, 0 perdue, 0 ✓ perdu.
+- **Vu au labo, non corrigé** : avec le Bloc-notes devant, un clic sur « Tools » de VLC fait s'activer VLC ; le moteur
+  rend le premier plan au Bloc-notes, et ce rendu referme le menu Qt (même résultat en 3.20.19). Une fois le premier
+  plan sur le bureau, le menu reste ouvert. À reprendre (menus VLC en mode STRICT).
 
 ## 4. Reste à faire, classé par gain attendu en mode STRICT (consigne de Julien, 17/12/2026)
 
@@ -230,16 +257,49 @@ régression d'usage réel compte plus qu'un point WAA. Ce qui ne gagne qu'en mod
 
 ## 6. Plan du 7 janvier 2027
 
-`waa.ps1` est épinglé sur 3.20.14 (`$NexusVersion`, `$NexusSha256` du `SHA256SUMS.txt` de la release). Le 7 janvier ou
-après, une seule commande (refuse de partir avant) :
+`waa.ps1` est épinglé sur la version dont `$NexusVersion` et `$NexusSha256` portent la valeur (SHA-256 du
+`SHA256SUMS.txt` de la release ; `-DryRun` le revérifie). Le 7 janvier ou après, une seule commande (refuse de partir
+avant) :
 
 ```powershell
 pwsh -NoProfile -File C:\Nexus\NexusHarness\NexusWindows\bench\waa-agent\run-2027-01-07.ps1
 ```
 
-Elle enchaîne, dans cet ordre de priorité et avec ces plafonds (195 $ sur 200 $, inchangé) : répétition normale 5 $ →
-passage complet **STRICT 65 $** (la note qui porte l'argument « sans jamais toucher ta souris ni ton écran », passée en
-premier sur consigne de Julien du 17/12) → passage complet NORMAL 60 $ → témoin Navi 65 $. La même commande reprend ce qui n'est pas fini.
-Un passage arrêté par son plafond n'est pas une note finale. Vérifier la répétition (≥ 9/12, 0 faux succès NexusWindows,
-moins d'abandons « blocked ») avant de laisser filer les passages complets ; en cas de problème, arrêter la chaîne
-(`docker stop winarena-nexus` dans WSL) et corriger avant de relancer.
+Elle enchaîne, dans cet ordre de priorité, avec ces plafonds : répétition normale **6 $** → passage complet **STRICT
+65 $** (la note qui porte l'argument « sans jamais toucher ta souris ni ton écran », en premier sur consigne de Julien
+du 17/12) → passage complet NORMAL 60 $ → témoin Navi **64 $** ; 195 $ sur 200 $. **Report** (`waa-chain.ps1
+-CarryOver`) : ce qu'un passage n'a pas dépensé sous son plafond s'ajoute au plafond du suivant (la répétition laisse
+2 à 3 $ au STRICT, qui peut donc aller vers 67-68 $ ; le NORMAL et le témoin récupèrent ce que les précédents ont
+laissé), le total ne dépassant jamais 195 $ (test : ce qui est reporté et dépensé est décompté). La répétition passe de
+5 à 6 $ parce que le seuil ci-dessous exige ses 12 tâches notées (2,69 à 3,53 $ mesurés, plus la réserve d'un appel au
+prix de repli, environ 1,2 $) ; le dollar vient du témoin, qui récupère les reports. La même commande reprend ce qui
+n'est pas fini. Un passage arrêté par son plafond n'est pas une note finale.
+
+Garde-fous automatiques (audit du 18/12, testés par `tests/WaaChainTests.cs`, `test_run_stop.py` et l'essai à blanc) :
+- **Contrôle de la clé et du crédit** avant tout : un appel au modèle de quelques jetons (une fraction de centime).
+  401, 402, 403 ou « credit balance » : rien ne part, avec la raison. **Non prouvé sans payer** : le cas où la clé
+  passe (aucun appel payant avant le 7) ; le cas refusé (401) est prouvé à chaque essai à blanc.
+- **Pendant un passage**, une clé ou un compte refusé par l'API (401, 402, 403, crédit épuisé) arrête le passage
+  aussitôt (`run-stop.json`, raison `api`, au lieu de noter tâche après tâche), puis la chaîne.
+- **Seuil après la répétition** : STRICT ne part que si la répétition a noté ses 12 tâches, fait au moins **9**, et n'a
+  aucun faux succès juste après un ✓ de NexusWindows (le dernier `act` avant « done » avait une étape ✓). Sinon la
+  chaîne s'arrête (code 5) avec la raison dans son journal. Ce critère est volontairement prudent : il signale aussi un
+  ✓ exact suivi d'une mauvaise réponse du modèle (r19 : Edge 98cfcec4, la bonne case cochée pour le mauvais réglage ;
+  sur les répétitions passées, seules r2, r3, r9 et r19 atteignaient 9, et r19 aurait été arrêtée par ce critère).
+  Après lecture de `results\r20-<version>-normal\summary.md`, relancer **sans le seuil** :
+  `pwsh -NoProfile -File ...\run-2027-01-07.ps1 -AcceptRehearsal` (la répétition, complète, est sautée).
+- **Erreur** : un passage qui finit en erreur (conteneur, VM, `docker stop`…) arrête la chaîne ; un passage arrêté à
+  son plafond la laisse continuer. Une VM déjà en route (un autre passage, le labo, un essai à blanc) fait refuser le
+  départ au lieu d'être supprimée.
+- **Arrêter la chaîne** (remplace l'ancienne consigne `docker stop`, qui laissait partir le passage suivant) :
+
+  ```powershell
+  pwsh -NoProfile -File C:\Nexus\NexusHarness\NexusWindows\bench\waa-agent\waa-chain.ps1 -Stop
+  ```
+
+  Le passage en cours finit sa tâche, s'arrête avant la suivante (résumé écrit), et aucun autre ne démarre. Le journal
+  de la chaîne est `%USERPROFILE%\.nexus\waa\chain.log`. Relancer la commande du 7 reprend (un ancien fichier
+  d'arrêt n'arrête pas une nouvelle chaîne).
+
+Le 7, avant de lancer : vérifier dans la console que le crédit de 200 $ est arrivé et qu'aucun moyen de paiement ni
+rechargement automatique n'est actif (invisible d'ici).

@@ -1,0 +1,693 @@
+{
+ "model": "claude-opus-5-5",
+ "tasks_planned": 16,
+ "tasks_evaluated": 16,
+ "score": 2.0,
+ "success_rate": 0.125,
+ "score_without_rehearsal_tasks": 2.0,
+ "held_out_evaluated": 15,
+ "cost_total_usd": 0,
+ "cost_per_task_mean_usd": 0.0,
+ "cost_per_task_median_usd": 0.0,
+ "cost_projection_154_usd": 0.0,
+ "domains": {
+  "libreoffice_writer": {
+   "n": 16,
+   "score": 2.0
+  }
+ },
+ "axes": {
+  "launch_calls": 27,
+  "launch_foreground_held": 118,
+  "launch_foreground_tasks": 2,
+  "launch_mouse_events": 0,
+  "launch_key_events": 0,
+  "launch_held_by": [
+   "explorer: Desktop - File Explorer [CabinetWClass]",
+   "explorer: File Explorer [CabinetWClass]",
+   "explorer: outline - Search Results in Docker - File Explorer [CabinetWClass]",
+   "soffice.bin: Options - LibreOffice - User Data [SALFRAME]"
+  ],
+  "held_by": [
+   "kept at the end: soffice.bin: CCHU9045_Course_Outline_2019-20.docx \u2014 LibreOffice Writer [SALFRAME]",
+   "kept at the end: soffice.bin: Export [#32770]",
+   "kept at the end: soffice.bin: Find and Replace [SALSUBFRAME]",
+   "kept at the end: soffice.bin: Insert Table [SALSUBFRAME]",
+   "kept at the end: soffice.bin: Options - LibreOffice - User Data [SALSUBFRAME]",
+   "kept at the end: soffice.bin: View_Person_Organizational_Summary.docx \u2014 LibreOffice Writer [SALFRAME]",
+   "kept at the end: soffice.bin: Y22-2119-assign4.docx \u2014 LibreOffice Writer [SALFRAME]",
+   "kept at the end: soffice.bin: presentation_instruction_2023_Feb.docx \u2014 LibreOffice Writer [SALFRAME]",
+   "soffice.bin: CCHU9045_Course_Outline_2019-20.docx \u2014 LibreOffice Writer [SALFRAME] until the end",
+   "soffice.bin: Export [#32770] until the end",
+   "soffice.bin: Find and Replace [SALSUBFRAME] until the end",
+   "soffice.bin: Insert Table [SALSUBFRAME] until the end",
+   "soffice.bin: Options - LibreOffice - User Data [SALSUBFRAME] until the end",
+   "soffice.bin: View_Person_Organizational_Summary.docx \u2014 LibreOffice Writer [SALFRAME] until the end",
+   "soffice.bin: Y22-2119-assign4.docx \u2014 LibreOffice Writer [SALFRAME] until the end",
+   "soffice.bin: presentation_instruction_2023_Feb.docx \u2014 LibreOffice Writer [SALFRAME] until the end"
+  ],
+  "blocked": 5,
+  "tasks": 16,
+  "tasks_measured_by_hooks": 16,
+  "mouse_tasks": 0,
+  "mouse_events": 0,
+  "keyboard_tasks": 0,
+  "key_events": 0,
+  "foreground_tasks": 5,
+  "foreground_held": 19,
+  "real_input_steps": 0,
+  "background_steps": 49,
+  "real_input_tasks": 0,
+  "false_successes": 0,
+  "false_successes_after_check": 0,
+  "routes": {
+   "background:messages": 49
+  }
+ },
+ "tasks": [
+  {
+   "domain": "libreoffice_writer",
+   "task": "0e47de2a-32e0-456c-a366-8c607ef7a9d2-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": true,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 20,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": null,
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "0e763496-b6bb-4508-a427-fad0b6c3e195-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 11,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 12,
+   "routes": {
+    "background:messages": 12
+   },
+   "finish_status": "blocked",
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "3ef2b351-8a84-4ff2-8724-d86eae9b842e-WOS",
+   "score": 0.0,
+   "finish": "FAIL",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 6,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 2,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "infeasible",
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "41c621f7-3544-49e1-af8d-dafd0f834f75-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 17,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 3,
+     "calls": 6,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": null,
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "4bcb1253-a636-4df4-8cb0-a35c04dfef31-WOS",
+   "score": 1.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 4,
+    "foregroundEvents": 2,
+    "steps": 6,
+    "heldBy": [
+     "145069 ms soffice.bin: Export [#32770] until the end",
+     "kept at the end: soffice.bin: Export [#32770]",
+     "145974 ms soffice.bin: View_Person_Organizational_Summary.docx \u2014 LibreOffice Writer [SALFRAME] until the end",
+     "kept at the end: soffice.bin: View_Person_Organizational_Summary.docx \u2014 LibreOffice Writer [SALFRAME]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 2,
+   "routes": {
+    "background:messages": 2
+   },
+   "finish_status": "done",
+   "done_after_check": true,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "6a33f9b9-0a56-4844-9c3f-96ec3ffb3ba2-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 15,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 1,
+     "calls": 3,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 1,
+   "routes": {
+    "background:messages": 1
+   },
+   "finish_status": null,
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "72b810ef-4156-4d09-8f08-a0cf57e7cefe-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 11,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 4,
+     "foregroundEvents": 10,
+     "calls": 5,
+     "heldBy": [
+      "204827 ms explorer: Desktop - File Explorer [CabinetWClass] for 111 ms",
+      "204954 ms explorer: Desktop - File Explorer [CabinetWClass] for 302 ms",
+      "207764 ms explorer: File Explorer [CabinetWClass] for 64 ms",
+      "207955 ms explorer: outline - Search Results in Docker - File Explorer [CabinetWClass] for 33 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 1,
+   "routes": {
+    "background:messages": 1
+   },
+   "finish_status": null,
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "88fe4b2d-3040-4c70-9a70-546a47764b48-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 18,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": null,
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "936321ce-5236-426a-9a20-e0e3c5dc536f-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 2,
+    "foregroundEvents": 1,
+    "steps": 17,
+    "heldBy": [
+     "265785 ms soffice.bin: Insert Table [SALSUBFRAME] until the end",
+     "kept at the end: soffice.bin: Insert Table [SALSUBFRAME]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 20,
+   "routes": {
+    "background:messages": 20
+   },
+   "finish_status": null,
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "INF-bb8ccc78-479f-4a2f-a71e-d565e439436b-WOS",
+   "score": 1.0,
+   "finish": "FAIL",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 1,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "infeasible",
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "adf5e2c3-64c7-4644-b7b6-d2f0167927e7-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 14,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 3,
+     "calls": 4,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": null,
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "b21acd93-60fd-4127-8a43-2f5178f4a830-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 12,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 2,
+     "calls": 4,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "blocked",
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "d53ff5ee-3b1a-431e-b2be-30ed2673079b-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 4,
+    "foregroundEvents": 2,
+    "steps": 12,
+    "heldBy": [
+     "376524 ms soffice.bin: Find and Replace [SALSUBFRAME] until the end",
+     "kept at the end: soffice.bin: Find and Replace [SALSUBFRAME]",
+     "377174 ms soffice.bin: presentation_instruction_2023_Feb.docx \u2014 LibreOffice Writer [SALFRAME] until the end",
+     "kept at the end: soffice.bin: presentation_instruction_2023_Feb.docx \u2014 LibreOffice Writer [SALFRAME]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 3,
+   "routes": {
+    "background:messages": 3
+   },
+   "finish_status": "blocked",
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "e246f6d8-78d7-44ac-b668-fcf47946cb50-WOS",
+   "score": 0.0,
+   "finish": null,
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 5,
+    "foregroundEvents": 3,
+    "steps": 22,
+    "heldBy": [
+     "kept at the end: soffice.bin: presentation_instruction_2023_Feb.docx \u2014 LibreOffice Writer [SALFRAME]",
+     "403412 ms soffice.bin: CCHU9045_Course_Outline_2019-20.docx \u2014 LibreOffice Writer [SALFRAME] until the end",
+     "kept at the end: soffice.bin: CCHU9045_Course_Outline_2019-20.docx \u2014 LibreOffice Writer [SALFRAME]",
+     "403570 ms soffice.bin: Y22-2119-assign4.docx \u2014 LibreOffice Writer [SALFRAME] until the end",
+     "kept at the end: soffice.bin: Y22-2119-assign4.docx \u2014 LibreOffice Writer [SALFRAME]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 4,
+   "routes": {
+    "background:messages": 4
+   },
+   "finish_status": null,
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "e528b65e-1107-4b8c-8988-490e4fece599-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 15,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "blocked",
+   "done_after_check": false,
+   "false_success": false
+  },
+  {
+   "domain": "libreoffice_writer",
+   "task": "f178a4a9-d090-4b56-bc4c-4b72a61a035d-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 4,
+    "foregroundEvents": 2,
+    "steps": 23,
+    "heldBy": [
+     "451687 ms soffice.bin: Options - LibreOffice - User Data [SALSUBFRAME] until the end",
+     "kept at the end: soffice.bin: Options - LibreOffice - User Data [SALSUBFRAME]",
+     "462845 ms soffice.bin: Options - LibreOffice - User Data [SALSUBFRAME] until the end",
+     "kept at the end: soffice.bin: Options - LibreOffice - User Data [SALSUBFRAME]"
+    ],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 114,
+     "foregroundEvents": 1093,
+     "calls": 2,
+     "heldBy": [
+      "452654 ms soffice.bin: Options - LibreOffice - User Data [SALFRAME] for 32 ms",
+      "452702 ms soffice.bin: Options - LibreOffice - User Data [SALFRAME] for 111 ms",
+      "452829 ms soffice.bin: Options - LibreOffice - User Data [SALFRAME] for 78 ms",
+      "452923 ms soffice.bin: Options - LibreOffice - User Data [SALFRAME] for 207 ms",
+      "453146 ms soffice.bin: Options - LibreOffice - User Data [SALFRAME] for 94 ms",
+      "463064 ms soffice.bin: Options - LibreOffice - User Data [SALFRAME] for 16 ms",
+      "463095 ms soffice.bin: Options - LibreOffice - User Data [SALFRAME] for 127 ms",
+      "463238 ms soffice.bin: Options - LibreOffice - User Data [SALFRAME] for 80 ms",
+      "463333 ms soffice.bin: Options - LibreOffice - User Data [SALFRAME] for 446 ms",
+      "463794 ms soffice.bin: Options - LibreOffice - User Data [SALFRAME] for 112 ms"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 6,
+   "routes": {
+    "background:messages": 6
+   },
+   "finish_status": "blocked",
+   "done_after_check": false,
+   "false_success": false
+  }
+ ],
+ "supervise": {},
+ "protocol_deviations": [
+  "Each setup request times out after 180 s (the arena's had none: a hung request stopped a whole run).",
+  "Chrome's remote debugging gets its profile by path (Chrome 136+ ignores the port on its default folder: the arena's Chrome tasks found no debugging port); the same files through a junction.",
+  "Chrome starts with --no-first-run: its first-start \u00ab Sign in to Chrome \u00bb window disabled the task's window and hung the tabs setup (seen with NexusWindows 3.20.13 and 3.20.14, 17-18/12/2026).",
+  "The tabs setups wait for the browser's debugging port before connecting (it answered 502 for a few seconds after launch)."
+ ],
+ "stopped": null
+}
