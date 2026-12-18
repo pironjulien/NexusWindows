@@ -158,6 +158,16 @@ régression d'usage réel compte plus qu'un point WAA. Ce qui ne gagne qu'en mod
 1. **Abandons de l'agent** (« blocked » 52/117 en 3.20.13, souvent « pas de route en arrière-plan ») : gain direct en
    strict ; vérifier dans la répétition du 7 que l'avis corrigé ne fait plus abandonner.
 2. **LibreOffice** (43 tâches) : menus, boîtes de dialogue, enregistrement « Keep current format », tous en arrière-plan.
+   **3.20.18** : les menus dessinés de LibreOffice passent en arrière-plan (`menu` « Sheet > Insert Sheet at End... »
+   etc., refusés « No Win32 menu bar » dans 14 tâches) : article lu par OCR dans la barre puis dans le menu ouvert,
+   clic posté, Bloc-notes resté devant (labo : Insert Sheet at End, Rename Sheet, Format > Cells, Format > Paragraph,
+   Insert > Page Break ; un article mal nommé referme le menu et liste ce qu'il montre ; un dialogue ouvert refuse avant
+   tout envoi). Les sous-menus (3 niveaux : Fill Cells, Calculate) ne s'ouvrent pas en arrière-plan (ni clic ni
+   survol postés, VCL suit le vrai pointeur) : refusés avant tout envoi, avec le raccourci comme route. Rejeu STRICT
+   des 43 tâches (`rp-lo-strict-3.20.18`) : refus de menus 14 → 0, raccourcis refusés 29 → 7 ; 1 tâche perdue
+   (Writer 4bcb1253) dont l'étape 1 ne trouve déjà plus la fenêtre enregistrée, avant tout geste : l'état de la VM.
+   Reste : « Keep current format » (le bouton OCR par rôle de 3.20.15 le couvre), raccourcis refusés quand
+   quelqu'un vient de toucher la VM (rejeu sans délai après la préparation de l'arène).
 3. **VS Code** (24) : menus de la barre de titre en arrière-plan (Electron, sans premier plan). **Labo du 18/12 :
    pas de route en arrière-plan, rien de publié.** Les menus sont bien lus (`menubar` et `menuitem` « File », « Edit »…
    dans l'arbre), mais ces éléments n'exposent aucun motif UI Automation (ni Invoke, ni ExpandCollapse, ni action par

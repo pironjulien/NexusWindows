@@ -1,0 +1,19 @@
+Pane "" id=
+  Pane "" id=
+    Pane "" id=TaskbarFrame
+      Button "Démarrer" id=StartButton
+      Button "Rechercher" id=SearchButton
+        Text "Rechercher" id=SearchBoxTextBlock
+      Button "Affichage des tâches" id=TaskViewButton
+      Button "Explorateur de fichiers - 1 fenêtre en cours d’exécution épinglé" id=Appid: Microsoft.Windows.Explorer
+      Button "Microsoft Edge épinglé" id=Appid: MSEdge
+      Button "NexusCompare - 1 fenêtre en cours d’exécution" id=Appid: C:\Tools\Compare\NexusCompare.exe
+      Button "Afficher les icônes cachées" id=SystemTrayIcon
+      Button "Réseau Pas d’accès Internet
+Aucune connexion disponible" id=SystemTrayIcon
+      Button "Volume Sortie audio de l’ordinateur distant: 100%" id=SystemTrayIcon
+      Button "Horloge 15:57
+‎18/‎12/‎2026" id=SystemTrayIcon
+      Button "Afficher le Bureau" id=SystemTrayIcon
+  Pane "" id=
+  Pane "" id=40965
