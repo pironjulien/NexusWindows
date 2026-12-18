@@ -601,10 +601,14 @@ static partial class McpServer
         if (expect["exists"] != null && !Bool(expect, "exists")) return matches.Count == 0;
         // The element the expect was written on: the one at its place (a page may recreate it under a new name, and a
         // namesake in another row is another element), else a match of its name among the same ancestors.
-        if (expect["field"] != null && expect["identity"] is JsonObject place)
+        // The name's one match among the same ancestors stays the answer (a page that moves the element keeps it); only
+        // a name that no longer matches it, or matches another row's element, gives way to the place.
+        if (expect["field"] != null && expect["identity"] is JsonObject place &&
+            !(matches.Count == 1 && ElementPlace(snapshot, matches[0]) is { } own && JsonNode.DeepEquals(own["path"], place["path"])))
         {
             var here = AtPlace(snapshot, place);
-            matches = here.Count == 1 ? here : matches.Where(m => ElementPlace(snapshot, m) is { } p && JsonNode.DeepEquals(p["path"], place["path"])).ToList();
+            if (here.Count == 1) matches = here;
+            else if (matches.Count > 1) matches = matches.Where(m => ElementPlace(snapshot, m) is { } p && JsonNode.DeepEquals(p["path"], place["path"])).ToList();
         }
         if (matches.Count > 1) throw new ActionRefusedException("Ambiguous postcondition target");
         if (matches.Count == 0) return false;
