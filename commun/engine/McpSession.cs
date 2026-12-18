@@ -238,11 +238,24 @@ static partial class McpServer
             if (inRow.Count == 1) return inRow[0];
             if (inRow.Count > 1) throw new ActionRefusedException($"Ambiguous target \"{name}\": {string.Join(", ", inRow.Select(e => $"#{e["index"]} {e["role"]}"))}");
         }
+        // A button, menu item, link or tab named with its role in a window whose toolkit draws its controls itself
+        // (LibreOffice's « Confirm File Format »: « button:Use Excel 2007-365! » absent, its text read by the look's OCR,
+        // mini-run of 18/12/2026): the one OCR text with exactly that name is the place to click, a pointer target only
+        // (its click is ~, never ✓).
+        if (exact.Count == 0 && OcrForRoleName(snapshot, name) is { } drawn) return drawn;
         // Partial field labels are usable, but never fuzzy button/link/menu matching.
         var partialSelector = LegacySelector(JsonValue.Create(name)!); var partialName = Str(partialSelector, "name");
         var partial = Elements(snapshot).OfType<JsonObject>().Where(e => Str(e, "role") is "edit" or "combobox" && TargetName.Contains(Str(e, "name"), partialName) && (partialSelector["role"] == null || MatchesNative(e, new JsonObject { ["role"] = partialSelector["role"]!.DeepClone() }, Elements(snapshot)))).ToList();
         if (partial.Count == 1) return partial[0];
         throw new ActionRefusedException(partial.Count > 1 ? $"Ambiguous field target \"{name}\"" : $"Target \"{name}\" absent from current observation; look again");
+    }
+    internal static JsonObject? OcrForRoleName(JsonObject snapshot, string target)
+    {
+        var selector = LegacySelector(JsonValue.Create(target)!);
+        if (Str(selector, "role") is not ("legacy/button" or "legacy/bouton" or "legacy/menuitem" or "legacy/menu" or "legacy/link" or "legacy/lien" or "legacy/tab")) return null;
+        var name = Program.Label(Str(selector, "name"));
+        var drawn = Elements(snapshot).OfType<JsonObject>().Where(e => Bool(e, "ocr") && string.Equals(Program.Label(Str(e, "name")), name, StringComparison.OrdinalIgnoreCase)).Take(2).ToList();
+        return drawn.Count == 1 ? drawn[0] : null;
     }
     static JsonObject ObserveNative(SessionState state, JsonObject args, bool modern)
         => ObserveCompatibleNative(state, args, modern);
