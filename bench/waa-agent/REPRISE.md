@@ -104,8 +104,34 @@ Les 17 appels qui perdent un ✓ (bloquants pour l'outil) ont tous été relus ;
   parce que la boîte s'est fermée juste après la relecture ; code de cette relecture identique dans les deux versions.
 - Les tâches perdues changent de sens d'un rejeu à l'autre (Edge 1376d5e7, Réglages 46adf721) : bruit.
 - Chrome : les 17 tâches de `rp-n13` et les 8 tâches enregistrées de `full-strict`/`full-normal` ont toutes été
-  jouées (transcription présente) ; le 502 du port de débogage est passager (2e tentative bonne). **Aucun rejeu Chrome
-  à refaire.**
+  jouées (transcription présente). **Aucun rejeu Chrome à refaire**, mais la première tâche Chrome de chaque passage
+  restait bloquée 20 min (relancée par `supervise.py`, 7 fois les 17-18/12) : cause trouvée au labo le 18/12, voir
+  ci-dessous.
+
+### Rejeu STRICT de 3.20.15 (18/12, `results/rp-strict-3.20.15`, préparation Chrome corrigée)
+
+Contre `rp-strict-3.20.14` : note de rejeu 29 → 28 (+1 Paint 44dbac63 ; −1 Paint 15f8de6e, qui avait changé de sens
+dans l'autre direction entre 3.20.13 et 3.20.14 ; −1 Explorateur f934d80d), ✓ 70 → 73, ✗ 305 → 272 ; garde-fous
+33 → 25, identité 27 → 25, menus 37 → 35, raccourcis 19 → 30. **0 blocage relancé** (au lieu d'un par passage) et
+**0 fenêtre Chrome désactivée au départ** (4 dans `rp-strict-3.20.14`). Les 12 appels qui perdent un ✓ : 8 « Text
+input requires an editable field » et 2 « No ScrollItemPattern » viennent d'un seul décalage d'index dans
+l'Explorateur (un dossier « MyFolder » épinglé dans l'accès rapide par une tâche précédente : la barre d'adresse passe
+de [99] à [100], le rejeu redonne [99]) ; 1 numéro de fenêtre enregistré (VS Code) ; 1 cible absente qui en découle.
+Aucun ne vient du code de 3.20.15 (seuls `HungApplication.cs` et la recherche OCR par rôle ont changé, aucun code de
+lecture d'arbre).
+
+### Écart déclaré au protocole de l'arène : Chrome `--no-first-run` (18/12)
+
+Au premier démarrage de Chrome d'un passage (copie neuve de l'image), Chrome ouvre sa fenêtre « Sign in to Chrome »
+(`chrome://intro`) à côté de la fenêtre de la tâche (labo du 18/12). La préparation des onglets s'y bloquait après le
+premier onglet (20 min perdues par passage) et, dans 1 à 3 tâches Chrome sur 17, la fenêtre de la tâche était
+désactivée dès le premier `look`, avec 3.20.13 comme avec 3.20.14. Le banc lance donc Chrome avec `--no-first-run`
+(`patch_run.py`, avec un test). C'est une correction de l'état de la VM, **déclarée** : chaque `summary.md` et
+`summary.json` liste les écarts du banc à la préparation d'origine, lus dans la préparation réellement utilisée
+(délais de 180 s, profil de débogage par chemin pour Chrome 136+, `--no-first-run`, attente du port de débogage). Le
+témoin Navi passe par exactement la même préparation (même `setup.py` corrigé), et `-DryRun` le vérifie pour chaque
+passage, témoin compris (lancé avec une clé que l'API refuse : aucun appel payé). Toute comparaison aux notes
+publiées doit citer ces écarts.
 
 ## 3 bis. Contrôles de bout en bout avant le 7 (18/12)
 
@@ -131,15 +157,14 @@ régression d'usage réel compte plus qu'un point WAA. Ce qui ne gagne qu'en mod
 2. **LibreOffice** (43 tâches) : menus, boîtes de dialogue, enregistrement « Keep current format », tous en arrière-plan.
 3. **VS Code** (24) : menus de la barre de titre en arrière-plan (Electron, sans premier plan).
 4. **Chrome** (16) : la cause des `look` de plus de 150 s sur `chrome://settings` (à reproduire avec la tâche telle
-   que l'arène la prépare) ; la boîte modale qui désactive Chrome dès l'ouverture dans 1 à 3 tâches sur 17 (vue dans
-   les rejeux du 18/12, avec 3.20.13 comme avec 3.20.14) : la nommer, puis la faire fermer par la préparation du banc
-   ou par l'agent ; les lectures de page qui exigent aujourd'hui `foreground:true` ne comptent qu'en normal.
-5. Message clair quand l'application cible ne répond plus (aujourd'hui « Unexpected HRESULT ») : **écrit et testé,
-   non publié** (branche `waa-3.20.15`, `HungApplication.cs`) : ✗ « The application is not responding: soffice.bin
-   (pid N) … Nothing was read or sent », test sur une fenêtre dont le fil ne répond plus. Même branche : un bouton
-   nommé avec son rôle dans une boîte dessinée par l'application (« button:Use Excel 2007-365! » de LibreOffice) est
-   trouvé comme le texte OCR de ce nom (clic seulement, « ~ »). Reste à prouver au labo puis rejouer (la VM tourne les
-   rejeux) avant toute 3.20.15.
+   que l'arène la prépare) ; la fenêtre qui désactivait Chrome dès l'ouverture est réglée par `--no-first-run`
+   (écart déclaré, ci-dessus) ; les lectures de page qui exigent aujourd'hui `foreground:true` ne comptent qu'en normal.
+5. **3.20.15** (prouvée au labo le 18/12) : un Calc gelé (processus suspendu) donne en 6 s ✗ « The application is not
+   responding: soffice.bin (pid 4692), window "lab.xlsx — LibreOffice Calc". Nothing was read or sent » au `look` comme
+   à l'`act`, puis tout repart à la reprise du processus. Dans « Confirm File Format » de LibreOffice (aucun bouton
+   pour UI Automation), `button:Use Excel 2007-365 Format` est le texte OCR « use Excel 2007—365 Format » (mêmes mots,
+   casse et tirets à part ; jamais une partie des mots) : clic en arrière-plan, boîte fermée (✓ fenêtre fermée relue),
+   fichier enregistré. La boîte elle-même s'était mise devant toute seule (Ctrl+S de LibreOffice).
 6. **Faux succès du modèle** (12 et 13) : détail dans `failures-full.md` ; aucun ne vient d'un ✓ de NexusWindows.
 7. En dernier : tout ce qui ne gagne qu'en mode normal (premier plan agréé, Edge lu au premier plan).
 

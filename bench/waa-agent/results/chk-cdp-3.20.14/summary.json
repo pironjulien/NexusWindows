@@ -1,0 +1,133 @@
+{
+ "model": "claude-opus-5-5",
+ "tasks_planned": 2,
+ "tasks_evaluated": 2,
+ "score": 0.0,
+ "success_rate": 0.0,
+ "score_without_rehearsal_tasks": 0.0,
+ "held_out_evaluated": 2,
+ "cost_total_usd": 0,
+ "cost_per_task_mean_usd": 0.0,
+ "cost_per_task_median_usd": 0.0,
+ "cost_projection_154_usd": 0.0,
+ "domains": {
+  "notepad": {
+   "n": 1,
+   "score": 0.0
+  },
+  "chrome": {
+   "n": 1,
+   "score": 0.0
+  }
+ },
+ "axes": {
+  "launch_calls": 1,
+  "launch_foreground_held": 2,
+  "launch_foreground_tasks": 1,
+  "launch_mouse_events": 0,
+  "launch_key_events": 0,
+  "launch_held_by": [
+   "Notepad: Untitled - Notepad [Notepad] until the end",
+   "kept at the end: Notepad: Untitled - Notepad [Notepad]"
+  ],
+  "held_by": [],
+  "blocked": 0,
+  "tasks": 2,
+  "tasks_measured_by_hooks": 2,
+  "mouse_tasks": 1,
+  "mouse_events": 5,
+  "keyboard_tasks": 1,
+  "key_events": 2,
+  "foreground_tasks": 0,
+  "foreground_held": 0,
+  "real_input_steps": 2,
+  "background_steps": 2,
+  "real_input_tasks": 1,
+  "false_successes": 2,
+  "routes": {
+   "background:uia": 2,
+   "foreground:uia": 1,
+   "physical:native": 2
+  }
+ },
+ "tasks": [
+  {
+   "domain": "notepad",
+   "task": "366de66e-cbae-4d72-b042-26390db2b145-WOS",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 0,
+    "injectedKeyEvents": 0,
+    "cursorMoved": 0,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 11,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 2,
+     "foregroundEvents": 1,
+     "calls": 1,
+     "heldBy": [
+      "20316 ms Notepad: Untitled - Notepad [Notepad] until the end",
+      "kept at the end: Notepad: Untitled - Notepad [Notepad]"
+     ]
+    }
+   },
+   "real_input_steps": 0,
+   "background_steps": 0,
+   "routes": {},
+   "finish_status": "done",
+   "false_success": true
+  },
+  {
+   "domain": "chrome",
+   "task": "06fe7178-4491-4589-810f-2e2bc9502122-wos",
+   "score": 0.0,
+   "finish": "DONE",
+   "cost_usd": 0.0,
+   "model_calls": 0,
+   "agent_seconds": null,
+   "rehearsal": false,
+   "intrusion": {
+    "measured": true,
+    "injectedMouseEvents": 5,
+    "injectedKeyEvents": 2,
+    "cursorMoved": 1,
+    "foregroundHeld": 0,
+    "foregroundEvents": 0,
+    "steps": 12,
+    "heldBy": [],
+    "launch": {
+     "injectedMouseEvents": 0,
+     "injectedKeyEvents": 0,
+     "cursorMoved": 0,
+     "foregroundHeld": 0,
+     "foregroundEvents": 0,
+     "calls": 0,
+     "heldBy": []
+    }
+   },
+   "real_input_steps": 2,
+   "background_steps": 2,
+   "routes": {
+    "background:uia": 2,
+    "physical:native": 2,
+    "foreground:uia": 1
+   },
+   "finish_status": "done",
+   "false_success": true
+  }
+ ],
+ "supervise": {
+  "stall": 1
+ }
+}
