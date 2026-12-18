@@ -100,8 +100,11 @@ if ($DryRun) {
         if ($control) { & $ok "$name : VM, the arena's Navi agent, Chrome prepared, same declared preparation (no model call)"; continue }
         & $ok "$name : VM, pinned NexusWindows, arena loop and evaluator, results saved ($($s.tasks_evaluated)/$($s.tasks_planned))"
     }
-    $again = & (Join-Path $PSScriptRoot 'waa-chain.ps1') -Runs $dry
-    if (@($again | Where-Object { $_ -match 'complete, skipped' }).Count -ne @($dry).Count) { throw "Resume: the chain did not skip every finished run: $again" }
+    # The control's dry run evaluates nothing (refused key), so the chain would rightly start it again: resume is
+    # checked on the runs that finish.
+    $finished = @($dry | Where-Object { $_ -notmatch ' -Control' })
+    $again = & (Join-Path $PSScriptRoot 'waa-chain.ps1') -Runs $finished
+    if (@($again | Where-Object { $_ -match 'complete, skipped' }).Count -ne $finished.Count) { throw "Resume: the chain did not skip every finished run: $again" }
     & $ok 'resume: the same command again skips every finished run'
     foreach ($d in $dry) { Remove-Item -Recurse -Force (Join-Path $PSScriptRoot ('results\' + ($d -split '\|')[0])) -ErrorAction SilentlyContinue }
     Write-Host 'Dry run passed: on 7 January only the command is left to run.'

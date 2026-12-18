@@ -5,11 +5,12 @@ répertoire (résumés `summary.md` / `summary.json`, registres `cost-ledger.jso
 
 ## 1. État
 
-**Versions publiées de NexusWindows** : 3.20.13 (17/12) et **3.20.14** (18/12, épinglée dans `waa.ps1` et dans
-NexusSystem). Barrières de 3.20.14 : `test.ps1` vert (557 réussis, 10 ignorés), banc scripté 60/60, 0 souris, 0 touche,
-0 premier plan, médiane 286 ms (`bench/results/2026-12-18-nexuswindows-3.20.14`) ; WAA scripté 90/105 (90/90 hors
-Edge), 0 faux succès, 0 premier plan réellement tenu, dans les deux modes de démarrage
-(`bench/results/2026-12-18-waa-nexuswindows-3.20.14-start-*`).
+**Versions publiées de NexusWindows** : 3.20.14 et **3.20.15** (18/12, épinglée dans `waa.ps1` et dans NexusSystem,
+installée sur ce poste). Barrières de 3.20.15 : `test.ps1` vert, banc scripté 60/60, 0 souris, 0 touche, 0 premier
+plan, médiane 310 ms (`bench/results/2026-12-18-nexuswindows-3.20.15`) ; WAA scripté 90/105 (90/90 hors Edge),
+0 faux succès, 0 premier plan réellement tenu, dans les deux modes de démarrage
+(`bench/results/2026-12-18-waa-nexuswindows-3.20.15-start-*`) ; rejeu STRICT sans ✓ perdu par le code (§3) ; CI
+verte (Release, Tests, Security, CodeQL, Scorecard), 0 alerte CodeQL ou Dependabot ouverte.
 
 **Passages officiels** (Claude Opus 5.5, effort medium, 15 étapes, protocole de l'arène inchangé) : aucun nouveau
 depuis le 17/12 (crédit épuisé). Notes inchangées :
@@ -20,7 +21,7 @@ depuis le 17/12 (crédit épuisé). Notes inchangées :
 | `full-strict` | 3.20.12 | 59,0/154 (38,3 %) | 52,0/142 | 5 | 53,82 $ |
 | `full-normal-3.20.13` | 3.20.13 | **partiel** : 51,0/117 (43,6 %), arrêté au plafond | 46,0/109 | 13 | 36,78 $ |
 
-Aucune note de 3.20.14 n'existe : les rejeux ci-dessous ne sont ni une note ni une projection.
+Aucune note de 3.20.14 ni de 3.20.15 n'existe : les rejeux ci-dessous ne sont ni une note ni une projection.
 
 **Crédit API** : épuisé jusqu'au 07/01/2027 (nouveau crédit de 200 $). La clé est dans le coffre NexusSecure (fichier
 par défaut du paramètre `-KeyFile` de `waa.ps1`), **elle expire le 15/01/2027**. Ne jamais l'afficher, la copier ni la
@@ -135,10 +136,12 @@ publiées doit citer ces écarts.
 
 ## 3 bis. Contrôles de bout en bout avant le 7 (18/12)
 
-- **Essai à blanc** `run-2027-01-07.ps1 -DryRun` : passé. Date, clé (présente, non affichée, valable jusqu'au
-  15/01/2027), épinglage 3.20.14 et SHA-256 contre la release, plan STRICT 65 $ → NORMAL 60 $ → témoin 65 $ (195 $ avec
-  la répétition), puis la même chaîne avec une tâche rejouée par passage (VM, moteur épinglé, boucle et évaluateur de
-  l'arène) et la reprise (tout sauté au 2e lancement). Le témoin Navi a besoin du modèle : place et plafond vérifiés.
+- **Essai à blanc** `run-2027-01-07.ps1 -DryRun` : passé le 18/12 avec 3.20.15. Date, clé (présente, non affichée,
+  valable jusqu'au 15/01/2027), épinglage 3.20.15 et SHA-256 contre la release, plan STRICT 65 $ → NORMAL 60 $ →
+  témoin 65 $ (195 $ avec la répétition), puis la même chaîne avec une tâche rejouée par passage (VM, moteur épinglé,
+  boucle et évaluateur de l'arène, une tâche Chrome préparée et jouée, aucun blocage), le témoin Navi lancé avec une
+  clé que l'API refuse (401, 0 $ : sa VM, sa tâche Chrome préparée, ses écarts déclarés vérifiés) et la reprise (tout
+  sauté au 2e lancement). Chaque passage, témoin compris, déclare la même préparation corrigée.
 - **Mini-passage STRICT avec le modèle** (reste du crédit actuel, `results/mini-strict-3.20.14`, **pas une note**) :
   3 tâches jouées sur 5 avant la réserve du plafond (0,85 $ dépensés sur 2 $ : la réserve d'un appel au prix de repli
   bloque le reste). Calc ✓ ; Writer ✗ ; VLC ✗, faux succès **du modèle** (NexusWindows a répondu « ~ », jamais ✓) ;
