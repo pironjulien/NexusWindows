@@ -13,6 +13,10 @@
   action at the target point). Forcing a CDP port on Chromium apps or running apps in a separate session or desktop
   were tried and rejected; CDP is only for the AI apps' already-open ports, when the native path would risk the account.
 - Never send a second technique after a first one was sent for the same step (no double action).
+- Deleting a file or folder on the PC (bench results, sandboxes, VM leftovers, copies) always goes to the Recycle Bin:
+  `[Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory` / `DeleteFile` with `SendToRecycleBin`, absolute paths
+  checked first; never `Remove-Item`, `rm` or `rmdir` (18/12/2026: a partial `bench/results` folder was deleted for
+  good during a long bench session). Emptying the bin or a permanent delete needs Julien's explicit request.
 - Any new route that takes the foreground, the mouse or the keyboard, even briefly and as a fallback, needs Julien's
   agreement before it is published; the bench always counts it (14/12/2026: 3.20.2 read Edge pages in front unasked).
 - The READMEs are the product's promise. Removing or rewriting code (an engine port, a dropped adapter) means checking
