@@ -16,8 +16,9 @@
 # shown, not past its expiry on 15 January 2027), the pinned release (waa.ps1's version and SHA-256 against the
 # release's SHA256SUMS.txt), the plan (order, caps, total), then the same chain with each run replaced by a replay of
 # one recorded task (VM start from the golden image, NexusWindows pinned, the arena's loop and evaluator, results
-# saved), then the same chain again, which must skip every run (resume). The control run needs the model: its place
-# and cap are checked, it is not started.
+# saved), then the same chain again, which must skip every run (resume). The control run (Navi) is started with a key
+# the API refuses: no model call, but its VM, its Chrome task's preparation and its declared deviations are checked.
+# Every run, control included, must declare the bench's changes to the arena's setup (summarize.py) and none may stall.
 param([switch]$Force, [switch]$DryRun)
 $ErrorActionPreference = 'Stop'
 $KeyExpires = [datetime]'2027-01-15'
@@ -53,7 +54,7 @@ if ($DryRun) {
     & $ok "pinned release: NexusWindows $version, SHA-256 matches the release's SHA256SUMS.txt"
     & $ok ("plan: " + (($plan | ForEach-Object { "$($_.Name) $($_.Cap) `$" }) -join ' -> ') + " = $total `$")
     # The same chain, each run replaced by one recorded task replayed (no model): rehearsal from r19, strict from
-    # full-strict, normal from full-normal; the control run is the model's own agent and is not started.
+    # full-strict, normal from full-normal; the control run with a key the API refuses (its preparation only).
     $sources = @{ 'r20' = @('results\r19-3.20.13-normal', 'notepad/a7d4b6c5-569b-452e-9e1d-ffdb3d431d15-WOS');
                   'jan-full-strict' = @('results\full-strict', 'notepad/366de66e-cbae-4d72-b042-26390db2b145-WOS');
                   'jan-full-normal' = @('results\full-normal-3.20.13', 'notepad/366de66e-cbae-4d72-b042-26390db2b145-WOS,chrome/06fe7178-4491-4589-810f-2e2bc9502122-wos');
