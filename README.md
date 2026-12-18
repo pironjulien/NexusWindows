@@ -59,7 +59,7 @@ measure the mouse, keyboard and foreground ([method and raw data](bench/README.m
 
 | | Real effect | Mouse taken | Keys injected | Foreground taken | Median time |
 |---|---|---|---|---|---|
-| [NexusWindows 3.20.19](bench/results/2026-12-18-nexuswindows-3.20.19/summary.md) | 60/60 | 0 | 0 | 0 | 293 ms |
+| [NexusWindows 3.20.20](bench/results/2026-12-18-nexuswindows-3.20.20/summary.md) | 60/60 | 0 | 0 | 0 | 274 ms |
 | [Cua Driver 0.76.3](bench/results/2026-12-16-compare-cua-0.76.3/summary.md) | 55/60 | 0 | 10 | 20 (25 truly held) | 532 ms |
 | [Windows-MCP 0.9.1](bench/results/2026-12-16-compare-windows-mcp-0.9.1/summary.md) | 51/60 | 55 | 15 | 56 (55 truly held) | 1309 ms |
 
@@ -83,10 +83,10 @@ The same bench also measures what the comparison does not ([results](bench/resul
   or file and put back: the [Windows pages map](docs/windows-pages.md).
 - **Tasks written by others**: 21 tasks of Microsoft's [WindowsAgentArena](https://github.com/microsoft/WindowsAgentArena)
   (Settings, File Explorer, Notepad, Edge), with WAA's instructions, starting states and judges, our steps (not an
-  official WAA score, which needs a model), the user typing in their own window first: NexusWindows 3.20.19 90/105
+  official WAA score, which needs a model), the user typing in their own window first: NexusWindows 3.20.20 90/105
   without the mouse or keyboard, with no window truly in front, Cua Driver 0.76.3 75/105 (80/105 with the bench starting
   the apps, against 45/105 for 0.73.7; keys injected in 35, a window truly in front in 35), Windows-MCP 0.9.1 75/105 (taking the mouse in 95); no false
-  success ([NexusWindows](bench/results/2026-12-18-waa-nexuswindows-3.20.19-start-user/summary.md),
+  success ([NexusWindows](bench/results/2026-12-18-waa-nexuswindows-3.20.20-start-user/summary.md),
   [Cua Driver and Windows-MCP](bench/results/2026-12-16-waa-cua-0.76.3-windows-mcp-0.9.1-start-user/summary.md)). NexusWindows' 15 failures are the Edge tasks: it reads an
   Edge page in front only after the user's yes, which the bench does not give (10 of those 15 pass with it). They led to
   3.20.1 to 3.20.9 ([details](bench/README.md#windowsagentarena-tasks)).
