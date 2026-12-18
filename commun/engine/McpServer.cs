@@ -857,7 +857,7 @@ static partial class McpServer
                 {
                     var failure = new JsonObject
                     {
-                        ["content"] = new JsonArray(TextBlock(ex.Message)),
+                        ["content"] = new JsonArray(TextBlock(HungApplication.Explain(ex, toolArgs, (nint)(state.BoundWindow?.Id ?? 0)) ?? ex.Message)),
                         ["isError"] = true,
                     };
                     // Common failure convention (NexusBrowser): a busy window received nothing, resend later as is.

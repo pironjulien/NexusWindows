@@ -101,6 +101,59 @@ public class WaaLabFixesTests
     public void A_tree_read_stops_at_its_bounds_without_failing(int nodes, int depth, bool levels, long elapsedMs, string expected) =>
         Assert.Equal(expected, TreeBounds.Reached(nodes, depth, levels, elapsedMs).ToString());
 
+    // LibreOffice's « Confirm File Format » exposes no button to UI Automation; the look reads its texts by OCR. A button
+    // named with its role is found as the one OCR text of that name (a pointer target, click only), never a guess.
+    [Fact]
+    public void A_button_named_with_its_role_in_a_self_drawn_dialog_is_its_ocr_text()
+    {
+        static JsonObject Ocr(int index, string name) => new() { ["index"] = index, ["role"] = "text", ["name"] = name, ["ocr"] = true, ["bounds"] = new JsonArray(10.0, 10.0, 80.0, 20.0) };
+        var snapshot = new JsonObject { ["elements"] = new JsonArray(new JsonObject { ["index"] = 1, ["role"] = "window", ["name"] = "Confirm File Format" },
+            Ocr(2, "Use Excel 2007-365!"), Ocr(3, "Use ODF Format!")) };
+        var found = McpServer.ResolveTarget(snapshot, JsonValue.Create("button:Use Excel 2007-365!")!);
+        Assert.Equal(2, (int)found["index"]!);
+        Assert.True((bool)found["ocr"]!);
+        // A text no role asks for, or two OCR texts with the name: no fallback.
+        Assert.Null(McpServer.OcrForRoleName(snapshot, "checkbox:Use ODF Format!"));
+        Elements(snapshot).Add(Ocr(4, "Use ODF Format!"));
+        Assert.Throws<ActionRefusedException>(() => McpServer.ResolveTarget(snapshot, JsonValue.Create("button:Use ODF Format!")!));
+    }
+    static JsonArray Elements(JsonObject snapshot) => (JsonArray)snapshot["elements"]!;
+
+    // A frozen application (its window's thread answers no message): the failed call says which application and pid,
+    // and that nothing was read or sent, instead of « Unexpected HRESULT » (full run of 17/12/2026, LibreOffice).
+    [Fact]
+    public void A_call_failing_on_a_frozen_application_names_it_and_says_nothing_was_sent()
+    {
+        Assert.SkipWhen(Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true", "Live windows: run on a desktop (test.ps1).");
+        nint frozen = 0;
+        using var created = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var thread = new Thread(() =>
+        {
+            frozen = CreateWindowExW(0, "STATIC", "Frozen lab window", 0 /* hidden */, 0, 0, 100, 100, 0, 0, 0, 0);
+            created.Set();
+            release.Wait(); // the thread stops pumping messages: the window answers nothing, like a suspended process
+            DestroyWindow(frozen);
+        }) { IsBackground = true };
+        thread.Start();
+        created.Wait(TestContext.Current.CancellationToken);
+        try
+        {
+            var args = new System.Text.Json.Nodes.JsonObject { ["window"] = (long)frozen };
+            var text = HungApplication.Explain(new COMException("Unexpected HRESULT has been returned from a call to a COM component."), args, 0);
+            Assert.NotNull(text);
+            Assert.StartsWith("✗ The application is not responding", text);
+            Assert.Contains($"(pid {Environment.ProcessId})", text);
+            Assert.Contains("Nothing was read or sent", text);
+            // Another failure, or a window that answers, keeps its own message.
+            Assert.Null(HungApplication.Explain(new InvalidOperationException("x"), args, 0));
+        }
+        finally { release.Set(); thread.Join(5000); }
+        var alive = CreateWindowExW(0, "STATIC", "Answering lab window", 0, 0, 0, 100, 100, 0, 0, 0, 0);
+        try { Assert.Null(HungApplication.Explain(new COMException("x"), new System.Text.Json.Nodes.JsonObject { ["window"] = (long)alive }, 0)); }
+        finally { DestroyWindow(alive); }
+    }
+
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     struct WndClass
     {
