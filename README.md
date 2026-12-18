@@ -104,7 +104,10 @@ The same bench also measures what the comparison does not ([results](bench/resul
   task (4 events Paint generates itself), no key injected, a window held in front in 26 (applications activating
   their own windows). Cost: 48 $ and 54 $. Most failures come from NexusWindows itself (menus outside Win32, modifier
   shortcuts in the background, guards that are too strict on live windows): the
-  [analysis](bench/waa-agent/failures-full.md) lists them, with the fixes they call for. These scores are not compared
+  [analysis](bench/waa-agent/failures-full.md) lists them, with the fixes they call for. Since these runs, Qt's menus
+  (VLC, 3.20.14) and LibreOffice's (3.20.18, submenus excepted) are walked in the background; VS Code's title-bar menus
+  are still refused in the background, with its command list as the route (3.20.16); see the
+  [changelog](CHANGELOG.md). No full run with these versions yet. These scores are not compared
   with published agents (other models, settings and runs); the [results](bench/waa-agent/results/) and the
   [harness](bench/waa-agent/README.md) are in this repository.
 - **Synthetic pen** (`InjectSyntheticPointerInput`, the technique behind Cua Driver's WPF double and right clicks):

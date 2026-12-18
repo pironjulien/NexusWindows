@@ -20,6 +20,7 @@ import anthropic
 
 from mm_agents.navi.agent import NaviAgent
 from mm_agents.nexus_claude.agent import (BudgetExhausted, FALLBACK_CEILING, Watcher, _price, close_leftovers)
+from mm_agents.nexus_claude.run_stop import api_refusal, check_stop_file, stop_run
 
 logger = logging.getLogger("desktopenv.agent.navi_claude")
 
@@ -78,17 +79,23 @@ class ClaudeVision:
             worst = (approx_input * 1.25 * price_in + max_tokens * price_out) / 1e6
             spent = self._spent()
             if spent + worst > self.budget_usd:
-                raise BudgetExhausted("Budget cap reached: %.2f $ spent of %.2f $" % (spent, self.budget_usd))
-        response = self.client.beta.messages.create(
-            model=self.model,
-            max_tokens=max_tokens,
-            system=system_prompt or "You are a helpful assistant.",
-            messages=[{"role": "user", "content": content}],
-            thinking={"type": "adaptive"},
-            output_config={"effort": self.effort},
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
-        )
+                raise stop_run(self.ledger_path, "budget", "Budget cap reached: %.2f $ spent of %.2f $" % (spent, self.budget_usd), BudgetExhausted)
+        try:
+            response = self.client.beta.messages.create(
+                model=self.model,
+                max_tokens=max_tokens,
+                system=system_prompt or "You are a helpful assistant.",
+                messages=[{"role": "user", "content": content}],
+                thinking={"type": "adaptive"},
+                output_config={"effort": self.effort},
+                betas=["server-side-fallback-2026-07-01"],
+                fallbacks="default",
+            )
+        except anthropic.APIStatusError as e:
+            refusal = api_refusal(e)
+            if refusal:
+                raise stop_run(self.ledger_path, "api", refusal) from e
+            raise
         cost, fallback = _price(self.model, response)
         self.task_cost += cost
         entry = {
@@ -125,6 +132,7 @@ class NaviClaudeAgent(NaviAgent):
         self._reset_task()
 
     def begin_task(self, domain, example_id, result_dir):
+        check_stop_file(self.vision.ledger_path)
         self.vision.task = {"domain": domain, "id": example_id}
         self.task_dir = result_dir
         close_leftovers(self.watch.ip)

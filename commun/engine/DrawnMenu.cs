@@ -60,11 +60,16 @@ static class DrawnMenu
         var bar = Capture.ReadText(window) ?? throw new BackgroundNotApplicableException("This window's drawn menu bar could not be read (no OCR text): nothing was sent");
         var at = Find(bar.Lines, segments[0], anywhereInLine: true, maxTop: bar.Area.Top + MenuBarBand)
             ?? throw new BackgroundNotApplicableException($"No menu « {segments[0]} » read exactly once in this window's drawn menu bar: nothing was sent");
-        var opened = new List<nint>();
+        // A menu of this process already showing (one an earlier gesture left open) is closed first, and one that stays is
+        // never taken for the menu this walk opens (lab of 18/12/2026: « Edit > Redo », greyed, left the Edit menu open and
+        // the next call, « Sheet > Insert Sheet at End... », failed on it with « Window has no size »; an Edit menu opened by
+        // a click on the bar made « Sheet » look unopened, VCL showing it in the same window).
+        var opened = new List<nint>(); var shownBefore = Popups(pid);
+        if (shownBefore.Count > 0) { Close(window, shownBefore, at); shownBefore = Popups(pid); }
         Click(window, at);
         for (var i = 1; i < segments.Length; i++)
         {
-            var popup = WaitNewPopup(pid, opened);
+            var popup = WaitNewPopup(pid, [.. opened, .. shownBefore]);
             if (popup == 0) { Close(window, opened, at); throw new InvalidOperationException($"The menu « {segments[i - 1]} » did not open after its click; outcome unknown"); }
             opened.Add(popup);
             var menu = Capture.ReadText(popup);
@@ -80,7 +85,13 @@ static class DrawnMenu
         // The command's click closes the menus: read back, else its outcome is unknown.
         var clock = System.Diagnostics.Stopwatch.StartNew();
         while (opened.Any(Open) && clock.ElapsedMilliseconds < OpenWaitMs) Thread.Sleep(50);
-        if (opened.Any(Open)) throw new InvalidOperationException("The menu stayed open after the command's click; outcome unknown");
+        // A greyed item takes the click and leaves its menu open (lab of 18/12/2026, « Edit > Redo » with nothing to redo):
+        // the menus are closed, so that none is left for the next gesture to find.
+        if (opened.Any(Open))
+        {
+            Close(window, opened, at);
+            throw new InvalidOperationException($"The menu stayed open after the click on « {segments[^1]} » (a greyed item does not run): it was closed; the command most likely did not run, outcome unknown");
+        }
         var after = Win32.Probe();
         return new ProgramMenuByNamesJson4(ok: true, technique: "background:messages", mechanism: "drawn menu read by OCR, posted clicks", effect: "sent",
             foregroundTaken: after.Foreground != before.Foreground && after.Foreground != 0 && Win32.ProcessOf(after.Foreground) == pid,
@@ -107,25 +118,33 @@ static class DrawnMenu
         Pointer.Act(hwnd, "click", at.X, at.Y, [f.Left, f.Top, f.Width, f.Height], "left", 1, 0, 0, () => Program.InputStarted = true);
     }
 
-    // A menu of this process that was not open before: a visible pop-up tool window (Program.PopupOfApplication).
+    // The visible pop-up tool windows of this process (Program.PopupOfApplication): its open menus.
+    internal static List<nint> Popups(uint pid)
+    {
+        var found = new List<nint>();
+        Win32.EnumWindows((w, _) =>
+        {
+            if (Win32.ProcessOf(w) != pid) return true;
+            nint owner = Win32.GetWindow(w, Win32.GW_OWNER);
+            if (Program.PopupOfApplication(w, Win32.GetWindowLongW(w, -20), Win32.ClassName(w), ref owner)) found.Add(w);
+            return true;
+        }, 0);
+        return found;
+    }
+
+    // A menu of this process that was not open before: a visible pop-up tool window none of `known`.
     static nint WaitNewPopup(uint pid, List<nint> known, int waitMs = OpenWaitMs)
     {
         var clock = System.Diagnostics.Stopwatch.StartNew();
         while (clock.ElapsedMilliseconds < waitMs)
         {
-            nint found = 0;
-            Win32.EnumWindows((w, _) =>
-            {
-                if (known.Contains(w) || Win32.ProcessOf(w) != pid) return true;
-                nint owner = Win32.GetWindow(w, Win32.GW_OWNER);
-                if (Program.PopupOfApplication(w, Win32.GetWindowLongW(w, -20), Win32.ClassName(w), ref owner)) { found = w; return false; }
-                return true;
-            }, 0);
+            var found = NewPopup(Popups(pid), known);
             if (found != 0) { Thread.Sleep(150); return found; } // drawn: its items are painted a moment after it shows
             Thread.Sleep(50);
         }
         return 0;
     }
+    internal static nint NewPopup(IEnumerable<nint> shown, ICollection<nint> known) => shown.FirstOrDefault(w => !known.Contains(w));
 
     // Escape posted once per open menu, their closing read back; menus that stay open make the outcome unknown.
     // Escape posted to each open menu, deepest first, then to the frame; if a menu still shows, the menu bar item clicked

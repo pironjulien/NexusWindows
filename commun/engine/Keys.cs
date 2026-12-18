@@ -128,6 +128,11 @@ static partial class Keys
         Win32.Post(hwnd, 0x0100, vk, KeyLparam(vk, false, 0));
         Win32.Post(hwnd, 0x0101, vk, KeyLparam(vk, true, 0));
     }
+    // The same key sent (down, then up) and waited for: the window has handled it before anything posted after it. A Qt
+    // field takes a WM_CHAR still queued behind a key down as that key's own text (End then « \clip.mp4 » lost the « \ »),
+    // so a key that must come before text is sent, not posted. False when the window did not answer in time.
+    internal static bool SendPlainKey(nint hwnd, int vk) =>
+        Win32.Send(hwnd, 0x0100, vk, KeyLparam(vk, false, 0)) is not null && Win32.Send(hwnd, 0x0101, vk, KeyLparam(vk, true, 0)) is not null;
     static nint KeyLparam(int vk, bool up, nint layout)
     {
         long lp = 1 | ((long)(MapVirtualKeyExW((uint)vk, 0, layout) & 0xFF) << 16);

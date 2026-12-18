@@ -9,6 +9,10 @@
 # spending of the earlier part; the VM starts again from a fresh copy of the golden image (each run's disk is freed
 # once its results are saved).
 #
+# Exit code (read by waa-chain.ps1): 0 the run ended normally; 2 it stopped at its spending cap; 3 it stopped on request
+# (the stop file, -StopFile, touched after it started: checked between tasks); 4 the API refused the key or the
+# account (401, 402, 403, no credit left: nexus_claude/run_stop.py); 1 anything else (container error, docker stop...).
+#
 # Environment: the official arena container (windowsarena/winarena, QEMU/KVM) in Docker inside WSL 2 (distro
 # Ubuntu-24.04), never the user's own Windows. The VM gets the arena's defaults (8 GB, 8 cores); the container is
 # capped to half of this PC's logical processors. Each run starts from a copy of the golden image, so tasks never
@@ -37,7 +41,9 @@ param(
     # Replay without a model: the NexusWindows calls recorded in that run's results folder (tasks\<domain>\<id>\
     # nexus-transcript.jsonl) are sent again to the engine under test (-NexusZip), in the arena's loop and with its
     # evaluator: what an engine change wins or loses on the very gestures of a real run, for no API credit.
-    [string]$Replay = ''
+    [string]$Replay = '',
+    # Touched (waa-chain.ps1 -Stop) after this run started: the run ends before its next task, summary written.
+    [string]$StopFile = (Join-Path $HOME '.nexus\waa\chain.stop')
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -230,8 +236,13 @@ $env:NEXUS_WAA_EFFORT = $Effort
 $env:NEXUS_WAA_STRICT = $(if ($Strict) { '1' } else { '0' })
 $env:NEXUS_WAA_AGENT = $(if ($Control) { 'navi-claude' } elseif ($Replay) { 'nexus-replay' } else { 'nexus-claude' })
 $env:NEXUS_WAA_REPLAY = '/nexus/replay'
-$env:WSLENV = 'ANTHROPIC_API_KEY/u:NEXUS_WAA_BUDGET_USD/u:NEXUS_WAA_EFFORT/u:NEXUS_WAA_STRICT/u:NEXUS_WAA_AGENT/u:NEXUS_WAA_REPLAY/u'
+# The stop file's folder, mounted read-only in the container; a stop file older than this run is a former stop.
 $started = Get-Date
+$stopDir = Split-Path -Parent ([IO.Path]::GetFullPath($StopFile))
+New-Item -ItemType Directory -Force $stopDir | Out-Null
+$env:NEXUS_WAA_STOP_FILE = '/control/' + (Split-Path -Leaf $StopFile)
+$env:NEXUS_WAA_STOP_AFTER = [string]([DateTimeOffset]$started).ToUnixTimeSeconds()
+$env:WSLENV = 'ANTHROPIC_API_KEY/u:NEXUS_WAA_BUDGET_USD/u:NEXUS_WAA_EFFORT/u:NEXUS_WAA_STRICT/u:NEXUS_WAA_AGENT/u:NEXUS_WAA_REPLAY/u:NEXUS_WAA_STOP_FILE/u:NEXUS_WAA_STOP_AFTER/u'
 Write-Host "Run $Run : $Mode, $(if ($Control) { 'control (the arena''s Navi agent, no NexusWindows)' } elseif ($Strict) { 'strict background' } else { 'normal (background first)' }), $Model, effort $Effort, $MaxSteps steps, cap $BudgetUsd `$, container on $cpus of $cores logical processors"
 $containerExit = -1
 try {
@@ -240,6 +251,7 @@ golden=$Root/golden
 test -f `$golden/windows.boot || { echo "No golden image: run waa.ps1 -Mode prepare first"; exit 5; }
 run=$Root/runs/$Run
 mkdir -p `$run/results
+rm -f `$run/results/run-stop.json   # a resumed run starts with no stop reason of its earlier part
 if [ ! -f `$run/storage/windows.boot ]; then
   echo "Copying the golden image for this run"
   rm -rf `$run/storage && cp -a --sparse=always `$golden `$run/storage
@@ -249,6 +261,7 @@ docker rm -f `$name >/dev/null 2>&1 || true
 docker run -d --name `$name --platform linux/amd64 --device=/dev/kvm \
   -e RAM_SIZE=8G -e CPU_CORES=8 --cpus $cpus -p 127.0.0.1:8006:8006 \
   -e ANTHROPIC_API_KEY -e NEXUS_WAA_BUDGET_USD -e NEXUS_WAA_EFFORT -e NEXUS_WAA_STRICT -e NEXUS_WAA_AGENT -e NEXUS_WAA_REPLAY \
+  -e NEXUS_WAA_STOP_FILE -e NEXUS_WAA_STOP_AFTER -v '$(Get-WslPath $stopDir)':/control:ro \
   -v `$run/storage/.:/storage -v $Root/WindowsAgentArena/src/win-arena-container/vm/setup/.:/shared \
   -v $client/.:/client -v $Root/nexus/.:/nexus -v `$run/results/.:/results \
   --cap-add NET_ADMIN --stop-timeout 120 --entrypoint /bin/bash \
@@ -284,4 +297,16 @@ fstrim / 2>/dev/null || true
 $elapsed = (Get-Date) - $started
 Write-Host ("Run {0} took {1:hh\:mm\:ss}. Results: {2}" -f $Run, $elapsed, $dest)
 if (Test-Path (Join-Path $dest 'summary.md')) { Get-Content (Join-Path $dest 'summary.md') | Select-Object -First 4 | ForEach-Object { Write-Host $_ } }
-if ($containerExit -ne 0) { Write-Error "The arena container ended with exit $containerExit (log: $Root/runs/$Run/results/container.log in WSL)."; exit 1 }
+if ($containerExit -eq 0) { exit 0 }
+# Why it stopped early, from this run's own summary (summarize.py reads run-stop.json; a summary older than this run
+# is an earlier part's).
+$summaryFile = Join-Path $dest 'summary.json'
+$stopped = if ((Test-Path $summaryFile) -and (Get-Item $summaryFile).LastWriteTime -ge $started) { (Get-Content -Raw $summaryFile | ConvertFrom-Json).stopped } else { $null }
+$reason = if ($stopped) { [string]$stopped.reason } else { '' }
+switch ($reason) {
+    'budget' { Write-Host "Run $Run stopped at its spending cap: $($stopped.message)"; exit 2 }
+    'stop' { Write-Host "Run $Run stopped on request (stop file $StopFile)."; exit 3 }
+    'api' { Write-Host "Run $Run stopped: $($stopped.message)"; exit 4 }
+}
+Write-Host "The arena container ended with exit $containerExit (log: $Root/runs/$Run/results/container.log in WSL)."
+exit 1

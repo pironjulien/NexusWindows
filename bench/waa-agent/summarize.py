@@ -42,6 +42,25 @@ def _routes(results):
                     counts[technique] = counts.get(technique, 0) + 1
     return counts
 
+def _act_steps(results):
+    """The steps of the last act result among these tool results (its first line is the act's JSON), or None."""
+    last = None
+    for b in results:
+        c = b.get("content")
+        texts = [c] if isinstance(c, str) else [x.get("text", "") for x in (c or []) if isinstance(x, dict)]
+        for t in texts:
+            head = t.split("\n", 1)[0].strip()
+            if not head.startswith("{"):
+                continue
+            try:
+                steps = json.loads(head).get("steps")
+            except ValueError:
+                continue
+            if isinstance(steps, list):
+                last = [s for s in steps if isinstance(s, dict)]
+    return last
+
+
 def axes(done):
     """The scripted bench's 3 axes, per run: tasks where the bench observer (hooks) saw real mouse, injected keys,
     another window held in front; plus NexusWindows' own route reports and the false successes."""
@@ -67,6 +86,9 @@ def axes(done):
         "background_steps": sum(r["background_steps"] for r in done),
         "real_input_tasks": sum(1 for r in done if r["real_input_steps"]),
         "false_successes": sum(1 for r in done if r["false_success"]),
+        # False successes that came right after a NexusWindows ✓ (the agent's last act before « done » had a step NexusWindows
+        # said it verified): the ones that may come from the tool rather than the model; the rehearsal gate wants 0.
+        "false_successes_after_check": sum(1 for r in done if r["false_success"] and r.get("done_after_check")),
         "routes": {k: sum(r["routes"].get(k, 0) for r in done) for k in sorted({k for r in done for k in r["routes"]})},
     }
 
@@ -82,7 +104,8 @@ def axes_lines(x):
         "| Another window held in front | %s |" % m(x["foreground_tasks"], x["foreground_held"]),
         "| Steps NexusWindows ran with real input (its own report) | %d steps in %d/%d tasks; %d steps in the background |" % (
             x["real_input_steps"], x["real_input_tasks"], x["tasks"], x["background_steps"]),
-        "| False successes (done, evaluator 0) | %d/%d |" % (x["false_successes"], x["tasks"]),
+        "| False successes (done, evaluator 0) | %d/%d (right after a NexusWindows ✓: %d) |" % (
+            x["false_successes"], x["tasks"], x.get("false_successes_after_check", 0)),
         "| Finished « blocked » (no background route left) | %d/%d |" % (x.get("blocked", 0), x["tasks"]),
         "| During launch (counted apart: the opened app takes the foreground as it starts) | %s |" % (
             "%d calls; window held in front %d times in %d tasks; mouse %d, keys %d events" % (
@@ -160,6 +183,8 @@ def main():
             finish_status = None
             intrusion = None
             routes = {}
+            last_steps = None
+            done_after_check = False
             transcript = os.path.join(folder, "nexus-transcript.jsonl")
             if os.path.exists(transcript):
                 with open(transcript, encoding="utf-8") as f:
@@ -168,8 +193,10 @@ def main():
                         actions = record.get("actions") or []
                         if actions:
                             finish = actions[0]
+                        last_steps = _act_steps(record.get("results") or []) or last_steps
                         if (record.get("logs") or {}).get("finish"):
                             finish_status = record["logs"]["finish"]
+                            done_after_check = finish_status == "done" and any(st.get("mark") == "\u2713" for st in (last_steps or []))
                         if "task_intrusion" in record:
                             intrusion = record["task_intrusion"]
                         for technique, n in (record.get("logs", {}).get("routes") or _routes(record.get("results") or [])).items():
@@ -186,7 +213,7 @@ def main():
                          "background_steps": sum(n for k, n in routes.items() if k.startswith("background")),
                          "routes": routes,
                          # The agent said done; the arena's evaluator said failure.
-                         "finish_status": finish_status,
+                         "finish_status": finish_status, "done_after_check": done_after_check,
                          "false_success": (finish_status == "done" if finish_status else finish == "DONE") and score is not None and score == 0})
 
     done = [r for r in rows if r["score"] is not None]
@@ -218,6 +245,9 @@ def main():
                 restarts[event] = restarts.get(event, 0) + 1
     summary["supervise"] = restarts
     summary["protocol_deviations"] = protocol_deviations(a.client_dir)
+    # Why the run ended before its last task, if it did (nexus_claude/run_stop.py): budget, stop or api.
+    stop_path = os.path.join(a.result_dir, "run-stop.json")
+    summary["stopped"] = load_json(stop_path) if os.path.exists(stop_path) else None
     with open(os.path.join(a.result_dir, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=1)
     if os.environ.get("NEXUS_WAA_AGENT") == "navi-claude":
@@ -233,6 +263,8 @@ def main():
                  summary["score_without_rehearsal_tasks"], len(held_out)),
              "Cost %.2f $ (mean %.3f $/task, median %.3f $), projection for 154 tasks: %.0f $." % (
                  total_cost, mean_cost, summary["cost_per_task_median_usd"], summary["cost_projection_154_usd"]),
+             ("Stopped before its last task: %s (%s)." % (summary["stopped"].get("reason"), summary["stopped"].get("message"))
+              if summary["stopped"] else "Not stopped early (no budget, stop or API refusal)."),
              "Client stalls restarted by supervise.py: %d (tasks retried from setup: %d, scored 0 after a second stall: %d)." % (
                  restarts.get("stall", 0), restarts.get("retry from setup", 0), restarts.get("scored 0 after a second stall", 0)),
              ""] + ["Declared deviations from the arena's own setup (bench/waa-agent/patch_run.py, the same for every agent "

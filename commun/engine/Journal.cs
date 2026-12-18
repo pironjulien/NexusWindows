@@ -34,6 +34,7 @@ static class Journal
     };
 
     static readonly Regex CutRegex = new(@"[«""“'’(\[:{]", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+    static readonly Regex ParameterLabelRegex = new(@"^([a-z][A-Za-z]{1,19}): ", RegexOptions.Compiled | RegexOptions.CultureInvariant);
     static readonly Regex QuotedRegex = new("\"[^\"]*\"|«[^»]*»|“[^”]*”", RegexOptions.Compiled | RegexOptions.CultureInvariant);
     static readonly Regex TrimPunctRegex = new(@"^[\s.,;-]+|[\s.,;-]+$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
     static readonly JsonSerializerOptions JsonOptions = new()
@@ -79,7 +80,12 @@ static class Journal
         // A quoted value (a target's name, a typed text: the caller's or the screen's words) is masked, and the message
         // goes on after it (16/12/2026: « Target "…" absent from current observation » journaled as « Target »).
         collapsed = QuotedRegex.Replace(collapsed, "…");
-        var head = CutRegex.Split(collapsed, 2)[0];
+        // An engine message that starts with the parameter it is about (« within: element absent from current observation;
+        // look again », « logs: source is all... »): the parameter's name is kept and the cut applies to what follows
+        // (usage log of 18/12/2026: « ActionRefusedException: within » said nothing of what happened).
+        var label = ParameterLabelRegex.Match(collapsed);
+        var rest = label.Success ? collapsed[label.Length..] : collapsed;
+        var head = (label.Success ? label.Groups[1].Value + ": " : "") + CutRegex.Split(rest, 2)[0];
         var trimmed = TrimPunctRegex.Replace(head, "");
         if (trimmed.Length > 80) trimmed = trimmed[..80];
         return trimmed.Length > 0 ? trimmed : "error";

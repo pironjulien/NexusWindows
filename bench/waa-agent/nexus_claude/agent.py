@@ -16,7 +16,9 @@ Nothing here is specific to a task: the system prompt and tools are the same for
 
 Spending: every call is priced from its usage and appended to a ledger (cost-ledger.jsonl in the result folder,
 kept across restarts). Before a call, if the ledger plus the dearest possible call would pass the cap, the run stops
-(BudgetExhausted is a SystemExit: run.py's per-task `except Exception` does not swallow it).
+(BudgetExhausted is a SystemExit: run.py's per-task `except Exception` does not swallow it). The run also stops, with
+the reason in run-stop.json (run_stop.py), when the API refuses the key or the account, or when the chain's stop file is
+touched (checked between tasks).
 """
 import base64
 import datetime
@@ -28,6 +30,8 @@ import threading
 import time
 
 import anthropic
+
+from mm_agents.nexus_claude.run_stop import RunStopped, api_refusal, check_stop_file, stop_run
 
 logger = logging.getLogger("desktopenv.agent.nexus_claude")
 
@@ -150,7 +154,7 @@ FINISH_TOOL = {
     },
 }
 
-class BudgetExhausted(SystemExit):
+class BudgetExhausted(RunStopped):
     pass
 
 
@@ -301,6 +305,7 @@ class NexusClaudeAgent:
 
     def begin_task(self, domain, example_id, result_dir):
         """Called by the run.py hook before each task (names the ledger entries and the transcript)."""
+        check_stop_file(self.ledger_path)
         self.task = {"domain": domain, "id": example_id, "dir": result_dir}
         close_leftovers(self.vm_ip)
 
@@ -446,7 +451,7 @@ class NexusClaudeAgent:
         if self.budget_usd > 0:
             spent = self._spent()
             if spent + self._worst_call() > self.budget_usd:
-                raise BudgetExhausted("Budget cap reached: %.2f $ spent of %.2f $" % (spent, self.budget_usd))
+                raise stop_run(self.ledger_path, "budget", "Budget cap reached: %.2f $ spent of %.2f $" % (spent, self.budget_usd), BudgetExhausted)
         kwargs = dict(
             model=self.model,
             max_tokens=self.max_tokens,
@@ -461,7 +466,13 @@ class NexusClaudeAgent:
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",
         )
-        response = self.client.beta.messages.create(**kwargs)
+        try:
+            response = self.client.beta.messages.create(**kwargs)
+        except anthropic.APIStatusError as e:
+            refusal = api_refusal(e)
+            if refusal:
+                raise stop_run(self.ledger_path, "api", refusal) from e
+            raise
         cost, fallback = _price(self.model, response)
         self.task_cost += cost
         entry = {

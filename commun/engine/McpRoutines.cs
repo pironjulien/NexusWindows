@@ -291,6 +291,7 @@ static partial class McpServer
             }
             stepResult["index"] = i; stepResult["action"] = Str(step, "kind"); results.Add(EngineJson.Node(stepResult));
             Journal.WriteEntry(state.Agent, Version, state.SessionId, named.App, Str(step, "kind"), Str(stepResult, "status"), Str(stepResult, "technique"), actionTimer.ElapsedMilliseconds, Bool(stepResult, "foregroundTaken"), Str(stepResult, "message"));
+            JournalDialogWatch(state, named.App, Bool(stepResult, "foregroundTaken"));
             if (Str(stepResult, "status") == "verified") transitions++;
             // A step delivered without a postcondition (sent-unconfirmed) no longer ends a one-off batch when the next step
             // names its own target: that step resolves and guards its target again on a fresh observation before any input,
@@ -745,4 +746,20 @@ static partial class McpServer
             });
         }
     }
+
+    // A gesture whose app took the foreground and whose give-back runs after the reply (Program.WatchOpenedDialog): its
+    // end is journaled as its own line, « foreground-watch:restored », « foreground-watch:kept-by-user »..., so that the
+    // journal says whether the user's window came back (audit of 18/12/2026).
+    static void JournalDialogWatch(SessionState state, string? app, bool taken)
+    {
+        if (Interlocked.Exchange(ref Program.LastDialogWatch, null) is not { } watch) return;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        watch.ContinueWith(t =>
+        {
+            var result = t.IsCompletedSuccessfully ? t.Result : "failed";
+            if (!taken && result == "not-taken") return; // nothing took the foreground: nothing to say
+            Journal.WriteEntry(state.Agent, Version, state.SessionId, app, "window", JournalWatchStatus(result), "foreground-watch:" + result, clock.ElapsedMilliseconds, true, null);
+        }, TaskScheduler.Default);
+    }
+    internal static string JournalWatchStatus(string result) => result switch { "restored" or "not-taken" => "verified", "failed" => "failed", _ => "observed" };
 }

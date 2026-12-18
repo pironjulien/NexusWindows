@@ -11,6 +11,25 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.20.20] - 2026-12-18
+
+### Fixed
+- A type that adds text to a field of a Qt window (VLC) no longer lands in the middle of what the field holds: the
+  click that gives the field the focus put the caret under it, and « ...\monday » typed « \clip.mp4 » became
+  « ...\mond\clip.mp4ay » (WindowsAgentArena lab, 18/12/2026). End is now sent and handled before the text is posted,
+  still in the background.
+- A LibreOffice menu item that is greyed takes the click and leaves its menu open: that menu is now closed again, and
+  the step says the command most likely did not run (« ~ », never ✓). A menu already open before a `menu` step (left by
+  an earlier gesture) is closed first and never taken for the menu the step opens; the next `menu` step failed on it
+  (« Window has no size », lab of 18/12/2026).
+- An engine message that starts with the parameter it is about (« within: element absent from current observation »)
+  is logged and journaled past its first colon, instead of « within » alone.
+
+### Added
+- When a background gesture brings its application in front and the user's window is given back after the reply (a
+  dialog of the clicked window, Chrome activating itself), the shared journal now records how that ended in a line of
+  its own: `foreground-watch:restored`, `kept-by-user`, `other-window`…
+
 ## [3.20.19] - 2026-12-18
 
 ### Fixed
@@ -1633,7 +1652,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.19...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.20...HEAD
+[3.20.20]: https://github.com/pironjulien/NexusWindows/compare/v3.20.19...v3.20.20
 [3.20.19]: https://github.com/pironjulien/NexusWindows/compare/v3.20.18...v3.20.19
 [3.20.18]: https://github.com/pironjulien/NexusWindows/compare/v3.20.17...v3.20.18
 [3.20.17]: https://github.com/pironjulien/NexusWindows/compare/v3.20.16...v3.20.17

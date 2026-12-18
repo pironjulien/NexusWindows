@@ -42,7 +42,7 @@ static partial class Program
         var before = Win32.Probe();
         bool? takenUnderToken = null;
         string? giveBack = null;
-        ChromiumInput.LastTaken = false; ChromiumInput.LastGiveBack = null;
+        ChromiumInput.LastTaken = false; ChromiumInput.LastGiveBack = null; LastDialogWatch = null;
         var outcome = mode == "foreground"
             ? ForegroundAction(op, target, window, request, out takenUnderToken, out giveBack)
             : BackgroundAction(op, target, nodes, window, request);
@@ -84,35 +84,44 @@ static partial class Program
     // after the click, without delaying the reply, a window owned by the clicked window, or of the same executable, that
     // takes the foreground is put back behind: the user's window gets it back at once, unless the user moved meanwhile.
     internal const int DialogWatchMs = 3000;
+    // What the watch of the last gesture ended with, for the journal (audit of 18/12/2026: a background click brought
+    // Chrome in front and nothing said whether the user's window came back): « restored » and the other give-back
+    // results, « kept-by-user » (the user acted), « not-taken » (nothing of the app took the foreground), « later-gesture »
+    // (a later gesture took the token), « other-window » (a window not opened by the gesture took it), « token-busy ».
+    internal static Task<string>? LastDialogWatch;
     static void WatchOpenedDialog(nint window, nint noted, uint input)
     {
         if (noted == 0 || Win32.ProcessOf(noted) == Win32.ProcessOf(window)) return; // the user was in that app: nothing to give back
         var exe = ProcessName(Win32.ProcessOf(window));
         var started = ForegroundToken.Generation;
+        var ended = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        LastDialogWatch = ended.Task;
         new Thread(() =>
         {
+            var result = "not-taken";
             try
             {
                 var clock = Stopwatch.StartNew();
                 while (clock.ElapsedMilliseconds < DialogWatchMs)
                 {
                     Thread.Sleep(10);
-                    if (Win32.Probe().LastInput != input) return; // the user acted: his choice stands
+                    if (Win32.Probe().LastInput != input) { result = "kept-by-user"; return; } // the user acted: his choice stands
                     // A later gesture of this session took the token (window focus, foreground step): the window it
                     // put in front on purpose was sent back behind within these 3 s.
-                    if (ForegroundToken.Generation != started) return;
+                    if (ForegroundToken.Generation != started) { result = "later-gesture"; return; }
                     var fg = Win32.GetForegroundWindow();
                     if (fg == 0 || fg == noted) continue;
-                    if (!OpenedBy(fg, window, exe)) return; // another window took it: not ours to undo
+                    if (!OpenedBy(fg, window, exe)) { result = "other-window"; return; } // another window took it: not ours to undo
                     // Under the token like every other give-back, and only if it is free: a holder (this session or
                     // a peer agent) is using the foreground right now.
                     using var token = ForegroundToken.TryAcquire("Chromium dialog foreground give-back");
-                    if (token == null || ForegroundToken.Generation != started) return;
-                    ForegroundReturn.GiveBack(noted, fg, input);
+                    if (token == null || ForegroundToken.Generation != started) { result = "token-busy"; return; }
+                    result = ForegroundReturn.GiveBack(noted, fg, input);
                     return;
                 }
             }
-            catch (Exception) { } // a watcher never fails the action it follows
+            catch (Exception) { result = "failed"; } // a watcher never fails the action it follows
+            finally { ended.TrySetResult(result); }
         }) { IsBackground = true, Name = "chromium-dialog-foreground" }.Start();
     }
     internal static bool OpenedBy(nint candidate, nint window, string exe)

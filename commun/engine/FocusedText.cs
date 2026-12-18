@@ -22,6 +22,17 @@ static partial class McpServer
         }
     }
 
+    // A type that adds to a Qt field: the click on its middle (focusPoint) put the caret under the click, and the text went
+    // in the middle of what the field held (lab of 18/12/2026, VLC's « Record directory or filename »: « ...\monday » typed
+    // « \clip.mp4 » became « ...\mond\clip.mp4ay »). End first, sent and waited for so that no character is taken as its
+    // text; a set erases the field from its end on its own (clearCount).
+    internal static bool AppendsAfterFocusClick(JsonObject step) => step["focusPoint"] is JsonObject && Number(step, "clearCount") <= 0;
+    internal static void PlaceFocusedTextAtEnd(nint hwnd, JsonObject step)
+    {
+        if (AppendsAfterFocusClick(step) && !Keys.SendPlainKey(hwnd, 0x23 /* VK_END */))
+            throw new InvalidOperationException("The field did not answer the End key that puts the text at its end: its click was sent, no text sent; outcome unknown");
+    }
+
     static JsonObject PerformFocusedText(SessionState state, JsonObject step, JsonObject snapshot)
     {
         // A field of a Qt window (McpSession.AsPointOfUnstableControl): its click first, so that it holds the focus.
@@ -33,6 +44,7 @@ static partial class McpServer
         var hwnd = (nint)native.GetValue<long>();
         var sent = 0;
         Program.InputStarted = true;
+        PlaceFocusedTextAtEnd(hwnd, step);
         // A set replaces the field's content: End, then one Backspace per character the field held (keys without modifier:
         // a posted Ctrl+A did not select in Qt, lab of 17/12/2026, the text went in the middle of the old one).
         if (Number(step, "clearCount") is var clear and > 0)

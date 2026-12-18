@@ -435,6 +435,14 @@ Questions or concerns: open an issue on this repository.
   one that Windows still does not render can only be shown by taking the foreground; this is reported.
 - In Chromium, a page that reacts very slowly to each keystroke can exceed the read-back time and is reported as ✗.
 - An effect with nothing readable (a file written by a button, for example) stays `~`; add an `expect` that observes it.
+- Menus an application draws itself: LibreOffice's (VCL) are walked in the background since 3.20.18, each item found
+  by its exact words read by OCR and clicked by posted messages (`menu` « Sheet > Insert Sheet at End... »); a submenu
+  (three levels) does not open in the background and is refused before anything is sent, with the command's shortcut
+  as the route; a greyed item leaves its menu open, which is closed again and reported `~`. Qt's (VLC) open in a
+  window listed as « (popup) », whose items are clicked by index (3.20.14); a Qt drop-down cannot be picked by name
+  (click it, then the option in its popup). The title-bar menus Chromium or Electron draw (VS Code) expose no
+  accessibility pattern: refused in the background before anything is sent, naming the window's own command list when
+  it has one (« Open Quick Access », 3.20.16).
 - Every Windows page (Settings, Control Panel, MMC consoles, system tools, Explorer and properties dialogs, common
   dialogs) is mapped in [docs/windows-pages.md](../docs/windows-pages.md): what works in the background, what needs
   elevation, and the equivalent command when the agent has a shell.

@@ -83,6 +83,19 @@ the z-order and same size; `publication:"revealed"` says it happened. A page loa
 rendered by Chrome until that; no foreground pass is needed any more. Repeated controls of a flat list carry their
 row (`context`, shown in parentheses by look): target them as `Supprimer (NexusBrowser)` or by their index.
 
+## Menus an application draws itself
+
+`menu` walks a Win32 menu bar by its item names. When the window has none:
+- LibreOffice (VCL draws its bar and menus): the same `menu` step, « Format > Cells... ». Each item is read by OCR in a
+  background capture and clicked by posted messages, the user's window kept in front. Three levels (a submenu) are
+  refused before anything is sent: use the command's shortcut. An item not read exactly closes the menu and lists what
+  it shows; a greyed item leaves its menu open, which is closed again (`~`, the command most likely did not run). A
+  dialog of the window already open is refused first: answer or close it.
+- Qt (VLC): click the bar item (`menuitem "Tools Alt+s"`); its menu is a window listed as « (popup) » by `windows`:
+  look at it and click the item by index. A Qt drop-down: click it, then the option in its « (popup) ».
+- Chromium or Electron title bars (VS Code): refused in the background, nothing sent; the refusal names the window's
+  own command list when its tree has one (« Open Quick Access »). Otherwise the foreground needs the user's agreement.
+
 ## Deliberate custom stdio probes
 
 Use the installed stable launcher and the intended `--agent` profile. Discover its schema before sending input.
