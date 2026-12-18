@@ -158,7 +158,15 @@ régression d'usage réel compte plus qu'un point WAA. Ce qui ne gagne qu'en mod
 1. **Abandons de l'agent** (« blocked » 52/117 en 3.20.13, souvent « pas de route en arrière-plan ») : gain direct en
    strict ; vérifier dans la répétition du 7 que l'avis corrigé ne fait plus abandonner.
 2. **LibreOffice** (43 tâches) : menus, boîtes de dialogue, enregistrement « Keep current format », tous en arrière-plan.
-3. **VS Code** (24) : menus de la barre de titre en arrière-plan (Electron, sans premier plan).
+3. **VS Code** (24) : menus de la barre de titre en arrière-plan (Electron, sans premier plan). **Labo du 18/12 :
+   pas de route en arrière-plan, rien de publié.** Les menus sont bien lus (`menubar` et `menuitem` « File », « Edit »…
+   dans l'arbre), mais ces éléments n'exposent aucun motif UI Automation (ni Invoke, ni ExpandCollapse, ni action par
+   défaut) : `click` sur `menuitem:File` est refusé (« Needs the foreground », rien d'envoyé) et `menu` « File >
+   Preferences > Settings » aussi (« No Win32 menu bar », message trompeur pour un menu HTML). Un clic posté
+   (WM_LBUTTONDOWN/UP au point de « File », Bloc-notes devant) n'ouvre pas le menu et ne change pas le premier plan.
+   Les touches (Alt, F10) prendraient le premier plan à la première entrée d'Electron : exclu en strict. Pistes
+   restantes : un message de refus qui dise « menu HTML sans motif » et la route des commandes (« Open Quick Access »,
+   qui a Invoke), à prouver au labo ; elles relèvent de l'avis donné à l'agent plus que d'un nouveau geste.
 4. **Chrome** (16) : la cause des `look` de plus de 150 s sur `chrome://settings` (à reproduire avec la tâche telle
    que l'arène la prépare) ; la fenêtre qui désactivait Chrome dès l'ouverture est réglée par `--no-first-run`
    (écart déclaré, ci-dessus) ; les lectures de page qui exigent aujourd'hui `foreground:true` ne comptent qu'en normal.
