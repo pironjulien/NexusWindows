@@ -164,9 +164,18 @@ régression d'usage réel compte plus qu'un point WAA. Ce qui ne gagne qu'en mod
    défaut) : `click` sur `menuitem:File` est refusé (« Needs the foreground », rien d'envoyé) et `menu` « File >
    Preferences > Settings » aussi (« No Win32 menu bar », message trompeur pour un menu HTML). Un clic posté
    (WM_LBUTTONDOWN/UP au point de « File », Bloc-notes devant) n'ouvre pas le menu et ne change pas le premier plan.
-   Les touches (Alt, F10) prendraient le premier plan à la première entrée d'Electron : exclu en strict. Pistes
-   restantes : un message de refus qui dise « menu HTML sans motif » et la route des commandes (« Open Quick Access »,
-   qui a Invoke), à prouver au labo ; elles relèvent de l'avis donné à l'agent plus que d'un nouveau geste.
+   Les touches (Alt, F10) prendraient le premier plan à la première entrée d'Electron : exclu en strict.
+   **3.20.16** (demande de Julien) : ce refus dit maintenant ce qui est vrai, avant tout envoi, avec la liste de
+   commandes de la fenêtre quand l'arbre en offre une qui se clique en arrière-plan (« This window's menu bar is drawn
+   by the application (no accessibility pattern): it cannot be opened in the background; nothing was sent. In the
+   background, its commands are in [32] button "Open Quick Access"… »), pour `menu` comme pour un clic sur
+   `menuitem:File`. Labo : le clic sur [32] ouvre la boîte de commandes par UI Automation, Bloc-notes resté devant ;
+   `setValue` « >Preferences: Open Settings (UI) » y affiche la commande. Reste ouvert : la lancer en arrière-plan
+   (Entrée prendrait le premier plan ; un clic sur l'entrée déjà sélectionnée répond « = », rien d'envoyé).
+   Rejeu des tâches VS Code (`rp-vc-strict-3.20.16`, 24 ; `rp-vc-n13-3.20.16`, 19) : menus 4 → 0 et 1 → 0 ; normal
+   4 → 4 ; strict 3 → 2 par la tâche 4e60007a-2, dont les réponses du moteur sont identiques appel par appel (aucun
+   geste n'atteint VS Code dans les deux rejeux) : l'état de la VM (Pylance installé ou non), pas le moteur ; 2 ✓
+   perdus, tous deux des numéros de fenêtre enregistrés.
 4. **Chrome** (16) : la cause des `look` de plus de 150 s sur `chrome://settings` (à reproduire avec la tâche telle
    que l'arène la prépare) ; la fenêtre qui désactivait Chrome dès l'ouverture est réglée par `--no-first-run`
    (écart déclaré, ci-dessus) ; les lectures de page qui exigent aujourd'hui `foreground:true` ne comptent qu'en normal.
