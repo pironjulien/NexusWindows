@@ -119,7 +119,8 @@ static class GardeFous
     internal static CompiledPolicy Load(string? explicitFile = null)
     {
         var file = explicitFile ?? Environment.GetEnvironmentVariable("NEXUS_GARDE_FOUS");
-        if (string.IsNullOrEmpty(file)) throw new InvalidDataException("NEXUS_GARDE_FOUS is not set");
+        if (string.IsNullOrEmpty(file))
+            throw new InvalidDataException($"Safety policy not found: NEXUS_GARDE_FOUS is not set and no garde-fous.json was found near the engine ({AppContext.BaseDirectory}); every gesture it guards is refused, nothing was sent. Start NexusWindows through its launcher or reinstall it");
         var info = new FileInfo(file);
         if (!info.Exists) throw new FileNotFoundException("Policy file not found", file);
         var key = $"{info.FullName}:{info.LastWriteTimeUtc.Ticks}:{info.Length}";
@@ -523,6 +524,7 @@ static class GardeFous
         const int ReadsKept = 200;
         const double ReadsAgeSeconds = 3600.0;
         readonly double ttlSeconds;
+        const double DefaultAccordSeconds = 600; // the policy's « accord.duree_s », for a session started without it
         readonly Func<double> clock;
         readonly object gate = new();
         readonly Dictionary<string, (string Fingerprint, OutwardAction Action, double Expires)> pending = new(StringComparer.Ordinal);
@@ -530,7 +532,11 @@ static class GardeFous
 
         public AccordsRegistry(double? ttlSeconds = null, Func<double>? clock = null, string? policyFile = null)
         {
-            this.ttlSeconds = ttlSeconds ?? Load(policyFile).AccordDurationSeconds;
+            // A missing policy must not stop the engine at its start (16/12/2026: a debug build started outside the
+            // repository ended three times on « NEXUS_GARDE_FOUS is not set »): the session starts, and every gesture
+            // that needs the policy loads it again and is refused with that cause (tools/call answers ✗).
+            try { this.ttlSeconds = ttlSeconds ?? Load(policyFile).AccordDurationSeconds; }
+            catch (Exception error) when (error is InvalidDataException or FileNotFoundException or JsonException) { this.ttlSeconds = DefaultAccordSeconds; }
             this.clock = clock ?? new Func<double>(() => Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency);
         }
 

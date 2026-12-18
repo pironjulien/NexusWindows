@@ -123,6 +123,35 @@ public class WaaLabFixesTests
     }
     static JsonArray Elements(JsonObject snapshot) => (JsonArray)snapshot["elements"]!;
 
+    // 16/12/2026: a build started where no policy could be found ended at its start, three times, on « NEXUS_GARDE_FOUS
+    // is not set ». The session starts; every guarded gesture is refused, fail closed, saying why.
+    [Fact]
+    public void A_missing_safety_policy_refuses_gestures_instead_of_stopping_the_engine()
+    {
+        // An empty policy path is the variable unset (no environment change: other tests read it in parallel).
+        var registry = new GardeFous.AccordsRegistry(policyFile: ""); // the session's: no exception
+        Assert.NotNull(registry);
+        var error = Assert.Throws<InvalidDataException>(() => GardeFous.Load(""));
+        Assert.Contains("Safety policy not found", error.Message);
+        Assert.Contains("nothing was sent", error.Message);
+    }
+
+    // Usage logs of 16/12/2026: six failed typeText on Notepad recorded as « Target » alone. The quoted target goes (the
+    // caller's or the screen's words), what happened stays.
+    [Theory]
+    [InlineData("Target \"Bonjour Julien\" absent from current observation; look again (nothing was sent)", "Target absent from current observation: look again (nothing was sent)")]
+    [InlineData("Ambiguous target \"OK\": #3 button, #9 button", "Ambiguous target (several elements match)")]
+    public void A_logged_failure_on_a_named_target_says_what_happened_without_the_name(string message, string logged)
+    {
+        // The shared journal too: the quoted words masked, the message kept past them (it was cut at the quote).
+        Assert.Equal("Target … absent from current observation; look again", Journal.CleanError("Target \"Bonjour Julien\" absent from current observation; look again (nothing was sent)"));
+        foreach (var mode in new[] { McpServer.DiagnosticMode.Legacy, McpServer.DiagnosticMode.Fresh })
+        {
+            Assert.Equal(logged, McpServer.DebugDiagnostic(message, mode));
+            Assert.DoesNotContain("Bonjour", McpServer.DebugDiagnostic(message, mode)!);
+        }
+    }
+
     // LibreOffice's drawn menus (18/12/2026): an item is the exact words of one OCR line (the bar: any run of words of its
     // one line; a menu: the line's first words, then nothing or a shortcut), case, accelerators and ellipsis aside; never a
     // part of a longer label, never one of two.

@@ -11,6 +11,19 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.20.19] - 2026-12-18
+
+### Fixed
+- An engine started where its safety policy cannot be found no longer stops at once (« NEXUS_GARDE_FOUS is not set »,
+  three times on 16/12/2026): the session starts and every guarded gesture is refused, fail closed, saying why and how
+  to fix it.
+- A failure on a named target is recorded in the usage logs and in the shared journal with what happened, the quoted
+  name masked (« Target … absent from current observation; look again »), instead of « Target » alone.
+
+### Changed
+- A test keeps the calls that take the mouse, the keyboard or the foreground (`SendInput`, `SetForegroundWindow`,
+  `SetCursorPos`…) inside the modules that hand them over with the user's agreement or give them back.
+
 ## [3.20.18] - 2026-12-18
 
 ### Added
@@ -1620,7 +1633,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.18...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.19...HEAD
+[3.20.19]: https://github.com/pironjulien/NexusWindows/compare/v3.20.18...v3.20.19
 [3.20.18]: https://github.com/pironjulien/NexusWindows/compare/v3.20.17...v3.20.18
 [3.20.17]: https://github.com/pironjulien/NexusWindows/compare/v3.20.16...v3.20.17
 [3.20.16]: https://github.com/pironjulien/NexusWindows/compare/v3.20.15...v3.20.16

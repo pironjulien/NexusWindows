@@ -33,6 +33,10 @@ static partial class McpServer
             return message.Contains(outward, StringComparison.Ordinal) ? why + "; outward action awaits the user's accord, nothing was done" : why;
         }
         if (message.StartsWith(outward, StringComparison.Ordinal)) return "Outward action awaits the user's accord; nothing was done";
+        // A target named in quotes: its words are the caller's or the screen's, so they go, and what happened stays (usage
+        // logs of 16/12/2026: six failed typeText on Notepad recorded as « Target » alone, the cause cut at the quote).
+        if (System.Text.RegularExpressions.Regex.Match(message, "^(Target|Ambiguous target|Ambiguous field target) \"[^\"]*\"(:| )?\\s*(absent from current observation)?") is { Success: true } named)
+            return named.Groups[3].Success ? "Target absent from current observation: look again (nothing was sent)" : named.Groups[1].Value + " (several elements match)";
         // Errors can echo a caller's key, target or typed text without quotes or punctuation: these fixed categories are
         // kept alone, never with their suffix.
         foreach (var category in new[] { "Target not found", "Target missing", "Application identity changed", "Window identity changed", "Emergency stop", "Unknown modifier", "Unknown key", "Incomplete key combination", "User resumed", "Interaction budget expired",

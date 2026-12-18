@@ -34,6 +34,7 @@ static class Journal
     };
 
     static readonly Regex CutRegex = new(@"[«""“'’(\[:{]", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+    static readonly Regex QuotedRegex = new("\"[^\"]*\"|«[^»]*»|“[^”]*”", RegexOptions.Compiled | RegexOptions.CultureInvariant);
     static readonly Regex TrimPunctRegex = new(@"^[\s.,;-]+|[\s.,;-]+$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
     static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -75,6 +76,9 @@ static class Journal
         foreach (var category in ValueBearingErrors)
             if (error.TrimStart().StartsWith(category, StringComparison.OrdinalIgnoreCase)) return category;
         var collapsed = string.Join(' ', error.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        // A quoted value (a target's name, a typed text: the caller's or the screen's words) is masked, and the message
+        // goes on after it (16/12/2026: « Target "…" absent from current observation » journaled as « Target »).
+        collapsed = QuotedRegex.Replace(collapsed, "…");
         var head = CutRegex.Split(collapsed, 2)[0];
         var trimmed = TrimPunctRegex.Replace(head, "");
         if (trimmed.Length > 80) trimmed = trimmed[..80];
