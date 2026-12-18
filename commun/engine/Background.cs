@@ -563,6 +563,8 @@ static partial class Program
             // WinForms (MenuStrip) or WPF (Menu) menu: path by names, submenus expanded and the command through UIA Invoke
             // (ComWorker.MenuPath; WPF since 01/11: "No Win32 menu bar" on the shared bench).
             var cls = Win32.ClassName(window);
+            // LibreOffice (VCL): its menu bar and menus are drawn, nothing for UI Automation; walked by what they show.
+            if (cls == "SALFRAME") return DrawnMenu.Walk(window, path, request);
             if (!cls.StartsWith("WindowsForms10.", StringComparison.Ordinal) && !cls.StartsWith("HwndWrapper", StringComparison.Ordinal))
                 throw new BackgroundNotApplicableException("No Win32 menu bar in this window");
             return MenuByNames(window, path.Split('>').Select(s => (s.Trim(), (string?)null)).ToArray(), request);

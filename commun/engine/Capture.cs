@@ -150,6 +150,20 @@ static partial class Capture
         finally { Win32.SetThreadDpiAwarenessContext(previous); }
     }
 
+    // The text of a window in the background, with its words, in SCREEN pixels (a capture then OCR): what a self-drawn menu
+    // shows (LibreOffice's menu bar and menus expose nothing to UI Automation). Null when no text can be read.
+    internal static (List<Ocr.Line> Lines, Win32.Rect Area)? ReadText(nint hwnd)
+    {
+        Window(hwnd, Path.Combine(Path.GetTempPath(), "NexusWindows", "drawn-menu"));
+        (string Path, byte[] Pixels, Win32.Rect Area) last;
+        lock (LastGate) { if (Last is not { } l) return null; last = l; }
+        var (lines, unavailable, _) = Ocr.Read(last.Pixels, last.Area.Width, last.Area.Height);
+        if (unavailable != null) return null;
+        var (dx, dy) = (last.Area.Left, last.Area.Top);
+        return (lines.Select(x => new Ocr.Line(x.Text, x.Left + dx, x.Top + dy, x.Width, x.Height)
+        { Words = x.Words.Select(w => new Ocr.Word(w.Text, w.Left + dx, w.Top + dy, w.Width, w.Height)).ToList() }).ToList(), last.Area);
+    }
+
     // Last image written, at full resolution (a single one, replaced at each capture): OCR reads it afterwards, only if the
     // UI Automation tree turns out too poor (MCP session), without capturing again or reading the WebP back.
     static readonly object LastGate = new();

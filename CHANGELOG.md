@@ -11,6 +11,17 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.20.18] - 2026-12-18
+
+### Added
+- LibreOffice's menus in the background: `menu` « Sheet > Insert Sheet at End... », « Format > Cells... »,
+  « Format > Paragraph... », « Insert > Page Break »… was refused with « No Win32 menu bar » (its menu bar and menus are
+  drawn and expose nothing to UI Automation). The item is now found by its exact words, read by OCR in a background
+  capture of the menu bar then of the menu that opens, and clicked there by posted messages: no mouse, no key, the
+  user's window kept in front. An item not read exactly: the menu is closed again and nothing else is clicked, with the
+  items it shows. A dialog of the window already open: refused before anything is sent, naming it. A submenu (three
+  levels) does not open in the background: refused before anything is sent, pointing to the command's shortcut.
+
 ## [3.20.17] - 2026-12-18
 
 ### Fixed
@@ -1609,7 +1620,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.17...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.18...HEAD
+[3.20.18]: https://github.com/pironjulien/NexusWindows/compare/v3.20.17...v3.20.18
 [3.20.17]: https://github.com/pironjulien/NexusWindows/compare/v3.20.16...v3.20.17
 [3.20.16]: https://github.com/pironjulien/NexusWindows/compare/v3.20.15...v3.20.16
 [3.20.15]: https://github.com/pironjulien/NexusWindows/compare/v3.20.14...v3.20.15

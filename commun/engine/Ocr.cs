@@ -18,7 +18,12 @@ static unsafe partial class Ocr
     static readonly Guid IMemoryBuffer = new("fbc4dd2a-245b-11e4-af98-689423260cf8");
     static readonly Guid IMemoryBufferByteAccess = new("5b0d3235-4dba-4d44-865e-8f1d0e4fd04d");
 
-    public sealed record Line(string Text, int Left, int Top, int Width, int Height);
+    public sealed record Line(string Text, int Left, int Top, int Width, int Height)
+    {
+        // Its words with their own rectangles (same frame as the line): a menu bar is one OCR line of several items.
+        public IReadOnlyList<Word> Words { get; init; } = [];
+    }
+    public sealed record Word(string Text, int Left, int Top, int Width, int Height);
 
     static readonly object Gate = new();
     static nint engine, bitmaps;
@@ -163,10 +168,11 @@ static unsafe partial class Ocr
                     WinRt.Check(((delegate* unmanaged<nint, nint*, int>)WinRt.Slot(line, 7))(line, &text), "OcrLine.Text");
                     var value = WinRt.Take(text).Trim();
                     if (value.Length == 0) continue;
-                    var box = Bounds(line);
+                    var words = new List<Word>();
+                    var box = Bounds(line, words, factor);
                     if (box is not { } b) continue;
                     lines.Add(new Line(value, (int)Math.Round(b.Left / factor), (int)Math.Round(b.Top / factor),
-                        (int)Math.Round((b.Right - b.Left) / factor), (int)Math.Round((b.Bottom - b.Top) / factor)));
+                        (int)Math.Round((b.Right - b.Left) / factor), (int)Math.Round((b.Bottom - b.Top) / factor)) { Words = words });
                 }
                 finally { WinRt.Release(line); }
             }
@@ -176,7 +182,7 @@ static unsafe partial class Ocr
     }
 
     // Rectangle of a line: union of its words' rectangles (the engine gives none for the line).
-    static (float Left, float Top, float Right, float Bottom)? Bounds(nint line)
+    static (float Left, float Top, float Right, float Bottom)? Bounds(nint line, List<Word> found, double factor)
     {
         nint words;
         WinRt.Check(((delegate* unmanaged<nint, nint*, int>)WinRt.Slot(line, 6))(line, &words), "OcrLine.Words");
@@ -194,6 +200,9 @@ static unsafe partial class Ocr
                 {
                     RectF r;
                     WinRt.Check(((delegate* unmanaged<nint, RectF*, int>)WinRt.Slot(word, 6))(word, &r), "OcrWord.BoundingRect");
+                    nint wordText;
+                    if (((delegate* unmanaged<nint, nint*, int>)WinRt.Slot(word, 7))(word, &wordText) >= 0)
+                        found.Add(new Word(WinRt.Take(wordText).Trim(), (int)Math.Round(r.X / factor), (int)Math.Round(r.Y / factor), (int)Math.Round(r.Width / factor), (int)Math.Round(r.Height / factor)));
                     left = Math.Min(left, r.X); top = Math.Min(top, r.Y);
                     right = Math.Max(right, r.X + r.Width); bottom = Math.Max(bottom, r.Y + r.Height);
                 }

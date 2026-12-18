@@ -123,6 +123,29 @@ public class WaaLabFixesTests
     }
     static JsonArray Elements(JsonObject snapshot) => (JsonArray)snapshot["elements"]!;
 
+    // LibreOffice's drawn menus (18/12/2026): an item is the exact words of one OCR line (the bar: any run of words of its
+    // one line; a menu: the line's first words, then nothing or a shortcut), case, accelerators and ellipsis aside; never a
+    // part of a longer label, never one of two.
+    [Fact]
+    public void A_drawn_menu_item_is_found_by_its_exact_words()
+    {
+        static Ocr.Line L(int top, params string[] words)
+        {
+            var list = words.Select((w, i) => new Ocr.Word(w, 10 + i * 60, top, 50, 16)).ToList();
+            return new Ocr.Line(string.Join(" ", words), 10, top, 60 * words.Length, 16) { Words = list };
+        }
+        var bar = new[] { L(40, "File", "Edit", "View", "Insert", "Format", "Styles", "Sheet", "Data", "Tools", "Window", "Help") };
+        Assert.Equal((10 + 6 * 60 + 25, 48), DrawnMenu.Find(bar, "Sheet", anywhereInLine: true, maxTop: 90));
+        Assert.Null(DrawnMenu.Find(bar, "Sheet", anywhereInLine: true, maxTop: 30)); // below the menu bar band
+        Assert.Null(DrawnMenu.Find(bar, "Sheets", anywhereInLine: true));
+        var menu = new[] { L(100, "Insert", "Sheet..."), L(120, "Insert", "Sheet", "at", "End..."), L(140, "Fill", "Down", "Ctrl+D"), L(160, "Fill", "Down", "Series") };
+        Assert.Equal(120 + 8, DrawnMenu.Find(menu, "Insert Sheet at End...", anywhereInLine: false)!.Value.Y);
+        Assert.Equal(100 + 8, DrawnMenu.Find(menu, "~Insert Sheet…", anywhereInLine: false)!.Value.Y);
+        Assert.Equal(140 + 8, DrawnMenu.Find(menu, "Fill Down", anywhereInLine: false)!.Value.Y); // its shortcut follows
+        Assert.Null(DrawnMenu.Find(menu, "Sheet at End", anywhereInLine: false)); // a part of a label
+        Assert.Null(DrawnMenu.Find(menu.Append(L(180, "Insert", "Sheet")), "Insert Sheet", anywhereInLine: false)); // twice
+    }
+
     // Gmail's star (18/12/2026): two clicks at an image point of a page Chrome did not publish in the background, « sent »,
     // no effect. Nothing can read such a click back: still « ~ », saying so and how to check, never « ✓ » nor « ✗ ».
     [Fact]
