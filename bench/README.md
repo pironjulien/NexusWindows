@@ -19,7 +19,10 @@ truly held, median 532 ms; 0.73.7: 50/60) and [Windows-MCP 0.9.1](results/2026-1
 (51/60, 3 false successes, 55 mouse, 15 key, 56 foreground, 55 truly held, median 1309 ms; 55/60 before, Settings
 now 0/5: its `App` switch fails to bring Settings forward); WindowsAgentArena below.
 
-Latest NexusWindows run: [`results/2026-12-19-nexuswindows-3.20.21/summary.md`](results/2026-12-19-nexuswindows-3.20.21/summary.md)
+Latest NexusWindows run: [`results/2026-12-19-nexuswindows-3.20.22/summary.md`](results/2026-12-19-nexuswindows-3.20.22/summary.md)
+(the release gate of 3.20.22: 60/60, 0 mouse, 0 key, 0 foreground, median 289 ms, 20 uncertain claims against 0 false
+success; its change only routes a point click over a pop-up the window owns, so WindowsAgentArena was not run again).
+Before it, [`results/2026-12-19-nexuswindows-3.20.21/summary.md`](results/2026-12-19-nexuswindows-3.20.21/summary.md)
 (the release gate of 3.20.21: 60/60, 0 mouse, 0 key, 0 foreground, median 287 ms, 20 uncertain claims against 0 false
 success; WindowsAgentArena [both](results/2026-12-19-waa-nexuswindows-3.20.21-start-nexus/summary.md)
 [start modes](results/2026-12-19-waa-nexuswindows-3.20.21-start-user/summary.md): 90/105, Edge apart 90/90, 0 false success,
