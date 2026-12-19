@@ -333,7 +333,7 @@ static partial class Win32
         try { return ComUia.Shared.ControlTypeOfWindow(hwnd) == 50009 /* Menu */; }
         catch (Exception) { return false; }
     }
-    static bool OwnedBy(nint hwnd, nint bound)
+    internal static bool OwnedBy(nint hwnd, nint bound)
     {
         for (var (owner, n) = (GetWindow(hwnd, GW_OWNER), 0); owner != 0 && n < 16; owner = GetWindow(owner, GW_OWNER), n++) if (owner == bound) return true;
         return false;

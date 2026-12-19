@@ -11,6 +11,14 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.20.22] - 2026-12-19
+
+### Fixed
+- A click at a point of a pop-up the window owns (Chrome's extension menu, such as uBlock Origin Lite's, a bubble or a
+  drop-down drawn over the window) now goes to that pop-up, still in the background. It was posted to the window under
+  it, which closed the menu instead of choosing « Pas de filtrage »; the step's mechanism now says « to the owned pop-up
+  under the point ».
+
 ## [3.20.21] - 2026-12-19
 
 ### Fixed
@@ -1661,7 +1669,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.21...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.22...HEAD
+[3.20.22]: https://github.com/pironjulien/NexusWindows/compare/v3.20.21...v3.20.22
 [3.20.21]: https://github.com/pironjulien/NexusWindows/compare/v3.20.20...v3.20.21
 [3.20.20]: https://github.com/pironjulien/NexusWindows/compare/v3.20.19...v3.20.20
 [3.20.19]: https://github.com/pironjulien/NexusWindows/compare/v3.20.18...v3.20.19

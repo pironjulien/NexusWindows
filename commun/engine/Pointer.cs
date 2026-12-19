@@ -18,6 +18,7 @@ static partial class Pointer
     private static partial bool ScreenToClient(nint hwnd, ref Win32.Point point);
     [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf16)] private static partial int GetClassNameW(nint hwnd, [Out] char[] name, int max);
     [LibraryImport("dwmapi.dll")] private static partial int DwmGetWindowAttribute(nint hwnd, int attribute, out Win32.Rect rect, int size);
+    [LibraryImport("dwmapi.dll", EntryPoint = "DwmGetWindowAttribute")] private static partial int DwmGetWindowAttributeInt(nint hwnd, int attribute, out int value, int size);
     [LibraryImport("user32.dll")] private static partial nint WindowFromPoint(Win32.Point point);
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
@@ -90,6 +91,39 @@ static partial class Pointer
         return current;
     }
 
+    // The visible pop-up the window owns (Chrome's extension menu or bubble, a WinForms or Qt drop-down) that lies under
+    // the point: it is drawn above its owner, so a click at that pixel belongs to it, not to the owner. 19/12/2026: the
+    // click on « Pas de filtrage » in uBlock Origin Lite's menu was posted to Chrome's main window under it, which closed
+    // the menu. On screen, the window Windows itself finds at that pixel decides (it skips click-through windows: a
+    // tooltip, Chrome's hover card or status bubble). Off screen or under another application's window, the owned pop-ups
+    // are read from the top of the Z order (EnumWindows), never a click-through, cloaked, tooltip or shadow window, and
+    // within their visible frame (DWM bounds, without the drawn shadow).
+    internal static nint OwnedPopupAt(nint window, int x, int y)
+    {
+        var pid = Win32.ProcessOf(window);
+        var hit = WindowFromPoint(new Win32.Point { X = x, Y = y });
+        var hitRoot = hit == 0 ? 0 : Win32.GetAncestor(hit, Win32.GA_ROOT);
+        if (hitRoot != 0 && Win32.ProcessOf(hitRoot) == pid)
+            return hitRoot != window && Win32.OwnedBy(hitRoot, window) && Clickable(hitRoot) ? hitRoot : 0;
+        nint found = 0;
+        Win32.EnumWindows((h, _) =>
+        {
+            if (h == window || Win32.ProcessOf(h) != pid || !Win32.OwnedBy(h, window) || !Clickable(h)) return true;
+            if (DwmGetWindowAttribute(h, 9 /* DWMWA_EXTENDED_FRAME_BOUNDS */, out var r, 16) != 0 && !Win32.GetWindowRect(h, out r)) return true;
+            if (x < r.Left || y < r.Top || x >= r.Right || y >= r.Bottom) return true;
+            found = h;
+            return false;
+        }, 0);
+        return found;
+    }
+    static bool Clickable(nint popup)
+    {
+        if (!Win32.IsWindowVisible(popup) || Win32.IsIconic(popup) || (Win32.GetWindowLongW(popup, -20) & 0x20 /* WS_EX_TRANSPARENT */) != 0) return false;
+        if (DwmGetWindowAttributeInt(popup, 14 /* DWMWA_CLOAKED */, out var cloaked, 4) == 0 && cloaked != 0) return false;
+        var cls = ClassOf(popup);
+        return !cls.Contains("tooltip", StringComparison.OrdinalIgnoreCase) && !Program.ShadowClass(cls);
+    }
+
     static PointerThreadStateJson? ThreadState(uint thread)
     {
         var info = new GuiThreadInfo { Size = Marshal.SizeOf<GuiThreadInfo>() };
@@ -156,7 +190,10 @@ static partial class Pointer
         // Hosted CEF (Steam SDL): the same strict CDP proof as Chromium. Without an attributable port/PID/page/surface,
         // Cdp refuses BEFORE sending; never a posted wheel silently in its place. Click/hover keep their path.
         if (action == "wheel" && (chromium || ChromiumInput.IsCefHost(window))) return Cdp.Wheel(window, x, y, deltaY, deltaX, started);
-        var target = DeepestChild(window, x, y);
+        // Click and hover only: a wheel keeps the window's own scrolling route (its scroll bar read back, Tk's).
+        var popup = action is "click" or "hover" ? OwnedPopupAt(window, x, y) : 0;
+        if (popup != 0 && !Win32.IsWindowEnabled(popup)) throw new ActionRefusedException("The pop-up under the point is disabled");
+        var target = DeepestChild(popup != 0 ? popup : window, x, y);
         // Tk: native bar attached to the widget first; without it, a FULLY covered window moved off screen for the time
         // of the wheel (TkWheel.cs, recipe of NexusWindows Claude 3.7.0 of 27/10).
         if (tk && action == "wheel")
@@ -254,7 +291,8 @@ static partial class Pointer
         }
         catch { Trace("partial"); throw; }
         Trace("posted");
-        if (moveOnly) return new("background:messages", "posted WM_MOUSEMOVE (hover)", "sent");
-        return new("background:messages", count == 2 ? "posted double click" : $"posted {button} click", "sent");
+        var where = popup != 0 ? " to the owned pop-up under the point" : "";
+        if (moveOnly) return new("background:messages", "posted WM_MOUSEMOVE (hover)" + where, "sent");
+        return new("background:messages", (count == 2 ? "posted double click" : $"posted {button} click") + where, "sent");
     }
 }
