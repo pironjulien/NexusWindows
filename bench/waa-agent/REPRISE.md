@@ -16,7 +16,8 @@ tâches touchées (LibreOffice et VLC, enregistrement `full-strict`) contre la 3
 **3.20.21** (19/12, menus Qt relus, §3 ter) : `test.ps1` vert (600 tests), banc scripté 60/60, 0/0/0, 287 ms
 (`bench/results/2026-12-19-nexuswindows-3.20.21`), WAA scripté 90/105 (90/90 hors Edge) dans les deux modes, 0 faux
 succès, 0 premier plan réellement tenu ; rejeu des 21 tâches VLC de `full-strict` contre 3.20.20 (`results/rp-vlc-strict-3.20.20`
-contre `rp-vlc-strict-3.20.21`) : 6,1 → 6,1, 0 tâche perdue, 0 ✓ perdu, ✓ 0 → 2 (les menus maintenant prouvés).
+contre `rp-vlc-strict-3.20.21`) : 6,1 → 6,1, 0 tâche perdue, 0 ✓ perdu, ✓ 0 → 2 (les menus maintenant prouvés). Publiée le 19/12
+(CI verte, 0 alerte), épinglée dans NexusSystem et `waa.ps1` (SHA-256 d048f730…), installée sur ce poste.
 
 **Passages officiels** (Claude Opus 5.5, effort medium, 15 étapes, protocole de l'arène inchangé) : aucun nouveau
 depuis le 17/12 (crédit épuisé). Notes inchangées :
@@ -150,7 +151,8 @@ publiées doit citer ces écarts.
   un essai relancé avec la même version rejoue vraiment au lieu de reprendre les résultats laissés dans WSL par le
   précédent. **Passé le 18/12 à 22h20 avec 3.20.20 épinglée** (SHA-256 714edbb4…, 10 min 35, 0 $) : chaque contrôle
   OK, chaque tâche rejouée pour de bon (noms `dry1218220934-…`), report 65 + 6 = 71 $ sur le STRICT, témoin arrêté au
-  401 (code 4), seuil non atteint (0 < 9, code 5), reprise qui saute tout.
+  401 (code 4), seuil non atteint (0 < 9, code 5), reprise qui saute tout. **Refait le 19/12 à 1h07 avec 3.20.21
+  épinglée** (SHA-256 d048f730…, 10 min 36, 0 $) : mêmes contrôles, tous OK.
 - **Mini-passage STRICT avec le modèle** (reste du crédit actuel, `results/mini-strict-3.20.14`, **pas une note**) :
   3 tâches jouées sur 5 avant la réserve du plafond (0,85 $ dépensés sur 2 $ : la réserve d'un appel au prix de repli
   bloque le reste). Calc ✓ ; Writer ✗ ; VLC ✗, faux succès **du modèle** (NexusWindows a répondu « ~ », jamais ✓) ;
