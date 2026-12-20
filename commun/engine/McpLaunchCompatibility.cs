@@ -443,7 +443,9 @@ static partial class McpServer
                 // An unknown link (or a file type Windows did not resolve) may open the "choose an application" window
                 // after Explorer returned: the same refusal as during the dispatch, never left on the user's desktop.
                 if (plan.Kind is "uri" or "document") UserApplication.ThrowIfChooser(dispatchedAt);
-                var windows = ListDesktopWindows(false);
+                // A pop-up the launched program shows (a Chrome bubble, an extension's menu: « (popup) ») is never the
+                // launched window (independent review of 20/12/2026).
+                var windows = ListDesktopWindows(false).Where(w => w.Title != Program.Popup).ToList();
                 if (plan.Devtools && lease == null)
                 {
                     lease = ClaudeFindDevtools(plan.Executable!, port!.Value, profile, started);

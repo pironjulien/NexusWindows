@@ -1,0 +1,7 @@
+{
+  "manifest_version": 3,
+  "name": "Nexus Lab Menu",
+  "version": "1.0",
+  "description": "NexusWindows test fixture: a toolbar button whose menu is a pop-up window owned by the browser window, like uBlock Origin Lite's.",
+  "action": { "default_popup": "popup.html", "default_title": "Nexus Lab Menu" }
+}

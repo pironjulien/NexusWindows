@@ -84,7 +84,7 @@ static partial class ComWorker
         {
             var outcome = op switch
             {
-                "click" => Click(element, request.GetProperty("order").EnumerateArray().Select(e => e.GetString() ?? "").ToArray(),
+                "click" => Click(window, element, runtimeId, request.GetProperty("order").EnumerateArray().Select(e => e.GetString() ?? "").ToArray(),
                     request.TryGetProperty("listenInvoked", out var listen) && listen.ValueKind == JsonValueKind.True),
                 "invoke" => WithPattern(element, ComUia.InvokePatternId, p => { BeforeAct(); ComUia.CallSlot(p, 3); return new Outcome(Uia, "Invoke", "sent"); },
                     () => throw Before("No InvokePattern")),
@@ -292,18 +292,42 @@ static partial class ComWorker
         return new(Uia, "SelectionItem.Select", EffectAfterCall(ComUia.ReadInt(pattern, 6) != 0));
     }
     internal const string InvokedMechanism = "Invoke (Invoked event heard)";
-    static Outcome Click(nint element, string[] order, bool listenInvoked = false) => ChooseClick(order, name => name switch
+    static Outcome Click(nint window, nint element, int[] runtimeId, string[] order, bool listenInvoked = false) => ChooseClick(order, name => name switch
     {
         "toggle" => WithPattern<Outcome?>(element, ComUia.TogglePatternId, p => Toggle(p), () => null),
         "invoke" => WithPattern<Outcome?>(element, ComUia.InvokePatternId, p => listenInvoked
             ? (ComUia.Shared.InvokeHeard(element, p, BeforeAct) ? new(Uia, InvokedMechanism, "applied") : new(Uia, "Invoke", "sent"))
             : InvokeOnce(p), () => null),
         "default" => WithPattern<Outcome?>(element, ComUia.LegacyIAccessiblePatternId, p => { BeforeAct(); ComUia.CallSlot(p, 4); return new(Uia, "LegacyIAccessible.DoDefaultAction", "sent"); }, () => null),
+        "browserDefault" => BrowserDefaultAction(window, element, runtimeId, openOnly: false),
+        "browserExpand" => BrowserDefaultAction(window, element, runtimeId, openOnly: true),
         "select" => WithPattern<Outcome?>(element, ComUia.SelectionItemPatternId, p => Select(p), () => null),
         // A button that only opens its popup (Edge's settings select-trigger, aria-haspopup): clicked means expanded.
-        "expand" => WithPattern<Outcome?>(element, ComUia.ExpandCollapsePatternId, p => { BeforeAct(); ComUia.CallSlot(p, 3); return new(Uia, "ExpandCollapse.Expand (button opening its popup)", EffectAfterCall(ComUia.ReadInt(p, 5) != 0)); }, () => null),
+        "expand" => WithPattern<Outcome?>(element, ComUia.ExpandCollapsePatternId, p => { BeforeAct(); ComUia.CallSlot(p, 3); return new(Uia, "ExpandCollapse.Expand" + OpensPopup, EffectAfterCall(ComUia.ReadInt(p, 5) is 1 or 2)); }, () => null),
         _ => null,
     });
+    // A Chromium browser's own button pressed through its MSAA default action (ComUia.ChromiumDoDefaultAction). On one
+    // that opens a popup (an extension's menu), its ExpandCollapse state is read back: expanded proves the popup opened.
+    // Chrome shows an extension's menu once its page has loaded, so that proof is waited for longer than a native menu's.
+    internal const int PopupOpenWaitMs = 2000;
+    internal const string OpensPopup = " (button opening its popup)";
+    // openOnly (an expand step): pressed only while the live state reads collapsed, so an open menu is never toggled shut.
+    internal const string AlreadyOpen = "popup already open: nothing sent";
+    static Outcome? BrowserDefaultAction(nint window, nint element, int[] runtimeId, bool openOnly)
+    {
+        var expand = ComUia.Pattern(element, ComUia.ExpandCollapsePatternId);
+        try
+        {
+            var state = expand != 0 ? ComUia.ReadInt(expand, 5) : -1;
+            if (openOnly && state is 1 or 2) return new(Uia, AlreadyOpen, "applied");
+            if (openOnly && state != 0) return null; // no state to open: not this route
+            var opens = state == 0;
+            if (ComUia.ChromiumDoDefaultAction(window, element, runtimeId, BeforeAct) is null) return null;
+            if (!opens) return new(Uia, "MSAA accDoDefaultAction (browser control)", "sent");
+            return new(Uia, "MSAA accDoDefaultAction" + OpensPopup, EffectAfterCall(WaitState(expand, s => s is 1 or 2, PopupOpenWaitMs) is 1 or 2));
+        }
+        finally { ComUia.Release(expand); }
+    }
     static Outcome InvokeOnce(nint pattern) { BeforeAct(); ComUia.CallSlot(pattern, 3); return new(Uia, "Invoke", "sent"); }
     // The next pattern is consulted only if the previous one does not exist (null). An input without a read-back effect,
     // a lost ACK or an error after BeforeAct stay terminal: neither another pattern nor another click.
@@ -328,11 +352,11 @@ static partial class ComWorker
     // some providers (WPF) open their popup asynchronously. Read every 10 ms: a WPF menu opens within a few milliseconds,
     // and a 50 ms step made every WPF menu command wait for it (bench of 16/12/2026).
     internal const int ExpandWaitMs = 500, ExpandPollMs = 10;
-    static int WaitState(nint pattern, Func<int, bool> reached)
+    static int WaitState(nint pattern, Func<int, bool> reached, int waitMs = ExpandWaitMs)
     {
         var clock = Stopwatch.StartNew();
         var state = ComUia.ReadInt(pattern, 5);
-        while (!reached(state) && clock.ElapsedMilliseconds < ExpandWaitMs) { Win32.Wait(TimeSpan.FromMilliseconds(ExpandPollMs)); state = ComUia.ReadInt(pattern, 5); }
+        while (!reached(state) && clock.ElapsedMilliseconds < waitMs) { Win32.Wait(TimeSpan.FromMilliseconds(ExpandPollMs)); state = ComUia.ReadInt(pattern, 5); }
         return state;
     }
     // A call already transmitted never becomes "none" because its effect is not published yet. Even a COM refusal after

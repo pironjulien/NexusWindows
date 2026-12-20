@@ -11,6 +11,19 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.20.23] - 2026-12-20
+
+### Fixed
+- A click (or an expand step) on an extension's button in Chrome's toolbar, such as uBlock Origin Lite's, now opens its
+  menu in the background and is verified by the button's expanded state. It failed with « Unexpected HRESULT has been
+  returned from a call to a COM component »: Chrome gives that button no Invoke and refuses Expand, so it is now pressed
+  through its MSAA default action, after checking that the object found is that button.
+- An extension's menu in Chrome, or another pop-up its browser window owns and that takes the keyboard (a bubble), is now
+  listed by `windows` as « (popup) » with `dialogOf` its browser window, so `look` and `act` can target it and click its
+  controls by element, in the background. It was listed by no tool and `look` answered « No window matches ». Hover
+  cards, the status bubble and the address bar's drop-down stay out.
+- A click on a button that opens a popup, whose expanded state is read back as open, is now reported ✓ instead of « ~ ».
+
 ## [3.20.22] - 2026-12-19
 
 ### Fixed
@@ -1669,7 +1682,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.22...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.23...HEAD
+[3.20.23]: https://github.com/pironjulien/NexusWindows/compare/v3.20.22...v3.20.23
 [3.20.22]: https://github.com/pironjulien/NexusWindows/compare/v3.20.21...v3.20.22
 [3.20.21]: https://github.com/pironjulien/NexusWindows/compare/v3.20.20...v3.20.21
 [3.20.20]: https://github.com/pironjulien/NexusWindows/compare/v3.20.19...v3.20.20

@@ -829,7 +829,13 @@ static partial class Program
     {
         const int WS_EX_TOOLWINDOW = 0x80; const uint WS_POPUP = 0x80000000;
         if ((ex & WS_EX_TOOLWINDOW) == 0 || ((uint)Win32.GetWindowLongW(hwnd, -16) & WS_POPUP) == 0 || !Win32.IsWindowVisible(hwnd)) return false;
-        if (cls.Contains("tooltip", StringComparison.OrdinalIgnoreCase) || ShadowClass(cls) || cls.StartsWith("Chrome_", StringComparison.Ordinal)) return false;
+        if (cls.Contains("tooltip", StringComparison.OrdinalIgnoreCase) || ShadowClass(cls)) return false;
+        // Chromium: only a pop-up its browser window owns and that takes the keyboard, such as an extension's menu
+        // (uBlock Origin Lite's, 19/12/2026: listed by no tool, its controls unreachable by element) or a bubble; never
+        // one that cannot be activated or is click-through (a tab's hover card, the status bubble, the omnibox drop-down,
+        // whose rows the browser window's own tree already carries), nor an unowned one.
+        const int WS_EX_NOACTIVATE = 0x08000000, WS_EX_TRANSPARENT = 0x20;
+        if (cls.StartsWith("Chrome_", StringComparison.Ordinal) && (owner == 0 || (ex & (WS_EX_NOACTIVATE | WS_EX_TRANSPARENT)) != 0)) return false;
         if (!Win32.GetWindowRect(hwnd, out var box) || box.Width < 60 || box.Height < 40) return false;
         var pid = Win32.ProcessOf(hwnd);
         if (owner != 0) return Win32.IsWindowVisible(owner) && Win32.ProcessOf(owner) == pid && Win32.Title(owner).Length > 0;

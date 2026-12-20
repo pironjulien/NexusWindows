@@ -93,6 +93,9 @@ row (`context`, shown in parentheses by look): target them as `Supprimer (NexusB
   dialog of the window already open is refused first: answer or close it.
 - Qt (VLC): click the bar item (`menuitem "Tools Alt+s"`); its menu is a window listed as « (popup) » by `windows`:
   look at it and click the item by index. A Qt drop-down: click it, then the option in its « (popup) ».
+- Chrome's toolbar (an extension's button, such as uBlock Origin Lite's): click the button by element (✓ when it reads
+  back expanded); its menu is a window listed as « (popup) » with `dialogOf` the browser window: look at it and click
+  its controls by element.
 - Chromium or Electron title bars (VS Code): refused in the background, nothing sent; the refusal names the window's
   own command list when its tree has one (« Open Quick Access »). Otherwise the foreground needs the user's agreement.
 

@@ -989,6 +989,40 @@ unsafe sealed partial class ComUia
         finally { Release(pattern); }
     }
 
+    // ---- A Chromium browser's own control (a views toolbar button) pressed through MSAA ----
+    // Chrome gives an extension's toolbar button no Invoke, answers E_FAIL to Expand, and its UI Automation
+    // LegacyIAccessible.DoDefaultAction returns S_OK without pressing it (lab of 20/12/2026). Its MSAA object does press it,
+    // in the background: Chrome names it, under the window's client object, by the negative of its unique id, the last
+    // part of its UI Automation runtime id. Its name and default action are read there first, so another control is never
+    // pressed; null when it has no default action (nothing sent).
+    [LibraryImport("oleacc.dll")] private static partial int AccessibleObjectFromWindow(nint hwnd, uint objectId, in Guid iid, out nint accessible);
+    [StructLayout(LayoutKind.Explicit, Size = 24)] struct AccChild { [FieldOffset(0)] public ushort Vt; [FieldOffset(8)] public int Id; }
+    static readonly Guid IidAccessible = new("618736e0-3c3d-11cf-810c-00aa00389b71");
+    public static bool? ChromiumDoDefaultAction(nint window, nint element, int[] runtimeId, Action beforeAct)
+    {
+        if (runtimeId.Length < 2 || runtimeId[^1] <= 0) throw new BackgroundNotApplicableException("No MSAA identity for this browser control: nothing was sent");
+        if (AccessibleObjectFromWindow(window, 0xFFFFFFFC /* OBJID_CLIENT */, IidAccessible, out var accessible) < 0 || accessible == 0)
+            throw new BackgroundNotApplicableException("No MSAA object for this browser window: nothing was sent");
+        try
+        {
+            var child = new AccChild { Vt = VT_I4, Id = -runtimeId[^1] };
+            static string Read(nint accessible, AccChild* child, int slot)
+            {
+                nint bstr = 0;
+                if (((delegate* unmanaged[Stdcall]<nint, AccChild*, nint*, int>)Vt(accessible)[slot])(accessible, child, &bstr) < 0 || bstr == 0) return "";
+                try { return Marshal.PtrToStringBSTR(bstr); } finally { Marshal.FreeBSTR(bstr); }
+            }
+            var name = CurrentName(element);
+            if (name.Length == 0 || Read(accessible, &child, 10 /* get_accName */) != name)
+                throw new BackgroundNotApplicableException("The browser control's MSAA object is not this control: nothing was sent");
+            if (Read(accessible, &child, 20 /* get_accDefaultAction */).Length == 0) return null;
+            beforeAct();
+            Check(((delegate* unmanaged[Stdcall]<nint, AccChild*, int>)Vt(accessible)[25])(accessible, &child)); // accDoDefaultAction
+            return true;
+        }
+        finally { Release(accessible); }
+    }
+
     // Caret at the end of the text (an empty range at the end of the element's document, selected): typing is appended.
     public static void CaretToEnd(nint element)
     {

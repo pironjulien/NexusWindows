@@ -276,7 +276,7 @@ static partial class Program
                     // Option of an open UIA combo box: picked, then the list closed again.
                     return FirstCall(() => ComBridge.Call(new ProgramBackgroundActionJson(op: "selectItem", windowId: (long)window, runtimeId: target.RuntimeId, containerRuntimeId: container.RuntimeId)));
                 }
-                return UiaClick(window, target, invoke: true, select: framework != "WinForm");
+                return UiaClick(window, target, invoke: true, select: framework != "WinForm", browserView: BrowserView(target, nodes));
             case "setValue":
             {
                 var value = Text(request, "value");
@@ -299,7 +299,7 @@ static partial class Program
                 var action = Text(request, "action");
                 if (action == "ScrollIntoView") return FirstCall(() => ComBridge.Call(new ProgramForegroundActionJson(op: "scrollIntoView", windowId: (long)window, runtimeId: target.RuntimeId, nativeWindow: (long)target.NativeWindow)));
                 if (classic && cls == "combobox") return ComboDropDown(own, action);
-                return UiaExpandCollapse(window, target, action);
+                return UiaExpandCollapse(window, target, action, BrowserView(target, nodes));
             }
             case "select":
             {
@@ -350,6 +350,9 @@ static partial class Program
         }
         return 0;
     }
+    // A control of a Chromium browser's own interface (its toolbar, drawn by views), not of a page: no document above it.
+    internal static bool BrowserView(Node target, List<Node> nodes) =>
+        target.FrameworkId == "Chrome" && target.Role != "document" && AncestorNode(target, nodes, "document") is null;
     static Node? AncestorNode(Node target, List<Node> nodes, string role)
     {
         foreach (var index in target.Ancestors.Reverse()) if (nodes[index].Role == role) return nodes[index];
@@ -853,15 +856,15 @@ static partial class Program
     // registers its client-side providers there for the whole process), a COM Invoke or Toggle from the same process
     // activated the target window despite AutoSetFocus = FALSE. Since 1.4.0 the managed client is no longer loaded at all
     // (tree read through COM); the patterns stay in the --com-worker child process (ComWorker.cs), isolated and time-bounded.
-    static Outcome UiaClick(nint window, Node target, bool invoke, bool select)
+    static Outcome UiaClick(nint window, Node target, bool invoke, bool select, bool browserView = false)
     {
         var cef = target.FrameworkId == "Chrome" && ChromiumInput.IsCefHost(window);
-        var order = ClickOrder(target.Role, invoke, select, cef);
+        var order = ClickOrder(target.Role, invoke, select, cef, browserView);
         // The Invoked proof is listened for only where a provider raises it (never the Win32/WinForms MSAA proxy).
         var listenInvoked = target.FrameworkId is not ("Win32" or "WinForm");
         return FirstCall(() => ComBridge.Call(new ProgramUiaClickJson(op: "click", windowId: (long)window, runtimeId: target.RuntimeId, nativeWindow: (long)target.NativeWindow, order: order, listenInvoked: listenInvoked)));
     }
-    internal static string[] ClickOrder(string role, bool invoke, bool select, bool cef)
+    internal static string[] ClickOrder(string role, bool invoke, bool select, bool cef, bool browserView = false)
     {
         // CEF/Steam: SelectionItem may change the accessible state without triggering the React tab. A click is Invoke, or
         // the MSAA default action when Invoke does not exist; the postcondition decides after THIS single send.
@@ -870,14 +873,23 @@ static partial class Program
         // A checkbox is toggled (Toggle); a button is invoked; a list item is selected.
         string[] order = role is "checkbox" ? ["toggle", "invoke"] :
             role is "radio" or "listitem" or "tab" or "treeitem" ? ["select", "invoke", "toggle"] :
+            // A button of a Chromium browser's toolbar that opens a menu (an extension's button, 19/12/2026) has no Invoke,
+            // and Chrome's views answer E_FAIL to Expand: it is pressed through its MSAA default action, which opens the
+            // menu in the background like a click, its expanded state read back.
+            role is "button" && browserView ? ["invoke", "toggle", "select", "browserDefault", "expand"] :
             role is "button" ? ["invoke", "toggle", "select", "expand"] : ["invoke", "toggle", "select"];
         return order.Where(p => (p != "invoke" || invoke) && (p != "select" || select)).ToArray();
     }
     static Outcome UiaSetValue(nint window, Node target, string value) =>
         FirstCall(() => ComBridge.Call(new ProgramUiaSetValueJson(op: "setValue", windowId: (long)window, runtimeId: target.RuntimeId, nativeWindow: (long)target.NativeWindow, value: value)));
-    static Outcome UiaExpandCollapse(nint window, Node target, string action)
+    static Outcome UiaExpandCollapse(nint window, Node target, string action, bool browserView = false)
     {
         if (action is not ("Expand" or "Collapse")) throw NothingSent("Only Expand and Collapse are background secondary actions");
+        // Expand of a collapsed menu button of a Chromium browser's toolbar: Chrome's views refuse the pattern (E_FAIL), the
+        // button is pressed through its default action instead, its expanded state read back (one read open, live, is left
+        // as is; one without a default action goes to Expand, nothing having been sent).
+        if (browserView && action == "Expand" && target.Expanded == false && target.Role == "button")
+            return FirstCall(() => ComBridge.Call(new ProgramUiaClickJson(op: "click", windowId: (long)window, runtimeId: target.RuntimeId, nativeWindow: (long)target.NativeWindow, order: new[] { "browserExpand", "expand" }, listenInvoked: false)));
         // Fallback through Invoke of a refused Expand: a proper UI Automation provider only (never the Win32/WinForms MSAA proxy).
         var invokeFallback = target.FrameworkId is not ("Win32" or "WinForm");
         return FirstCall(() => ComBridge.Call(new ProgramUiaExpandCollapseJson(op: "expandCollapse", windowId: (long)window, runtimeId: target.RuntimeId, nativeWindow: (long)target.NativeWindow, action: action, invokeFallback: invokeFallback)));
