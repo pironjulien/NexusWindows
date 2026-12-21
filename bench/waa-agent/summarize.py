@@ -3,7 +3,7 @@
 Writes summary.json and summary.md in the result folder. The 12 rehearsal tasks (rehearsal.json, used while the
 agent was developed) are reported apart as well, so the score can be read with and without them.
 
-    python summarize.py --result-dir /results --tasks evaluation_examples_windows/test_all.json --model claude-opus-5-5
+    python summarize.py --result-dir /results --tasks evaluation_examples_windows/test_all.json --model claude-opus-5-6
 """
 import argparse
 import datetime

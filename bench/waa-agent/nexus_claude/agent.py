@@ -35,8 +35,11 @@ from mm_agents.nexus_claude.run_stop import RunStopped, api_refusal, check_stop_
 
 logger = logging.getLogger("desktopenv.agent.nexus_claude")
 
-# $ per million tokens: input, output. Cache writes (5 min) cost 1.25x input, cache reads 0.1x input.
+# $ per million tokens: input, output. Cache writes (5 min) cost 1.25x input, cache reads 0.1x input, 0.05x on the 5.5 and
+# 5.6 Opus and Sonnet (pricing page read on 21/12/2026; the ledgers before that date counted 0.1x for Opus 5.5).
 PRICES = {
+    "claude-opus-5-6": (4.0, 20.0),
+    "claude-sonnet-5-6": (2.0, 10.0),
     "claude-opus-5-5": (4.0, 20.0),
     "claude-sonnet-5-5": (2.0, 10.0),
     "claude-opus-5": (5.0, 25.0),
@@ -44,6 +47,7 @@ PRICES = {
     "claude-sonnet-5": (2.0, 10.0),
     "claude-haiku-5-5": (0.10, 0.50),
 }
+CACHE_READ = {"claude-opus-5-6": 0.05, "claude-opus-5-5": 0.05, "claude-sonnet-5-6": 0.05, "claude-sonnet-5-5": 0.05}
 # A call a server-side fallback answered is priced at this ceiling (dearer than any fallback model).
 FALLBACK_CEILING = (10.0, 50.0)
 
@@ -281,7 +285,7 @@ class Watcher:
 
 
 class NexusClaudeAgent:
-    def __init__(self, model="claude-opus-5-5", effort="medium", vm_ip="20.20.20.21", bridge_port=5055,
+    def __init__(self, model="claude-opus-5-6", effort="medium", vm_ip="20.20.20.21", bridge_port=5055,
                  budget_usd=None, ledger_path=None, max_tokens=16000, watch_port=5056, strict=None, max_steps=15):
         # The arena env asserts one of its action spaces; this agent only ever returns DONE / FAIL, which the env
         # handles before looking at the action space.
@@ -342,7 +346,8 @@ class NexusClaudeAgent:
 
         response, cost = self._call_model()
         content = [b.model_dump(exclude_none=True) for b in response.content]
-        self.messages.append({"role": "assistant", "content": content})
+        if content:
+            self.messages.append({"role": "assistant", "content": content})
         logs.update({"stop_reason": response.stop_reason, "cost_usd": round(cost, 5),
                      "usage": response.usage.model_dump(exclude_none=True)})
 
@@ -350,7 +355,14 @@ class NexusClaudeAgent:
         uses = [b for b in content if b.get("type") == "tool_use"]
         results = []
         actions = []
+        # A reply cut short (refusal, max_tokens) may hold a call that is not whole: none of its calls runs, and each still
+        # gets its result, without which the API refuses the next request.
+        whole = response.stop_reason == "tool_use"
         for use in uses:
+            if not whole:
+                results.append({"type": "tool_result", "tool_use_id": use["id"], "is_error": True,
+                                "content": "Not run: your reply was cut off (%s)." % response.stop_reason})
+                continue
             if use["name"] == "finish":
                 status = use["input"].get("status")
                 self.finished = status
@@ -387,8 +399,8 @@ class NexusClaudeAgent:
         if self.step_measures:
             logs["observed"] = self.step_measures
         if response.stop_reason == "refusal":
-            # Nothing to execute; the next step asks again with the same state.
-            results = [{"type": "text", "text": "Your previous reply was declined. Continue the task."}]
+            # The next step goes on from the same state, after the results of the calls that did not run.
+            results = results + [{"type": "text", "text": "Your previous reply was declined. Continue the task."}]
         elif not uses:
             results = [{"type": "text", "text": "Continue with the tools, or call finish when the task is done."}]
         # The steps left, said when they run short (full runs: no step was kept to save or to finish, 58 tasks ran out).
@@ -614,9 +626,10 @@ def _price(model, response):
     usage = response.usage
     fallback = any(getattr(i, "type", None) == "fallback_message" for i in (getattr(usage, "iterations", None) or []))
     price_in, price_out = FALLBACK_CEILING if fallback else PRICES.get(model, FALLBACK_CEILING)
+    cache_read = 0.1 if fallback else CACHE_READ.get(model, 0.1)
     cost = ((usage.input_tokens or 0) * price_in
             + (getattr(usage, "cache_creation_input_tokens", 0) or 0) * price_in * 1.25
-            + (getattr(usage, "cache_read_input_tokens", 0) or 0) * price_in * 0.1
+            + (getattr(usage, "cache_read_input_tokens", 0) or 0) * price_in * cache_read
             + (usage.output_tokens or 0) * price_out) / 1e6
     return cost, fallback
 

@@ -21,7 +21,7 @@
 [CmdletBinding()]
 param(
     [ValidateSet('prepare', 'rehearsal', 'full', 'tasks')][string]$Mode = 'full',
-    [string]$Model = 'claude-opus-5-5',
+    [string]$Model = 'claude-opus-5-6',
     [ValidateSet('low', 'medium', 'high', 'xhigh', 'max')][string]$Effort = 'medium',
     [int]$MaxSteps = 15,
     # Hard cap for this run's ledger (resumes included). The full run's default leaves room for a second pass.
@@ -58,8 +58,8 @@ if ($Replay -and -not (Test-Path -LiteralPath (Join-Path $Replay 'tasks'))) { th
 $Distro = 'Ubuntu-24.04'
 $WaaRepo = 'https://github.com/microsoft/WindowsAgentArena'
 $WaaCommit = 'eb220c4dcf64babefc1bfc287edda91ab04132ed'
-$NexusVersion = '3.20.21'
-$NexusSha256 = 'd048f730ec7e99c67a458b59cad37ea7e14f2526dacba903b7ebc7c5662e2a43'
+$NexusVersion = '3.21.0'
+$NexusSha256 = '24002a1af637d46a354c94d242e280a0de6917c36c9570cabf7cfe8ab7a68015'
 $IsoUrl = 'https://go.microsoft.com/fwlink/?LinkId=2382600&clcid=0x409&culture=en-us&country=us'
 $Root = '/root/waa'                      # in the WSL distro (ext4: fast bind mounts for the 30 GB disk)
 $Here = $PSScriptRoot

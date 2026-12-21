@@ -61,6 +61,64 @@ def _act(mark):
     return {"type": "tool_result", "content": [{"type": "text", "text": head}]}
 
 
+def _agent_module():
+    """nexus_claude/agent.py without the SDK nor the arena, which this workstation does not have."""
+    package = types.ModuleType("mm_agents"); inner = types.ModuleType("mm_agents.nexus_claude")
+    saved = {name: sys.modules.get(name) for name in ("anthropic", "mm_agents", "mm_agents.nexus_claude", "mm_agents.nexus_claude.run_stop")}
+    sys.modules.update({"anthropic": types.ModuleType("anthropic"), "mm_agents": package, "mm_agents.nexus_claude": inner,
+                        "mm_agents.nexus_claude.run_stop": run_stop})
+    try:
+        import agent
+        return agent
+    finally:
+        for name, module in saved.items():
+            if module is None:
+                sys.modules.pop(name, None)
+            else:
+                sys.modules[name] = module
+
+
+class _Block:
+    def __init__(self, **fields):
+        self.fields = fields
+
+    def model_dump(self, exclude_none=True):
+        return dict(self.fields)
+
+
+class AgentTests(unittest.TestCase):
+    def setUp(self):
+        self.agent = _agent_module()
+
+    def step(self, stop_reason, blocks):
+        a = self.agent.NexusClaudeAgent.__new__(self.agent.NexusClaudeAgent)
+        a.vm_ip, a.max_steps, a.ran = "", 15, []
+        a.step, a.finished, a.finish_status, a.refusals = 1, None, None, {}
+        a.messages = [{"role": "user", "content": "task"}]
+        a.pending_results = [{"type": "text", "text": "go on"}]
+        reply = types.SimpleNamespace(stop_reason=stop_reason, content=[_Block(**b) for b in blocks], usage=_Block())
+        a._call_model = lambda: (reply, 0.0)
+        a._transcript = lambda entry: None
+        a._measured_tool = lambda name, arguments: a.ran.append(name) or {"text": "ok", "content": "ok", "is_error": False}
+        a.predict("task", None)
+        return a
+
+    def test_a_reply_cut_short_runs_nothing_and_answers_every_call(self):
+        call = {"type": "tool_use", "id": "t1", "name": "act", "input": {}}
+        for reason in ("refusal", "max_tokens"):
+            a = self.step(reason, [call])
+            self.assertEqual([], a.ran)
+            self.assertEqual("t1", a.pending_results[0]["tool_use_id"])
+            self.assertTrue(a.pending_results[0]["is_error"])
+        self.assertEqual("user", self.step("refusal", []).messages[-1]["role"])   # an empty reply is not sent back
+        self.assertEqual(["act"], self.step("tool_use", [call]).ran)
+
+    def test_a_cache_read_is_priced_as_the_model_bills_it(self):
+        usage = types.SimpleNamespace(input_tokens=0, output_tokens=0, cache_creation_input_tokens=0, cache_read_input_tokens=1000000, iterations=None)
+        for model, price in (("claude-opus-5-6", 0.2), ("claude-opus-5-5", 0.2), ("claude-opus-5", 0.5)):
+            self.assertAlmostEqual(price, self.agent._price(model, types.SimpleNamespace(usage=usage))[0])
+
+
 class SummaryTests(unittest.TestCase):
     def run_summary(self, tasks, stop=None):
         folder = tempfile.mkdtemp()

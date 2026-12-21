@@ -59,7 +59,9 @@ The arena's image dates from 2024; three things in it broke since, each fixed wi
 
 ## Model and rehearsals
 
-Model `claude-opus-5-5` (4 $ / 20 $ per million tokens), adaptive thinking, effort `medium`. Rehearsals on the 12
+Model `claude-opus-5-6` (4 $ / 20 $ per million tokens, cache reads 0.20 $), adaptive thinking, effort `medium`, for the
+runs of 7 January 2027; every run before that used `claude-opus-5-5` at the same prices, and its ledger counted cache
+reads at 0.40 $: the full runs cost about 41 $ (normal) and 45 $ (strict), not 48 $ and 54 $. Rehearsals on the 12
 tasks of `rehearsal.json` (results in `results/`):
 
 | Run | Change | Score | Cost |

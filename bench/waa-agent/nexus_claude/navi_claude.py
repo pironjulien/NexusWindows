@@ -5,9 +5,9 @@ GroundingDINO + Tesseract on the screenshot, with the a11y tree), its memory, an
 the arena server, the real mouse and keyboard of the VM. Only the model behind its planner changes: ClaudeVision
 answers the planner's process_images() calls with the Messages API, as the arena's GPT-4V wrappers do with OpenAI.
 
-Same as the nexus-claude agent: the model and effort (claude-opus-5-5, adaptive thinking, effort from the
+Same as the nexus-claude agent: the model and effort (claude-opus-5-6, adaptive thinking, effort from the
 environment), the server-side fallback, the ledger and its hard cap, and the bench observer's 3 axes (measured from
-each action's execution to the next observation). Navi's sampling temperature is not sent: Opus 5.5 does not accept it.
+each action's execution to the next observation). Navi's sampling temperature is not sent: Opus 5.5 and 5.6 do not accept it.
 """
 import base64
 import datetime
@@ -117,7 +117,7 @@ class ClaudeVision:
 class NaviClaudeAgent(NaviAgent):
     """Navi as the arena ships it, its planner answered by ClaudeVision, measured like nexus-claude."""
 
-    def __init__(self, model="claude-opus-5-5", effort="medium", vm_ip="20.20.20.21", budget_usd=None,
+    def __init__(self, model="claude-opus-5-6", effort="medium", vm_ip="20.20.20.21", budget_usd=None,
                  ledger_path=None, watch_port=5056, som_config=None, som_origin="oss", temperature=1.0):
         budget = float(budget_usd if budget_usd is not None else os.environ.get("NEXUS_WAA_BUDGET_USD", "0"))
         self.vision = ClaudeVision(model, effort, ledger_path or "./results/cost-ledger.jsonl", budget)
