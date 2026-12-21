@@ -21,6 +21,7 @@ static partial class McpServer
     {
         if (string.IsNullOrWhiteSpace(message)) return null;
         if (mode == DiagnosticMode.Stored) return Bounded(message);
+        message = Journal.Cause(message);
         if (DebugCategorical("status", message) is { } status) return status;
         // The outward-action refusal (GardeFous.Request): its reason is one of the registry's fixed phrases.
         const string outward = "Nothing was done. Outward action";
@@ -39,7 +40,7 @@ static partial class McpServer
             return named.Groups[3].Success ? "Target absent from current observation: look again (nothing was sent)" : named.Groups[1].Value + " (several elements match)";
         // Errors can echo a caller's key, target or typed text without quotes or punctuation: these fixed categories are
         // kept alone, never with their suffix.
-        foreach (var category in new[] { "Target not found", "Target missing", "Application identity changed", "Window identity changed", "Emergency stop", "Unknown modifier", "Unknown key", "Incomplete key combination", "User resumed", "Interaction budget expired",
+        foreach (var category in new[] { "Target not found", "Target missing", "Irreversible action", "Application identity changed", "Window identity changed", "Emergency stop", "Unknown modifier", "Unknown key", "Incomplete key combination", "User resumed", "Interaction budget expired",
             "Observation expired", "Observation already consumed or replaced", "Look at a named window first", "Look at the named window before acting", "Interface structure changed", "Semantic target count", "Ambiguous postcondition target", "The postcondition is already true before input", "An explicit postcondition is required", "Unknown postcondition field", "Unsupported postcondition field", "Empty postcondition", "Needs the foreground", "Window is disabled", "Window busy",
             "Input sent; no exact postcondition was supplied", "Postcondition not observed", "Current key delivery is uncertain", "Window command may have been sent", "Window application identity changed",
             "Target or its window is disabled", "Control identity changed", "Control ancestry changed", "Target is no longer present", "Target is no longer inside the window", "Target is off-screen",

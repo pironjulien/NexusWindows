@@ -202,7 +202,7 @@ static partial class McpServer
             if (requireReady && !Bool(focused, "focused") && (!nativeReady || Number(focused, "nativeWindow") == 0 || Number(focused, "nativeWindow") != (long)info.Focus))
                 throw new ActionRefusedException("The named keyboard target is not focused; no key sent");
         }
-        else focused = FocusedKeyLeaf(snapshot, state.RetainedFocus);
+        else focused = FocusedKeyLeaf(snapshot, state.RetainedFocus, nativeReady ? info.Focus : 0);
         if (requireReady && !nativeReady && !Bool(focused, "focused"))
             throw new ActionRefusedException("The keyboard focus cannot be verified in the named window; no key sent");
         if (Bool(focused, "password")) throw new GuardRailException("Password controls are refused; no key sent");
@@ -211,7 +211,10 @@ static partial class McpServer
     // The focused element a key without target goes to. Several focused leaves (Chrome: the address bar and the page
     // both report keyboard focus) are resolved by the field the batch just aimed at (click, set or type), when it is one
     // of them (04/11: Enter after a set of the address bar was refused, "Keyboard focus is ambiguous"); otherwise refused.
-    internal static JsonObject? FocusedKeyLeaf(JsonObject snapshot, JsonObject? retained)
+    // A bare container beside it (File Explorer: the selected file and an unnamed pane of its tab bar both report the focus,
+    // usage logs of December 2026, every key without a target refused) is no place to type: left out, unless the keyboard
+    // focus is known to be in another window than the element that remains.
+    internal static JsonObject? FocusedKeyLeaf(JsonObject snapshot, JsonObject? retained, nint focus = 0)
     {
         var candidates = Elements(snapshot).OfType<JsonObject>().Where(e => !Bool(e, "ocr") && Bool(e, "focused")).ToList();
         var leaves = candidates.Where(e => !candidates.Any(other => !ReferenceEquals(e, other) && (other["ancestors"] as JsonArray)?.Any(i => Number(e, "index", -1) == i?.GetValue<int>()) == true)).ToList();
@@ -221,7 +224,18 @@ static partial class McpServer
             var aimed = FindNative(snapshot, retained);
             if (aimed.Count == 1 && leaves.Any(leaf => ReferenceEquals(leaf, aimed[0]))) return aimed[0];
         }
+        // Never one of a web page: an unnamed focusable block there takes the keys (a grid, a canvas).
+        var named = leaves.Where(e => InWebPage(snapshot, e) || !(Str(e, "role") is "pane" or "group" or "custom" && Str(e, "name").Length == 0 && Str(e, "automationId").Length == 0 && Str(e, "value").Length == 0)).ToList();
+        if (named.Count == 1 && FocusIn(snapshot, named[0], focus)) return named[0];
         throw new ActionRefusedException("Keyboard focus is ambiguous; no key sent");
+    }
+    // Whether the thread's focus window is the element's own window (its nearest native one) or one of its relatives.
+    static bool FocusIn(JsonObject snapshot, JsonObject element, nint focus)
+    {
+        if (focus == 0) return true;
+        var chain = (element["ancestors"] as JsonArray ?? []).Select(i => Elements(snapshot).OfType<JsonObject>().FirstOrDefault(e => Number(e, "index", -1) == i!.GetValue<int>())).OfType<JsonObject>().Append(element);
+        var own = (nint)Number(chain.LastOrDefault(e => Number(e, "nativeWindow") != 0), "nativeWindow");
+        return own == 0 || own == focus || KeyIsChild(own, focus) || KeyIsChild(focus, own);
     }
     internal static string KeyPermissionStamp(JsonObject snapshot, JsonObject focus, string title)
     {

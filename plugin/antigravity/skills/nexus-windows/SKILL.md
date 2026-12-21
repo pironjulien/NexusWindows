@@ -63,8 +63,10 @@ code or create a second client for an ordinary task. A step is `kind` + its fiel
 
    - Input stays in the background by default. `fallback:false` is per step and forbids physical input.
    - `look(show=...)`: `auto` (default), `elements`, `text`, `image`, `both`, `changes`, `table`, `none` (`mode` is its
-     older name). `then="none"` to chain without the state; `then="changes"` (or `look(show="changes")`) returns only what changed
-     since the last list (`+` added, `~` changed, `-` removed; the others keep their `[N]`); `look(show="text")` to
+     older name). An `act` on a window already listed answers with what changed since (`+` added, `~` changed with
+     `(was …)`, `-` removed; the others keep their `[N]`), and the windows it saw open or close (`windowsOpened`,
+     `windowsClosed`): aim at those ids directly. `then="elements"` for the whole list, `then="none"` for neither;
+     `look(show="changes")` compares the same way. `look(show="text")` to
      read a long document; `look(region=[...])` to zoom. An image identical to the last one sent for that window is
      not attached again (`show="image"` always attaches it).
    - Dense windows (chat apps, IDEs): the list skips unnamed layout wrappers and, when it is cut, its summary names
@@ -76,9 +78,10 @@ code or create a second client for an ordinary task. A step is `kind` + its fiel
      above or below the visible part is scrolled into view by the engine before input, so `set` + `click` on it work
      in one `act`; `scroll` accepts a page without a name (`[N]` of its document).
 3. Reports per step: **✓** effect verified, **=** already in the wanted state (nothing sent), **~** sent without
-   read-back (the image is joined: check it), **✗** failed, refused or not reached (the batch stops, image joined).
+   read-back (judge it by the changes listed; the image is joined when nothing changed), **✗** failed, refused or not reached (the batch stops; image joined when nothing changed).
    - `status`, `technique`, `foregroundTaken` and `progress` report what happened. Use the returned observation
-     for the next action; `~` or a failed/refused step requires a fresh look before deciding what remains.
+     for the next action; the changes listed after a `~` are that fresh look. Changes that do not show the effect, or a
+     failed/refused step, need another one before deciding what remains.
    - "no visible effect" without a check: do not replay blindly, `look` first.
    - A click that closes its own window (a dialog's OK) is ✓ by the closure (window handle destroyed); an `expect` on
      that window can no longer be read and stays `~`: check the effect in the window that remains.

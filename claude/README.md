@@ -152,14 +152,24 @@ Later: `act(window="Settings form", routine="save-form")`.
 
 ## What it does
 
-### Only what changed (`then="changes"`, `show="changes"`)
+### Only what changed (`act` by default, `show="changes"`)
 
-After an action, `act(then="changes")` (or `look(show="changes")`) returns only what changed since the last list
-shown for that window: `+` added, `~` changed (text, state or moved), `-` removed; every other element keeps its
-`[N]`. A common scroll of many elements is one line naming them as ranges (`[2-21]`), not a full list. Comparison is
+After an action on a window already listed, `act` returns only what changed since that list (`look(show="changes")` does
+the same): `+` added, `~` changed (text, state or moved) with what it was, `-` removed; every other element keeps its
+`[N]`:
+
+```text
+~ [59] text "L’affichage est 56" focused=true id=CalculatorResults (was "L’affichage est 8")
+```
+
+An element its application renames is followed by its automation id, else by its place. The answer also names the windows
+that opened or closed since the steps began (`windowsOpened`, `windowsClosed`): a dialog is aimed at without listing the
+windows again. A step whose effect was not proved stays `~`: the changes are what the AI judges it by; when nothing
+changed, the answer says so and joins the image. `then="elements"` returns the whole list. A common scroll of many elements is one line naming them as ranges (`[2-21]`), not a full list. Comparison is
 made in the window's own frame, so moving the window is not a change. A removed `[N]` is never given again, and an
 element whose change was cut from a long report loses its `[N]` until the next `look`. When almost everything changed
-(60 %), the full list is returned. Measured: 2 to 2.6 times shorter than the full list after a click.
+(60 %), the full list is returned. Measured on the 1,113 acts of two WindowsAgentArena runs that can be compared: 2.7
+times shorter than the full list.
 
 ### Text read from the image (OCR fallback)
 

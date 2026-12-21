@@ -180,6 +180,7 @@ static partial class McpServer
         // README: a routine replayed after an update of its application says so (the replay still re-verifies every step).
         var appNote = entryForRun != null && Str(entryForRun, "revision").Length > 0 && Str(entryForRun, "revision") != Str(start, "revision")
             ? "Application updated since the routine was saved" : null;
+        state.BatchStart = start; // what the steps change is read against it (FinishLegacyAct)
         var localTargetContext = !structureCheckedBeforeLease
             ? ValidateNativeObservation(observed, start, args, steps)
             : ValidateNativeTargetContext(observed, start, args, steps);
@@ -237,6 +238,7 @@ static partial class McpServer
                 EmergencyStop.ThrowIfStopped(); state.Interaction?.Check();
                 var before = RoutineStepSnapshot(start, step, operation, routine, remember, i, next, interaction != null, () => InspectNative(state));
                 if (Str(before, "processStartedUtc") != Str(start, "processStartedUtc") || Str(before, "revision") != Str(start, "revision")) throw new ActionRefusedException("Application identity changed during batch");
+                var found = before;
                 before = PrepareNativeTarget(state, step, before, () => preparationInputAttempted = true);
                 if (Str(before, "processStartedUtc") != Str(start, "processStartedUtc") || Str(before, "revision") != Str(start, "revision")) throw new ActionRefusedException("Application identity changed while preparing the target; no primary action sent");
                 // The batch's opening read stands for this check when the step went on from it untouched (its first step, no
@@ -245,8 +247,13 @@ static partial class McpServer
                 {
                     // Recheck the local action context after activation/materialization and immediately before the
                     // primary gesture. A live sibling may change; a local selection, field or modal may not.
+                    // After a step of this batch, against the window as this step found it, no longer against the look: the
+                    // batch's own click had changed the selection, and its next step on the same item was refused (File
+                    // Explorer, a click then a right click on a file, 21/12/2026).
                     before = InspectNative(state);
-                    ValidateNativeTargetContext(observed, before, args, steps);
+                    if (completedThisCall > 0 && OpenedDialog(observed, before) is { } dialog)
+                        throw new ActionRefusedException($"A dialog opened after the previous step (\"{dialog}\"): look, then act on it; no input sent");
+                    ValidateNativeTargetContext(completedThisCall > 0 ? found : observed, before, args, steps);
                 }
                 var anchor = AnchorNative(before, step);
                 stepBefore = before;
@@ -343,6 +350,13 @@ static partial class McpServer
         var response = BatchResponse(state, results, steps.Count, steps.Count, unconfirmed ? "unverified" : "success", null, appNote);
         if (persistenceError != null) { response["structuredContent"]!["persistenceError"] = persistenceError; response["content"]!.AsArray().Add(EngineJson.Node(TextBlock(persistenceError))); }
         return response;
+    }
+    // The name of a dialog drawn inside the window that the look did not show, null when there is none.
+    internal static string? OpenedDialog(JsonObject observed, JsonObject current)
+    {
+        static IEnumerable<JsonObject> Dialogs(JsonObject snapshot) => Elements(snapshot).OfType<JsonObject>().Where(e => Str(e, "role") is "window" or "dialog" && e["ancestors"] is JsonArray { Count: > 0 } && e["runtimeId"] is JsonArray { Count: > 0 });
+        var known = Dialogs(observed).Select(e => e["runtimeId"]!.ToJsonString()).ToHashSet(StringComparer.Ordinal);
+        return Dialogs(current).FirstOrDefault(e => !known.Contains(e["runtimeId"]!.ToJsonString())) is { } opened ? Str(opened, "name") : null;
     }
     static string ReviewKey(string app, string routine) => Routines.ApplicationKey(app) + "|" + routine;
     internal static void NoteUnreadablePoint(JsonObject stepResult, JsonObject step, JsonObject before)

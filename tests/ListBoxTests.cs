@@ -57,7 +57,7 @@ public class ListBoxTests
         }, null)!["status"]!.GetValue<string>());
     }
 
-    sealed class ListBoxLab : IDisposable
+    internal sealed class ListBoxLab : IDisposable
     {
         readonly Process process;
         public readonly JsonObject Windows;

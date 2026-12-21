@@ -12,7 +12,7 @@ namespace NexusWindows.Tests;
 [Collection("Engine")]
 public class ThreeProfilesBehaviorTests
 {
-    sealed class WpfLab : IDisposable
+    internal sealed class WpfLab : IDisposable
     {
         readonly Process process;
         public readonly long Window;

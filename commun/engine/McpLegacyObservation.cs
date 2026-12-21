@@ -17,9 +17,52 @@ static partial class McpServer
         // (README: moving the window is not a change, a scroll is a move); kept whether or not an image is shown.
         public Dictionary<int, string> Contents = new();
         public Dictionary<int, string> Places = new();
+        // What each element was when it was last told, to say « (was …) » and to follow an element its application renames
+        // (Calculator's display: another name, so another index).
+        public Dictionary<int, ElementFact> Facts = new();
+        // The window's elements were listed whole (not a query, a region, an image): an act may then answer by changes.
+        public bool Listed;
         public HashSet<int> Shown = new();
         public JsonObject? Image;
         public Dictionary<string, string> Sent = new(StringComparer.Ordinal);
+    }
+    internal sealed record ElementFact(string Role, string Id, string Corner, string Name, string States, string Runtime = "");
+    internal static ElementFact FactOf(JsonObject element, JsonObject? frame)
+    {
+        var states = "";
+        if (element["value"] != null && !Bool(element, "password")) states += $" value=\"{Truncate(Str(element, "value"), 80)}\"";
+        foreach (var field in new[] { "checked", "selected", "expanded" }) if (element[field] != null) states += $" {field}={element[field]}";
+        states += Bool(element, "disabled") ? " disabled=true" : "";
+        var corner = frame != null && element["bounds"] is JsonArray { Count: 4 } b ? $"{Math.Round(b[0]!.GetValue<double>() - Number(frame, "left"))},{Math.Round(b[1]!.GetValue<double>() - Number(frame, "top"))}" : "";
+        return new(Str(element, "role"), Str(element, "automationId"), corner, Truncate(Str(element, "name"), 80), states, element["runtimeId"] is JsonArray { Count: > 0 } id ? id.ToJsonString() : "");
+    }
+    // « (was "L'affichage est 0") »: what differs from the element as it was last told, nothing when only its focus or place did.
+    internal static string Was(ElementFact old, ElementFact now)
+    {
+        var name = old.Name != now.Name ? $" \"{old.Name}\"" : "";
+        var states = old.States != now.States ? old.States.Length > 0 ? old.States : " without that state" : "";
+        return name.Length + states.Length > 0 ? $" (was{name}{states})" : "";
+    }
+    // The elements that got another index, new -> old: the same live element under the same name (File Explorer numbers its
+    // files by position, so one file deleted renumbers all those below), then those their application renamed: the same role
+    // and automation id, else the same role at the same corner of the window. One on each side; anything less certain stays
+    // one added and one removed, and so does an item of a list, whose number and place pass to its neighbour.
+    static bool Item(ElementFact fact) => fact.Role is "listitem" or "treeitem" or "dataitem" or "headeritem" or "tab" && fact.Id.All(char.IsAsciiDigit);
+    internal static Dictionary<int, int> Renamed(IReadOnlyDictionary<int, ElementFact> before, IReadOnlyDictionary<int, ElementFact> after)
+    {
+        var pairs = new Dictionary<int, int>();
+        foreach (var key in new Func<ElementFact, string>[]
+        {
+            f => f.Runtime.Length > 0 && f.Name.Length > 0 ? f.Role + f.Runtime + f.Name : "",
+            f => f.Id.Length > 0 && !Item(f) ? f.Role + "#" + f.Id : "",
+            f => f.Corner.Length > 0 && !Item(f) ? f.Role + "@" + f.Corner : "",
+        })
+        {
+            var gone = before.Where(p => !after.ContainsKey(p.Key) && !pairs.ContainsValue(p.Key) && key(p.Value).Length > 0).GroupBy(p => key(p.Value)).Where(g => g.Count() == 1).ToDictionary(g => g.Key, g => g.Single().Key);
+            foreach (var g in after.Where(p => !before.ContainsKey(p.Key) && !pairs.ContainsKey(p.Key) && key(p.Value).Length > 0).GroupBy(p => key(p.Value)).Where(g => g.Count() == 1).ToList())
+                if (gone.TryGetValue(g.Key, out var old)) pairs[g.Single().Key] = old;
+        }
+        return pairs;
     }
     static readonly ConditionalWeakTable<SessionState, Dictionary<long, NativeLookMemory>> NativeLooks = new();
     [ThreadStatic] static (long Window, string Birth)? BoundObservationIdentity;
@@ -360,25 +403,33 @@ static partial class McpServer
         var previousLines = memory.Lines;
         var contents = Elements(snapshot).OfType<JsonObject>().ToDictionary(e => (int)Number(e, "index"), e => NativeLine(e, null));
         var places = Elements(snapshot).OfType<JsonObject>().ToDictionary(e => (int)Number(e, "index"), e => PlaceInWindow(e, snapshot["frame"] as JsonObject));
-        var previousContents = memory.Contents; var previousPlaces = memory.Places;
+        var previousContents = memory.Contents; var previousPlaces = memory.Places; var previousFacts = memory.Facts;
+        var facts = Elements(snapshot).OfType<JsonObject>().ToDictionary(e => (int)Number(e, "index"), e => FactOf(e, snapshot["frame"] as JsonObject));
         var changed = show == "changes" && previousLines.Count > 0;
         bool Moved(int i) => previousPlaces.TryGetValue(i, out var was) && was.Length > 0 && places[i].Length > 0 && was != places[i];
         bool Differs(int i) => !previousContents.TryGetValue(i, out var old) || old != contents[i] || Moved(i);
         var visible = Elements(snapshot).OfType<JsonObject>().Where(e => Wanted(e) && Inside(e) && !Noise(e)).ToList();
         var candidates = visible.Where(e => !changed || Differs((int)Number(e, "index"))).ToList();
         // When almost everything changed (60 %), the full list says more than a list of changes (README).
-        var mostChanged = changed && visible.Count > 0 && candidates.Count >= 0.6 * visible.Count;
+        // What went away counts too, of what the AI was told only (a long page left for a short view, 21/12/2026).
+        var renamed = changed ? Renamed(previousFacts, facts) : [];
+        var gone = changed ? previousLines.Keys.Where(i => !allLines.ContainsKey(i) && memory.Shown.Contains(i) && !renamed.ContainsValue(i)).ToHashSet() : [];
+        var mostChanged = changed && visible.Count > 0 && candidates.Count + gone.Count >= 0.6 * (visible.Count + gone.Count);
         if (mostChanged) { changed = false; candidates = visible; }
         // A common scroll: elements whose only change is their place become one line of index ranges.
         var movedOnly = changed ? candidates.Select(e => (int)Number(e, "index")).Where(i => previousContents.TryGetValue(i, out var old) && old == contents[i] && Moved(i)).ToHashSet() : [];
         if (movedOnly.Count < 2) movedOnly.Clear();
         var listed = candidates.Where(e => !movedOnly.Contains((int)Number(e, "index"))).Take(maximum).ToList();
         var lines = listed.ToDictionary(e => (int)Number(e, "index"), e => allLines[(int)Number(e, "index")]);
-        var removed = changed ? previousLines.Where(p => !allLines.ContainsKey(p.Key) && (query.Length == 0 || alternatives.Any(a => p.Value.Contains(a, StringComparison.OrdinalIgnoreCase)))).Select(p => "- " + p.Value).ToList() : [];
-        var rendered = changed ? lines.Select(p => (previousLines.ContainsKey(p.Key) ? "~ " : "+ ") + p.Value).Concat(removed).ToList() : lines.Values.ToList();
+        var removed = changed ? previousLines.Where(p => gone.Contains(p.Key) && (query.Length == 0 || alternatives.Any(a => p.Value.Contains(a, StringComparison.OrdinalIgnoreCase)))).Select(p => "- " + p.Value).ToList() : [];
+        string ChangeLine(int index, string line) =>
+            renamed.TryGetValue(index, out var old) ? "~ " + line + (Was(previousFacts[old], facts[index]) is { Length: > 0 } was ? was.Replace(" (was", $" (was [{old}]", StringComparison.Ordinal) : $" (was [{old}])")
+            : previousLines.ContainsKey(index) ? "~ " + line + (previousFacts.TryGetValue(index, out var fact) ? Was(fact, facts[index]) : "") : "+ " + line;
+        var rendered = changed ? lines.Select(p => ChangeLine(p.Key, p.Value)).Concat(removed).ToList() : lines.Values.ToList();
         if (movedOnly.Count > 0) rendered.Insert(0, $"~ {IndexRanges(movedOnly)} moved");
         if (mostChanged) rendered.Insert(0, "Most of the window changed: full list.");
-        if (changed && rendered.Count == 0) rendered = ["No visible element change since the previous look."];
+        var nothingListed = changed && rendered.Count == 0;
+        if (nothingListed) rendered = ["No visible element change since the previous look."];
         if (show == "text") rendered = [Str(snapshot["accessibility"], "document_text")];
         if (show is "none" or "image") rendered.Clear();
         JsonObject? table = null;
@@ -393,13 +444,27 @@ static partial class McpServer
         // A narrowed look (query, within) adds what it lists to what the previous looks showed, instead of hiding it (05/11:
         // "This index was not displayed" for a button listed by the full look just before). Each #N still carries its
         // identity, checked again before any input.
-        memory.Lines = allLines; memory.Contents = contents; memory.Places = places; memory.Shown = table != null ? [within] : changed || query.Length > 0 || within >= 0 ? memory.Shown.Where(allLines.ContainsKey).Concat(lines.Keys).ToHashSet() : listed.Select(e => (int)Number(e, "index")).ToHashSet();
+        // The reference of the next "changes" is what was told: an element this look did not list (a query, a region, an
+        // image, a list cut short) keeps the state it was last told in, so that its change is still said later.
+        // One that appeared since the window was listed stays to be told as well.
+        var narrowed = query.Length > 0 || within >= 0 || show is "none" or "image" or "text" or "table";
+        var told = show is "none" or "image" or "text" or "table" ? [] : lines.Keys.Concat(movedOnly).ToHashSet();
+        Dictionary<int, T> Told<T>(Dictionary<int, T> before, Dictionary<int, T> now)
+        {
+            var kept = narrowed ? new Dictionary<int, T>(before) : before.Where(p => now.ContainsKey(p.Key)).ToDictionary(p => p.Key, p => p.Value);
+            foreach (var (index, value) in now) if (told.Contains(index) || !memory.Listed && !kept.ContainsKey(index)) kept[index] = value;
+            return kept;
+        }
+        memory.Lines = Told(previousLines, allLines); memory.Contents = Told(previousContents, contents); memory.Places = Told(previousPlaces, places); memory.Facts = Told(previousFacts, facts);
+        if (!narrowed && !changed) memory.Listed = true;
+        memory.Shown = changed || narrowed ? memory.Shown.Where(allLines.ContainsKey).Concat(table != null ? [within] : show is "none" or "image" or "text" ? [] : lines.Keys).ToHashSet() : listed.Select(e => (int)Number(e, "index")).ToHashSet();
         if (shot?["marks"]?["drawn"] is JsonArray drawn && wantsImage) foreach (var shown in drawn) memory.Shown.Add(shown!.GetValue<int>());
         var routines = new NativeRoutineMemory(state.Agent, target.App); routines.Sync();
         var data = snapshot.DeepClone().AsObject(); data["observation"] = id; data["window"] = target.Id; data["hwnd"] = target.Id; data["title"] = target.Title; data["routines"] = routines.List();
         // The data of the look, sent whole with format="json" only (McpServer.ForWire): the full tree and document text
         // (~25,000 tokens on a long web page, Chrome Web Store dashboard, 31/10) only with detail="full" or show="text"; an
         // image or a filtered look carries only the elements it lists and a short summary.
+        if (nothingListed) data["nothingListed"] = true;
         data["elements"] = new JsonArray((show is "none" or "image" ? [] : listed).Select(e => Str(args, "detail") != "full" ? CompactElement(e) : e.DeepClone()).ToArray());
         if (Str(args, "detail") != "full" && show != "text" && data["accessibility"] is JsonObject accessibility)
         {
@@ -415,8 +480,8 @@ static partial class McpServer
             + (echoes > 0 ? $"; {echoes} label(s) repeating their parent hidden" : "")
             + (Elements(snapshot).OfType<JsonObject>().Count(e => (e["flags"] as JsonArray)?.Any(f => f?.ToString() == "unreadable") == true) is var unreadable and > 0
                 ? $"; content of {unreadable} element(s) unreadable by UI Automation (flag unreadable): use the image and image points there" : "")
-            + (candidates.Count > listed.Count ? $"; {candidates.Count - listed.Count} more: narrow with query, within or max_elements" : "")
-            + (skeleton && within < 0 && query.Length == 0 && candidates.Count > listed.Count && Regions(snapshot, parents) is { Count: > 0 } regions ? "; regions (look within=N): " + string.Join(", ", regions) : "")
+            + (candidates.Count - movedOnly.Count > listed.Count ? $"; {candidates.Count - movedOnly.Count - listed.Count} more: narrow with query, within or max_elements" : "")
+            + (skeleton && within < 0 && query.Length == 0 && candidates.Count - movedOnly.Count > listed.Count && Regions(snapshot, parents) is { Count: > 0 } regions ? "; regions (look within=N): " + string.Join(", ", regions) : "")
             + (show == "text" || Str(args, "detail") == "full" ? "" : "; full tree and document text with detail=\"full\"") + ".";
         var routineInfo = Str(args, "routine_info"); if (routineInfo.Length > 0) { var entry = routines.Read(routineInfo) ?? throw new InvalidOperationException("Routine not found"); data["routineDefinition"] = entry.DeepClone(); state.ReviewedRoutines[ReviewKey(target.App, routineInfo)] = RoutineStamp(entry); }
         var text = $"window {target.Id} \"{target.Title}\" · observation {id}\n" + string.Join('\n', rendered);
@@ -623,12 +688,43 @@ static partial class McpServer
         }
         return false;
     }
+    // The windows that appeared or went away since the steps began (a dialog, a menu, a document's window), so that the next
+    // call aims at them without listing every window first (full runs of 16-17/12/2026: 131 « windows » calls right after an
+    // uncertain act, in each mode). Whose act opened them is not claimed: the user or another application may have.
+    internal static void ReportWindows(JsonObject data, List<(long Id, string App, string Title, long Pid, long Owner, string OwnerTitle)>? before, List<(long Id, string App, string Title, long Pid, long Owner, string OwnerTitle)> now)
+    {
+        if (before == null) return;
+        static JsonArray Rows(IEnumerable<(long Id, string App, string Title, long Pid, long Owner, string OwnerTitle)> windows) => new(windows.Take(5).Select(w =>
+        {
+            var row = new JsonObject { ["window"] = w.Id, ["title"] = Truncate(w.Title, 120), ["app"] = w.App };
+            if (w.Owner != 0) row["dialogOf"] = w.Owner;
+            return (JsonNode)row;
+        }).ToArray());
+        var known = before.Select(w => w.Id).ToHashSet(); var present = now.Select(w => w.Id).ToHashSet();
+        if (Rows(now.Where(w => !known.Contains(w.Id))) is { Count: > 0 } opened) data["windowsOpened"] = opened;
+        if (Rows(before.Where(w => !present.Contains(w.Id))) is { Count: > 0 } closed) data["windowsClosed"] = closed;
+    }
+    // What an unproved batch says next, from the window as its steps found it and as they left it.
+    internal static string NextAfter(bool changed, bool listed, bool image, bool focusOnly = false) => (changed
+        ? "The window changed after these steps" + (listed ? " (below, with what each element was): read it to judge their effect" : "; read it to judge their effect")
+        : focusOnly ? "Only the keyboard focus moved after these steps" + (listed ? " (below)" : "")
+        : "Nothing changed in the window's elements after these steps: they may have had no effect there" + (listed ? "; any difference listed below is older" : "") + (image ? "; see the image" : ""))
+        + ". No step will be replayed automatically";
     static JsonObject FinishLegacyAct(SessionState state, JsonObject args, JsonObject result)
+    {
+        var windowsBefore = state.WindowsBefore; state.WindowsBefore = null;
+        var finished = FinishLegacyActWindow(state, args, result);
+        if (finished["structuredContent"] is JsonObject data && data["operation"] == null && data["forgotten"] == null)
+            try { ReportWindows(data, windowsBefore, windowsBefore == null ? [] : ListDesktopWindows()); }
+            catch (Exception error) when (error is not EmergencyStopException) { /* the steps are done and reported: a list that cannot be read adds nothing */ }
+        return finished;
+    }
+    static JsonObject FinishLegacyActWindow(SessionState state, JsonObject args, JsonObject result)
     {
         // The three profiles get the updated window in the same answer unless then="none" (one call instead of act + look).
         if (result["structuredContent"]?["forgotten"] != null || result["structuredContent"]?["operation"] != null || Str(args, "then", "auto") == "none" || state.BoundWindow is not { } target || !Win32.IsWindow((nint)target.Id)) return result;
         var status = Str(result["structuredContent"], "status");
-        JsonObject? settled = null;
+        JsonObject settled;
         try
         {
             // An explicit settle_ms is waited in full. By default the window is read until two readings 50 ms apart are
@@ -638,6 +734,7 @@ static partial class McpServer
             {
                 var delay = (int)Math.Clamp(Number(args, "settle_ms", 300), 0, 5000);
                 var timer = Stopwatch.StartNew(); while (timer.ElapsedMilliseconds < delay) { EmergencyStop.ThrowIfStopped(); Thread.Sleep((int)Math.Min(50, delay - timer.ElapsedMilliseconds)); }
+                settled = InspectNative(state);
             }
             else
             {
@@ -649,8 +746,25 @@ static partial class McpServer
             // application acknowledged (its message says so; the elements read after it are the useful part).
             var acknowledgedOnly = status == "unverified" && result["structuredContent"]?["steps"] is JsonArray done && done.OfType<JsonObject>()
                 .All(s => Str(s, "mark") != "~" || Str(s, "message") is InvokedProof or HandledProof);
-            var presentation = Str(args, "then", "auto"); if (status is "unverified" or "failed" && presentation == "auto" && !acknowledgedOnly) presentation = "both";
-            var observed = ObserveCompatibleNative(state, new JsonObject { ["window"] = target.Id, ["show"] = presentation }, false, fresh: settled);
+            var presentation = Str(args, "then", "auto");
+            // By default, a window already listed whole answers by what changed (the engine sees it: in the full runs of
+            // 16-17/12/2026, 82 and 90 % of the uncertain acts had changed the window, and the whole list was 2.7 times
+            // longer); its image comes with it only when an unproved batch changed nothing there. A window never listed,
+            // or too poor to tell (canvas, self-drawn), is shown as before.
+            // A browser page not published in the background says nothing through its toolbar: shown as before too.
+            var telling = Elements(settled).Count >= 6 && Str(settled, "publication") != "background-unreadable";
+            var unproved = status is "unverified" or "failed";
+            if (presentation == "auto" && LookMemory(state, target.Id).Listed && telling) presentation = "changes";
+            else if (unproved && presentation == "auto" && !acknowledgedOnly) presentation = "both";
+            // Against the window as the steps found it, not against the last list, which may be older than them.
+            var changedBySteps = state.BatchStart is not { } start || RepeatStateDigest(start) != RepeatStateDigest(settled);
+            static string Focus(JsonObject snapshot) => string.Join("|", Elements(snapshot).OfType<JsonObject>().Where(e => Bool(e, "focused")).Select(e => e["runtimeId"]?.ToJsonString() + Str(e, "role") + Str(e, "name")));
+            var focusOnly = !changedBySteps && Focus(state.BatchStart!) != Focus(settled);
+            var look = new JsonObject { ["window"] = target.Id, ["show"] = presentation };
+            if (presentation == "changes" && unproved && !changedBySteps) look["capture_screenshot"] = true;
+            var observed = ObserveCompatibleNative(state, look, false, fresh: settled);
+            if (status == "unverified" && telling && result["structuredContent"]!["handOff"] == null)
+                result["structuredContent"]!["next"] = NextAfter(changedBySteps, presentation == "changes" && !Bool(observed["structuredContent"], "nothingListed"), observed["structuredContent"]?["image"] != null, focusOnly);
             foreach (var block in observed["content"]!.AsArray()) result["content"]!.AsArray().Add(block!.DeepClone());
             result["structuredContent"]!["observation"] = observed["structuredContent"]?.DeepClone();
         }
@@ -666,6 +780,10 @@ static partial class McpServer
     static JsonObject RunClaudeCompatibleAct(SessionState state, JsonObject args, bool modern)
     {
         var controls = RoutineCompatibilityArgs(args);
+        // For every act that may send something, panels and continuations included; never one left by a refused act.
+        var asked = Str(controls, "operation", "run");
+        state.WindowsBefore = asked == "continue" || asked == "run" && (args["steps"] is JsonArray { Count: > 0 } || controls["routine"] is JsonValue) ? ListDesktopWindows() : null;
+        state.BatchStart = null;
         if (PlanShellAct(args) == null && Str(controls, "operation", "run") == "run")
         {
             var prior = state.BoundWindow;

@@ -70,11 +70,16 @@ static class Journal
     }
 
     // Messages whose suffix can echo a caller's value without delimiters: only the fixed category is journaled.
-    static readonly string[] ValueBearingErrors = ["Unknown modifier", "Unknown key", "Target not found", "Target missing", "Incomplete key combination"];
+    static readonly string[] ValueBearingErrors = ["Unknown modifier", "Unknown key", "Target not found", "Target missing", "Incomplete key combination", "Irreversible action"];
 
+    // A key's failure starts with what was delivered before it (« 0 earlier combination(s) delivered. Current combination not
+    // sent: … »): the cause after it is what a log is read for (December 2026: ten failures logged « 0 earlier combination »).
+    internal static string Cause(string error) => KeyPrefixRegex.Match(error) is { Success: true } prefix && prefix.Length < error.Length ? error[prefix.Length..] : error;
+    static readonly System.Text.RegularExpressions.Regex KeyPrefixRegex = new(@"^\s*\d+ earlier combination\(s\) delivered\. Current combination (may have been sent|not sent): ", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
     public static string? CleanError(string? error)
     {
         if (string.IsNullOrWhiteSpace(error)) return null;
+        error = Cause(error);
         foreach (var category in ValueBearingErrors)
             if (error.TrimStart().StartsWith(category, StringComparison.OrdinalIgnoreCase)) return category;
         var collapsed = string.Join(' ', error.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));

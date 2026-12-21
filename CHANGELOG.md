@@ -11,6 +11,29 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.22.0] - 2026-12-21
+
+### Changed
+- An `act` on a window already listed answers with what changed in it, each element with what it was (« L'affichage est 56 »
+  (was « L'affichage est 8 »)), instead of the whole window: 2.7 times shorter on the 1,113 comparable acts of two
+  WindowsAgentArena runs. In 82 and 90 % of their uncertain acts the window had changed and nothing pointed it out. The
+  image comes only when unproved steps changed nothing, which the answer says. `then="elements"` gives the whole list.
+- A step's mark does not change: `~` until its own effect is proved.
+
+### Added
+- `act` names the windows that opened or closed since its steps began (`windowsOpened`, `windowsClosed`).
+
+### Fixed
+- In File Explorer, a key without a target (F2, Enter, Ctrl+C on the selected file) was refused, « Keyboard focus is
+  ambiguous »: an unnamed pane of the tab bar reports the focus beside the file.
+- An element whose change a narrowed look, an image or a cut list did not show is reported by the next « changes »; it was
+  taken as already told.
+- A second step on the same element was refused when the first one had changed its state (a click then a right click on a
+  file, « The observed target/context changed since look »): each step is now checked against the window as it found it.
+- The working-copy installer waits out an antivirus scan of the launcher it has just written, as `get.ps1` already did (a
+  full test run failed on it once, « being used by another process »).
+- The usage logs keep the cause of a refused key instead of « 0 earlier combination ».
+
 ## [3.21.0] - 2026-12-21
 
 ### Security
@@ -1711,7 +1734,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.21.0...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.22.0...HEAD
+[3.22.0]: https://github.com/pironjulien/NexusWindows/compare/v3.21.0...v3.22.0
 [3.21.0]: https://github.com/pironjulien/NexusWindows/compare/v3.20.23...v3.21.0
 [3.20.23]: https://github.com/pironjulien/NexusWindows/compare/v3.20.22...v3.20.23
 [3.20.22]: https://github.com/pironjulien/NexusWindows/compare/v3.20.21...v3.20.22

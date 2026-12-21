@@ -46,6 +46,27 @@ function Get-NexusWindowsLauncherHash {
     $lines += 'publish:framework-dependent single file;' + [Runtime.InteropServices.RuntimeInformation]::OSArchitecture
     [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($lines -join "`n"))).ToLowerInvariant()
 }
+# Antivirus and indexing services open freshly written executables for a moment to scan them. While they do, the folder
+# holding them cannot be renamed, and a file opened without delete sharing cannot be renamed either: once, on a fresh
+# GitHub Windows runner, such a rename failed with "being used by another process" and passed when run again (seen in
+# NexusAGYmail's get.ps1). Only that external, transient hold (sharing, lock or access violation while the staged item is
+# still there) is waited out, at most 10 s; any other error, or a longer hold, fails.
+function Invoke-PastScannerHold([scriptblock]$Rename, [string]$Staged, [string]$Target, [switch]$TargetMayExist) {
+    $transient = 0x80070020, 0x80070021, 0x80070005  # ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION, ERROR_ACCESS_DENIED
+    for ($attempt = 1; ; $attempt++) {
+        try { & $Rename; return }
+        catch {
+            $failure = $_.Exception
+            while ($failure.InnerException -and $failure -is [Management.Automation.MethodInvocationException]) { $failure = $failure.InnerException }
+            $held = ($failure -is [IO.IOException] -or $failure -is [UnauthorizedAccessException]) -and
+                ($transient -contains $failure.HResult) -and (Test-Path -LiteralPath $Staged) -and
+                ($TargetMayExist -or -not (Test-Path -LiteralPath $Target))
+            if (-not $held -or $attempt -ge 40) { throw "Cannot move $Staged to $($Target): $($failure.Message)" }
+            Start-Sleep -Milliseconds 250
+        }
+    }
+}
+
 # Replaces the stable launcher while MCP sessions may run it: a running EXE cannot be overwritten or deleted, but it can
 # be renamed. The new copy is staged beside it, then swapped in by ReplaceFile (the running one becomes a .old-<guid>
 # file, freed when its session ends and removed at a later pass). Sessions already started keep their engine.
@@ -57,8 +78,8 @@ function Update-NexusWindowsLauncher([string]$Source, [string]$Target) {
     try {
         if (Test-Path -LiteralPath $Target) {
             $aside = Join-Path $directory ('NexusWindows.exe.old-' + [guid]::NewGuid().ToString('N'))
-            [IO.File]::Replace($staged, $Target, $aside)
-        } else { Move-Item -LiteralPath $staged -Destination $Target }
+            Invoke-PastScannerHold { [IO.File]::Replace($staged, $Target, $aside) }.GetNewClosure() $staged $Target -TargetMayExist
+        } else { Invoke-PastScannerHold { [IO.File]::Move($staged, $Target) }.GetNewClosure() $staged $Target }
     } finally { if (Test-Path -LiteralPath $staged) { Remove-Item -LiteralPath $staged -Force } }
     foreach ($old in Get-ChildItem -LiteralPath $directory -Filter 'NexusWindows.exe.old-*' -File) {
         try { Remove-Item -LiteralPath $old.FullName -Force -ErrorAction Stop } catch { } # still running: next pass
@@ -106,7 +127,7 @@ function Install-NexusWindowsNativeRuntime([switch]$CheckOnly) {
             Copy-Item -LiteralPath (Join-Path $nexusWindowsSource 'commun\garde-fous.json') -Destination $output
             $artifacts = [ordered]@{}
             foreach ($file in Get-ChildItem -LiteralPath $output -File) { $artifacts[$file.Name] = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash }
-            $runtime = [pscustomobject]@{ Schema=2; SourceRoot=$nexusWindowsSource; NativeHash=$hash; NativeExecutable=(Join-Path $target 'NexusWindows.exe'); Version='3.21.0'; NativeArtifacts=[pscustomobject]$artifacts }
+            $runtime = [pscustomobject]@{ Schema=2; SourceRoot=$nexusWindowsSource; NativeHash=$hash; NativeExecutable=(Join-Path $target 'NexusWindows.exe'); Version='3.22.0'; NativeArtifacts=[pscustomobject]$artifacts }
             Write-NexusWindowsJson (Join-Path $output 'runtime.json') $runtime
             New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force | Out-Null
             # Both resolved paths are within the explicitly named common runtime directory.

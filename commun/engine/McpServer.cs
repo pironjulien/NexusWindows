@@ -12,7 +12,7 @@ using System.Text.Json.Nodes;
 // - applies the common guardrails (GardeFous.cs), logs every action (Journal.cs) and drives Windows in process through Program.Execute.
 static partial class McpServer
 {
-    public const string Version = "3.21.0";
+    public const string Version = "3.22.0";
     static readonly string[] ModernProtocolVersions = ["2026-07-28"];
     static readonly string[] LegacyProtocolVersions = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
     const string ProtocolVersionMeta = "io.modelcontextprotocol/protocolVersion";
@@ -241,7 +241,8 @@ static partial class McpServer
         actProps["then"] = new JsonObject { ["type"] = "string", ["enum"] = new JsonArray("auto", "both", "image", "elements", "changes", "text", "none") };
         actProps["settle_ms"] = new JsonObject { ["type"] = "integer", ["minimum"] = 0, ["maximum"] = 5000 };
         var launchProps = tools[3]!["inputSchema"]!["properties"]!.AsObject();
-        launchProps["then"] = actProps["then"]!.DeepClone(); launchProps["wait_s"] = new JsonObject { ["type"] = "number", ["minimum"] = 0 };
+        launchProps["then"] = actProps["then"]!.DeepClone();
+        actProps["then"]!["description"] = "What the answer shows of the window afterwards: auto (default: what changed since it was last listed, else its elements; an image when unproved steps changed nothing), elements (all), changes, image, both, text, none"; launchProps["wait_s"] = new JsonObject { ["type"] = "number", ["minimum"] = 0 };
         actProps["steps"]!["minItems"] = 0; // remember with steps:[] forgets a routine
         // Frozen, embedded legacy Codex schemas: no Node process or source-cache dependency in production.
         using var contractsStream = typeof(McpServer).Assembly.GetManifestResourceStream("NexusWindows.Contracts")!;
@@ -349,6 +350,10 @@ static partial class McpServer
         // The bound window as the last proof read it after the act's last input, and when (Stopwatch ticks); cleared before
         // every gesture. The act's final observation starts its settle from it instead of reading the window again.
         public (JsonObject Snapshot, long Ticks)? ReadAfterInput { get; set; }
+        // The windows listed when an act began, for what it opened or closed (McpLegacyObservation.ReportWindows).
+        public List<(long Id, string App, string Title, long Pid, long Owner, string OwnerTitle)>? WindowsBefore { get; set; }
+        // The window as the last batch found it, just before its first step.
+        public JsonObject? BatchStart { get; set; }
         public NativeInteraction? Interaction { get; set; }
         public Dictionary<string, string> ReviewedRoutines { get; } = new(StringComparer.Ordinal);
         public HashSet<string> FailedRoutines { get; } = new(StringComparer.Ordinal);
