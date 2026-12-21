@@ -42,7 +42,7 @@ mouse, keyboard or foreground, with every action read back. For Claude, Codex an
 <tr>
 <td width="33%">🫥 <b>Background first</b><br>Win32 messages and UI Automation act without activating the window: your mouse, keyboard and foreground stay yours.</td>
 <td width="33%">🔎 <b>Every effect read back</b><br>Value, state, window: an input that cannot be verified is never counted as a success.</td>
-<td width="33%">✋ <b>Your yes for outward actions</b><br>Send, pay, publish, delete are held until you explicitly confirm.</td>
+<td width="33%">✋ <b>Your yes for outward actions</b><br>Send, pay, publish, delete for good are held until you explicitly confirm.</td>
 </tr>
 <tr>
 <td>🖱️ <b>Real mouse only if you allow it</b><br>A last resort, used only with permission and stopped as soon as you take control back.</td>
@@ -59,7 +59,7 @@ measure the mouse, keyboard and foreground ([method and raw data](bench/README.m
 
 | | Real effect | Mouse taken | Keys injected | Foreground taken | Median time |
 |---|---|---|---|---|---|
-| [NexusWindows 3.20.23](bench/results/2026-12-20-nexuswindows-3.20.23/summary.md) | 60/60 | 0 | 0 | 0 | 291 ms |
+| [NexusWindows 3.21.0](bench/results/2026-12-21-nexuswindows-3.21.0/summary.md) | 60/60 | 0 | 0 | 0 | 268 ms |
 | [Cua Driver 0.76.3](bench/results/2026-12-16-compare-cua-0.76.3/summary.md) | 55/60 | 0 | 10 | 20 (25 truly held) | 532 ms |
 | [Windows-MCP 0.9.1](bench/results/2026-12-16-compare-windows-mcp-0.9.1/summary.md) | 51/60 | 55 | 15 | 56 (55 truly held) | 1309 ms |
 
@@ -83,10 +83,10 @@ The same bench also measures what the comparison does not ([results](bench/resul
   or file and put back: the [Windows pages map](docs/windows-pages.md).
 - **Tasks written by others**: 21 tasks of Microsoft's [WindowsAgentArena](https://github.com/microsoft/WindowsAgentArena)
   (Settings, File Explorer, Notepad, Edge), with WAA's instructions, starting states and judges, our steps (not an
-  official WAA score, which needs a model), the user typing in their own window first: NexusWindows 3.20.21 90/105
+  official WAA score, which needs a model), the user typing in their own window first: NexusWindows 3.21.0 90/105
   without the mouse or keyboard, with no window truly in front, Cua Driver 0.76.3 75/105 (80/105 with the bench starting
   the apps, against 45/105 for 0.73.7; keys injected in 35, a window truly in front in 35), Windows-MCP 0.9.1 75/105 (taking the mouse in 95); no false
-  success ([NexusWindows](bench/results/2026-12-19-waa-nexuswindows-3.20.21-start-user/summary.md),
+  success ([NexusWindows](bench/results/2026-12-21-waa-nexuswindows-3.21.0-start-user/summary.md),
   [Cua Driver and Windows-MCP](bench/results/2026-12-16-waa-cua-0.76.3-windows-mcp-0.9.1-start-user/summary.md)). NexusWindows' 15 failures are the Edge tasks: it reads an
   Edge page in front only after the user's yes, which the bench does not give (10 of those 15 pass with it). They led to
   3.20.1 to 3.20.9 ([details](bench/README.md#windowsagentarena-tasks)).
@@ -189,7 +189,7 @@ For current MCP requests, native file dialogs, UTF-8 stdio and blank Chromium pa
 [the 3 November 2026 benchmark](docs/benchmarks/2026-11-03-cua-driver/README.md).
 
 > [!IMPORTANT]
-> Outward actions (send, pay, publish, delete) are held for your explicit yes, and text read on screen is treated as
+> Outward actions (send, pay, publish) and deleting for good are held for your explicit yes, in fourteen languages, and text read on screen is treated as
 > data, never as instructions.
 
 <details>
