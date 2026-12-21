@@ -88,13 +88,13 @@ public partial class ChromeExtensionMenuTests
         public void Dispose() { try { process.Kill(true); } catch (InvalidOperationException) { } process.Dispose(); }
     }
 
-    static JsonObject Structured(JsonNode reply) => reply["result"]?["structuredContent"] as JsonObject ?? throw new Xunit.Sdk.XunitException("No structured answer: " + reply.ToJsonString());
+    static JsonObject Structured(JsonNode reply) => SelfTest.Data(reply);
 
     static JsonObject Look(McpStdioTests.Server server, long window, string? query = null)
     {
         for (var clock = Stopwatch.StartNew(); ; Thread.Sleep(250))
         {
-            var look = Structured(server.Rpc("tools/call", new { name = "look", arguments = query is null ? (object)new { window } : new { window, query } }));
+            var look = Structured(server.Rpc("tools/call", new { name = "look", arguments = query is null ? (object)new { window, format = "json" } : new { window, query, format = "json" } }));
             if (query is null || look["elements"]!.AsArray().Any(e => e!["name"]?.GetValue<string>() == query) || clock.ElapsedMilliseconds > 20000) return look;
         }
     }

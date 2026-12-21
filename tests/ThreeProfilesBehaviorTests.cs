@@ -33,7 +33,7 @@ public class ThreeProfilesBehaviorTests
         public void Dispose() { try { process.Kill(true); } catch (InvalidOperationException) { } process.Dispose(); }
     }
 
-    static JsonObject Structured(JsonNode reply) => reply["result"]!["structuredContent"]!.AsObject();
+    static JsonObject Structured(JsonNode reply) => SelfTest.Data(reply);
     static int Index(JsonObject look, string name, string role) => look["elements"]!.AsArray().OfType<JsonObject>()
         .Single(e => e["name"]?.GetValue<string>() == name && e["role"]?.GetValue<string>() == role)["index"]!.GetValue<int>();
 
@@ -42,7 +42,7 @@ public class ThreeProfilesBehaviorTests
         var reply = server.Rpc("tools/call", new { name = "act", arguments = new { window, steps = new[] { step }, then, fallback = false } });
         var data = Structured(reply);
         var first = data["steps"]!.AsArray()[0]!.AsObject();
-        var observed = data["observation"]?["elements"] is JsonArray elements && elements.Count > 0;
+        var observed = data["observation"] != null;
         return new JsonObject { ["technique"] = first["technique"]?.DeepClone(), ["status"] = first["status"]?.DeepClone(), ["foregroundTaken"] = first["foregroundTaken"]?.DeepClone(), ["observed"] = observed };
     }
 
@@ -60,10 +60,10 @@ public class ThreeProfilesBehaviorTests
         {
             using var server = new McpStdioTests.Server(["--mcp", "--agent", agent]);
             server.Rpc("initialize", new { protocolVersion = "2025-06-18", capabilities = new { }, clientInfo = new { name = "behavior-test", version = "1" } });
-            var look = Structured(server.Rpc("tools/call", new { name = "look", arguments = new { window = lab.Window, detail = "full" } }));
+            var look = Structured(server.Rpc("tools/call", new { name = "look", arguments = new { window = lab.Window, detail = "full", format = "json" } }));
             typed[agent] = Act(server, lab.Window, new { @do = "type", target = $"[{Index(look, "Nom", "edit")}]", text = agent[..2] }).ToJsonString();
             expected += agent[..2];
-            look = Structured(server.Rpc("tools/call", new { name = "look", arguments = new { window = lab.Window, detail = "full" } }));
+            look = Structured(server.Rpc("tools/call", new { name = "look", arguments = new { window = lab.Window, detail = "full", format = "json" } }));
             Assert.Equal(expected, look["elements"]!.AsArray().OfType<JsonObject>().Single(e => e["name"]?.GetValue<string>() == "Nom" && e["role"]?.GetValue<string>() == "edit")["value"]!.GetValue<string>());
             var before = lab.Count("clic " + (clicked.Count + 1));
             // The status text is named "Statut" for UI Automation: "clic N" is only seen in the window's pixels (OCR).
@@ -84,7 +84,7 @@ public class ThreeProfilesBehaviorTests
     {
         var result = reply["result"]!.AsObject();
         if (result["isError"]?.GetValue<bool>() == true) return "error: " + result["content"]![0]!["text"]!.GetValue<string>();
-        if (result["structuredContent"]?["steps"] is not JsonArray { Count: > 0 } steps) return "image: " + (result["content"]!.AsArray().Any(c => c?["type"]?.GetValue<string>() == "image"));
+        if (SelfTest.Data(reply)["steps"] is not JsonArray { Count: > 0 } steps) return "image: " + (result["content"]!.AsArray().Any(c => c?["type"]?.GetValue<string>() == "image"));
         var step = steps[0]!.AsObject();
         return $"{step["status"]} {step["mark"]} foregroundTaken={step["foregroundTaken"]} {step["message"]}";
     }
@@ -96,7 +96,7 @@ public class ThreeProfilesBehaviorTests
         using var lab = new WpfLab();
         var outcomes = new Dictionary<string, JsonObject>();
         string Act(McpStdioTests.Server server, object arguments) => Outcome(server.Rpc("tools/call", new { name = "act", arguments }));
-        var already = new { @do = "click", target = "Valider", expect = new { selector = new { name = "Valider" }, exists = true } };
+        var already = new { @do = "click", target = "Valider", expect = new { selector = new { name = "Statut" }, field = "value", equals = "Statut" } };
         foreach (var agent in new[] { "claude", "codex", "antigravity" })
         {
             using var server = new McpStdioTests.Server(["--mcp", "--agent", agent]);
@@ -111,7 +111,7 @@ public class ThreeProfilesBehaviorTests
             // From here each act follows its own look (Codex's contract consumes the observation).
             string Looked(object step)
             {
-                server.Rpc("tools/call", new { name = "look", arguments = new { window = lab.Window, detail = "full" } });
+                server.Rpc("tools/call", new { name = "look", arguments = new { window = lab.Window, detail = "full", format = "json" } });
                 return Act(server, new { window = lab.Window, steps = new[] { step } });
             }
             // A step already done answers "=" and sends nothing.
@@ -122,12 +122,12 @@ public class ThreeProfilesBehaviorTests
             // Text postconditions compare with spaces normalized: the step is already done, the click is not sent.
             row["expectSpaces"] = Looked(new { @do = "click", target = "Valider", expect = new { selector = new { name = "Statut" }, field = "value", equals = "  Statut " } });
             // The same look by default (lines, summary), with the same index for the same element from one look to the next.
-            var first = Structured(server.Rpc("tools/call", new { name = "look", arguments = new { window = lab.Window } }));
-            var second = Structured(server.Rpc("tools/call", new { name = "look", arguments = new { window = lab.Window } }));
+            var first = Structured(server.Rpc("tools/call", new { name = "look", arguments = new { window = lab.Window, format = "json" } }));
+            var second = Structured(server.Rpc("tools/call", new { name = "look", arguments = new { window = lab.Window, format = "json" } }));
             row["lookDefault"] = $"{first["elements"]!.AsArray().Count} {first["summary"]} stable={Index(first, "Nom", "edit") == Index(second, "Nom", "edit")}";
             // act returns the updated window in the same answer by default.
             server.Rpc("tools/call", new { name = "look", arguments = new { window = lab.Window } });
-            row["actDefault"] = Structured(server.Rpc("tools/call", new { name = "act", arguments = new { window = lab.Window, steps = new[] { already } } }))["observation"]?["elements"] is JsonArray { Count: > 0 };
+            row["actDefault"] = Structured(server.Rpc("tools/call", new { name = "act", arguments = new { window = lab.Window, steps = new[] { already } } }))["observation"] != null;
             row["panelInBackground"] = Act(server, new { window = "start", foreground = false, steps = new[] { new { @do = "click", target = "Paramètres" } } });
             row["fullScreen"] = Outcome(server.Rpc("tools/call", new { name = "look", arguments = new { window = "screen" } }));
             outcomes[agent] = row;

@@ -18,7 +18,7 @@ internal static class OmniboxProbe
         Task<string> Act(nint hwnd, params JsonObject[] steps) => ActWith(hwnd, false, steps);
         async Task<string> ActWith(nint hwnd, bool foreground, params JsonObject[] steps)
         {
-            var look = await nexus.CallAsync("look", new JsonObject { ["window"] = (long)hwnd }, 60);
+            var look = await nexus.CallAsync("look", new JsonObject { ["window"] = (long)hwnd, ["format"] = "json" }, 60);
             var observation = look.Structured?["observation"]?.ToString();
             var args = new JsonObject { ["steps"] = new JsonArray([.. steps.Select(s => (JsonNode)s)]) };
             if (foreground) args["foreground"] = true;
@@ -230,7 +230,7 @@ internal static class OmniboxProbe
             Native.keybd_event(0xE8, 0, 0, 0); Native.keybd_event(0xE8, 0, 2, 0);
             await Task.Delay(500);
             observer.End(); observer.Begin(scene.UserWindow, scene.Park);
-            var look = await nexus.CallAsync("look", new JsonObject { ["window"] = (long)dialog, ["detail"] = "full" }, 60);
+            var look = await nexus.CallAsync("look", new JsonObject { ["window"] = (long)dialog, ["detail"] = "full", ["format"] = "json" }, 60);
             var elements = look.Structured?["observation"] is JsonObject o && o["elements"] is JsonArray a ? a : look.Structured?["elements"] as JsonArray;
             var dump = new List<string>();
             var byIndex = elements?.OfType<JsonObject>().Where(e => e["index"] != null).GroupBy(e => e["index"]!.ToString()).ToDictionary(g => g.Key, g => g.First()) ?? [];
@@ -338,7 +338,7 @@ internal static class OmniboxProbe
             if (dialog == 0) return "Folder Options did not open";
             await Task.Delay(1500);
             UserTypesFirst();
-            var look = await nexus.CallAsync("look", new JsonObject { ["window"] = (long)dialog, ["detail"] = "full" }, 60);
+            var look = await nexus.CallAsync("look", new JsonObject { ["window"] = (long)dialog, ["detail"] = "full", ["format"] = "json" }, 60);
             var elements = (look.Structured?["observation"] as JsonObject)?["elements"] as JsonArray ?? look.Structured?["elements"] as JsonArray ?? [];
             JsonObject? Named(string prefix) => elements.OfType<JsonObject>().FirstOrDefault(e => (e["name"]?.ToString() ?? "").StartsWith(prefix, StringComparison.Ordinal));
             var show = Named("Afficher les fichiers, dossiers et lecteurs"); var hide = Named("Ne pas afficher les fichiers");
@@ -361,7 +361,7 @@ internal static class OmniboxProbe
             Native.PostMessage(tree, 0x0100, 0x20, 0x00390001); Native.PostMessage(tree, 0x0101, 0x20, unchecked((nint)0xC0390001));
             await Task.Delay(500);
             var afterSpace = States();
-            var look2 = await nexus.CallAsync("look", new JsonObject { ["window"] = (long)dialog, ["detail"] = "full" }, 60);
+            var look2 = await nexus.CallAsync("look", new JsonObject { ["window"] = (long)dialog, ["detail"] = "full", ["format"] = "json" }, 60);
             var elements2 = (look2.Structured?["observation"] as JsonObject)?["elements"] as JsonArray ?? look2.Structured?["elements"] as JsonArray ?? [];
             var show2 = elements2.OfType<JsonObject>().FirstOrDefault(e => (e["name"]?.ToString() ?? "").StartsWith("Afficher les fichiers, dossiers et lecteurs", StringComparison.Ordinal));
             var hide2 = elements2.OfType<JsonObject>().FirstOrDefault(e => (e["name"]?.ToString() ?? "").StartsWith("Ne pas afficher les fichiers", StringComparison.Ordinal));
@@ -380,7 +380,7 @@ internal static class OmniboxProbe
             if (dialog == 0) return "Folder Options did not open";
             await Task.Delay(1500);
             UserTypesFirst();
-            var full = await nexus.CallAsync("look", new JsonObject { ["window"] = (long)dialog, ["detail"] = "full" }, 60);
+            var full = await nexus.CallAsync("look", new JsonObject { ["window"] = (long)dialog, ["detail"] = "full", ["format"] = "json" }, 60);
             var look = full;
             var elements = (full.Structured?["observation"] as JsonObject)?["elements"] as JsonArray ?? full.Structured?["elements"] as JsonArray ?? [];
             string Checked(string prefix) => elements.OfType<JsonObject>().FirstOrDefault(e => (e["name"]?.ToString() ?? "").StartsWith(prefix, StringComparison.Ordinal))?["checked"]?.ToJsonString() ?? "null";
@@ -390,7 +390,7 @@ internal static class OmniboxProbe
             if (look.Structured?["observation"]?.ToString() is { Length: > 0 } observation) args["observation"] = observation; else args["window"] = (long)dialog;
             var act = await nexus.CallAsync("act", args, 60);
             observer.Mark("act returned");
-            var look2 = await nexus.CallAsync("look", new JsonObject { ["window"] = (long)dialog, ["detail"] = "full" }, 60);
+            var look2 = await nexus.CallAsync("look", new JsonObject { ["window"] = (long)dialog, ["detail"] = "full", ["format"] = "json" }, 60);
             var elements2 = (look2.Structured?["observation"] as JsonObject)?["elements"] as JsonArray ?? look2.Structured?["elements"] as JsonArray ?? [];
             string Checked2(string prefix) => elements2.OfType<JsonObject>().FirstOrDefault(e => (e["name"]?.ToString() ?? "").StartsWith(prefix, StringComparison.Ordinal))?["checked"]?.ToJsonString() ?? "null";
             string Images(JsonArray all)
@@ -692,7 +692,7 @@ internal static class OmniboxProbe
             ["electron-first-key"] = async hwnd =>
             {
                 observer.Mark("first key");
-                var look = await nexus.CallAsync("look", new JsonObject { ["window"] = (long)hwnd }, 60);
+                var look = await nexus.CallAsync("look", new JsonObject { ["window"] = (long)hwnd, ["format"] = "json" }, 60);
                 var observation = look.Structured?["observation"]?.ToString();
                 var args = new JsonObject { ["steps"] = new JsonArray(new JsonObject { ["kind"] = "key", ["key"] = "escape" }) };
                 if (observation is { Length: > 0 }) args["observation"] = observation; else args["window"] = (long)hwnd;

@@ -120,7 +120,14 @@ static partial class McpServer
         var line = $"[{element["index"]}] {element["role"]} \"{Str(element, "name")}\"" + (Str(element, "context").Length > 0 ? $" ({Str(element, "context")})" : "");
         if (Bool(element, "ocr")) line += " (OCR)";
         if (element["value"] != null && !Bool(element, "password")) line += $" = \"{Str(element, "value")}\"";
-        foreach (var field in new[] { "checked", "selected", "expanded", "disabled", "focused" }) if (element[field] != null) line += $" {field}={element[field]}";
+        // This line is what the AI reads (the JSON twin no longer goes out, McpServer.ForWire): a state that can change is
+        // said both ways, the others only when they hold; the automation id serves the selectors.
+        foreach (var field in new[] { "checked", "selected", "expanded" }) if (element[field] != null) line += $" {field}={element[field]}";
+        foreach (var field in new[] { "disabled", "focused", "password", "valueTruncated", "isDefault" }) if (Bool(element, field)) line += $" {field}=true";
+        foreach (var flag in element["flags"] as JsonArray ?? []) line += " " + flag;
+        if (Str(element, "automationId") is { Length: > 0 } id && id != Str(element, "name")) line += " id=" + id;
+        if (Str(element, "accessKey") is { Length: > 0 } accessKey) line += $" key=\"{accessKey}\"";
+        if (Str(element, "description") is { Length: > 0 } description && description != Str(element, "name")) line += $" ({Truncate(description, 120)})";
         if (reference?["frame"] is JsonObject frame && element["bounds"] is JsonArray { Count: 4 } bounds)
         {
             var x = (bounds[0]!.GetValue<double>() + bounds[2]!.GetValue<double>() / 2 - Number(frame, "left")) * Number(reference, "width") / Number(frame, "width");
@@ -225,10 +232,11 @@ static partial class McpServer
             ["rows"] = new JsonArray(rows.Take(maximum).Select(r => (JsonNode)new JsonArray(r.Select(c => (JsonNode)JsonValue.Create(c)!).ToArray())).ToArray()),
             ["rowCount"] = rows.Count, ["columnCount"] = Math.Max(headers.Count, columns) };
     }
+    internal const int TableCell = 500; // a longer cell ends with « … »; format="json" gives it whole
     internal static List<string> TableLines(JsonObject table)
     {
         // Bidirectional marks (Explorer dates) are dropped: invisible, they only cost characters.
-        static string Cell(JsonNode? c) => Truncate(Regex.Replace(c?.GetValue<string>() ?? "", "[\u200E\u200F\u202A-\u202E]", ""), 60).Replace(" | ", " / ");
+        static string Cell(JsonNode? c) => Truncate(Regex.Replace(c?.GetValue<string>() ?? "", "[\u200E\u200F\u202A-\u202E]", ""), TableCell).Replace(" | ", " / ");
         var lines = new List<string>();
         if (table["headers"] is JsonArray { Count: > 0 } headers) lines.Add("headers: " + string.Join(" | ", headers.Select(Cell)));
         var n = 0;
@@ -389,9 +397,9 @@ static partial class McpServer
         if (shot?["marks"]?["drawn"] is JsonArray drawn && wantsImage) foreach (var shown in drawn) memory.Shown.Add(shown!.GetValue<int>());
         var routines = new NativeRoutineMemory(state.Agent, target.App); routines.Sync();
         var data = snapshot.DeepClone().AsObject(); data["observation"] = id; data["window"] = target.Id; data["hwnd"] = target.Id; data["title"] = target.Title; data["routines"] = routines.List();
-        // The structured result is what a client such as Claude Code shows the model, image included: the full tree and
-        // document text (~25,000 tokens on a long web page, Chrome Web Store dashboard, 31/10) only with detail="full" or
-        // show="text"; an image or a filtered look carries only the elements it lists and a short summary.
+        // The data of the look, sent whole with format="json" only (McpServer.ForWire): the full tree and document text
+        // (~25,000 tokens on a long web page, Chrome Web Store dashboard, 31/10) only with detail="full" or show="text"; an
+        // image or a filtered look carries only the elements it lists and a short summary.
         data["elements"] = new JsonArray((show is "none" or "image" ? [] : listed).Select(e => Str(args, "detail") != "full" ? CompactElement(e) : e.DeepClone()).ToArray());
         if (Str(args, "detail") != "full" && show != "text" && data["accessibility"] is JsonObject accessibility)
         {
@@ -413,6 +421,18 @@ static partial class McpServer
         var routineInfo = Str(args, "routine_info"); if (routineInfo.Length > 0) { var entry = routines.Read(routineInfo) ?? throw new InvalidOperationException("Routine not found"); data["routineDefinition"] = entry.DeepClone(); state.ReviewedRoutines[ReviewKey(target.App, routineInfo)] = RoutineStamp(entry); }
         var text = $"window {target.Id} \"{target.Title}\" · observation {id}\n" + string.Join('\n', rendered);
         if (show is not ("none" or "image" or "text")) text += "\n" + Str(data, "summary");
+        // What only the JSON answer said (format="json" still gives it whole).
+        if (Str(args, "detail") == "full" && show is not ("none" or "image" or "text") && snapshot["accessibility"] is JsonObject whole)
+        {
+            if (Str(whole, "tree").Length > 0) text += "\nfull tree:\n" + Str(whole, "tree").TrimEnd();
+            if (Str(whole, "document_text").Length > 0) text += "\ndocument text:\n" + Str(whole, "document_text") + (Bool(whole, "document_truncated") ? "\n(document text truncated)" : "");
+        }
+        if (show == "text" && snapshot["accessibility"] is JsonObject read)
+            text += (Bool(read, "document_truncated") ? "\n(document text truncated: scroll the document to read further)" : "")
+                + "\n" + (Str(read, "focused_element") is { Length: > 0 } source ? "text of the focused element: " + source : "no focused element: focus the document to read its text") + ".";
+        if (snapshot["storeContentReady"] is JsonValue ready && ready.TryGetValue<bool>(out var loaded) && !loaded) text += "\nThis Store app was suspended and is still loading: its content may be incomplete, look again.";
+        if (data["routines"] is JsonArray { Count: > 0 } saved) text += "\nroutines: " + saved.ToJsonString(JsonOut);
+        if (data["routineDefinition"] is JsonObject definition) text += "\nroutine " + routineInfo + ": " + definition.ToJsonString(JsonOut);
         if (minimized) text += "\nWindow minimized: list only; restore explicitly before requesting an image.";
         if (Str(snapshot, "publication") == "background-unreadable")
         {
@@ -432,23 +452,25 @@ static partial class McpServer
         }
         else if (Str(snapshot, "publication") == "read-in-front") text += "\nRead in front with the user's agreement (foreground:true): the browser was in front for one read and the user's window was given back; the page stays readable in the background.";
         var note = state.Accords.Read($"window {target.Id} \"{target.Title}\"", text); if (note.Length > 0) text += "\n" + note;
-        var content = new JsonArray(Str(args, "format") == "json" ? TextBlock(data) : TextBlock(text));
+        var content = new JsonArray(TextBlock(text));
         if (shot != null && wantsImage)
         {
             var bytes = File.ReadAllBytes(Str(shot, "path"));
-            if (args["output_path"] != null) { var output = ExportPath(Str(args, "output_path"), Str(shot, "path")); Directory.CreateDirectory(Path.GetDirectoryName(output)!); File.Copy(Str(shot, "path"), output, true); data["output_path"] = output; }
+            if (args["output_path"] != null) { var output = ExportPath(Str(args, "output_path"), Str(shot, "path")); Directory.CreateDirectory(Path.GetDirectoryName(output)!); File.Copy(Str(shot, "path"), output, true); data["output_path"] = output; content.Add(EngineJson.Node(TextBlock("image saved to " + output))); }
             var areaKey = (args["region"] ?? args["zoom"])?.ToJsonString() ?? "full";
             var print = Routines.Digest(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)) + shot["frame"]!.ToJsonString());
             data["image"] = shotId; data["capture"] = shot.DeepClone();
-            if (!modern && show != "image" && memory.Sent.TryGetValue(areaKey, out var oldPrint) && oldPrint == print) content.Add(EngineJson.Node(TextBlock("Image unchanged: same pixels and frame; show=image resends it.")));
+            if (!modern && show != "image" && memory.Sent.TryGetValue(areaKey, out var oldPrint) && oldPrint == print) content.Add(EngineJson.Node(TextBlock($"Image unchanged: same pixels and frame, now {shotId} (its screenshotId for points); show=image resends it.")));
             else { content.Add(EngineJson.Node(TextBlock($"image {shotId}; {shot.ToJsonString(JsonOut)}"))); content.Add(EngineJson.Node(new JsonObject { ["type"] = "image", ["data"] = Convert.ToBase64String(bytes), ["mimeType"] = Str(shot, "mimeType") })); memory.Sent[areaKey] = print; }
         }
+        if (Str(args, "format") == "json") content[0] = TextBlock(data); // last: with the image and its saved path
         state.CurrentObservation = EngineJson.SerializeToElement(snapshot); state.CurrentObservationId = id; state.ObservedAt = DateTimeOffset.UtcNow;
         return new JsonObject { ["content"] = content, ["structuredContent"] = data };
     }
     static bool SameFrameSize(JsonObject a, JsonObject b) => Number(a, "width") == Number(b, "width") && Number(a, "height") == Number(b, "height");
     internal static string NormalizeLegacyText(string? text) => Regex.Replace(text ?? "", @"\s+", " ").Trim();
-    internal static bool LegacyStateCheck(JsonObject expect) => expect["all"] is JsonArray all ? all.OfType<JsonObject>().All(LegacyStateCheck) : expect["selector"] != null && expect["exists"] != null;
+    // The older check form's state of an element (a field's value or a part of it), never its mere presence or absence.
+    internal static bool LegacyStateCheck(JsonObject expect) => expect["all"] is JsonArray all ? all.OfType<JsonObject>().All(LegacyStateCheck) : expect["selector"] != null && Bool(expect, "exists") && expect["field"] != null && (expect["equals"] != null || expect["includes"] != null);
     internal static void CheckShownExpectationIndices(SessionState state, JsonObject expectation)
     {
         if (expectation["all"] is JsonArray all) foreach (var part in all.OfType<JsonObject>()) CheckShownExpectationIndices(state, part);

@@ -103,7 +103,7 @@ public class ActSpeedTests
         public void Dispose() { try { process.Kill(true); } catch (InvalidOperationException) { } process.Dispose(); }
     }
 
-    static JsonObject Structured(JsonNode reply) => reply["result"]?["structuredContent"] as JsonObject ?? throw new Xunit.Sdk.XunitException("No structured answer: " + reply.ToJsonString());
+    static JsonObject Structured(JsonNode reply) => SelfTest.Data(reply);
 
     // An act of one background step reads the window three times (before the gesture, its proof, the settle), waits the
     // settle's 50 ms, and the gesture itself: at most three looks' worth of reads + 50 ms + 60 ms for the gesture and

@@ -250,8 +250,8 @@ static partial class McpServer
         }, NormalizeKeyChord);
         if (step["expect"] is JsonObject expect && ExpectationHolds(state, snapshot, expect, ocr: true))
         {
-            if (ExactExpectation(expect) || LegacyStateCheck(expect)) return StepResult("already-satisfied", "=", false, true, "Exact state already satisfied; no input sent");
-            throw new ActionRefusedException("Vague postcondition is already true before input; choose a condition that this sequence changes");
+            if (AlreadyDone(expect)) return StepResult("already-satisfied", "=", false, true, "Exact state already satisfied; no input sent");
+            throw new ActionRefusedException(AlreadyTrueRefusal);
         }
         // A key aimed at a Chromium field that does not hold the focus (05/11: Enter on the address bar after a set, « The named
         // keyboard target is not focused »): the field takes it first in the background, as a click on it does, read back.

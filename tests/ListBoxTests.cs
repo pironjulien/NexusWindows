@@ -85,7 +85,7 @@ public class ListBoxTests
         public void Dispose() { try { process.Kill(true); } catch (InvalidOperationException) { } process.Dispose(); }
     }
 
-    static JsonObject Structured(JsonNode reply) => reply["result"]?["structuredContent"] as JsonObject ?? throw new Xunit.Sdk.XunitException("No structured answer: " + reply.ToJsonString());
+    static JsonObject Structured(JsonNode reply) => SelfTest.Data(reply);
 
     [Fact]
     public void Select_and_scroll_in_win32_winforms_and_wpf_lists_are_verified_at_the_first_gesture_for_the_three_profiles()
@@ -99,7 +99,7 @@ public class ListBoxTests
             foreach (var (kind, technique) in new[] { ("win32", "background:messages"), ("winforms", "background:messages"), ("wpf", "background:uia") })
             {
                 var window = lab.Windows[kind]!.GetValue<long>();
-                var look = Structured(server.Rpc("tools/call", new { name = "look", arguments = new { window, detail = "full" } }));
+                var look = Structured(server.Rpc("tools/call", new { name = "look", arguments = new { window, detail = "full", format = "json" } }));
                 var list = $"[{look["elements"]!.AsArray().OfType<JsonObject>().Single(e => e["role"]?.GetValue<string>() == "list")["index"]}]";
                 // Item 30 is out of view at first (WPF: not even realized), Item 2 out of view again after the scroll.
                 var reply = Structured(server.Rpc("tools/call", new { name = "act", arguments = new { window, steps = new object[]

@@ -11,6 +11,35 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.21.0] - 2026-12-21
+
+### Security
+- Deleting for good now needs `confirm:true` whatever its form: Shift+Delete outside a text field, and, in a dialog that
+  says it deletes for good (in one text or two), any button but a refusal, clicked or pressed by Enter, Space or its
+  letter. Explorer's « Voulez-vous vraiment supprimer ce fichier de façon permanente ? » took a yes without it: « Oui »
+  carries no word of the policy. No, Cancel and moving to the Recycle Bin stay free.
+- Sending, paying, buying, publishing, calling and the irreversible actions are recognized in German, Spanish,
+  Portuguese, Italian, Dutch, Polish, Turkish, Russian, Ukrainian, Chinese, Japanese and Korean, besides English and
+  French: « Senden », « Pagar » or « 发送 » were clicked without the user's yes. « Order now », « Submit order », « Share now »
+  and « Partager maintenant » are held too.
+
+### Changed
+- `look`, `act` and `launch` answer once, in text. The same window also went out as JSON (`structuredContent`), which a
+  client such as Claude Code gives the model instead of the text: 7,911 characters of JSON for a Calculator look whose
+  text took 3,396. Each element's line now carries its automation id, its access key and its flags, and leaves out
+  `disabled=false` and `focused=false`; `look(format="json")` still gives the data. `launch` no longer declares an
+  `outputSchema`; `windows`, `window`, `notifications` and `logs` keep theirs.
+
+### Fixed
+- An `expect` on an element merely present or absent (`exists`), already true before the step, is refused with nothing
+  sent, as documented. The step was skipped and counted as done (`=`): a click on Calculator's « = » was left out so. The
+  same goes for an element found by its name whose name is the postcondition, and an empty `all` is an error. A saved
+  routine stopped by this refusal keeps its state (no review asked); save it again with an exact `expect`.
+- A table's cells are no longer cut at 60 characters, a truncated document says so, and an unchanged image names the
+  `screenshotId` its points now take.
+- Launching a program that hands over to a Store app (`calc.exe`) returns that app's window when Windows starts it
+  without showing it, instead of no window after 15 s.
+
 ## [3.20.23] - 2026-12-20
 
 ### Fixed
@@ -1682,7 +1711,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.20.23...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.21.0...HEAD
+[3.21.0]: https://github.com/pironjulien/NexusWindows/compare/v3.20.23...v3.21.0
 [3.20.23]: https://github.com/pironjulien/NexusWindows/compare/v3.20.22...v3.20.23
 [3.20.22]: https://github.com/pironjulien/NexusWindows/compare/v3.20.21...v3.20.22
 [3.20.21]: https://github.com/pironjulien/NexusWindows/compare/v3.20.20...v3.20.21

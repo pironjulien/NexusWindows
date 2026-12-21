@@ -223,7 +223,8 @@ internal static partial class Pages
             if (item["wait"] is { } pause) await Task.Delay(pause.GetValue<int>());
             var look = await call("look", new JsonObject { ["window"] = target });
             if (look.IsError) return Claims.Failed;
-            var observation = ((look.Structured as JsonObject)?["observation"] as JsonValue)?.ToString() ?? ((look.Structured as JsonObject)?["observationId"] as JsonValue)?.ToString();
+            var observation = ((look.Structured as JsonObject)?["observation"] as JsonValue)?.ToString() ?? ((look.Structured as JsonObject)?["observationId"] as JsonValue)?.ToString()
+                ?? Regex.Match(look.Text, @"· observation (\S+)").Groups[1].Value;
             var steps = item["steps"]!.DeepClone().AsArray();
             // "pick": the nth element of a role and name in THIS look, by its number, as an agent picks one of two
             // identical buttons (Environment Variables' two "New...") or an unnamed field (regedit's address bar).

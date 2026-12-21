@@ -73,6 +73,21 @@ static class SelfTest
     public static void Same(string expected, JsonNode? actual) =>
         Assert.True(JsonNode.DeepEquals(JsonNode.Parse(expected), actual), $"expected {expected}, got {actual?.ToJsonString()}");
 
+    /// <summary>The data of a tools/call answer: its structured content (a tool with an outputSchema), else the JSON
+    /// report its first text block holds (act, launch, look with format json); any other text comes back as "message",
+    /// with status "refused" for an error. "observation" is set to the id of the window's elements sent as text.</summary>
+    public static JsonObject Data(JsonNode reply)
+    {
+        var result = reply["result"] as JsonObject ?? throw new Xunit.Sdk.XunitException("No answer: " + reply.ToJsonString());
+        if (result["structuredContent"] is JsonObject structured) return structured;
+        var texts = result["content"]!.AsArray().Where(c => c?["type"]?.GetValue<string>() == "text").Select(c => c!["text"].S()).ToList();
+        var data = texts[0].StartsWith('{') ? JsonNode.Parse(texts[0])!.AsObject()
+            : new JsonObject { ["message"] = texts[0], ["status"] = result["isError"]?.GetValue<bool>() == true ? "refused" : null };
+        if (data["observation"] == null && texts.Where(t => !t.StartsWith('{')).Select(t => System.Text.RegularExpressions.Regex.Match(t, @"· observation (\S+)")).FirstOrDefault(m => m.Success) is { } shown)
+            data["observation"] = shown.Groups[1].Value;
+        return data;
+    }
+
     public static string S(this JsonNode? node) => node!.GetValue<string>();
     public static bool B(this JsonNode? node) => node!.GetValue<bool>();
     public static long L(this JsonNode? node) => node!.GetValue<long>();

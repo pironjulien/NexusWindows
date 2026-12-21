@@ -229,6 +229,7 @@ static partial class McpServer
             if (authorization != null) { step["confirm"] = Bool(authorization, "confirm"); step["accord"] = Str(authorization, "accord"); }
             else if (operation == "run" && routine == null) { step["confirm"] = Bool(steps[i], "confirm", Bool(args, "confirm")); step["accord"] = Str(steps[i], "accord", Str(args, "accord")); }
             var preparationInputAttempted = false;
+            var alreadyTrue = false; // refused before any input because its postcondition already holds: the routine is intact
             JsonObject? stepBefore = null; // the step's last observation, reused by the brief foreground key below
             Program.InputStarted = false;
             try
@@ -266,7 +267,7 @@ static partial class McpServer
                 NoteUnreadablePoint(stepResult, step, before);
                 if (stepFirst != null) stepResult["firstActivation"] = stepFirst;
             }
-            catch (Exception e) { stepResult = RoutineFailure(e, preparationInputAttempted || Program.InputStarted); }
+            catch (Exception e) { stepResult = RoutineFailure(e, preparationInputAttempted || Program.InputStarted); alreadyTrue = e.Message == AlreadyTrueRefusal && !preparationInputAttempted && !Program.InputStarted; }
             stepResult = RoutinePreparedResult(stepResult, preparationInputAttempted);
             // A shortcut the app ignores when posted (Codex, measured) goes by the real keyboard in a brief foreground
             // lease, without asking (Julien, 05/11: « un vol de focus ultra rapide puis remettre derrière »): only when he
@@ -311,7 +312,7 @@ static partial class McpServer
             if (!Bool(stepResult, "success"))
             {
                 state.Pending = null;
-                if (routine != null)
+                if (routine != null && !alreadyTrue)
                 {
                     var reviewKey = ReviewKey(named.App, routine); state.ReviewedRoutines.Remove(reviewKey); state.FailedRoutines.Add(reviewKey);
                     try { memory.RecordRun(routine, false); }

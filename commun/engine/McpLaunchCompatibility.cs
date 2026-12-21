@@ -489,6 +489,17 @@ static partial class McpServer
                     notes.Add($"{Path.GetFileName(plan.Executable)} showed no window of its own and handed over to another application: its new window, the only one opened since the launch, is returned as a candidate.");
                     break;
                 }
+                // The same hand-over to an app Windows starts without showing it (21/12/2026, Calculator's first start by
+                // calc.exe: its window stayed cloaked for more than 10 s, and the launch returned none after 15 s): that
+                // app's own hidden window, once nothing shown came in time, as for a packaged app (LaunchAttribution).
+                if (plan.Kind == "executable" && !plan.Devtools && LaunchHandOff(matches.Count, deadline || clock.Elapsed.TotalSeconds >= Math.Min(timeout, HiddenStorePatience),
+                        windows.Where(w => !before.Contains(w.Id) && w.App.Contains('!') && LaunchPresenceOf((nint)w.Id) == LaunchPresence.HiddenStore
+                            && ClaudeBornAfter(checked((uint)w.Pid), started)).ToList()) is { } hiddenHanded && !ClaudeStillRunning(plan.Executable!, started))
+                {
+                    Select([hiddenHanded], false);
+                    notes.Add($"{Path.GetFileName(plan.Executable)} handed over to another application, which Windows started without showing its window: that hidden window is returned as a candidate; it can be looked at and driven in the background.");
+                    break;
+                }
                 if (deadline) break;
                 Thread.Sleep(50);
             }
@@ -571,6 +582,14 @@ static partial class McpServer
         && windowApp.Equals("process:" + Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), StringComparison.OrdinalIgnoreCase);
     internal static T? LaunchHandOff<T>(int ownWindows, bool settled, IReadOnlyList<T> bornAfter) where T : struct =>
         ownWindows == 0 && settled && bornAfter.Count == 1 ? bornAfter[0] : null;
+    // The launched program itself, still there: slow to show its own window, it handed over to nobody.
+    static bool ClaudeStillRunning(string executable, DateTime launchedUtc)
+    {
+        var found = false;
+        foreach (var process in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(executable)))
+            using (process) found |= ClaudeBornAfter((uint)process.Id, launchedUtc);
+        return found;
+    }
     static bool ClaudeBornAfter(uint pid, DateTime launchedUtc)
     {
         try { using var process = Process.GetProcessById(checked((int)pid)); return process.StartTime.ToUniversalTime() >= launchedUtc; }
@@ -613,7 +632,7 @@ static partial class McpServer
                 // The launch was dispatched and its window attributed: an observation that fails afterwards (a window still
                 // animating has no attested frame for its image, Microsoft Store 01/12/2026) is reported with the launch,
                 // never as a launch error that would invite a second launch.
-                catch (Exception error) when (error is not EmergencyStopException && error is (InvalidOperationException or System.ComponentModel.Win32Exception or ActionRefusedException))
+                catch (Exception error) when (error is not EmergencyStopException && error is (InvalidOperationException or System.ComponentModel.Win32Exception or ActionRefusedException or COMException or ArgumentException))
                 {
                     content.Add(EngineJson.Node(TextBlock("Application launched, observation unavailable (look again): " + error.Message)));
                     data["observationError"] = error.Message;

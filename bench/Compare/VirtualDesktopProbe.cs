@@ -99,7 +99,7 @@ internal static class VirtualDesktopProbe
             trial["captureMs"] = clock.ElapsedMilliseconds;
             trial["captureOk"] = !image.IsError && image.HasImage;
             if (!trial["captureOk"]!.GetValue<bool>()) trial["captureAnswer"] = BenchTool.Clip(image.Text, 300);
-            var fresh = await nexus.CallAsync("look", new JsonObject { ["window"] = (long)lab });
+            var fresh = await nexus.CallAsync("look", new JsonObject { ["window"] = (long)lab, ["format"] = "json" });
             var observation = (fresh.Structured as JsonObject)?["observation"]?.ToString();
             clock.Restart();
             var act = await nexus.CallAsync("act", new JsonObject

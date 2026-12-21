@@ -142,7 +142,8 @@ Tool descriptions, server instructions, tool and parameter names and tool replie
   (`uia.status`, `warning`), never a silent empty list.
 - **Read-back after every action**: `verified` true/false/None from a real read (field value, check state,
   selection, focused element, window title, image); `success` is never true on "command sent" alone. Steps accept a
-  postcondition `expect` (already true: step skipped, status `already-satisfied`; false after: step failed).
+  postcondition `expect` (an exact state already true: step skipped, status `already-satisfied`; a mere presence, absence
+  or text already true: refused, nothing sent; false after: step failed).
   A batch stops at the first failed or refused step, before sending the next action, with no automatic replay; a step
   sent without a postcondition stops it too unless the next step names its own target or is a key after a delivered key.
   A verified postcondition establishes the effect and allows the batch to continue; an unknown effect requires
@@ -155,7 +156,7 @@ Tool descriptions, server instructions, tool and parameter names and tool replie
   KeePassXC, Bitwarden, 1Password, Dashlane, NordPass, RoboForm, LastPass) are never looked at, captured or driven;
   the sign-in screen, lock screen and UAC prompt are refused. An action labelled pay, buy, order, transfer money,
   send, publish, delete permanently, uninstall, format, reset, cancel a subscription, erase data or make a repository
-  public needs `confirm: true` on the step, and so does any key, `submit` or coordinate click that would trigger one.
+  public, Shift+Delete outside a text field and any button but a refusal in a dialog that deletes for good need `confirm: true` on the step, and so does any key, `submit` or coordinate click that would trigger one.
   The current explicit end-to-end request or approval covers preparation and confirmation dialogs for the same
   operation: compare fresh action summaries and use fresh exact single-use tokens without another user question
   when covered. Otherwise ask at most once for the missing decision; a material scope change is separate. This

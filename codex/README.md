@@ -104,8 +104,10 @@ list. The element is a `selector`, a `target` (`[N]` from the look, a visible na
 native capture id. Each step reports ✓ verified, = already done, ~ unknown (look again, never replayed) or ✗ failed
 or refused.
 
-`windows`, `launch` and `window` also return structured content (MCP `outputSchema` and `structuredContent`: the
-window list, the launch or close result) beside the same text, for clients that read data rather than prose.
+`look`, `act` and `launch` answer in text, once: a report line (`act`, `launch`), then one line per element (`[N]`, role,
+name, value, states, automation id); `look(format="json")` gives the same data as JSON. `windows` and `window` also
+return structured content (MCP `outputSchema` and `structuredContent`: the window list, the close result) beside the
+same text, for clients that read data rather than prose.
 
 ## Usage
 
@@ -215,7 +217,7 @@ See the [MCP cookbook](../commun/mcp-cookbook.md) for native file dialogs.
 Since 1.5.0 the guardrails come from the policy shared by the three NexusWindows editions (Codex, Claude,
 Antigravity), `garde-fous.json`, with a `codex` entry. It lives in `commun/garde-fous.json`, shipped beside the
 engine.
-`NEXUS_GARDE_FOUS` can point to another file; an imposed path is never silently replaced. A missing or invalid policy
+`NEXUS_GARDE_FOUS` can point to another file (a copy made before 3.21.0 lacks two sections and is refused); an imposed path is never silently replaced. A missing or invalid policy
 refuses every action (fail closed), and the .NET helper refuses every window request without a readable policy.
 
 **Hard block** (refused before any read or input): the secure desktop (UAC, lock screen, sign-in), Windows credential
@@ -231,7 +233,7 @@ making a repository public, plus a generic verb (Validate, OK, Start) in a windo
 formatting. The check is on what the gesture triggers, not on its form, before any input and whatever technique
 follows: a click by selector or by screenshot coordinates (single or double; a text or icon inside a button counts as
 the button), Enter, Ctrl+Enter, Space, Alt+letter (access key or underlined letter), typed text containing a line
-break, a menu command, a secondary action other than expand, collapse, toggle, select or scroll. The refusal
+break, a menu command, Shift+Delete outside a text field, any button but a refusal in a dialog that says it deletes for good, a secondary action other than expand, collapse, toggle, select or scroll. The refusal
 (`error.confirmationRequired`) sends nothing; a batch stops at that step. A learned recipe never carries
 `confirm`.
 

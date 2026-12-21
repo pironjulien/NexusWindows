@@ -36,7 +36,7 @@ code or create a second client for an ordinary task. A step is `kind` + its fiel
    - Prove each action with `expect:{element:"[N]" (or selector),field:"value"|"name"|"checked"|"selected"|"expanded"|"focused",equals:...}`
      (`includes` for part of a text), `{element,exists:false}` for an element gone, `{file:"C:\\...\\report.pdf"}` for a file a Save or Export writes (complete on disk), `{newFileIn:"C:\\...\\Downloads"}` for a download, `{text:"Saved"}` for a text that
      appears (`gone:true`: disappears), `{all:[...]}` for several. `expect:{selector,value:...}` is invalid. `setValue` / `select` infer their exact equality proof. A click must
-     prove the effect it causes, never simply that its button still exists. Exact state already satisfied sends no input.
+     prove the effect it causes, never simply that its button still exists. Exact state already satisfied sends no input; an `exists`, `text` or `includes` already true is refused.
    - Example (ids are placeholders: use the ids actually returned by look):
 
      ```json

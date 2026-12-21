@@ -116,7 +116,16 @@ internal sealed class McpClient : IAsyncDisposable
             else if (item?["type"]?.ToString() == "image") image = true;
         }
         var isError = result?["isError"] is JsonValue e && e.TryGetValue<bool>(out var b) && b;
-        return new ToolResult(text.ToString().TrimEnd('\n'), result?["structuredContent"], isError, image);
+        return new ToolResult(text.ToString().TrimEnd('\n'), result?["structuredContent"] ?? Report(text.ToString()), isError, image);
+    }
+
+    /// <summary>The JSON report an answer's text starts with (NexusWindows' act and launch, look with format json, since
+    /// 3.21.0, which no longer sends it a second time as structured content).</summary>
+    static JsonNode? Report(string text)
+    {
+        if (!text.StartsWith('{')) return null;
+        try { return JsonNode.Parse(text.Split('\n')[0]); }
+        catch (System.Text.Json.JsonException) { return null; }
     }
 
     public async ValueTask DisposeAsync()

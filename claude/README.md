@@ -131,7 +131,9 @@ A step is `kind` + its fields + an optional `expect` (the same step schema for C
 `"edit:Name"`, `"checkbox:Subscribe"`) or an `x,y` point in the last image; or `selector` (`automationId`, `role`,
 `name`). The older form (`do` for `kind`, `check` for `expect`) is still accepted, never mixed with this one.
 
-`windows`, `notifications` and `logs` also return structured content (MCP `outputSchema` and `structuredContent`:
+`look`, `act` and `launch` answer in text, once: a report line (`act`, `launch`), then one line per element (`[N]`, role,
+name, value, states, automation id); `look(format="json")` gives the same data as JSON. `windows`, `window`,
+`notifications` and `logs` also return structured content (MCP `outputSchema` and `structuredContent`:
 window rows, notifications, log records) beside the same text, for clients that read data rather than prose.
 
 ## Usage
@@ -189,8 +191,9 @@ A step may carry `expect`: one element (`element`: `[N]` or a name, or `selector
 (`field`: `value`, `name`, `checked`, `selected`, `expanded`, `focused`, `disabled` or `description`, with `equals`, or
 `includes` for part of a text), `exists: false` for an element gone, `text` for a text the window shows (`gone: true`:
 no longer shows), `title` for the window title, `all` for several. `setValue`, `typeText`, `select`, `check` and
-`uncheck` infer their own. Already true before the step: the step is skipped (`=`). True after: `✓`. False after: `✗`
-and the batch stops. A state the element does not publish stays unknown, never false.
+`uncheck` infer their own. An exact state (`equals`, `title`) already true before the step: the step is skipped (`=`). An
+`exists`, `text` or `includes` already true proves nothing of the gesture: refused before any input. True after: `✓`.
+False after: `✗` and the batch stops. A state the element does not publish stays unknown, never false.
 
 ### Routines
 
@@ -371,7 +374,10 @@ with it.
   deleting an account or making a repository public need `confirm: true` on the step, which the model sets only on the
   user's explicit order or yes. The check covers what the gesture triggers: click by `[N]`, by name or by coordinates,
   double-click, Enter (target, default button, nearby send button), Ctrl+Enter, Space, Alt+letter, a typed line break,
-  DevTools pages and Win32 menus. A routine never records nor replays `confirm`.
+  DevTools pages and Win32 menus. Shift+Delete outside a text field needs it too, and so does any button
+  but a refusal in a dialog that says it deletes for good; a move to the Recycle Bin does not. The words are known in English, French, German, Spanish,
+  Portuguese, Italian, Dutch, Polish, Turkish, Russian, Ukrainian, Chinese, Japanese and Korean; in another language,
+  only your instructions to the AI hold such a gesture. A routine never records nor replays `confirm`.
 - **Approval bound to the exact action**: an outward gesture (sending, calling, paying, publishing, transferring) also
   needs `accord: "<token>"`. The first try is refused before any input with a summary of the exact action (trigger,
   process, window title, values of the window's editable fields) and a single-use token. The user's current explicit

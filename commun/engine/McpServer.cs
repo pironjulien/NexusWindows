@@ -12,7 +12,7 @@ using System.Text.Json.Nodes;
 // - applies the common guardrails (GardeFous.cs), logs every action (Journal.cs) and drives Windows in process through Program.Execute.
 static partial class McpServer
 {
-    public const string Version = "3.20.23";
+    public const string Version = "3.21.0";
     static readonly string[] ModernProtocolVersions = ["2026-07-28"];
     static readonly string[] LegacyProtocolVersions = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
     const string ProtocolVersionMeta = "io.modelcontextprotocol/protocolVersion";
@@ -262,7 +262,8 @@ static partial class McpServer
                 }
                 if (contract["inputSchema"]!["anyOf"] != null) tool["inputSchema"]!["anyOf"] = contract["inputSchema"]!["anyOf"]!.DeepClone();
             }
-            if (contract["outputSchema"] != null && Str(tool, "name") != "windows") tool["outputSchema"] = contract["outputSchema"]!.DeepClone();
+            // launch answers with the window's elements as text, like look and act (ForWire).
+            if (contract["outputSchema"] != null && Str(tool, "name") is not ("windows" or "launch")) tool["outputSchema"] = contract["outputSchema"]!.DeepClone();
         }
         // One step schema for the three profiles (03/12: Claude and Antigravity received an empty step object while Codex
         // had the full form, and an AI invented {"do":"invoke"}); the look presentation is described the same way.
@@ -688,6 +689,29 @@ static partial class McpServer
         return node;
     }
 
+    // What goes out of a tool's result. The text already says it all; its JSON twin (structuredContent) doubled every look
+    // and act, and a client such as Claude Code gives the model the JSON instead of the text (21/12/2026, Calculator:
+    // 7,911 characters of JSON for a text of 3,396). It is kept only for a tool that declares an outputSchema, where MCP
+    // requires it, and for a refusal whose text lacks the retry fields; look(format="json") still gives the data whole. The first block of
+    // an act or a launch is its report: written again here, with what was added after the steps (foregroundReturned...),
+    // without the window's elements (they follow as text) nor the empty fields of the steps.
+    internal static JsonObject ForWire(JsonObject result, bool declaresOutput)
+    {
+        if (declaresOutput || result["structuredContent"] is not JsonObject data) return result;
+        var observed = data["observation"] is JsonObject;
+        if (Bool(result, "isError") && !observed) return result;
+        result.Remove("structuredContent");
+        if ((observed || data["steps"] is JsonArray || data["windows"] is JsonArray) && result["content"] is JsonArray { Count: > 0 } content && Str(content[0], "text").StartsWith('{'))
+        {
+            var report = data.DeepClone().AsObject();
+            if (observed) report.Remove("observation");
+            foreach (var step in (report["steps"] as JsonArray ?? []).OfType<JsonObject>())
+                foreach (var empty in step.Where(p => p.Value == null && p.Key != "verified").Select(p => p.Key).ToList()) step.Remove(empty);
+            content[0] = TextBlock(report);
+        }
+        return result;
+    }
+
     static bool UnreadableRequest(Exception error) => error is JsonException or ArgumentException or InvalidOperationException;
 
     public static JsonObject? HandleMessage(SessionState state, string rawLine)
@@ -851,7 +875,7 @@ static partial class McpServer
                 try
                 {
                     var result = CallToolLogged(state, toolName, toolArgs, modern);
-                    return Reply(result);
+                    return Reply(ForWire(result, listedTools.First(t => t?["name"]?.GetValue<string>() == normalized)!["outputSchema"] != null));
                 }
                 catch (Exception ex)
                 {

@@ -34,7 +34,22 @@ static class GardeFous
         HashSet<string> NonActionRoles,
         HashSet<string> TriggerRoles,
         int AccordDurationSeconds,
-        List<Regex> InjectionPatterns);
+        List<Regex> InjectionPatterns,
+        Regex? OutwardScripts,
+        Regex? LocalScripts,
+        PermanentDeletion Deletion);
+    // The words by which a dialog says it deletes for good, those of the Recycle Bin, and the labels that refuse, each in the
+    // comparable text (Plain) and in the original one (Script) for the scripts Plain does not keep.
+    internal sealed record PermanentDeletion(Regex Verb, Regex Permanence, Regex Bin, Regex Refusal, Regex VerbScript, Regex PermanenceScript, Regex BinScript, Regex RefusalScript);
+
+    // The original text, lower case, compatibility forms unified, invisible characters removed.
+    static string Script(string? text)
+    {
+        var kept = new StringBuilder();
+        foreach (var ch in (text ?? "").Normalize(NormalizationForm.FormKC))
+            if (CharUnicodeInfo.GetUnicodeCategory(ch) != UnicodeCategory.Format) kept.Append(char.ToLowerInvariant(ch));
+        return Regex.Replace(kept.ToString(), @"\s+", " ").Trim();
+    }
 
     static readonly object Sync = new();
     static CompiledPolicy? cached;
@@ -210,6 +225,23 @@ static class GardeFous
             }
         }
 
+        // Required like the other sections: a policy without them is refused, never silently weaker.
+        static string Pattern(JsonElement parent, string name) => parent.GetProperty(name).GetString() is { Length: > 0 } pattern ? pattern : throw new InvalidDataException($"Missing {name} in policy");
+        static Regex Compile(string pattern) => new(pattern, RegexOptions.Compiled | RegexOptions.CultureInvariant);
+        static Regex? AnyOf(JsonElement parent, string name)
+        {
+            var list = parent.GetProperty(name).EnumerateArray().Select(x => x.GetString() ?? "").Where(x => x.Length > 0).ToList();
+            foreach (var pattern in list) _ = new Regex(pattern, RegexOptions.CultureInvariant);
+            return list.Count > 0 ? Compile("(" + string.Join("|", list) + ")") : null;
+        }
+        foreach (var section in new[] { "motifs_ecritures", "suppression_definitive" })
+            if (!confirmation.TryGetProperty(section, out _)) throw new InvalidDataException($"Section confirmation.{section} missing: this policy file predates NexusWindows 3.21.0, start again from the shipped garde-fous.json");
+        var scripts = confirmation.GetProperty("motifs_ecritures");
+        var (outwardScripts, localScripts) = (AnyOf(scripts, "sortants"), AnyOf(scripts, "locaux"));
+        var forGood = confirmation.GetProperty("suppression_definitive"); var written = forGood.GetProperty("ecritures");
+        Regex Whole(string name) => Compile(@"\b(" + Pattern(forGood, name) + @")\b");
+        var deletion = new PermanentDeletion(Whole("verbe"), Whole("permanence"), Whole("corbeille"), Compile(Pattern(forGood, "refus")),
+            Compile(Pattern(written, "verbe")), Compile(Pattern(written, "permanence")), Compile(Pattern(written, "corbeille")), Compile(Pattern(written, "refus")));
         var compiled = new CompiledPolicy(
             key,
             agentRules,
@@ -221,7 +253,10 @@ static class GardeFous
             nonActionRoles,
             triggerRoles,
             dureeS,
-            injectionPatterns);
+            injectionPatterns,
+            outwardScripts,
+            localScripts,
+            deletion);
 
         lock (Sync) cached = compiled;
         return compiled;
@@ -309,6 +344,8 @@ static class GardeFous
                 continue;
             }
             var lower = char.ToLowerInvariant(mapped);
+            // Letters without a decomposition: « Zapłać » (Polish), « Satın al » (Turkish).
+            lower = lower switch { 'ł' => 'l', 'ı' => 'i', 'ø' => 'o', 'đ' => 'd', _ => lower };
             if (ConfusablesLower.TryGetValue(lower, out var conf)) lower = conf;
             sb.Append((lower is (>= '0' and <= '9') or (>= 'a' and <= 'z')) ? lower : ' ');
         }
@@ -322,6 +359,8 @@ static class GardeFous
         var text = Plain(label);
         var found = policy.ConfirmRegex.Match(text);
         if (found.Success) return found.Value;
+        foreach (var words in new[] { policy.OutwardScripts, policy.LocalScripts })
+            if (words?.Match(Script(label)) is { Success: true } word) return word.Value;
         if (string.IsNullOrEmpty(title)) return "";
         var heading = Plain(title);
         foreach (var ctx in policy.Contexts)
@@ -340,6 +379,7 @@ static class GardeFous
         var text = Plain(label);
         var found = policy.OutwardRegex.Match(text);
         if (found.Success) return found.Value;
+        if (policy.OutwardScripts?.Match(Script(label)) is { Success: true } word) return word.Value;
         if (string.IsNullOrEmpty(title)) return "";
         var heading = Plain(title);
         foreach (var ctx in policy.PaymentContexts)
@@ -350,6 +390,27 @@ static class GardeFous
         }
         return "";
     }
+
+    // What one text of a dialog says: a deletion, that it is for good, the Recycle Bin.
+    public static (bool Verb, bool Permanence, bool Bin) DeletionWords(string? text, string? policyFile = null)
+    {
+        var rule = Load(policyFile).Deletion;
+        var flat = Plain(text); var script = Script(text);
+        return (rule.Verb.IsMatch(flat) || rule.VerbScript.IsMatch(script), rule.Permanence.IsMatch(flat) || rule.PermanenceScript.IsMatch(script), rule.Bin.IsMatch(flat) || rule.BinScript.IsMatch(script));
+    }
+    // A label that answers no or only closes, keeps or explains (« Non », « Annuler », « Keep all »).
+    public static bool Refuses(string? label, string? policyFile = null)
+    {
+        var rule = Load(policyFile).Deletion;
+        return rule.Refusal.IsMatch(Plain(label)) || rule.RefusalScript.IsMatch(Script(label));
+    }
+    // Shift+Delete: a permanent deletion in Explorer and most file and mail lists (a cut inside a text field).
+    public static bool ErasesForGood(string? spec) =>
+        (spec ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Any(chord =>
+        {
+            var parts = chord.Split('+', StringSplitOptions.RemoveEmptyEntries).Select(p => p.ToLowerInvariant()).ToArray();
+            return parts.Length > 1 && parts[^1] is "delete" or "del" or "suppr" && parts[..^1].All(m => m is "shift" or "shift_l" or "shift_r" or "maj");
+        });
 
     public static string CheckBlindPaste(IEnumerable<(string Action, string Key, bool Confirm)> steps)
     {
@@ -536,7 +597,7 @@ static class GardeFous
             // repository ended three times on « NEXUS_GARDE_FOUS is not set »): the session starts, and every gesture
             // that needs the policy loads it again and is refused with that cause (tools/call answers ✗).
             try { this.ttlSeconds = ttlSeconds ?? Load(policyFile).AccordDurationSeconds; }
-            catch (Exception error) when (error is InvalidDataException or FileNotFoundException or JsonException) { this.ttlSeconds = DefaultAccordSeconds; }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or InvalidDataException or KeyNotFoundException or InvalidOperationException or ArgumentException) { this.ttlSeconds = DefaultAccordSeconds; }
             this.clock = clock ?? new Func<double>(() => Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency);
         }
 

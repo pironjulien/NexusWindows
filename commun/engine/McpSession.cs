@@ -428,7 +428,7 @@ static partial class McpServer
         var replaceField = original["replace"] is JsonValue replaceValue && replaceValue.TryGetValue<bool>(out var replaceWanted) && replaceWanted;
         // kind skips the older form's translation: a check beside it would be dropped without a word, so it is refused.
         if (original["kind"] != null && original["check"] != null) throw new InvalidOperationException("check belongs to the older do form; with kind, prove the step with expect");
-        var step = LegacyStep(original); step.Remove("observedIdentity"); step.Remove("focusedText"); step.Remove("indexAsPoint"); step.Remove("ocrTarget"); step.Remove("observedDestination"); step.Remove("placeOnly"); step.Remove("futureIntent"); step.Remove("focusPoint"); step.Remove("clearCount");
+        var step = LegacyStep(original); step.Remove("observedIdentity"); step.Remove("focusedText"); step.Remove("indexAsPoint"); step.Remove("ocrTarget"); step.Remove("ocrAround"); step.Remove("observedDestination"); step.Remove("placeOnly"); step.Remove("futureIntent"); step.Remove("focusPoint"); step.Remove("clearCount");
         var action = Str(step, "kind", Str(step, "do", Str(step, "action", "")));
         if (action.Length == 0) throw new InvalidOperationException("Every step needs action or kind");
         var kind = StepKind(action);
@@ -450,7 +450,7 @@ static partial class McpServer
             try
             {
                 target = ResolveTarget(snapshot, step["target"]!, action is "check" or "uncheck");
-                if (Bool(target, "ocr")) { step["ocrTarget"] = target.DeepClone(); }
+                if (Bool(target, "ocr")) { step["ocrTarget"] = target.DeepClone(); step["ocrAround"] = new JsonArray(Elements(snapshot).OfType<JsonObject>().Where(e => Bool(e, "ocr")).Select(e => (JsonNode)JsonValue.Create(Str(e, "name"))!).ToArray()); }
                 else if (kind is "scroll" or "hover" && !HasStableSelector(target))
                 {
                     // An unnamed container (a web page's document) is a place for the wheel, not an identity: its visible center.
@@ -566,6 +566,7 @@ static partial class McpServer
     }
     internal static JsonObject NormalizeExpectation(JsonObject snapshot, JsonObject original)
     {
+        if (original["all"] is JsonArray given && (given.Count == 0 || given.Any(part => part is not JsonObject))) throw new InvalidOperationException("Empty postcondition: all needs one or more conditions, each an object");
         if (original["all"] is JsonArray all) return new JsonObject { ["all"] = new JsonArray(all.OfType<JsonObject>().Select(e => (JsonNode)NormalizeExpectation(snapshot, e)).ToArray()) };
         // A file on disk (FileExpectation.cs): stamped with the moment the gesture begins.
         if (original["file"] != null || original["newFileIn"] != null)
@@ -584,6 +585,12 @@ static partial class McpServer
             try
             {
                 var resolved = ResolveTarget(snapshot, element);
+                // Found by the very name it must have: kept as a name, so that being there already proves nothing (AlreadyDone).
+                if (!IsLegacyIndex(element) && Str(converted, "field", "name") == "name" && LegacySelector(element) is var byName && Str(byName, "name").Length > 0 &&
+                    NormalizeLegacyText(Str(byName, "name")) == NormalizeLegacyText(Str(converted, "equals", Str(converted, "includes"))))
+                {
+                    converted["selector"] = byName; converted.Remove("element"); Routines.ValidateExpectation(converted); return converted;
+                }
                 converted["selector"] = SelectorOf(resolved);
                 // The element itself, beside its name: a page that recreates a control under a new name (Gmail's « Non
                 // suivi » becoming « Suivis », 18/12/2026) has the same role at the same place among the same ancestors.
@@ -606,6 +613,20 @@ static partial class McpServer
         }
         catch (Exception error) when (error is not EmergencyStopException) { return false; } // capture or OCR unavailable: the tree alone judges
     }
+    internal const string AlreadyTrueRefusal = "The postcondition is already true before input, so it cannot prove this gesture; nothing was sent. Choose a condition that this gesture changes, or leave expect out";
+    // Whether an expect already true means the step is done (« = », nothing sent): a state named exactly (a value, checked,
+    // a title). An element merely present or absent says nothing of the gesture (21/12/2026, Calculator: a click on « = »
+    // whose expect was « [the display « 0 »] exists:false », already true, was skipped and counted as done), nor does the
+    // name of an element found by that very name. Its presence beside an exact state of the same element adds nothing.
+    internal static bool AlreadyDone(JsonObject expect)
+    {
+        if (expect["all"] is not JsonArray all) return !NamedByItself(expect) && (ExactExpectation(expect) || LegacyStateCheck(expect));
+        var parts = all.OfType<JsonObject>().ToList();
+        var exact = parts.Where(AlreadyDone).ToList();
+        return exact.Count > 0 && parts.All(p => exact.Contains(p) || p["field"] == null && Bool(p, "exists") && exact.Any(e => JsonNode.DeepEquals(e["selector"], p["selector"])));
+    }
+    static bool NamedByItself(JsonObject expect) => expect["selector"] is JsonObject selector && expect["identity"] == null && selector["automationId"] == null &&
+        Str(expect, "field", "name") == "name" && Str(selector, "name").Length > 0 && NormalizeLegacyText(Str(selector, "name")) == NormalizeLegacyText(Str(expect, "equals", Str(expect, "includes")));
     static bool ExactExpectation(JsonObject expect) => expect["equals"] != null || expect["title"] != null || expect["all"] is JsonArray all && all.OfType<JsonObject>().All(ExactExpectation);
     // ocr: a text the window shows but its tree does not carry (WPF TextBlock named by AutomationProperties.Name, drawn
     // label) is also looked for by OCR in a background capture of the window, before the gesture (an already visible text
@@ -915,6 +936,9 @@ static partial class McpServer
                 (keyKinds.Contains("submit") || keyKinds.Contains("send")) && Str(e, "role") is "button" or "menuitem" && GardeFous.OutwardWord(Str(e, "name")).Length > 0)));
             foreach (var alt in keyKinds.Where(k => k.StartsWith("alt+", StringComparison.Ordinal))) triggers.AddRange(elements.Where(e => Str(e, "accessKey").Replace(" ", "").Equals(alt, StringComparison.OrdinalIgnoreCase)));
         }
+        // Deleting for good (audit of 21/12/2026: Shift+Delete, then « Oui » on « Voulez-vous vraiment supprimer ce fichier de
+        // façon permanente ? », went out without confirm; neither carries a word of the policy).
+        if (!Bool(step, "confirm")) CheckPermanentDeletion(step, observation, target, triggers);
         var fields = Elements(observation).OfType<JsonObject>().Where(e => !Bool(e, "password") && Str(e, "value").Length > 0).Select(e => Str(e, "name") + "=" + Str(e, "value")).ToArray();
         var context = currentTitle ?? Win32.Title((nint)state.BoundWindow!.Value.Id);
         // One gesture, one accord: a token is single-use, so every outward label the gesture can trigger is authorized
@@ -932,6 +956,78 @@ static partial class McpServer
             [], string.Join("; ", fields) + "\n" + Str(step, "text", Str(step, "value")), [], context);
         var refusal = textSubmit != null ? textSubmit.Authorize(action) : state.Accords.Check(action, Bool(step, "confirm"), Str(step, "accord"));
         if (refusal.Length > 0) throw new NativeConfirmationException(refusal);
+    }
+    static void CheckPermanentDeletion(JsonObject step, JsonObject observation, JsonObject? target, List<JsonObject> triggers)
+    {
+        var kind = Str(step, "kind");
+        var elements = Elements(observation).OfType<JsonObject>().ToList();
+        // The element a key or a text goes to: the one the step names, else the focused leaf (its containers may report the
+        // focus too). A page's own document is no text field.
+        var focused = (step["selector"] as JsonObject ?? step["focus"] as JsonObject) is { } named ? FindNative(observation, named) : elements.Where(e => Bool(e, "focused") && !Bool(e, "ocr")).ToList();
+        var leaf = focused.LastOrDefault(e => !focused.Any(other => !ReferenceEquals(e, other) && Under(other, (int)Number(e, "index", -1))));
+        var inField = leaf != null && (Str(leaf, "role") is "edit" or "combobox" || Str(leaf, "role") == "document" && !Str(leaf, "automationId").Equals("RootWebArea", StringComparison.OrdinalIgnoreCase));
+        if (kind == "key" && !inField && GardeFous.ErasesForGood(Str(step, "key")))
+            throw new NativeConfirmationException("Irreversible action \"Shift+Delete\" (deletes for good, not to the Recycle Bin): nothing sent; confirm:true requires the user's explicit order");
+        var text = kind == "typeText" ? Str(step, "text", Str(step, "value")) : "";
+        bool held;
+        if (kind is "click" or "secondary")
+            held = triggers.Any(t => (Bool(t, "ocr") || Str(t, "role") is "button" or "splitbutton" or "menuitem" or "custom" || Str(t, "role") == "link" && GardeFous.DeletionWords(Str(t, "name")).Verb) && !GardeFous.Refuses(Str(t, "name")));
+        else if (kind == "key") held = Str(step, "key").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Any(k => KeyMayAnswerYes(k, elements, leaf, inField));
+        else held = kind == "typeText" && (text.IndexOfAny(['\r', '\n']) >= 0 ? KeyMayAnswerYes("enter", elements, leaf, inField) : !inField && Bool(step, "focusedText") && text.Length > 0);
+        // A dialog its toolkit draws itself: its question and its buttons are only the lines the look read by OCR.
+        var drawn = (step["ocrAround"] as JsonArray ?? []).Select(line => line!.ToString()).ToList();
+        if (held && (drawn.Count is > 1 and <= DialogTexts && Says(drawn, []) || AsksPermanentDeletion(elements, kind is "click" or "secondary" ? target : leaf ?? elements.FirstOrDefault(e => Bool(e, "isDefault")))))
+            throw new NativeConfirmationException("Irreversible action: this dialog deletes for good; nothing sent; confirm:true requires the user's explicit order");
+    }
+    static bool Under(JsonObject element, int index) => (element["ancestors"] as JsonArray)?.Any(i => i!.GetValue<int>() == index) == true;
+    // In a dialog, whether a key presses a button that is not a refusal: Enter (the focused button, else the default one),
+    // Space, a button's letter with or without Alt. Unknown button: yes. Every other key (Escape, Tab, Ctrl+C, Alt+F4): no.
+    internal static bool KeyMayAnswerYes(string chord, List<JsonObject> elements, JsonObject? leaf, bool inField)
+    {
+        var parts = chord.ToLowerInvariant().Split('+', StringSplitOptions.RemoveEmptyEntries); if (parts.Length == 0) return false;
+        var key = parts[^1]; var alt = parts.Length == 2 && parts[0] == "alt";
+        static bool Yes(JsonObject? button) => button == null || !GardeFous.Refuses(Str(button, "name"));
+        var pressed = leaf != null && Str(leaf, "role") is "button" or "splitbutton" or "link" ? leaf : null;
+        if (key is "enter" or "return") return Yes(pressed ?? elements.FirstOrDefault(e => Bool(e, "isDefault")));
+        if (key == "space") return parts.Length == 1 && !inField && (leaf == null || pressed != null) && Yes(pressed);
+        if (key.Length != 1 || !char.IsLetterOrDigit(key[0]) || !(alt || parts.Length == 1 && !inField)) return false;
+        return Yes(elements.FirstOrDefault(e => Str(e, "accessKey").Replace(" ", "").Equals("alt+" + key, StringComparison.OrdinalIgnoreCase)));
+    }
+    // A dialog that asks to delete for good, around the element aimed at: the smallest enclosing container whose texts say
+    // « delete » and « for good », in one text, or in two when none of them speaks of the Recycle Bin (« Delete this note? » then
+    // « This can't be undone. »). Only a dialog's shape counts: a few texts, at least two buttons (one is an information),
+    // whatever its lists hold; inside a web page, only what the page declares as a dialog (a pane for Chromium, never a mere
+    // group).
+    internal const int DialogTexts = 14, DialogButtons = 8;
+    static bool Says(List<string> texts, List<string> buttons)
+    {
+        var said = texts.Select(t => GardeFous.DeletionWords(t)).ToList();
+        return said.Any(w => w.Verb && w.Permanence) || said.Any(w => w.Permanence) && !said.Any(w => w.Bin) && (said.Any(w => w.Verb) || buttons.Any(b => GardeFous.DeletionWords(b).Verb));
+    }
+    internal static bool AsksPermanentDeletion(List<JsonObject> elements, JsonObject? around)
+    {
+        static bool Page(JsonObject e) => Str(e, "automationId").Equals("RootWebArea", StringComparison.OrdinalIgnoreCase);
+        var byIndex = elements.Where(e => !Bool(e, "ocr")).GroupBy(e => (int)Number(e, "index", -1)).ToDictionary(g => g.Key, g => g.First());
+        List<JsonObject> Chain(JsonObject e) => (e["ancestors"] as JsonArray ?? []).Select(i => byIndex.GetValueOrDefault(i!.GetValue<int>())).OfType<JsonObject>().ToList();
+        var chain = around == null ? [] : Chain(around); chain.Reverse();
+        var web = chain.Any(Page);
+        var scopes = chain.TakeWhile(e => !Page(e)).Where(e => Str(e, "role") is "window" or "pane" || !web && Str(e, "role") is "group" or "custom").Select(e => (int?)Number(e, "index", -1)).ToList();
+        if (!web && !elements.Any(Page)) scopes.Add(null);
+        foreach (var scope in scopes)
+        {
+            var texts = new List<string>(); var buttons = new List<string>();
+            foreach (var element in elements.Where(e => scope is not { } index || Number(e, "index", -1) == index || Under(e, index)))
+            {
+                var name = Str(element, "name"); var above = Chain(element).Where(a => scope is not { } inside || Under(a, inside)).ToList(); // within the dialog: its page is a document
+                if (above.Any(a => Str(a, "role") is "list" or "tree" or "table" or "datagrid" or "document" or "titlebar" or "menubar" || Str(a, "role") is "button" or "splitbutton")) continue;
+                if (Str(element, "role") is "button" or "splitbutton") buttons.Add(name);
+                else if (name.Length > 0 && Str(element, "role") is "text" or "window" or "pane" or "group" or "custom" && !texts.Contains(name)) texts.Add(name);
+            }
+            if (texts.Count > DialogTexts || buttons.Count > DialogButtons) return false;
+            if (buttons.Count < 2) continue;
+            if (Says(texts, buttons)) return true;
+        }
+        return false;
     }
     internal sealed class NativeConfirmationException(string message) : InvalidOperationException(message);
     // The outward-action guard of a gesture without a named target (keys), for the offline tests.
@@ -958,12 +1054,14 @@ static partial class McpServer
             throw new ActionRefusedException("Text input requires an editable field; no input sent");
         using var textSubmit = kind is ("setValue" or "typeText") && target != null && Str(step, "text", Str(step, "value")).IndexOfAny(['\r', '\n']) >= 0
             ? new NativeTextSubmitScope(state, step, snapshot, target) : null;
+        var underPoint = new List<JsonObject>(); // the buttons at the point: a dialog drawn over deeper content is not the deepest
         if (target == null && kind is "click" or "drag")
         {
             var at = NativePoint(state, step, snapshot, null);
             var hits = Elements(snapshot).OfType<JsonObject>().Where(e => e["bounds"] is JsonArray b && b.Count == 4 &&
                 at.X >= b[0]!.GetValue<double>() && at.Y >= b[1]!.GetValue<double>() && at.X < b[0]!.GetValue<double>() + b[2]!.GetValue<double>() && at.Y < b[1]!.GetValue<double>() + b[3]!.GetValue<double>()).ToList();
             target = hits.OrderByDescending(e => Number(e, "depth")).FirstOrDefault();
+            if (kind == "click") underPoint = hits.Where(e => Str(e, "role") is "button" or "splitbutton" && !ReferenceEquals(e, target)).ToList();
             // The coordinate remains the requested point; the hit element is read only for safeguards. Except where a posted
             // click has no effect (WPF, UWP): the single element under the point that has its own UIA gesture (Invoke, Toggle,
             // SelectionItem) gets it in the background instead of the foreground fallback, like trycua/cua (31/10).
@@ -975,10 +1073,11 @@ static partial class McpServer
         }
         if (kind == "key" && target != null && !Bool(target, "focused")) throw new ActionRefusedException("The named key target is not focused; first click it with a focused:true postcondition, then send the key");
         CheckGesture(state, step, snapshot, target, textSubmit);
+        if (!Bool(step, "confirm")) foreach (var button in underPoint) CheckPermanentDeletion(step, snapshot, button, [button]);
         if (step["expect"] is JsonObject expect && ExpectationHolds(state, snapshot, expect, ocr: true))
         {
-            if (kind == "wait" || ExactExpectation(expect) || LegacyStateCheck(expect)) return StepResult("already-satisfied", "=", false, true, "Exact state already satisfied; no input sent");
-            throw new ActionRefusedException("Vague postcondition is already true before input; choose a condition that this gesture changes");
+            if (kind == "wait" || AlreadyDone(expect)) return StepResult("already-satisfied", "=", false, true, "Exact state already satisfied; no input sent");
+            throw new ActionRefusedException(AlreadyTrueRefusal);
         }
         if (kind == "wait")
         {
