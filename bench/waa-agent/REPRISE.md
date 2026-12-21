@@ -1,4 +1,4 @@
-# Reprise du dossier WindowsAgentArena (état au 18/12/2026)
+# Reprise du dossier WindowsAgentArena (état au 22/12/2026)
 
 Fichier de reprise pour Claude, Codex et Antigravity. Tout chiffre ci-dessous vient des dossiers `results/` de ce
 répertoire (résumés `summary.md` / `summary.json`, registres `cost-ledger.jsonl`) et de `bench/results/`.
@@ -19,7 +19,20 @@ succès, 0 premier plan réellement tenu ; rejeu des 21 tâches VLC de `full-str
 contre `rp-vlc-strict-3.20.21`) : 6,1 → 6,1, 0 tâche perdue, 0 ✓ perdu, ✓ 0 → 2 (les menus maintenant prouvés). Publiée le 19/12
 (CI verte, 0 alerte), épinglée dans NexusSystem et `waa.ps1` (SHA-256 d048f730…), installée sur ce poste.
 
-**Passages officiels** (Claude Opus 5.5, effort medium, 15 étapes, protocole de l'arène inchangé) : aucun nouveau
+**3.21.0 et 3.22.0** (21/12) : garde-fous de suppression définitive et douze langues, réponses en texte seul ; puis `act`
+répond par ce qui a changé dans la fenêtre. 3.22.0 : `test.ps1` vert (642 tests), banc scripté 60/60, 0/0/0, 285 ms, WAA
+scripté 90/105 (90/90 hors Edge), 0 faux succès. Rejeu des 64 tâches LibreOffice et VLC de `full-strict`
+(`results/rp-lovlc-strict-3.20.20` contre `rp-lovlc-strict-3.22.0`) : 9,1 → 10,1, 0 tâche perdue, 0 ✓ perdu, ✓ 5 → 12. Dix
+refus « Point is outside the observed window » viennent du rejeu (LibreOffice rouvert à 146 px de large au lieu de 946).
+**À corriger avant le 7** : une boîte de LibreOffice qui s'ouvre est signalée sans image, alors que son contenu ne se lit
+que là (fenêtre sans contenu publié : seuls la barre de titre et ses boutons comptent dans le seuil de 6 éléments).
+
+**Agent des passages du 7 janvier : Claude Opus 5.6** (décision de Julien, 21/12), effort medium, mêmes prix qu'Opus 5.5.
+Les registres d'avant le 21/12 comptent la lecture du cache à 0,40 $ au lieu de 0,20 $ : `full-normal` a coûté environ
+41 $ et `full-strict` 45 $. L'écart avec les notes de décembre mêlera donc le modèle et NexusWindows ; le témoin (même
+modèle, sans NexusWindows) dit ce que l'outil apporte.
+
+**Passages officiels de décembre** (Claude Opus 5.5, effort medium, 15 étapes, protocole de l'arène inchangé) : aucun nouveau
 depuis le 17/12 (crédit épuisé). Notes inchangées :
 
 | Passage | Version | Note | Sans les 12 tâches de répétition | Faux succès | Coût |
@@ -152,7 +165,9 @@ publiées doit citer ces écarts.
   précédent. **Passé le 18/12 à 22h20 avec 3.20.20 épinglée** (SHA-256 714edbb4…, 10 min 35, 0 $) : chaque contrôle
   OK, chaque tâche rejouée pour de bon (noms `dry1218220934-…`), report 65 + 6 = 71 $ sur le STRICT, témoin arrêté au
   401 (code 4), seuil non atteint (0 < 9, code 5), reprise qui saute tout. **Refait le 19/12 à 1h07 avec 3.20.21
-  épinglée** (SHA-256 d048f730…, 10 min 36, 0 $) : mêmes contrôles, tous OK.
+  épinglée** (SHA-256 d048f730…, 10 min 36, 0 $) : mêmes contrôles, tous OK. **Refait le 21/12 à 23h09 avec 3.22.0
+  épinglée et Opus 5.6 réglé** (SHA-256 70027127…, 12 min 17, 0 $) : tous OK ; à refaire si une version plus récente est
+  épinglée.
 - **Mini-passage STRICT avec le modèle** (reste du crédit actuel, `results/mini-strict-3.20.14`, **pas une note**) :
   3 tâches jouées sur 5 avant la réserve du plafond (0,85 $ dépensés sur 2 $ : la réserve d'un appel au prix de repli
   bloque le reste). Calc ✓ ; Writer ✗ ; VLC ✗, faux succès **du modèle** (NexusWindows a répondu « ~ », jamais ✓) ;
