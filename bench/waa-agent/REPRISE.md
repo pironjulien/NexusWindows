@@ -53,6 +53,11 @@ change que les guides (celui d'Antigravity dit la même chose que les deux autre
 banc scripté 60/60, 296 ms (`bench/results/2026-12-22-nexuswindows-3.23.4`) ; ni WAA scripté ni rejeu. Publiée, épinglée dans
 NexusSystem et `waa.ps1` (SHA-256 d3abeef0…), installée sur les deux PC ; essai à blanc passé avec elle.
 
+**3.23.5** (22/12) : quand l'écran de la session n'est pas affiché, un menu WPF se referme aussitôt ouvert ; la réponse le
+dit au lieu de « not found ». `test.ps1` vert (765 tests), réponse vérifiée aussi pendant une vraie coupure d'affichage. Pas de
+banc : seule la réponse change, la VM du banc affiche toujours son écran. Publiée, épinglée dans NexusSystem et `waa.ps1`
+(SHA-256 1571311d…), installée sur les deux PC ; essai à blanc passé avec elle.
+
 **Agent des passages du 7 janvier : Claude Opus 5.6** (décision de Julien, 21/12), effort medium, mêmes prix qu'Opus 5.5.
 Les registres d'avant le 21/12 comptent la lecture du cache à 0,40 $ au lieu de 0,20 $ : `full-normal` a coûté environ
 41 $ et `full-strict` 45 $. L'écart avec les notes de décembre mêlera donc le modèle et NexusWindows ; le témoin (même
@@ -194,7 +199,7 @@ publiées doit citer ces écarts.
   épinglée** (SHA-256 d048f730…, 10 min 36, 0 $) : mêmes contrôles, tous OK. **Refait le 21/12 à 23h09 avec 3.22.0
   épinglée et Opus 5.6 réglé** (SHA-256 70027127…, 12 min 17, 0 $) : tous OK. **Refait le 22/12 avec 3.23.0 épinglée**
   (SHA-256 8188446a…, 0 $) : tous OK, et **avec 3.23.1 épinglée**
-  (SHA-256 d6a76ec0…, 0 $) puis **3.23.2** (SHA-256 5ee6f851…, 0 $) et **3.23.4** (SHA-256 d3abeef0…, 0 $) : tous OK ; à refaire si une version plus récente est épinglée.
+  (SHA-256 d6a76ec0…, 0 $) puis **3.23.2** (SHA-256 5ee6f851…, 0 $), **3.23.4** (SHA-256 d3abeef0…, 0 $) et **3.23.5** (SHA-256 1571311d…, 0 $) : tous OK ; à refaire si une version plus récente est épinglée.
 - **Mini-passage STRICT avec le modèle** (reste du crédit actuel, `results/mini-strict-3.20.14`, **pas une note**) :
   3 tâches jouées sur 5 avant la réserve du plafond (0,85 $ dépensés sur 2 $ : la réserve d'un appel au prix de repli
   bloque le reste). Calc ✓ ; Writer ✗ ; VLC ✗, faux succès **du modèle** (NexusWindows a répondu « ~ », jamais ✓) ;

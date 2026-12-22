@@ -53,6 +53,8 @@ public class ThreeProfilesBehaviorTests
         // The click is proven by OCR of the window's pixels: with the screens asleep WPF does not render its client area
         // (the capture is blank), so the proof cannot exist. Measured 07/11: same failure on unchanged sources.
         Assert.SkipWhen(DisplayState.IsOff(), "Screens asleep: WPF renders no pixels to read back by OCR; run while the screens are on.");
+        // The same with a remote session whose screen is not shown (22/12/2026: the click ran, its proof by OCR read nothing).
+        Assert.SkipWhen(DisplayState.IsNotShown(), "This session's screen is not shown: no WPF pixels to read back by OCR; run while it is.");
         using var lab = new WpfLab();
         var typed = new Dictionary<string, string>(); var clicked = new Dictionary<string, string>();
         var expected = "";
