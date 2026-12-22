@@ -24,8 +24,17 @@ répond par ce qui a changé dans la fenêtre. 3.22.0 : `test.ps1` vert (642 tes
 scripté 90/105 (90/90 hors Edge), 0 faux succès. Rejeu des 64 tâches LibreOffice et VLC de `full-strict`
 (`results/rp-lovlc-strict-3.20.20` contre `rp-lovlc-strict-3.22.0`) : 9,1 → 10,1, 0 tâche perdue, 0 ✓ perdu, ✓ 5 → 12. Dix
 refus « Point is outside the observed window » viennent du rejeu (LibreOffice rouvert à 146 px de large au lieu de 946).
-**À corriger avant le 7** : une boîte de LibreOffice qui s'ouvre est signalée sans image, alors que son contenu ne se lit
-que là (fenêtre sans contenu publié : seuls la barre de titre et ses boutons comptent dans le seuil de 6 éléments).
+
+**3.23.0** (22/12) : menus de VS Code et sous-menus de LibreOffice en arrière-plan (§4, points 2 et 3), image jointe quand
+une boîte de LibreOffice s'ouvre (défaut de la 3.22.0), suppressions définitives mieux reconnues. `test.ps1` vert (686
+tests), banc scripté 60/60, 0/0/0, 287 ms, WAA scripté 90/105 (90/90 hors Edge), 0 faux succès. Publiée, épinglée dans
+NexusSystem et `waa.ps1` (SHA-256 8188446a…), installée sur ce poste. Rejeu des 64 tâches LibreOffice et VLC : **aucune
+perte due au moteur**, mais la note d'un rejeu bouge seule. Les 21 tâches VLC donnent 7,06 à chaque fois ; les 43 tâches
+LibreOffice donnent 4, 3 et 1 avec la 3.22.0 (`rp-lovlc-strict-3.22.0`, `rp-lo-strict-3.22.0-2` et `-3`) et 3 et 2 avec la
+3.23.0 (`rp-lovlc-strict-3.23.0` et `-2`), les écarts tenant aux trois mêmes tâches (Calc 4f07fbe9 et 7efeb4b1, Writer
+4bcb1253). Cause : LibreOffice redémarre dans la VM (4 rejeux sur 5, les deux versions), avant Writer 936321ce ou pendant
+0e47de2a, et sa « Document Recovery » cache les fenêtres suivantes. Un rejeu LibreOffice isolé ne départage donc pas deux
+versions : en faire plusieurs de chaque.
 
 **Agent des passages du 7 janvier : Claude Opus 5.6** (décision de Julien, 21/12), effort medium, mêmes prix qu'Opus 5.5.
 Les registres d'avant le 21/12 comptent la lecture du cache à 0,40 $ au lieu de 0,20 $ : `full-normal` a coûté environ
@@ -166,8 +175,8 @@ publiées doit citer ces écarts.
   OK, chaque tâche rejouée pour de bon (noms `dry1218220934-…`), report 65 + 6 = 71 $ sur le STRICT, témoin arrêté au
   401 (code 4), seuil non atteint (0 < 9, code 5), reprise qui saute tout. **Refait le 19/12 à 1h07 avec 3.20.21
   épinglée** (SHA-256 d048f730…, 10 min 36, 0 $) : mêmes contrôles, tous OK. **Refait le 21/12 à 23h09 avec 3.22.0
-  épinglée et Opus 5.6 réglé** (SHA-256 70027127…, 12 min 17, 0 $) : tous OK ; à refaire si une version plus récente est
-  épinglée.
+  épinglée et Opus 5.6 réglé** (SHA-256 70027127…, 12 min 17, 0 $) : tous OK. **Refait le 22/12 avec 3.23.0 épinglée**
+  (SHA-256 8188446a…, 0 $) : tous OK ; à refaire si une version plus récente est épinglée.
 - **Mini-passage STRICT avec le modèle** (reste du crédit actuel, `results/mini-strict-3.20.14`, **pas une note**) :
   3 tâches jouées sur 5 avant la réserve du plafond (0,85 $ dépensés sur 2 $ : la réserve d'un appel au prix de repli
   bloque le reste). Calc ✓ ; Writer ✗ ; VLC ✗, faux succès **du modèle** (NexusWindows a répondu « ~ », jamais ✓) ;
@@ -222,14 +231,18 @@ régression d'usage réel compte plus qu'un point WAA. Ce qui ne gagne qu'en mod
    etc., refusés « No Win32 menu bar » dans 14 tâches) : article lu par OCR dans la barre puis dans le menu ouvert,
    clic posté, Bloc-notes resté devant (labo : Insert Sheet at End, Rename Sheet, Format > Cells, Format > Paragraph,
    Insert > Page Break ; un article mal nommé referme le menu et liste ce qu'il montre ; un dialogue ouvert refuse avant
-   tout envoi). Les sous-menus (3 niveaux : Fill Cells, Calculate) ne s'ouvrent pas en arrière-plan (ni clic ni
-   survol postés, VCL suit le vrai pointeur) : refusés avant tout envoi, avec le raccourci comme route. Rejeu STRICT
+   tout envoi). Les sous-menus (3 niveaux : Fill Cells, Calculate) ne s'ouvraient pas en arrière-plan (ni clic ni
+   survol postés, VCL suit le vrai pointeur). **3.23.0** : ils s'ouvrent par des flèches postées, l'article lancé
+   seulement une fois vu surligné (labo du 22/12 : « Format > Rows > Height... » ouvre sa boîte, Bloc-notes devant ; un
+   LibreOffice tout juste lancé passe devant 0,3 s à la première commande). Rejeu STRICT
    des 43 tâches (`rp-lo-strict-3.20.18`) : refus de menus 14 → 0, raccourcis refusés 29 → 7 ; 1 tâche perdue
    (Writer 4bcb1253) dont l'étape 1 ne trouve déjà plus la fenêtre enregistrée, avant tout geste : l'état de la VM.
    Reste : « Keep current format » (le bouton OCR par rôle de 3.20.15 le couvre), raccourcis refusés quand
    quelqu'un vient de toucher la VM (rejeu sans délai après la préparation de l'arène).
-3. **VS Code** (24) : menus de la barre de titre en arrière-plan (Electron, sans premier plan). **Labo du 18/12 :
-   pas de route en arrière-plan, rien de publié.** Les menus sont bien lus (`menubar` et `menuitem` « File », « Edit »…
+3. **VS Code** (24) : menus de la barre de titre en arrière-plan (Electron, sans premier plan). **Réglé en 3.23.0**
+   (labo du 22/12) : l'action par défaut MSAA de l'article le clique sans premier plan, à toute profondeur (« File >
+   New Text File », « View > Appearance > Zoom In », « File > Open File... », Bloc-notes devant). Ce qui suit est
+   l'état d'avant. Labo du 18/12 : pas de route trouvée, rien de publié. Les menus sont bien lus (`menubar` et `menuitem` « File », « Edit »…
    dans l'arbre), mais ces éléments n'exposent aucun motif UI Automation (ni Invoke, ni ExpandCollapse, ni action par
    défaut) : `click` sur `menuitem:File` est refusé (« Needs the foreground », rien d'envoyé) et `menu` « File >
    Preferences > Settings » aussi (« No Win32 menu bar », message trompeur pour un menu HTML). Un clic posté
