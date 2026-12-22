@@ -162,6 +162,7 @@ static partial class ComWorker
                 if (item == 0 && held.Count > 1)
                 {
                     var expand = ComUia.Pattern(scope, ComUia.ExpandCollapsePatternId);
+                    var closedItself = false;
                     if (expand != 0)
                     {
                         try
@@ -181,11 +182,13 @@ static partial class ComWorker
                                     Thread.Sleep(10);
                                     closed = ComUia.ReadInt(expand, 5) == 0;
                                 }
-                                if (!closed) break; // open, and the item is not there
+                                closedItself = item == 0 && closed;
+                                if (!closed || Capture.ScreenNotShown()) break; // open without the item, or it will close every time
                             }
                         }
                         finally { ComUia.Release(expand); }
                     }
+                    if (closedItself && Capture.ScreenNotShown()) throw new BackgroundNotApplicableException(MenuNeedsScreen(name));
                 }
                 if (item == 0) throw new BackgroundNotApplicableException($"No background technique applies: menu item « {name} » not found at this level of the menu");
                 held.Add(item);
@@ -207,6 +210,16 @@ static partial class ComWorker
             finally { foreach (var element in held) ComUia.Release(element); }
         }
     }
+
+    // A WPF menu captures the mouse to stay open, and WPF gives the capture up when GetCursorPos fails (MenuBase.IsMenuMode,
+    // traced on 22/12/2026 on a desktop that is not the input desktop): the menu is closed before Expand returns and publishes
+    // no item. The same day the menu route failed 8 times out of 8 in a remote desktop session that had stopped drawing its
+    // screen, and worked again once the screen was back. Nothing in the background replaces the cursor, so the answer says
+    // why and what to do.
+    internal static string MenuNeedsScreen(string name) =>
+        $"The menu closes again as soon as it opens, so « {name} » was not reached and no command was run: this session's screen is not shown " +
+        "right now (a remote desktop left aside, a locked screen), and this app's menus cannot stay open then. " +
+        "Use a button or another control of the window, or ask the user to show the screen again";
 
     // Collapse of a submenu we expanded, closing read back; unproven: unknown outcome (terminal, never swallowed).
     static void Collapse(nint item)

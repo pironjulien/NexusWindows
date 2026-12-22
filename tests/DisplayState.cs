@@ -6,6 +6,11 @@ namespace NexusWindows.Tests;
 
 static class DisplayState
 {
+    // The session's screen is not shown (a remote session that stopped drawing, another desktop): a WPF menu closes as
+    // soon as it opens (UnshownScreenMenuTests).
+    public const string NotShown = "This session's screen is not shown: a WPF menu cannot stay open; run while it is.";
+    public static bool IsNotShown() => Capture.ScreenNotShown();
+
     delegate uint Callback(nint context, uint type, nint setting);
     [StructLayout(LayoutKind.Sequential)] struct Recipient { public Callback Callback; public nint Context; }
     [DllImport("powrprof.dll")] static extern uint PowerSettingRegisterNotification(ref Guid setting, uint flags, ref Recipient recipient, out nint handle);

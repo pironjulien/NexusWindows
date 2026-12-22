@@ -11,6 +11,13 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.23.5] - 2026-12-22
+
+### Fixed
+- While the session's screen is not shown (a remote desktop that has stopped drawing, another desktop), a WPF menu closes
+  as soon as it opens. The answer said that the menu item was « not found »; it now says that the screen is not shown, that
+  no command was run, and what to do instead.
+
 ## [3.23.4] - 2026-12-22
 
 ### Fixed
@@ -1825,7 +1832,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.23.4...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.23.5...HEAD
+[3.23.5]: https://github.com/pironjulien/NexusWindows/compare/v3.23.4...v3.23.5
 [3.23.4]: https://github.com/pironjulien/NexusWindows/compare/v3.23.3...v3.23.4
 [3.23.3]: https://github.com/pironjulien/NexusWindows/compare/v3.23.2...v3.23.3
 [3.23.2]: https://github.com/pironjulien/NexusWindows/compare/v3.23.1...v3.23.2

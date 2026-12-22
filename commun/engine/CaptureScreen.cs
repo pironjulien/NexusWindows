@@ -25,6 +25,24 @@ static partial class Capture
     // rendered.
     internal static bool DesktopNotRendered(bool remoteSession, nint foreground, int bitBltError) =>
         remoteSession || foreground == 0 || bitBltError == 6 /* ERROR_INVALID_HANDLE */;
+    // The session's screen is not shown now: Windows refuses the mouse position (a desktop that is not the input desktop)
+    // or one pixel of the screen (a remote session that stopped drawing, 22/12/2026: active, unlocked, no foreground window).
+    internal static bool ScreenNotShown()
+    {
+        if (!Win32.GetCursorPos(out _)) return true;
+        var screen = Win32.GetDC(0); var dc = Win32.CreateCompatibleDC(screen);
+        try
+        {
+            if (screen == 0 || dc == 0) return true;
+            var header = new Win32.BitmapInfoHeader { Size = 40, Width = 1, Height = -1, Planes = 1, BitCount = 32 };
+            var bitmap = Win32.CreateDIBSection(dc, ref header, 0, out _, 0, 0);
+            if (bitmap == 0) return false; // no memory for one pixel: nothing learned about the screen
+            var old = Win32.SelectObject(dc, bitmap);
+            try { return !BitBlt(dc, 0, 0, 1, 1, screen, GetSystemMetrics(76), GetSystemMetrics(77), 0x00CC0020); }
+            finally { Win32.SelectObject(dc, old); Win32.DeleteObject(bitmap); }
+        }
+        finally { if (dc != 0) Win32.DeleteDC(dc); if (screen != 0) _ = Win32.ReleaseDC(0, screen); }
+    }
     static void CheckDesktopCapture()
     {
         var desktop = OpenInputDesktop(0, false, 1 /* DESKTOP_READOBJECTS */);
