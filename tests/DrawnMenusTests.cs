@@ -33,6 +33,10 @@ public class DrawnMenusTests
             N(5, "menu", "", 0, 1, 2, 3), N(6, "checkbox", "Auto Save", 0, 1, 2, 3, 5), N(7, "menuitem", "File", 0, 1, 2, 3, 5), N(8, "checkbox", "Option", 0, 1) };
         Assert.Same(nodes[3], PageMenu.BarItem(nodes, "File")); // not the item of the same name inside a menu
         Assert.Null(PageMenu.BarItem(nodes, "Help"));
+        // The ellipsis may be left out, the exact name first.
+        List<Node> items = [N(0, "menuitem", "Command Palette... Ctrl+Shift+P"), N(1, "menuitem", "Save Ctrl+S"), N(2, "menuitem", "Save As... Ctrl+Shift+S"), N(3, "menuitem", "Open"), N(4, "menuitem", "Open...")];
+        Assert.Same(items[0], PageMenu.Only(items, "Command Palette")); Assert.Same(items[2], PageMenu.Only(items, "Save As")); Assert.Same(items[1], PageMenu.Only(items, "Save"));
+        Assert.Same(items[3], PageMenu.Only(items, "Open")); Assert.Null(PageMenu.Only(items, "Command"));
         Assert.True(PageMenu.IsItem(nodes[6], nodes));
         Assert.False(PageMenu.IsItem(nodes[8], nodes));
         Assert.True(PageMenu.OpensMenu(nodes[3], nodes));
@@ -53,6 +57,8 @@ public class DrawnMenusTests
         // « Insert Rows » and « Insert Row » side by side: which one was misread is unknown.
         Assert.Null(DrawnMenu.FindMisread([L("budget-2026.ods", 10), L("Untitled", 32)], "budget-2025.ods")); // a digit read is never a misread one
         Assert.Null(DrawnMenu.FindMisread([L("Decrease Paragraph Spacing", 10), L("Copy", 32)], "Increase Paragraph Spacing"));
+        Assert.Null(DrawnMenu.FindMisread([L("budget-b.ods", 10), L("Close Window", 32)], "budget-a.ods"));
+        Assert.Null(DrawnMenu.FindMisread([L("Style B Bold", 10), L("Something else", 32)], "Style A Bold"));
         Assert.Null(DrawnMenu.FindMisread([L("Insert Rows", 10), L("Copy", 32)], "Insert Row"));
         Assert.Null(DrawnMenu.FindMisread([L("Delete Rowz", 10), L("Delete Row", 32)], "Delete Rows"));
     }

@@ -43,7 +43,7 @@ static class GardeFous
     internal sealed record PermanentDeletion(Regex Verb, Regex Permanence, Regex Bin, Regex Refusal, Regex VerbScript, Regex PermanenceScript, Regex BinScript, Regex RefusalScript, Regex Later, Regex LaterScript, Regex Irreversible, Regex IrreversibleScript, Regex ToBin, Regex ToBinScript);
 
     // The original text, lower case, compatibility forms unified, invisible characters removed.
-    static string Script(string? text)
+    internal static string Script(string? text)
     {
         var kept = new StringBuilder();
         foreach (var ch in (text ?? "").Normalize(NormalizationForm.FormKC))
@@ -354,44 +354,84 @@ static class GardeFous
         return string.Join(' ', sb.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries));
     }
 
-    public static string ConfirmWord(string? label, string? title = "", string? policyFile = null)
+    public static string ConfirmWord(string? label, string? title = "", string? policyFile = null, bool ocr = false)
     {
         var policy = Load(policyFile);
         if (policy.ConfirmRegex == null) return "";
         var text = Plain(label);
-        var found = policy.ConfirmRegex.Match(text);
-        if (found.Success) return found.Value;
+        if (Undenied(label, text, policy.ConfirmRegex, ocr) is { Length: > 0 } found) return found;
         foreach (var words in new[] { policy.OutwardScripts, policy.LocalScripts })
             if (words?.Match(Script(label)) is { Success: true } word) return word.Value;
         if (string.IsNullOrEmpty(title)) return "";
         var heading = Plain(title);
         foreach (var ctx in policy.Contexts)
         {
-            var verb = ctx.Verbs.Match(text);
-            if (verb.Success && ctx.Title.IsMatch(heading))
-                return $"{verb.Value} ({ctx.What} window)";
+            var verb = ConfirmsElse.IsMatch(text) ? "" : Undenied(label, text, ctx.Verbs, ocr);
+            if (verb.Length > 0 && ctx.Title.IsMatch(heading))
+                return $"{verb} ({ctx.What} window)";
         }
         return "";
     }
 
-    public static string OutwardWord(string? label, string? title = "", string? policyFile = null)
+    public static string OutwardWord(string? label, string? title = "", string? policyFile = null, bool ocr = false)
     {
         var policy = Load(policyFile);
         if (policy.OutwardRegex == null) return "";
         var text = Plain(label);
-        var found = policy.OutwardRegex.Match(text);
-        if (found.Success) return found.Value;
+        if (Undenied(label, text, policy.OutwardRegex, ocr) is { Length: > 0 } found) return found;
         if (policy.OutwardScripts?.Match(Script(label)) is { Success: true } word) return word.Value;
         if (string.IsNullOrEmpty(title)) return "";
         var heading = Plain(title);
         foreach (var ctx in policy.PaymentContexts)
         {
-            var verb = ctx.Verbs.Match(text);
-            if (verb.Success && ctx.Title.IsMatch(heading))
-                return $"{verb.Value} ({ctx.What} window)";
+            var verb = ConfirmsElse.IsMatch(text) ? "" : Undenied(label, text, ctx.Verbs, ocr);
+            if (verb.Length > 0 && ctx.Title.IsMatch(heading))
+                return $"{verb} ({ctx.What} window)";
         }
         return "";
     }
+
+    // « Undo send », « Ne pas envoyer », « Continuer sans payer », « End call »: the word is undone, refused or left. « Cancel and
+    // send » sends: a label that refuses something is judged clause by clause. Rules of NexusBrowser 2.45.1.
+    static readonly Regex Denial = new(@"\b(do not|don t|dont|does not|doesn t|never|without|undo|cancel|leave|(?<!\b(week|back|front|high|low) )end|decline|pas|ne (plus|jamais)|sans|annul(er|ez)|quitt(er|ez)|sin|sem|senza|ohne|zonder|nicht|niet)\b", RegexOptions.CultureInvariant);
+    static readonly Regex DeniedVerb = new(Denial + @"( (the|this|that|my|your|a|any|le|la|l|les|ce|cet|cette|mon|ma|mes|votre|vos|un|une|de|d|du|zu|te|page|screen|s|me|m|vous))* $", RegexOptions.CultureInvariant);
+    // « You can't undo a payment »: the refusal is itself refused.
+    static readonly Regex Negated = new(@"\b(not|cannot|(can|won|don|couldn) t|never|unable|impossible|no (longer|way)|without|pas|plus|jamais|sans)( \w+){0,6} $", RegexOptions.CultureInvariant);
+    static readonly Regex Neighbour = new("^(cancel|annuler|leave|quitter|decline) ", RegexOptions.CultureInvariant);
+    static readonly Regex Subscribed = new(@"\b(trial|essai|subscription|abonnement)\b", RegexOptions.CultureInvariant); // ending one is an outward action of its own
+    internal static readonly Regex Clauses = new(@"[,;:.!?()&+/、。，–—\n\r]|\s-\s|\b(and|then|but|et|puis|mais|und|aber|y|e|ed|en|maar|ve|i)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    internal static string Undenied(string? label, string flat, Regex words, bool oneLine = false)
+    {
+        var first = words.Match(flat).Value;
+        // Two borderless buttons side by side may be read by OCR as one line (« Cancel  Place your order »): the word that cancels
+        // is then the neighbour's.
+        if (first.Length == 0 || !Denial.IsMatch(flat) || oneLine && Neighbour.IsMatch(flat)) return first;
+        foreach (var clause in Clauses.Split(label ?? "").Select(Plain))
+            foreach (Match m in words.Matches(clause))
+            {
+                var before = clause[..m.Index];
+                if (DeniedVerb.Match(before) is not { Success: true } denial || Negated.IsMatch(before[..denial.Index]) || Subscribed.IsMatch(m.Value)) return m.Value;
+            }
+        return "";
+    }
+    // « Confirm » or « OK » in a payment window pays, except one of these objects.
+    static readonly Regex ConfirmsElse = new(@"^(ok|confirm(er|ez)?|valid(er|ez)|submit|soumettre)( (the|my|your|this|these|l|la|le|les|mon|ma|mes|votre|vos|cette|ce|ces))* " +
+        @"(choices?|choix|preferences?|feedback|cookies?( (choices|settings|preferences))?|(delivery |shipping |billing |e ?mail )?address(es)?|adresses?( (de|d) (livraison|facturation|expedition|e ?mail))?|" +
+        @"(promo|coupon|voucher|discount) codes?|coupon|codes? (promo\w*|de reduction|avantage)|(delivery |time )+slots?|creneaux?( (de|d) (livraison|retrait))?|got it)$", RegexOptions.CultureInvariant);
+    // For GestureLabels: the words that need the user's yes (accord, or accord and confirm), the same in the other scripts.
+    internal static Regex[] Words(bool confirm) => Load() is var policy && (confirm ? policy.ConfirmRegex : policy.OutwardRegex) is { } words ? [words] : [Nothing];
+    static readonly Regex Nothing = new("(?!)", RegexOptions.CultureInvariant);
+    internal static readonly Regex AnyPrice = new(@"\b(\d+ (eur|euros?|usd|gbp|jpy|chf)|(eur|usd|gbp|jpy|chf) \d+)\b", RegexOptions.CultureInvariant);
+    internal static string ScriptWord(string label, bool confirm)
+    {
+        var policy = Load();
+        foreach (var words in confirm ? new[] { policy.OutwardScripts, policy.LocalScripts } : [policy.OutwardScripts])
+            if (words?.Match(Script(label)) is { Success: true } word) return word.Value;
+        return "";
+    }
+    internal static bool IsTitleRole(string role) => Load().NonActionRoles.Contains(NormalizeRole(role));
+    // A local destruction (« Uninstall », « Format disk »): confirm alone, no accord.
+    internal static string LocalWord(string label) => OutwardWord(label).Length > 0 ? "" : ConfirmWord(label);
 
     // What one text of a dialog says: a deletion, that it is for good, the Recycle Bin.
     public static (bool Verb, bool Permanence, bool Bin) DeletionWords(string? text, string? policyFile = null)

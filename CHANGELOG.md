@@ -11,6 +11,32 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.23.1] - 2026-12-22
+
+A second look at the guards, from everyday gestures rather than from what had changed (with NexusBrowser 2.45.1).
+
+### Security
+- « Yes » or « OK » is judged on the question it answers: « Send this message to everyone? », « Pay $49.00 now? », « Vous
+  allez virer 500 € » need the user's yes, by click, Enter, Space or Alt+letter, in a native or a self-drawn dialog.
+- More transfer, booking, refund, payment and post buttons are recognized (« Transfer funds », « Confirm booking », « Régler
+  ma commande », « Rembourser »), « Delete for everyone », and closing an account or a subscription in twelve more languages.
+- A box or a switch whose whole label is a command (« Publish », « Subscribe », « Rendre public ») asks like a button.
+- Enter in a chat field that sends without a button (Discord's « Message #general »), and Teams' call shortcuts, ask too.
+- Deleting a volume, « Are you sure you want to uninstall...? », « Reset this PC » and the reset of an app need `confirm`.
+
+### Fixed
+- Opening a mail, a file, a tab or a cell whose name holds such a word (« Please send me the file », « payment.pdf », a price)
+  no longer asks, nor do « Undo send », « Ne pas envoyer », « End call », « Send to back », « Call history ».
+- A new line in a page editor is no longer held by a « Publish » button, nor one in a classic Outlook mail by « Send »; Enter
+  on a focused « Cancel » presses only « Cancel ».
+- « Format Cells » and a document named « format » are no longer taken for a disk to format; cookie choices, addresses and
+  promo codes under a title that mentions payment are free.
+- « Continue editing », « Save » and « Stay on this page » are no longer taken for a permanent deletion.
+- VS Code's « Command Palette... » is found without its ellipsis, as in the other kinds of menus; in LibreOffice « Style A »
+  is never taken for « Style B ».
+- Documentation: the profile guides described LibreOffice's submenus and VS Code's menus as refused, and Codex's own
+  window as blocked.
+
 ## [3.23.0] - 2026-12-22
 
 ### Added
@@ -1767,7 +1793,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.23.0...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.23.1...HEAD
+[3.23.1]: https://github.com/pironjulien/NexusWindows/compare/v3.23.0...v3.23.1
 [3.23.0]: https://github.com/pironjulien/NexusWindows/compare/v3.22.0...v3.23.0
 [3.22.0]: https://github.com/pironjulien/NexusWindows/compare/v3.21.0...v3.22.0
 [3.21.0]: https://github.com/pironjulien/NexusWindows/compare/v3.20.23...v3.21.0

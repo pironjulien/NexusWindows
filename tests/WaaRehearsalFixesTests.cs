@@ -90,7 +90,8 @@ public class WaaRehearsalFixesTests
     public void A_stale_look_refusal_is_recognized(string message, bool stale) => Assert.Equal(stale, McpServer.StaleObservationRefusal(message));
 
     // A5: a click in LibreOffice's « Confirm File Format » box (its tree holds only the window) was refused as an
-    // irreversible action because of the window's title; a button that says it is still guarded.
+    // irreversible action because of the window's title; a button that says one is still guarded. (That box formats no disk:
+    // its own buttons are free since 3.23.1.)
     [Fact]
     public void A5_a_dialog_title_is_no_trigger_but_a_button_still_is()
     {
@@ -98,7 +99,7 @@ public class WaaRehearsalFixesTests
         var observation = JsonNode.Parse("""
         {"elements":[
           {"index":1,"role":"window","name":"Confirm File Format","runtimeId":[9,1],"ancestors":[]},
-          {"index":2,"role":"button","name":"Confirm File Format","runtimeId":[9,2],"ancestors":[1]}
+          {"index":2,"role":"button","name":"Format disk","runtimeId":[9,2],"ancestors":[1]}
         ]}
         """)!.AsObject();
         var click = new JsonObject { ["kind"] = "click" };

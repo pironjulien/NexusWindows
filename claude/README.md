@@ -385,8 +385,10 @@ with it.
   user's explicit order or yes. The check covers what the gesture triggers: click by `[N]`, by name or by coordinates,
   double-click, Enter (target, default button, nearby send button), Ctrl+Enter, Space, Alt+letter, a typed line break,
   DevTools pages and Win32 menus. Shift+Delete outside a text field needs it too, and so does any button
-  but a refusal in a dialog that says it deletes for good; a move to the Recycle Bin does not. The words are known in English, French, German, Spanish,
-  Portuguese, Italian, Dutch, Polish, Turkish, Russian, Ukrainian, Chinese, Japanese and Korean; in another language,
+  but a refusal in a dialog that says it deletes for good. A plain « Yes » is judged on the question it answers (« Send
+  this message to everyone? »), and a row, a file or a tab that only names such a word opens freely; a move to the Recycle Bin does not. The words are known in English, French, German, Spanish,
+  Portuguese, Italian, Dutch, Polish, Turkish, Russian, Ukrainian, Chinese, Japanese,
+  Korean and Arabic; in another language,
   only your instructions to the AI hold such a gesture. A routine never records nor replays `confirm`.
 - **Approval bound to the exact action**: an outward gesture (sending, calling, paying, publishing, transferring) also
   needs `accord: "<token>"`. The first try is refused before any input with a summary of the exact action (trigger,
@@ -452,13 +454,13 @@ Questions or concerns: open an issue on this repository.
 - In Chromium, a page that reacts very slowly to each keystroke can exceed the read-back time and is reported as ✗.
 - An effect with nothing readable (a file written by a button, for example) stays `~`; add an `expect` that observes it.
 - Menus an application draws itself: LibreOffice's (VCL) are walked in the background since 3.20.18, each item found
-  by its exact words read by OCR and clicked by posted messages (`menu` « Sheet > Insert Sheet at End... »); a submenu
-  (three levels) does not open in the background and is refused before anything is sent, with the command's shortcut
-  as the route; a greyed item leaves its menu open, which is closed again and reported `~`. Qt's (VLC) open in a
+  by its words read by OCR (one misread letter is tolerated when no other item is close) and clicked by posted messages
+  (`menu` « Sheet > Insert Sheet at End... »); the items of a submenu (« Data > Calculate > Recalculate ») are reached by
+  posted arrows, each run only once it is seen highlighted (3.23.0); a greyed item leaves its menu open, which is closed again and reported `~`. Qt's (VLC) open in a
   window listed as « (popup) », whose items are clicked by index (3.20.14); a Qt drop-down cannot be picked by name
-  (click it, then the option in its popup). The title-bar menus Chromium or Electron draw (VS Code) expose no
-  accessibility pattern: refused in the background before anything is sent, naming the window's own command list when
-  it has one (« Open Quick Access », 3.20.16).
+  (click it, then the option in its popup). The menu bar a Chromium or Electron page
+  draws (VS Code) is walked in the background at any depth (`menu` « File > Preferences > Settings »), or opened by a
+  click on `menuitem:File` (3.23.0).
 - Every Windows page (Settings, Control Panel, MMC consoles, system tools, Explorer and properties dialogs, common
   dialogs) is mapped in [docs/windows-pages.md](../docs/windows-pages.md): what works in the background, what needs
   elevation, and the equivalent command when the agent has a shell.

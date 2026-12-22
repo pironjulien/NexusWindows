@@ -896,9 +896,11 @@ static partial class McpServer
         var kind = Str(step, "kind");
         var triggers = new List<JsonObject>();
         if (step["ocrTarget"] is JsonObject ocrTrigger && kind is "click" or "drag" or "secondary") triggers.Add(ocrTrigger);
+        var context = currentTitle ?? Win32.Title((nint)state.BoundWindow!.Value.Id);
+        var outward = new List<string>();
         // A switch flipped (an element with a checked state, as check/uncheck aim at) changes a setting and sends nothing:
         // Edge's « Envoyer des demandes « Ne pas me suivre » » switch was refused as a send (WindowsAgentArena suite of
-        // 14/12/2026). Flipped back as easily, it is no irreversible action either.
+        // 14/12/2026). Flipped back as easily, it is no irreversible action either. A box named « Publish » acts at once.
         var settingSwitch = target != null && kind == "click" && target["checked"] is JsonValue && Str(step["expect"], "field") == "checked";
         if (target != null && kind is "click" or "secondary" or "drag")
         {
@@ -915,11 +917,13 @@ static partial class McpServer
         }
         if (kind == "menu")
         {
-            // The whole path, then each segment: a word anchored on the whole label (^reply$, ^formater$) never matched
-            // "Message > Reply".
-            triggers.Add(new JsonObject { ["name"] = Str(step, "path"), ["role"] = "menuitem" });
-            foreach (var segment in Str(step, "path").Split('>', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
-                triggers.Add(new JsonObject { ["name"] = segment, ["role"] = "menuitem" });
+            // Each segment, never the path as one label: a word anchored on the whole label (^reply$, ^formater$) never matched
+            // "Message > Reply", and « Send to > Desktop » was taken for a send.
+            var segments = Str(step, "path").Split('>', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+            foreach (var segment in segments) triggers.Add(new JsonObject { ["name"] = segment, ["role"] = "menuitem" });
+            // A command over two levels (« Delete > Permanently »).
+            for (var i = 1; i < segments.Length; i++)
+                if (GardeFous.Plain(segments[i - 1]) is not ("send to" or "envoyer vers")) triggers.Add(new JsonObject { ["name"] = segments[i - 1] + " " + segments[i], ["role"] = "menuitem" });
         }
         // ValuePattern/WM_SETTEXT replace field contents, including newlines, without pressing Enter.
         // A transport that really types Enter rechecks the current submission context at that boundary.
@@ -933,26 +937,45 @@ static partial class McpServer
             // the action of Enter in the address bar). The key's field is the one named by the step, else the one the batch
             // aimed at; unknown, every surface still counts.
             var surface = kind == "key" ? KeySurface(observation, step, state.RetainedFocus) : null;
-            triggers.AddRange(elements.Where(e => (surface == null || WebRoot(observation, e) == surface) && (Bool(e, "focused") || Bool(e, "isDefault") ||
-                (keyKinds.Contains("submit") || keyKinds.Contains("send")) && Str(e, "role") is "button" or "menuitem" && GardeFous.OutwardWord(Str(e, "name")).Length > 0)));
+            var (leaf, _) = KeyLeaf(step, observation, elements);
+            // The very element the key transport sends to, when several report the focus; ambiguous, every button counts.
+            if ((step["selector"] as JsonObject ?? step["focus"] as JsonObject) is null && elements.Count(e => Bool(e, "focused")) > 1)
+                try { leaf = FocusedKeyLeaf(observation, state.RetainedFocus) ?? leaf; } catch (ActionRefusedException) { leaf = null; }
+            // After an earlier key of the same step (Tab, an arrow), or the step's own focus click, the focus is elsewhere: unknown.
+            if (step["focusPoint"] != null || kind == "key" && Str(step, "key").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length > 1) leaf = null;
+            var leafRole = leaf == null ? "" : Str(leaf, "role");
+            var sends = keyKinds.Contains("send");
+            if (leafRole is "button" or "splitbutton" or "link" && !sends) triggers.Add(leaf!); // Enter and Space press that control alone
+            else
+            {
+                // Outward buttons Enter may press from a field: never from a row, nor a new line of a mail being written.
+                var nearby = sends || keyKinds.Contains("submit") && leafRole is not ("listitem" or "treeitem" or "dataitem" or "tab") && !GestureLabels.ComposesMail(context);
+                var inEditor = leafRole == "document" && !Str(leaf!, "automationId").Equals("RootWebArea", StringComparison.OrdinalIgnoreCase);
+                var dials = leaf != null && GestureLabels.DialsOnEnter(Str(leaf, "name"), Str(leaf, "value"), Str(step, "text", Str(step, "value")));
+                var onlySpace = leaf != null && !sends && !keyKinds.Contains("submit"); // Space never presses the default button from a known focus
+                triggers.AddRange(elements.Where(e => (surface == null || WebRoot(observation, e) == surface) && (Bool(e, "focused") || Bool(e, "isDefault") && !onlySpace ||
+                    nearby && Str(e, "role") is "button" or "menuitem" && GardeFous.OutwardWord(Str(e, "name")).Length > 0 && (sends || GestureLabels.EnterMayPress(Str(e, "name"), inEditor, dials)))));
+                if ((sends || keyKinds.Contains("submit")) && leafRole is "edit" or "document" or "combobox" && GestureLabels.SendsOnEnter(Str(leaf!, "name"))) outward.Add(Str(leaf!, "name"));
+            }
             foreach (var alt in keyKinds.Where(k => k.StartsWith("alt+", StringComparison.Ordinal))) triggers.AddRange(elements.Where(e => Str(e, "accessKey").Replace(" ", "").Equals(alt, StringComparison.OrdinalIgnoreCase)));
         }
         // Deleting for good (audit of 21/12/2026: Shift+Delete, then « Oui » on « Voulez-vous vraiment supprimer ce fichier de
         // façon permanente ? », went out without confirm; neither carries a word of the policy).
         if (!Bool(step, "confirm")) CheckPermanentDeletion(step, observation, target, triggers);
         var fields = Elements(observation).OfType<JsonObject>().Where(e => !Bool(e, "password") && Str(e, "value").Length > 0).Select(e => Str(e, "name") + "=" + Str(e, "value")).ToArray();
-        var context = currentTitle ?? Win32.Title((nint)state.BoundWindow!.Value.Id);
+        if (kind == "key" && GestureLabels.Calls(context, Str(step, "key"))) outward.Add("Call (" + Str(step, "key") + ")");
         // One gesture, one accord: a token is single-use, so every outward label the gesture can trigger is authorized
         // together (two outward buttons under Enter, or the same button found twice, consumed the token at the first one
         // and refused the second for ever, even with the user's yes).
-        var outward = new List<string>();
         // A menu item is judged without its shortcut too: « Reply all Ctrl+Shift+R » escaped the words anchored on the label.
-        foreach (var label in triggers.SelectMany(t => Str(t, "role") == "menuitem" ? new[] { Str(t, "name"), PageMenu.WithoutShortcut(Str(t, "name")) } : [Str(t, "name")]).Distinct(StringComparer.Ordinal))
+        // Each label by what its control does with it (GestureLabels): a mail row or a file only opens.
+        foreach (var (label, does) in triggers.SelectMany(t => (Str(t, "role") == "menuitem" ? new[] { Str(t, "name"), PageMenu.WithoutShortcut(Str(t, "name")) } : [Str(t, "name")])
+            .Select(name => (name, settingSwitch && ReferenceEquals(t, target) ? GestureLabels.Kind.Choice : GestureLabels.KindOf(t)))).Distinct())
         {
-            if (settingSwitch && label == Str(target, "name")) continue;
-            if (GardeFous.OutwardWord(label, context).Length > 0) outward.Add(label);
-            else if (GardeFous.ConfirmWord(label, context).Length > 0 && !Bool(step, "confirm")) throw new NativeConfirmationException($"Irreversible action \"{label}\": nothing sent; confirm:true requires the user's explicit order");
+            if (GestureLabels.Outward(label, does, context).Length > 0) { if (!outward.Contains(label)) outward.Add(label); }
+            else if (GestureLabels.Confirm(label, does, context).Length > 0 && !Bool(step, "confirm")) throw new NativeConfirmationException($"Irreversible action \"{label}\": nothing sent; confirm:true requires the user's explicit order");
         }
+        if (outward.Count == 0 && AnsweredQuestion(step, observation, target, triggers) is { Length: > 0 } question) outward.Add(question);
         if (outward.Count == 0) return;
         var action = GardeFous.BuildAction($"{state.Agent}-windows", kind + (kind == "key" ? " " + Str(step, "key") : ""), string.Join(" + ", outward.Order(StringComparer.Ordinal)),
             [], string.Join("; ", fields) + "\n" + Str(step, "text", Str(step, "value")), [], context);
@@ -963,17 +986,14 @@ static partial class McpServer
     {
         var kind = Str(step, "kind");
         var elements = Elements(observation).OfType<JsonObject>().ToList();
-        // The element a key or a text goes to: the one the step names, else the focused leaf (its containers may report the
-        // focus too). A page's own document is no text field.
-        var focused = (step["selector"] as JsonObject ?? step["focus"] as JsonObject) is { } named ? FindNative(observation, named) : elements.Where(e => Bool(e, "focused") && !Bool(e, "ocr")).ToList();
-        var leaf = focused.LastOrDefault(e => !focused.Any(other => !ReferenceEquals(e, other) && Under(other, (int)Number(e, "index", -1))));
-        var inField = leaf != null && (Str(leaf, "role") is "edit" or "combobox" || Str(leaf, "role") == "document" && !Str(leaf, "automationId").Equals("RootWebArea", StringComparison.OrdinalIgnoreCase));
+        var (leaf, inField) = KeyLeaf(step, observation, elements);
+        var answers = elements.Where(e => Str(e, "role") is "button" or "splitbutton").Select(e => Str(e, "name")).ToList();
         if (kind == "key" && !inField && GardeFous.ErasesForGood(Str(step, "key")))
             throw new NativeConfirmationException("Irreversible action \"Shift+Delete\" (deletes for good, not to the Recycle Bin): nothing sent; confirm:true requires the user's explicit order");
         var text = kind == "typeText" ? Str(step, "text", Str(step, "value")) : "";
         bool held;
         if (kind is "click" or "secondary")
-            held = triggers.Any(t => (Bool(t, "ocr") || Str(t, "role") is "button" or "splitbutton" or "menuitem" or "custom" || Str(t, "role") == "link" && GardeFous.DeletionWords(Str(t, "name")).Verb) && !GardeFous.Refuses(Str(t, "name")) && !GardeFous.MovesToBin(Str(t, "name")));
+            held = triggers.Any(t => (Bool(t, "ocr") || Str(t, "role") is "button" or "splitbutton" or "menuitem" or "custom" || Str(t, "role") == "link" && GardeFous.DeletionWords(Str(t, "name")).Verb) && !GardeFous.Refuses(Str(t, "name")) && !GardeFous.MovesToBin(Str(t, "name")) && !GestureLabels.KeepsWork(Str(t, "name"), answers));
         else if (kind == "key") held = Str(step, "key").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Any(k => KeyMayAnswerYes(k, elements, leaf, inField));
         else held = kind == "typeText" && (text.IndexOfAny(['\r', '\n']) >= 0 ? KeyMayAnswerYes("enter", elements, leaf, inField) : !inField && Bool(step, "focusedText") && text.Length > 0);
         // A dialog its toolkit draws itself: its question and its buttons are only the lines the look read by OCR.
@@ -981,25 +1001,58 @@ static partial class McpServer
         if (held && (drawn.Count is > 1 and <= DialogTexts && Says(drawn, []) || AsksPermanentDeletion(elements, kind is "click" or "secondary" ? target : leaf ?? elements.FirstOrDefault(e => Bool(e, "isDefault")))))
             throw new NativeConfirmationException("Irreversible action: this dialog deletes for good; nothing sent; confirm:true requires the user's explicit order");
     }
+    // The element a key or a text goes to: the one the step names, else the focused leaf (its containers may report the focus
+    // too), and whether it is a text field. A page's own document is none.
+    static (JsonObject? Leaf, bool InField) KeyLeaf(JsonObject step, JsonObject observation, List<JsonObject> elements)
+    {
+        var focused = (step["selector"] as JsonObject ?? step["focus"] as JsonObject) is { } named ? FindNative(observation, named) : elements.Where(e => Bool(e, "focused") && !Bool(e, "ocr")).ToList();
+        var leaf = focused.LastOrDefault(e => !focused.Any(other => !ReferenceEquals(e, other) && Under(other, (int)Number(e, "index", -1))));
+        return (leaf, leaf != null && (Str(leaf, "role") is "edit" or "combobox" || Str(leaf, "role") == "document" && !Str(leaf, "automationId").Equals("RootWebArea", StringComparison.OrdinalIgnoreCase)));
+    }
+    // « Send this message to everyone? » then « Yes »: the button says nothing, the question does (recheck of 22/12/2026).
+    static string AnsweredQuestion(JsonObject step, JsonObject observation, JsonObject? target, List<JsonObject> triggers)
+    {
+        var kind = Str(step, "kind"); var elements = Elements(observation).OfType<JsonObject>().ToList();
+        var (leaf, inField) = KeyLeaf(step, observation, elements);
+        var pressed = new List<string?>();
+        if (kind is "click" or "secondary") pressed.AddRange(triggers.Where(t => Bool(t, "ocr") || Str(t, "role") is "button" or "splitbutton" or "menuitem" or "custom" or "link").Select(t => Str(t, "name")));
+        else if (kind == "key") foreach (var chord in Str(step, "key").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)) { if (KeyPresses(chord, elements, leaf, inField, out var button)) pressed.Add(button == null ? null : Str(button, "name")); }
+        else if (kind == "typeText" && Str(step, "text", Str(step, "value")).IndexOfAny(['\r', '\n']) >= 0 && KeyPresses("enter", elements, leaf, inField, out var button) && button != null) pressed.Add(Str(button, "name"));
+        if (pressed.Count == 0) return "";
+        var drawn = (step["ocrAround"] as JsonArray ?? []).Select(line => line!.ToString()).ToList();
+        var asked = DialogScopes(elements, kind is "click" or "secondary" ? target : leaf ?? elements.FirstOrDefault(e => Bool(e, "isDefault"))).Where(d => d.Buttons.Count >= 2).Select(d => d.Texts).ToList();
+        if (drawn.Count is > 1 and <= DialogTexts) asked.Add(drawn);
+        foreach (var name in pressed)
+            foreach (var texts in asked)
+                if (GestureLabels.Question(name, texts) is { Length: > 0 } sentence) return sentence.Trim() + " → " + (name ?? "?");
+        return "";
+    }
     static bool Under(JsonObject element, int index) => (element["ancestors"] as JsonArray)?.Any(i => i!.GetValue<int>() == index) == true;
     // In a dialog, whether a key presses a button that is not a refusal: Enter (the focused button, else the default one),
     // Space, a button's letter with or without Alt. Unknown button: yes. Every other key (Escape, Tab, Ctrl+C, Alt+F4): no.
-    internal static bool KeyMayAnswerYes(string chord, List<JsonObject> elements, JsonObject? leaf, bool inField)
+    internal static bool KeyMayAnswerYes(string chord, List<JsonObject> elements, JsonObject? leaf, bool inField) =>
+        KeyPresses(chord, elements, leaf, inField, out var button) && (button == null || !GardeFous.Refuses(Str(button, "name")) && !GardeFous.MovesToBin(Str(button, "name")) &&
+            !GestureLabels.KeepsWork(Str(button, "name"), elements.Where(e => Str(e, "role") is "button" or "splitbutton").Select(e => Str(e, "name"))));
+    // Whether a key presses a button of a dialog, and which one (null: unknown).
+    static bool KeyPresses(string chord, List<JsonObject> elements, JsonObject? leaf, bool inField, out JsonObject? button)
     {
+        button = null;
         var parts = chord.ToLowerInvariant().Split('+', StringSplitOptions.RemoveEmptyEntries); if (parts.Length == 0) return false;
         var key = parts[^1]; var alt = parts.Length == 2 && parts[0] == "alt";
-        static bool Yes(JsonObject? button) => button == null || !GardeFous.Refuses(Str(button, "name")) && !GardeFous.MovesToBin(Str(button, "name"));
         var pressed = leaf != null && Str(leaf, "role") is "button" or "splitbutton" or "link" ? leaf : null;
-        if (key is "enter" or "return") return Yes(pressed ?? elements.FirstOrDefault(e => Bool(e, "isDefault")));
-        if (key == "space") return parts.Length == 1 && !inField && (leaf == null || pressed != null) && Yes(pressed);
+        if (key is "enter" or "return") { button = pressed ?? elements.FirstOrDefault(e => Bool(e, "isDefault")); return true; }
+        if (key == "space") { button = pressed; return parts.Length == 1 && !inField && (leaf == null || pressed != null); }
         if (key.Length != 1 || !char.IsLetterOrDigit(key[0]) || !(alt || parts.Length == 1 && !inField)) return false;
-        return Yes(elements.FirstOrDefault(e => Str(e, "accessKey").Replace(" ", "").Equals("alt+" + key, StringComparison.OrdinalIgnoreCase)));
+        button = elements.FirstOrDefault(e => Str(e, "accessKey").Replace(" ", "").Equals("alt+" + key, StringComparison.OrdinalIgnoreCase));
+        return true;
     }
     // A dialog that asks to delete for good, around the element aimed at: the smallest enclosing container whose texts say
     // « delete » and « for good », in one text, or in two when none of them speaks of the Recycle Bin (« Delete this note? » then
     // « This can't be undone. »). Only a dialog's shape counts: a few texts, at least two buttons (one is an information),
     // whatever its lists hold; inside a web page, only what the page declares as a dialog (a pane for Chromium, never a mere
     // group).
+    // Toolbars, key bindings and preferences are reset without loss of anything else.
+    static readonly System.Text.RegularExpressions.Regex ResetsDevice = new(@"\b(pc|ordinateur|appareil|telephone|tablette|computer|phone|tablet|device|app|application)\b", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
     internal const int DialogTexts = 14, DialogButtons = 8;
     static bool Says(List<string> texts, List<string> buttons)
     {
@@ -1007,9 +1060,21 @@ static partial class McpServer
         var said = kept.Select(t => GardeFous.DeletionWords(t)).ToList(); var bin = texts.Any(t => GardeFous.DeletionWords(t).Bin);
         var verb = said.Any(w => w.Verb) || buttons.Any(b => GardeFous.DeletionWords(b).Verb);
         return said.Any(w => w.Verb && w.Permanence) || verb && (said.Any(w => w.Permanence) && !bin || kept.Any(t => GardeFous.Irreversible(t)))
+            // « Are you sure you want to uninstall this product? »: a local destruction named by the question alone.
+            || kept.Any(t => t.Contains('?') && !GardeFous.MovesToBin(t) && GardeFous.LocalWord(t) is { Length: > 0 } local &&
+                (!(local.StartsWith("reinitialis", StringComparison.Ordinal) || local == "reset all settings") || ResetsDevice.IsMatch(GardeFous.Plain(t))))
             || kept.Any(t => t.Length <= 40 && GardeFous.DeletionWords(t).Bin && !GardeFous.MovesToBin(t) && GardeFous.ConfirmWord(t).Length > 0); // « Empty the Recycle Bin? »
     }
     internal static bool AsksPermanentDeletion(List<JsonObject> elements, JsonObject? around)
+    {
+        foreach (var (texts, buttons) in DialogScopes(elements, around))
+            // A single button is an information, unless it is the one aimed at, not a mere « OK », under a text that says both
+            // « delete » and « for good » (Settings, « Reset » an app).
+            if (buttons.Count >= 2 ? Says(texts, buttons) : buttons.Count == 1 && around != null && Str(around, "role") is "button" && Str(around, "name") == buttons[0] &&
+                GardeFous.Plain(buttons[0]) is not ("ok" or "close" or "fermer" or "got it") && texts.Select(t => GardeFous.DeletionWords(GardeFous.WithoutLater(t))).Any(w => w.Verb && w.Permanence)) return true;
+        return false;
+    }
+    static IEnumerable<(List<string> Texts, List<string> Buttons)> DialogScopes(List<JsonObject> elements, JsonObject? around)
     {
         static bool Page(JsonObject e) => Str(e, "automationId").Equals("RootWebArea", StringComparison.OrdinalIgnoreCase);
         var byIndex = elements.Where(e => !Bool(e, "ocr")).GroupBy(e => (int)Number(e, "index", -1)).ToDictionary(g => g.Key, g => g.First());
@@ -1028,11 +1093,9 @@ static partial class McpServer
                 if (Str(element, "role") is "button" or "splitbutton") buttons.Add(name);
                 else if (name.Length > 0 && Str(element, "role") is "text" or "window" or "pane" or "group" or "custom" && !texts.Contains(name)) texts.Add(name);
             }
-            if (texts.Count > DialogTexts || buttons.Count > DialogButtons) return false;
-            if (buttons.Count < 2) continue;
-            if (Says(texts, buttons)) return true;
+            if (texts.Count > DialogTexts || buttons.Count > DialogButtons) yield break;
+            yield return (texts, buttons);
         }
-        return false;
     }
     internal sealed class NativeConfirmationException(string message) : InvalidOperationException(message);
     // The outward-action guard of a gesture without a named target (keys), for the offline tests.

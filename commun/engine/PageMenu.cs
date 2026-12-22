@@ -21,6 +21,14 @@ static class PageMenu
         if (wanted.Length == 0 || !shown.StartsWith(wanted, StringComparison.OrdinalIgnoreCase)) return false;
         return shown.Length == wanted.Length || shown[wanted.Length] == ' ' && ShortcutTail.IsMatch(shown[(wanted.Length + 1)..]);
     }
+    // The one item of that name; else the one whose name only adds an ellipsis (« Command Palette... » asked without it), as in
+    // the other kinds of menus.
+    internal static Node? Only(List<Node> items, string label)
+    {
+        var named = items.Where(n => Named(n.Name, label)).ToList();
+        if (named.Count == 0) named = items.Where(n => Named(n.Name, label.TrimEnd() + "...")).ToList();
+        return named.Count == 1 ? named[0] : null;
+    }
 
     // An item's name without its trailing shortcut: « Reply all Ctrl+Shift+R » is judged as « Reply all » too.
     internal static string WithoutShortcut(string name)
@@ -107,7 +115,7 @@ static class PageMenu
     sealed class Shown : List<string> { public List<string> Keys = []; }
     static (Node? Found, Shown Items, bool Closed) Next(nint window, HashSet<string> known, string label)
     {
-        var clock = Stopwatch.StartNew(); var previous = -1; Shown shown = []; var left = 0; List<Node> last = [];
+        var clock = Stopwatch.StartNew(); var previous = -1; Shown shown = []; var left = 0; Node? last = null;
         while (clock.ElapsedMilliseconds < OpenWaitMs)
         {
             EmergencyStop.ThrowIfStopped();
@@ -118,15 +126,11 @@ static class PageMenu
             left = items.Count(n => known.Contains(Key(n)));
             shown = [.. added.Select(n => n.Name)]; shown.Keys = [.. added.Select(Key)];
             if (added.Count == 0 && left < known.Count && clock.ElapsedMilliseconds > 400) return (null, shown, true);
-            if (added.Count > 0 && added.Count == previous)
-            {
-                var named = added.Where(n => Named(n.Name, label)).ToList();
-                return (named.Count == 1 ? named[0] : null, shown, false);
-            }
+            last = Only(added, label);
+            if (added.Count > 0 && added.Count == previous) return (last, shown, false);
             previous = added.Count;
-            last = added.Where(n => Named(n.Name, label)).ToList();
         }
-        return (last.Count == 1 ? last[0] : null, shown, shown.Count == 0 && left < known.Count);
+        return (last, shown, shown.Count == 0 && left < known.Count);
     }
 
     static HashSet<string> Items(List<Node> nodes) => nodes.Where(n => n.FrameworkId == "Chrome" && IsItem(n, nodes)).Select(Key).ToHashSet(StringComparer.Ordinal);

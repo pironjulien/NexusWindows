@@ -89,8 +89,8 @@ row (`context`, shown in parentheses by look): target them as `Supprimer (NexusB
 - LibreOffice (VCL draws its bar and menus): the same `menu` step, « Format > Cells... ». Each item is read by OCR in a
   background capture and clicked by posted messages, the user's window kept in front. Three levels too (« Data >
   Calculate > Recalculate »): a submenu takes no click, so its items are reached with posted arrows, each run only once
-  that very item is seen highlighted. An item not read exactly closes the menu and lists what
-  it shows; a greyed item leaves its menu open, which is closed again (`~`, the command most likely did not run). A
+  that very item is seen highlighted. An item not found (one letter misread by OCR is
+  tolerated when no other item is close) closes the menu and lists what it shows; a greyed item leaves its menu open, which is closed again (`~`, the command most likely did not run). A
   dialog of the window already open is refused first: answer or close it.
 - Qt (VLC): click the bar item (`menuitem "Tools Alt+s"`); its menu is a window listed as « (popup) » by `windows`:
   look at it and click the item by index. A Qt drop-down: click it, then the option in its « (popup) ».
@@ -98,7 +98,8 @@ row (`context`, shown in parentheses by look): target them as `Supprimer (NexusB
   back expanded); its menu is a window listed as « (popup) » with `dialogOf` the browser window: look at it and click
   its controls by element.
 - Chromium or Electron pages that draw their own menu bar (VS Code): the same `menu` step, « File > Preferences >
-  Settings », at any depth, in the background; the shortcut shown after an item is not part of its name. A click on
+  Settings », at any depth, in the background; the shortcut shown after an item is not part of its name, and « ... » may
+  be left out. A click on
   `menuitem:File` opens that menu alone. An item not found closes the menu and lists what it shows.
 
 ## Deliberate custom stdio probes

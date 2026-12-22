@@ -162,6 +162,9 @@ static class DrawnMenu
         var ranked = lines.Select(line => (Line: line, Distance: MisreadDistance(line, wanted))).OrderBy(l => l.Distance).ToList();
         if (ranked.Count == 0 || ranked[0].Distance > 1 || ranked.Count > 1 && ranked[1].Distance < ranked[0].Distance + 3) return null;
         var found = ranked[0].Line; var read = Flat(found);
+        // A letter alone is a name, never a misreading (« budget-a.ods » is not « budget-b.ods », nor « Style A » « Style B »).
+        static string[] Alone(string text) => System.Text.RegularExpressions.Regex.Split(text.ToLowerInvariant(), @"[^\p{L}\p{N}]+").Where(w => w.Length == 1).ToArray();
+        if (Alone(label) is { Length: > 0 } alone && !alone.All(Alone(found.Text).Contains)) return null;
         if (read.Length != wanted.Length || !read.Where(char.IsDigit).SequenceEqual(wanted.Where(char.IsDigit))) return null;
         return (found.Left + Math.Min(found.Width / 2, 60), found.Top + found.Height / 2);
     }

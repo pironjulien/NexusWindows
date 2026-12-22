@@ -222,8 +222,7 @@ refuses every action (fail closed), and the .NET helper refuses every window req
 
 **Hard block** (refused before any read or input): the secure desktop (UAC, lock screen, sign-in), Windows credential
 prompts, password managers (KeePass, Bitwarden, 1Password, Dashlane, NordPass, RoboForm, LastPass, by process
-prefix), and Codex's own application (Codex, ChatGPT), because Codex Computer Use asks for app access inside its
-main window. Consoles and terminals, File Explorer and administration tools are no longer refused (they were until
+prefix). Consoles and terminals, File Explorer and administration tools are no longer refused (they were until
 1.4.1): the layer is meant for a user who already lets Codex run commands. Password fields stay refused everywhere,
 and their value is never read.
 
@@ -417,8 +416,8 @@ Questions or concerns: open an issue on this repository.
 - Message techniques emulate the notification a real click would send; an app that only reacts to real mouse input
   will not see them, and the postcondition decides.
 - Keys and Ctrl/Shift shortcuts go in the background to Win32, WinForms, Tk (simulated focus) and Chromium/Electron
-  (simulated activation); their effect is read back, never announced. Alt and Windows shortcuts, WPF and UWP
-  shortcuts, canvases and rich editors without an Edit control still need physical input. Tk has no UI Automation:
+  (simulated activation); their effect is read back, never announced. Alt+letter goes in the background too; Alt alone,
+  Alt+Tab, Alt+Esc, Alt+Space, Alt+F4, the Windows key, WPF and UWP shortcuts, canvases and rich editors without an Edit control still need physical input. Tk has no UI Automation:
   its clicks, wheel and keys carry a simulated state for its thread only, and its text is known only by OCR (lines
   and points, no roles or states).
 - An effect with no trace in the accessibility tree cannot be told from "no effect": give a postcondition that
@@ -432,13 +431,13 @@ Questions or concerns: open an issue on this repository.
   id Windows associates with the link.
 - Tool descriptions, tool replies and code comments are in English.
 - Menus an application draws itself: LibreOffice's (VCL) are walked in the background since 3.20.18, each item found
-  by its exact words read by OCR and clicked by posted messages (`menu` « Sheet > Insert Sheet at End... »); a submenu
-  (three levels) does not open in the background and is refused before anything is sent, with the command's shortcut
-  as the route; a greyed item leaves its menu open, which is closed again and reported `~`. Qt's (VLC) open in a
+  by its words read by OCR (one misread letter is tolerated when no other item is close) and clicked by posted messages
+  (`menu` « Sheet > Insert Sheet at End... »); the items of a submenu (« Data > Calculate > Recalculate ») are reached by
+  posted arrows, each run only once it is seen highlighted (3.23.0); a greyed item leaves its menu open, which is closed again and reported `~`. Qt's (VLC) open in a
   window listed as « (popup) », whose items are clicked by index (3.20.14); a Qt drop-down cannot be picked by name
-  (click it, then the option in its popup). The title-bar menus Chromium or Electron draw (VS Code) expose no
-  accessibility pattern: refused in the background before anything is sent, naming the window's own command list when
-  it has one (« Open Quick Access », 3.20.16).
+  (click it, then the option in its popup). The menu bar a Chromium or Electron page
+  draws (VS Code) is walked in the background at any depth (`menu` « File > Preferences > Settings »), or opened by a
+  click on `menuitem:File` (3.23.0).
 - Every Windows page (Settings, Control Panel, MMC consoles, system tools, Explorer and properties dialogs, common
   dialogs) is mapped in [docs/windows-pages.md](../docs/windows-pages.md): what works in the background, what needs
   elevation, and the equivalent command when the agent has a shell.
