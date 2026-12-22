@@ -59,7 +59,7 @@ measure the mouse, keyboard and foreground ([method and raw data](bench/README.m
 
 | | Real effect | Mouse taken | Keys injected | Foreground taken | Median time |
 |---|---|---|---|---|---|
-| [NexusWindows 3.23.2](bench/results/2026-12-22-nexuswindows-3.23.2/summary.md) | 60/60 | 0 | 0 | 0 | 296 ms |
+| [NexusWindows 3.23.4](bench/results/2026-12-22-nexuswindows-3.23.4/summary.md) | 60/60 | 0 | 0 | 0 | 296 ms |
 | [Cua Driver 0.76.3](bench/results/2026-12-16-compare-cua-0.76.3/summary.md) | 55/60 | 0 | 10 | 20 (25 truly held) | 532 ms |
 | [Windows-MCP 0.9.1](bench/results/2026-12-16-compare-windows-mcp-0.9.1/summary.md) | 51/60 | 55 | 15 | 56 (55 truly held) | 1309 ms |
 

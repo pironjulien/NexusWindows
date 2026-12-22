@@ -304,7 +304,8 @@ régression d'usage réel compte plus qu'un point WAA. Ce qui ne gagne qu'en mod
 - Un correctif moteur est retenu seulement s'il gagne sans perdre ailleurs : labo (`lab.ps1`) pour le prouver sur
   l'application, rejeu de référence avec la version publiée (`waa.ps1 -Replay`, sans `-NexusZip`), rejeu du correctif
   avec `-NexusZip` (paquet local, `commun/package.ps1`), comparaison tâche par tâche et étape par étape. Ensuite les
-  barrières : `test.ps1`, banc scripté (`bench/run.ps1 -Tools nexuswindows`, 60/60, 0/0/0), WAA scripté
+  barrières : `test.ps1` et, seulement si la version change la façon de cliquer, de taper ou d'ouvrir les menus
+  (`AGENTS.md`, « Decisions »), banc scripté (`bench/run.ps1 -Tools nexuswindows`, 60/60, 0/0/0), WAA scripté
   (`bench/run.ps1 -Suite waa -WaaStart user` et `nexus`, 90/90 hors Edge), CI verte, publication selon
   `NexusSystem/RELEASING.md`.
 - Une seule VM à la fois (moitié des cœurs) ; le labo garde la distribution WSL éveillée tant que son conteneur tourne

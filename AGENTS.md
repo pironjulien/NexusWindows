@@ -28,7 +28,9 @@
 
 ## Decisions
 
-- Every published version goes through the shared bench once, not every change (outside Git, linked at
+- The bench runs once before publishing a version that changes how the engine clicks, types or opens menus, and for no
+  other version (guides, word lists) unless Julien asks (his decision of 22/12/2026, the exception to the common profile's
+  « no benchmark without a request »). The shared bench (outside Git, linked at
   `commun\benchmarks\windows`; `RECETTES.md` lists the proven techniques and the state of each profile). It starts
   after 120 s without keyboard or mouse and stops at the user's first input; a foreground (intrusive) bench runs only
   while the user is away.
