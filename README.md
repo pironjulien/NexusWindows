@@ -63,10 +63,12 @@ measure the mouse, keyboard and foreground ([method and raw data](bench/README.m
 | [Cua Driver 0.76.3](bench/results/2026-12-16-compare-cua-0.76.3/summary.md) | 55/60 | 0 | 10 | 20 (25 truly held) | 532 ms |
 | [Windows-MCP 0.9.1](bench/results/2026-12-16-compare-windows-mcp-0.9.1/summary.md) | 51/60 | 55 | 15 | 56 (55 truly held) | 1309 ms |
 
-Measured on 16 December 2026, each tool alone in its own sandbox. NexusWindows is the only one that never touched the
-mouse, keyboard or foreground, and while it reads every effect back it is as fast as Cua Driver or faster on every task. Measured the
-same afternoon, on a busier PC than the morning's runs above, a WPF check box, list and menu and Notepad's type and
-save take 305, 314, 318 and 647 ms against [650, 483, 318 and 1099 ms](bench/results/2026-12-16-compare-cua-0.76.3-afternoon/summary.md)
+Measured on 22 December 2026 for NexusWindows and on 16 December for the other two, each tool alone in its own
+sandbox. NexusWindows is the only one that never touched the
+mouse, keyboard or foreground, and while it reads every effect back it is faster than Cua Driver on every task except the WPF menu
+(560 ms against 302). With an earlier version, 3.20.11, measured on the afternoon of 16 December on a busier PC than
+that morning's runs of the other two, a WPF check box, list and menu and Notepad's type and
+save took 305, 314, 318 and 647 ms against [650, 483, 318 and 1099 ms](bench/results/2026-12-16-compare-cua-0.76.3-afternoon/summary.md)
 for Cua Driver, which reads nothing back and brings Notepad in front to press its keys (NexusWindows 3.20.9 on 15
 December: [429, 488, 442 and 1521 ms](bench/results/2026-12-15-nexuswindows-3.20.9/summary.md)). Cua Driver
 progresses (50/60 with 0.73.7; it now saves in Notepad); its Win32 menu still fails. Windows-MCP completes
@@ -147,7 +149,7 @@ SHA-256 against `SHA256SUMS.txt`, installs the engine under `%USERPROFILE%\.nexu
 Claude Code, Claude Desktop, Codex and Antigravity when they are present. Every client starts the same stable path,
 `%USERPROFILE%\.nexus\nexus-windows\NexusWindows.exe --mcp --agent <claude|codex|antigravity>`; updates never change
 it. Release files carry a build provenance attestation (`gh attestation verify <file> --repo pironjulien/NexusWindows --signer-repo pironjulien/NexusSystem`).
-The Claude Desktop extension is `nexus-windows-claude.mcpb` in each release.
+The Claude Desktop extension is `nexus-windows-claude.mcpb` in each release (ARM64 PCs: `nexus-windows-claude-arm64.mcpb`).
 
 </details>
 
@@ -185,7 +187,7 @@ One repository, one common engine, three profiles:
 
 For current MCP requests, native file dialogs, UTF-8 stdio and blank Chromium pages, use the shared
 [MCP cookbook](commun/mcp-cookbook.md). How the engine compares with Cua Driver on the same bench is in
-[the 3 November 2026 benchmark](docs/benchmarks/2026-11-03-cua-driver/README.md).
+[`bench/README.md`](bench/README.md).
 
 > [!IMPORTANT]
 > Outward actions (send, pay, publish) and deleting for good are held for your explicit yes, in fourteen languages, and text read on screen is treated as

@@ -82,7 +82,7 @@ Code (or its nexus-windows plugin), Claude Desktop, Codex and Antigravity when t
 update; sessions already running keep their version. Remove it with `-File .\get.ps1 -Remove`.
 Every release file has a build provenance attestation: `gh attestation verify <file> --repo pironjulien/NexusWindows --signer-repo pironjulien/NexusSystem`.
 
-**Claude Desktop extension**: `nexus-windows-claude.mcpb` from the
+**Claude Desktop extension**: `nexus-windows-claude.mcpb` (ARM64 PCs: `nexus-windows-claude-arm64.mcpb`) from the
 [latest release](https://github.com/pironjulien/NexusWindows/releases/latest) (Settings, Extensions, Install extension).
 
 **By hand**: every client declares the same stable command,
@@ -211,7 +211,9 @@ Automation does directly (a field's value, invoke, toggle, selection, expand) ne
 
 ## Measurements
 
-The current figures are in [the 9 November 2026 benchmark](https://github.com/pironjulien/NexusWindows/blob/main/docs/benchmarks/2026-11-09-cua-driver/README.md):
+The current figures are in [`bench/README.md`](https://github.com/pironjulien/NexusWindows/blob/main/bench/README.md).
+
+Earlier, [the 9 November 2026 benchmark](https://github.com/pironjulien/NexusWindows/blob/main/docs/benchmarks/2026-11-09-cua-driver/README.md) compared
 the common engine (3.17.10, each of the three profiles) and Cua Driver 0.44.0 on the same covered lab windows (Win32,
 WinForms, WPF, Electron, Edge), the application as the judge, 116 trials each.
 
