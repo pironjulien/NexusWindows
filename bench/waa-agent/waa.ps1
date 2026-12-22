@@ -1,9 +1,9 @@
 # WindowsAgentArena with the Claude + NexusWindows agent: one command, from the golden image to the summary.
 #
 #   pwsh -NoProfile -File bench\waa-agent\waa.ps1 -Mode prepare      # once: builds the arena's Windows 11 golden image
-#   pwsh -NoProfile -File bench\waa-agent\waa.ps1 -Mode rehearsal    # the 12 rehearsal tasks (rehearsal.json)
-#   pwsh -NoProfile -File bench\waa-agent\waa.ps1 -Mode full         # the 154 tasks of test_all.json
-#   pwsh -NoProfile -File bench\waa-agent\waa.ps1 -Mode tasks -Tasks 'notepad/a7d4...-WOS'
+#   pwsh -NoProfile -File bench\waa-agent\waa.ps1 -Mode rehearsal -KeyFile <file>    # the 12 rehearsal tasks (rehearsal.json)
+#   pwsh -NoProfile -File bench\waa-agent\waa.ps1 -Mode full -KeyFile <file>         # the 154 tasks of test_all.json
+#   pwsh -NoProfile -File bench\waa-agent\waa.ps1 -Mode tasks -Tasks 'notepad/a7d4...-WOS' -KeyFile <file>
 #
 # Same run name (-Run) again = resume: the arena client skips tasks that have a result.txt, the ledger keeps the
 # spending of the earlier part; the VM starts again from a fresh copy of the golden image (each run's disk is freed
@@ -16,8 +16,8 @@
 # Environment: the official arena container (windowsarena/winarena, QEMU/KVM) in Docker inside WSL 2 (distro
 # Ubuntu-24.04), never the user's own Windows. The VM gets the arena's defaults (8 GB, 8 cores); the container is
 # capped to half of this PC's logical processors. Each run starts from a copy of the golden image, so tasks never
-# inherit a former run's state. The API key is read from NexusSecure and handed to the container through the
-# environment (WSLENV), never written to disk or to a command line.
+# inherit a former run's state. The API key is read from the file given by -KeyFile and handed to the container through
+# the environment (WSLENV), never written to disk or to a command line.
 [CmdletBinding()]
 param(
     [ValidateSet('prepare', 'rehearsal', 'full', 'tasks')][string]$Mode = 'full',
@@ -28,7 +28,8 @@ param(
     [double]$BudgetUsd = 0,
     [string]$Run = '',
     [string[]]$Tasks = @(),
-    [string]$KeyFile = "$env:OneDrive\Documents\NexusSecure\api-keys\anthropic-api-key-cc-one.txt",
+    # The file that holds the Anthropic API key, needed by every run that calls the model (not by prepare nor -Replay).
+    [string]$KeyFile = '',
     # A NexusWindows package built locally (commun/package.ps1), to rehearse an engine change before its release; its
     # SHA-256 is printed and kept in the run's results. Without it, the pinned release below is downloaded and checked.
     [string]$NexusZip = '',
@@ -53,6 +54,7 @@ Set-StrictMode -Version Latest
 if ($Control -and $Strict) { throw '-Control runs the arena''s own agent: -Strict does not apply to it.' }
 if ($Replay -and $Control) { throw '-Replay replays nexus-claude runs only.' }
 if ($Replay -and -not (Test-Path -LiteralPath (Join-Path $Replay 'tasks'))) { throw "-Replay: no tasks folder in $Replay." }
+if ($Mode -ne 'prepare' -and -not $Replay -and -not $KeyFile) { throw '-KeyFile: give the file that holds the Anthropic API key.' }
 
 # Pinned inputs: the arena's code and the NexusWindows release measured.
 $Distro = 'Ubuntu-24.04'

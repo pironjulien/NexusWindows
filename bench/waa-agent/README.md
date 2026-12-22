@@ -110,12 +110,12 @@ so the stronger model is kept.
 
 ```powershell
 pwsh -NoProfile -File bench\waa-agent\waa.ps1 -Mode prepare     # once, about an hour
-pwsh -NoProfile -File bench\waa-agent\waa.ps1 -Mode rehearsal
-pwsh -NoProfile -File bench\waa-agent\waa.ps1 -Mode full        # the 154 tasks
-pwsh -NoProfile -File bench\waa-agent\waa.ps1 -Mode full -Strict # never the real mouse, keyboard or foreground
-pwsh -NoProfile -File bench\waa-agent\waa.ps1 -Mode full -Control # the arena's Navi agent, same model, no NexusWindows
+pwsh -NoProfile -File bench\waa-agent\waa.ps1 -Mode rehearsal -KeyFile <file>      # the file that holds the Anthropic API key
+pwsh -NoProfile -File bench\waa-agent\waa.ps1 -Mode full -KeyFile <file>           # the 154 tasks
+pwsh -NoProfile -File bench\waa-agent\waa.ps1 -Mode full -Strict -KeyFile <file>   # never the real mouse, keyboard or foreground
+pwsh -NoProfile -File bench\waa-agent\waa.ps1 -Mode full -Control -KeyFile <file>  # the arena's Navi agent, same model, no NexusWindows
 # several runs in a row, detached (no window, survives the app that starts it), resumable with the same command:
-pwsh -NoProfile -File bench\waa-agent\waa-chain.ps1 -Start -Runs 'full-normal|-Mode full -BudgetUsd 70','full-strict|-Mode full -Strict -BudgetUsd 70'
+pwsh -NoProfile -File bench\waa-agent\waa-chain.ps1 -Start -KeyFile <file> -Runs 'full-normal|-Mode full -BudgetUsd 70','full-strict|-Mode full -Strict -BudgetUsd 70'
 # without a model (no API call): replay a recorded run on another engine, or drive the arena's VM by script
 pwsh -NoProfile -File bench\waa-agent\waa.ps1 -Mode tasks -Tasks <domain/id,...> -Replay <results folder> -NexusZip <zip>
 python3 bench/waa-agent/replay_compare.py <reference results> <replay results>

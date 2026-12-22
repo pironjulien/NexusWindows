@@ -1,6 +1,6 @@
 # Runs several waa.ps1 runs one after the other, detached from the app that starts it, and resumable.
 #
-#   waa-chain.ps1 -Start -Runs 'full-normal|-Mode full -BudgetUsd 70','full-strict|-Mode full -Strict -BudgetUsd 70'
+#   waa-chain.ps1 -Start -KeyFile <file> -Runs 'full-normal|-Mode full -BudgetUsd 70','full-strict|-Mode full -Strict -BudgetUsd 70'
 #   waa-chain.ps1 -Stop          # the running chain stops before its next task (summary written), then before its next run
 #
 # -Start relaunches this script through WMI (Win32_Process.Create, conhost --headless: no window), so the chain
@@ -27,6 +27,8 @@ param(
     # least the minimum, and no false success came right after a NexusWindows ✓ (summary.json axes).
     [Parameter(ParameterSetName = 'Run')][string[]]$Gate = @(),
     [Parameter(ParameterSetName = 'Run')][switch]$CarryOver,
+    # The file that holds the API key, handed to every run (waa.ps1 -KeyFile). Not needed by replays.
+    [Parameter(ParameterSetName = 'Run')][string]$KeyFile = '',
     [Parameter(Mandatory, ParameterSetName = 'Stop')][switch]$Stop,
     [string]$StateDir = (Join-Path $HOME '.nexus\waa')
 )
@@ -45,11 +47,15 @@ if ($Stop) {
     return
 }
 
+# Absolute: the detached chain does not start in the caller's folder.
+if ($KeyFile) { $KeyFile = (Resolve-Path -LiteralPath $KeyFile).ProviderPath }
+
 if ($Start) {
     $quoted = ($Runs | ForEach-Object { "'" + ($_ -replace "'", "''") + "'" }) -join ','
     $extra = ''
     if ($Gate) { $extra += ' -Gate ' + (($Gate | ForEach-Object { "'" + ($_ -replace "'", "''") + "'" }) -join ',') }
     if ($CarryOver) { $extra += ' -CarryOver' }
+    if ($KeyFile) { $extra += " -KeyFile '$($KeyFile -replace "'", "''")'" }
     $extra += " -StateDir '$($StateDir -replace "'", "''")'"
     $command = "conhost.exe --headless pwsh -NoProfile -Command `"& '$PSCommandPath' -Runs $quoted$extra *>> '$log'`""
     $r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $command; CurrentDirectory = $PSScriptRoot }
@@ -93,6 +99,7 @@ try {
             "$(Get-Date -f s) $name : waa.ps1 -Run $name $arguments"
             $argList = @('-NoProfile', '-File', (Join-Path $PSScriptRoot 'waa.ps1'), '-Run', $name) + ($arguments -split '\s+' | Where-Object { $_ }) +
                 @('-StopFile', $stopFile, '-StopAfter', [string]([DateTimeOffset]$chainStarted).ToUnixTimeSeconds())
+            if ($KeyFile) { $argList += '-KeyFile', $KeyFile }
             & pwsh @argList
             $code = $LASTEXITCODE
             "$(Get-Date -f s) $name ended (exit $code)"

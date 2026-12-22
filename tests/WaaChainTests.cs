@@ -23,9 +23,10 @@ public class WaaChainTests
     // waa.ps1's stand-in: plays each run as runs.json says (exit code, summary), records its cap, and can touch the stop
     // file as the user would during that run.
     const string StandIn = """
-        param([string]$Run, [double]$BudgetUsd, [string]$StopFile, [Parameter(ValueFromRemainingArguments)]$Rest)
+        param([string]$Run, [double]$BudgetUsd, [string]$StopFile, [string]$KeyFile, [Parameter(ValueFromRemainingArguments)]$Rest)
         $plan = (Get-Content -Raw (Join-Path $PSScriptRoot 'runs.json') | ConvertFrom-Json).$Run
         Add-Content -LiteralPath (Join-Path $PSScriptRoot 'calls.log') -Value "$Run $BudgetUsd"
+        Add-Content -LiteralPath (Join-Path $PSScriptRoot 'keys.log') -Value "$Run|$KeyFile"
         $dest = Join-Path $PSScriptRoot "results\$Run"; New-Item -ItemType Directory -Force $dest | Out-Null
         @{ tasks_planned = $plan.planned; tasks_evaluated = $plan.evaluated; score = $plan.score; cost_total_usd = $plan.cost;
            axes = @{ false_successes_after_check = $plan.after }; tasks = @() } | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $dest 'summary.json')
@@ -147,6 +148,29 @@ public class WaaChainTests
         // The documented command writes it now; with no chain running it says so.
         Assert.Contains("no chain is running", again.Run("-Stop").Output);
         Assert.True(File.GetLastWriteTime(stop) > DateTime.Now.AddMinutes(-1));
+    }
+
+    // The API key's file is private to the PC: the caller names it, the chain hands it to every run (a path with a space
+    // stays one argument), and no public script holds a default path.
+    [Fact]
+    public void The_chain_hands_the_callers_key_file_to_every_run()
+    {
+        using var chain = new Chain(new { a = Ok(), b = Ok() });
+        var key = Path.Combine(chain.Folder, "the key.txt");
+        File.WriteAllText(key, "not a key");
+        var (exit, output, _) = chain.Run("-KeyFile", key, "-Runs", "a|-Mode full -BudgetUsd 5", "b|-Mode full -BudgetUsd 65");
+        Assert.True(exit == 0, output);
+        Assert.Equal([$"a|{key}", $"b|{key}"], File.ReadAllLines(Path.Combine(chain.Folder, "keys.log")));
+    }
+
+    [Fact]
+    public void No_script_of_the_harness_names_a_key_file()
+    {
+        // Read, never run: without this rule waa.ps1 would start a real run.
+        foreach (var script in Directory.GetFiles(Bench, "*.ps1"))
+            Assert.DoesNotContain("api-keys", File.ReadAllText(script), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("[string]$KeyFile = '',", File.ReadAllText(Path.Combine(Bench, "waa.ps1")));
+        Assert.Contains("[Parameter(Mandatory)][string]$KeyFile", File.ReadAllText(Path.Combine(Bench, "run-2027-01-07.ps1")));
     }
 
     // The agent's side (nexus_claude/run_stop.py) and the summary's (summarize.py): standard library only.

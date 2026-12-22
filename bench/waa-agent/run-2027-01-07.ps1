@@ -1,7 +1,7 @@
 # The WindowsAgentArena runs of 7 January 2027 (the API credit of 200 $ renewed that day), in one command, detached and
 # resumable (waa-chain.ps1: the same command again resumes what is not finished):
 #
-#   pwsh -NoProfile -File bench\waa-agent\run-2027-01-07.ps1
+#   pwsh -NoProfile -File bench\waa-agent\run-2027-01-07.ps1 -KeyFile <file that holds the Anthropic API key>
 #
 # In order of priority, each with its own spending cap (the ledger of each run, resumes included):
 #   1. a rehearsal (the 12 rehearsal tasks, normal mode): the release pinned in waa.ps1 works end to end;   6 $
@@ -31,14 +31,13 @@
 # saved), then the same chain again, which must skip every run (resume). The control run (Navi) is started with a key
 # the API refuses: no model call, but its VM, its Chrome task's preparation and its declared deviations are checked.
 # Every run, control included, must declare the bench's changes to the arena's setup (summarize.py) and none may stall.
-param([switch]$Force, [switch]$DryRun, [switch]$AcceptRehearsal)
+param([Parameter(Mandatory)][string]$KeyFile, [switch]$Force, [switch]$DryRun, [switch]$AcceptRehearsal)
 $ErrorActionPreference = 'Stop'
 $KeyExpires = [datetime]'2027-01-15'
 $CreditDay = [datetime]'2027-01-07'
 $waa = Join-Path $PSScriptRoot 'waa.ps1'
 $version = (Select-String -Path $waa -Pattern "^\`$NexusVersion = '([0-9.]+)'").Matches[0].Groups[1].Value
 $sha = (Select-String -Path $waa -Pattern "^\`$NexusSha256 = '([0-9a-f]{64})'").Matches[0].Groups[1].Value
-$keyFile = (Select-String -Path $waa -Pattern '\[string\]\$KeyFile = "(.+)"').Matches[0].Groups[1].Value -replace '\$env:OneDrive', $env:OneDrive
 # name | waa.ps1 arguments | cap: in order of priority (the strict full run first: the product's promise).
 $plan = @(
     @{ Name = "r20-$version-normal"; Args = '-Mode rehearsal'; Cap = 6 },
@@ -71,7 +70,7 @@ function Test-ApiKey([string]$Path) {
 }
 $total = ($plan | Measure-Object -Property Cap -Sum).Sum
 if ($total -gt 195) { throw "Caps add up to $total `$, over the 195 `$ kept under the 200 `$ credit." }
-if ((Get-Date) -ge $KeyExpires) { throw "The API key expired on $($KeyExpires.ToString('dd/MM/yyyy')): a new key is needed (NexusSecure)." }
+if ((Get-Date) -ge $KeyExpires) { throw "The API key expired on $($KeyExpires.ToString('dd/MM/yyyy')): a new key is needed." }
 
 if ($DryRun) {
     $ok = { param($what) Write-Host "OK  $what" }
@@ -80,8 +79,8 @@ if ($DryRun) {
     if ((Test-Path $realLock) -and (Get-Process -Id ([int](Get-Content -Raw $realLock)) -ErrorAction SilentlyContinue)) { throw 'The chain of 7 January is running: no dry run beside it.' }
     if ((Get-Date) -lt $CreditDay) { & $ok "date: the real command refuses before 07/01/2027 (today $((Get-Date).ToString('dd/MM/yyyy'))); -DryRun goes on" }
     else { & $ok 'date: on or after 07/01/2027, the real command starts' }
-    if (-not (Test-Path -LiteralPath $keyFile)) { throw "No API key file at the path waa.ps1 reads (-KeyFile)." }
-    $key = (Get-Content -Raw -LiteralPath $keyFile).Trim()
+    if (-not (Test-Path -LiteralPath $KeyFile)) { throw "No API key file at the path given by -KeyFile." }
+    $key = (Get-Content -Raw -LiteralPath $KeyFile).Trim()
     if ($key.Length -lt 40 -or -not $key.StartsWith('sk-ant-')) { throw 'The API key file does not hold an Anthropic key.' }
     Remove-Variable key
     & $ok "key: present, not shown, valid until $($KeyExpires.ToString('dd/MM/yyyy')) ($([int]($KeyExpires - (Get-Date)).TotalDays) days left)"
@@ -176,7 +175,7 @@ if ($DryRun) {
 }
 
 if ((Get-Date) -lt $CreditDay -and -not $Force) { throw 'Not before 7 January 2027 (the API credit is renewed that day).' }
-if ($refusal = Test-ApiKey $keyFile) { throw "Nothing started: $refusal. Check the credit and the key in the console, then run the same command again." }
+if ($refusal = Test-ApiKey $KeyFile) { throw "Nothing started: $refusal. Check the credit and the key in the console, then run the same command again." }
 Write-Host 'API check: the key and the credit answer (one call of a few tokens).'
 $gate = if ($AcceptRehearsal) { @() } else { @("$($plan[0].Name)=$RehearsalMin") }
-& (Join-Path $PSScriptRoot 'waa-chain.ps1') -Start -CarryOver -Gate $gate -Runs ($plan | ForEach-Object { "$($_.Name)|$($_.Args) -BudgetUsd $($_.Cap)" })
+& (Join-Path $PSScriptRoot 'waa-chain.ps1') -Start -CarryOver -KeyFile $KeyFile -Gate $gate -Runs ($plan | ForEach-Object { "$($_.Name)|$($_.Args) -BudgetUsd $($_.Cap)" })
