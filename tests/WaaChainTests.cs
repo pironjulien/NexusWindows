@@ -67,7 +67,8 @@ public class WaaChainTests
             return (p.ExitCode, output.Result + error.Result, File.Exists(calls) ? File.ReadAllLines(calls) : []);
         }
         static string Quote(string text) => "'" + text.Replace("'", "''") + "'";
-        public void Dispose() { try { Microsoft.VisualBasic.FileIO.FileSystem.DeleteDirectory(Folder, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin); } catch { } }
+        // The test's own made-up folder: deleted, never left in the user's Recycle Bin.
+        public void Dispose() { try { Directory.Delete(Folder, recursive: true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } }
     }
 
     static (int Code, string Output) Execute(ProcessStartInfo info)
