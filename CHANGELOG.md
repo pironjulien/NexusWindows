@@ -11,6 +11,13 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.23.4] - 2026-12-22
+
+### Fixed
+- Antigravity's guide says, like the other two, what to do with a browser page that cannot be read in the background and
+  with the first keys sent to a Chromium or Electron app. A test keeps the guides identical.
+- The guides name the action `setValue` everywhere; two sentences still used its old name, `set`.
+
 ## [3.23.3] - 2026-12-22
 
 ### Security
@@ -1818,7 +1825,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.23.3...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.23.4...HEAD
+[3.23.4]: https://github.com/pironjulien/NexusWindows/compare/v3.23.3...v3.23.4
 [3.23.3]: https://github.com/pironjulien/NexusWindows/compare/v3.23.2...v3.23.3
 [3.23.2]: https://github.com/pironjulien/NexusWindows/compare/v3.23.1...v3.23.2
 [3.23.1]: https://github.com/pironjulien/NexusWindows/compare/v3.23.0...v3.23.1

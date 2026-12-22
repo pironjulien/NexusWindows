@@ -88,6 +88,15 @@ public partial class ChromeExtensionMenuTests
         public void Dispose() { try { process.Kill(true); } catch (InvalidOperationException) { } process.Dispose(); }
     }
 
+    // The failure names the window in front: the lab browser (taken by the engine, or come by itself) or another one.
+    static void AssertSameForeground(nint before, ChromiumLab lab)
+    {
+        var now = GetForegroundWindow();
+        if (now == before) return;
+        var owner = "none";
+        try { if (now != 0) owner = Process.GetProcessById((int)Win32.ProcessOf(now)).ProcessName; } catch (ArgumentException) { owner = "ended"; }
+        Assert.Fail($"Foreground changed from {before} to {now} ({owner}, \"{Win32.Title(now)}\"; lab window {lab.Window}, lab in front: {lab.InFront})");
+    }
     static JsonObject Structured(JsonNode reply) => SelfTest.Data(reply);
 
     static JsonObject Look(McpStdioTests.Server server, long window, string? query = null)
@@ -159,7 +168,7 @@ public partial class ChromeExtensionMenuTests
         var (again, still) = OpenMenu(server, lab, "expand");
         Assert.True(again["status"]!.GetValue<string>() is "verified" or "already-satisfied", again.ToJsonString());
         Assert.Equal(menu, still);
-        if (watched) Assert.Equal(foreground, GetForegroundWindow());
+        if (watched) AssertSameForeground(foreground, lab);
     }
 
     [Fact]
@@ -194,7 +203,7 @@ public partial class ChromeExtensionMenuTests
         if (watched) Assert.False(step["foregroundTaken"]!.GetValue<bool>());
         // The page in the menu took the click.
         Assert.Contains(Look(server, menu, "Mode: no filtering")["elements"]!.AsArray(), e => e!["name"]?.GetValue<string>() == "Mode: no filtering");
-        if (watched) Assert.Equal(foreground, GetForegroundWindow());
+        if (watched) AssertSameForeground(foreground, lab);
     }
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]

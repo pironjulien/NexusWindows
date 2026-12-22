@@ -75,7 +75,7 @@ code or create a second client for an ordinary task. A step is `kind` + its fiel
      then one line per row (`1. report.pdf | 31/10/2026 | 120 Ko`), `max_elements` rows at most.
    - Long pages: `look(query="Official URL")` (or `max_elements`) lists only the matching elements, with their `[N]`,
      and a one-line summary; the whole tree and document text only with `detail="full"` (or `show="text"`). A target
-     above or below the visible part is scrolled into view by the engine before input, so `set` + `click` on it work
+     above or below the visible part is scrolled into view by the engine before input, so `setValue` + `click` on it work
      in one `act`; `scroll` accepts a page without a name (`[N]` of its document).
 3. Reports per step: **✓** effect verified, **=** already in the wanted state (nothing sent), **~** sent without
    read-back (judge it by the changes listed; the image is joined when nothing changed), **✗** failed, refused or not reached (the batch stops; image joined when nothing changed).
@@ -141,6 +141,14 @@ code or create a second client for an ordinary task. A step is `kind` + its fiel
   me the PC for 10 seconds? ..."). Relay it word for word; only after the user's yes, repeat the refused steps with
   `foreground=true` (the engine waits for their hands to be off, uses the real mouse and keyboard under the shared
   foreground token, then gives the foreground back). Without a yes, stop.
+- A browser page not readable in the background (Edge, Chrome: only the toolbar listed): `look` says so. Chrome with
+  NexusBrowser installed: read and drive the page with NexusBrowser's `browser_*` tools. Otherwise relay `handOff.ask`
+  word for word; only after the user's yes, look again with `foreground=true` (one read with the browser in front,
+  their window given back at once). Never bring a browser forward without that yes.
+- Chromium/Electron apps: the first typing or key in each process returns `handOff.ask` (its first simulated
+  activation would let it come in front). Prefer what needs no activation (`setValue`, `check`, `click` on a button
+  or a link; a click in a text field needs it); for keys, relay the sentence and, after the yes, repeat with
+  `foreground=true` once: the next inputs stay in the background.
 - Elevated windows (regedit, an administrator console, an elevated Task Manager): Windows keeps a non-elevated app
   from driving them. With NexusFree installed, the engine drives them through an elevated helper of its own, started
   on demand, with the same tools; without it, the step is refused and says so (never a hand-off: real input is

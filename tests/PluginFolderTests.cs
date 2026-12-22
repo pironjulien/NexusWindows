@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 
 namespace NexusWindows.Tests;
 
@@ -41,6 +42,22 @@ public sealed class PluginFolderTests
         Assert.True(File.Exists(Plugin("skills", "nexus-windows", "SKILL.md")));
         Assert.True(File.Exists(Plugin("antigravity", "skills", "nexus-windows", "SKILL.md")));
         Assert.True(File.Exists(Plugin("antigravity", (string)Json("antigravity", "plugin.json")["logo"]!)));
+    }
+
+    [Fact]
+    public void The_guides_of_the_three_apps_say_the_same_thing()
+    {
+        // 22/12/2026: Antigravity's copy had missed two rules of the hand-off that the engine applies to every agent. Only
+        // the title and the section about a missing engine, which it must keep, may differ.
+        static string Shared(params string[] parts)
+        {
+            var text = File.ReadAllText(Plugin(parts)).ReplaceLineEndings("\n");
+            text = new Regex("(?m)^# .+\n").Replace(text, "", 1);
+            return Regex.Replace(text, "(?ms)^## No nexus-windows tools .+?(?=^## )", "");
+        }
+        Assert.Contains("\n## No nexus-windows tools (engine not installed)", File.ReadAllText(Plugin("antigravity", "skills", "nexus-windows", "SKILL.md")).ReplaceLineEndings("\n"));
+        Assert.Contains("## Limits", Shared("skills", "nexus-windows", "SKILL.md"));
+        Assert.Equal(Shared("skills", "nexus-windows", "SKILL.md"), Shared("antigravity", "skills", "nexus-windows", "SKILL.md"));
     }
 
     [Fact]
