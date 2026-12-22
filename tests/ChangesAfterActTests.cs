@@ -80,6 +80,32 @@ public class ChangesAfterActTests
         Assert.DoesNotContain("hunter2", McpServer.FactOf(password, null).States);
     }
 
+    // LibreOffice publishes its frame alone, and so does the box it opens: only the image shows what it draws.
+    [Fact]
+    public void A_window_that_publishes_only_its_frame_has_no_content()
+    {
+        var frame = JsonNode.Parse("""
+            {"elements":[
+              {"index":1,"role":"window","name":"Sheet.xlsx - LibreOffice Calc","ancestors":[]},
+              {"index":2,"role":"titlebar","name":"","ancestors":[1]},
+              {"index":3,"role":"menubar","name":"System","ancestors":[1,2]},
+              {"index":4,"role":"menuitem","name":"System","ancestors":[1,2,3]},
+              {"index":5,"role":"button","name":"Minimize","ancestors":[1,2]},
+              {"index":6,"role":"button","name":"Maximize","ancestors":[1,2]},
+              {"index":7,"role":"button","name":"Close","ancestors":[1,2]},
+              {"index":8,"role":"window","name":"Confirm File Format","ancestors":[1]},
+              {"index":9,"role":"titlebar","name":"","ancestors":[1,8]},
+              {"index":10,"role":"button","name":"Close","ancestors":[1,8,9]}]}
+            """)!.AsObject();
+        Assert.Equal(0, McpServer.ContentCount(frame));
+        for (var i = 0; i < 4; i++) frame["elements"]!.AsArray().Add((JsonNode)new JsonObject { ["index"] = 20 + i, ["role"] = "pane", ["name"] = "", ["ancestors"] = new JsonArray(1) });
+        Assert.Equal(0, McpServer.ContentCount(frame)); // nameless panes (Tk) tell nothing
+        // A message box that publishes its text and its buttons does tell what changed.
+        foreach (var (role, name) in new[] { ("text", "Save changes?"), ("button", "Yes"), ("button", "No") })
+            frame["elements"]!.AsArray().Add((JsonNode)new JsonObject { ["index"] = 30 + frame["elements"]!.AsArray().Count, ["role"] = role, ["name"] = name, ["ancestors"] = new JsonArray(1, 8) });
+        Assert.Equal(3, McpServer.ContentCount(frame));
+    }
+
     [Fact]
     public void Windows_opened_and_closed_are_named_apart()
     {

@@ -87,8 +87,9 @@ row (`context`, shown in parentheses by look): target them as `Supprimer (NexusB
 
 `menu` walks a Win32 menu bar by its item names. When the window has none:
 - LibreOffice (VCL draws its bar and menus): the same `menu` step, « Format > Cells... ». Each item is read by OCR in a
-  background capture and clicked by posted messages, the user's window kept in front. Three levels (a submenu) are
-  refused before anything is sent: use the command's shortcut. An item not read exactly closes the menu and lists what
+  background capture and clicked by posted messages, the user's window kept in front. Three levels too (« Data >
+  Calculate > Recalculate »): a submenu takes no click, so its items are reached with posted arrows, each run only once
+  that very item is seen highlighted. An item not read exactly closes the menu and lists what
   it shows; a greyed item leaves its menu open, which is closed again (`~`, the command most likely did not run). A
   dialog of the window already open is refused first: answer or close it.
 - Qt (VLC): click the bar item (`menuitem "Tools Alt+s"`); its menu is a window listed as « (popup) » by `windows`:
@@ -96,8 +97,9 @@ row (`context`, shown in parentheses by look): target them as `Supprimer (NexusB
 - Chrome's toolbar (an extension's button, such as uBlock Origin Lite's): click the button by element (✓ when it reads
   back expanded); its menu is a window listed as « (popup) » with `dialogOf` the browser window: look at it and click
   its controls by element.
-- Chromium or Electron title bars (VS Code): refused in the background, nothing sent; the refusal names the window's
-  own command list when its tree has one (« Open Quick Access »). Otherwise the foreground needs the user's agreement.
+- Chromium or Electron pages that draw their own menu bar (VS Code): the same `menu` step, « File > Preferences >
+  Settings », at any depth, in the background; the shortcut shown after an item is not part of its name. A click on
+  `menuitem:File` opens that menu alone. An item not found closes the menu and lists what it shows.
 
 ## Deliberate custom stdio probes
 

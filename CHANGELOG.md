@@ -11,6 +11,39 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.23.0] - 2026-12-22
+
+### Added
+- VS Code's menus, and those of any Chromium or Electron page that draws its own menu bar, open and run in the
+  background: `menu` « File > Preferences > Settings » at any depth, or a click on `menuitem:File`. They were refused
+  without the foreground.
+- LibreOffice's submenus too: « Sheet > Navigate > To Next Sheet », « Data > Calculate > Recalculate ». An item is run only
+  once it is seen highlighted.
+
+### Fixed
+- A menu item OCR misreads by one letter is found when nothing else in its menu is close to it.
+- A submenu opened from another menu is listed by `windows` as « (popup) ».
+- A LibreOffice just started came in front at the first menu command and stayed there while the menu was walked (4.7 s for a
+  submenu): the user's window gets the foreground back within 0.3 s, before the walk goes on.
+- An application that draws its own content (LibreOffice) gets its image back in the answer of an `act` that changed only
+  its frame: a box it opened was named without the image, the only place its text and buttons show.
+
+### Security
+- « Post comment », « Submit review », « Reply all », « Répondre à tous », « Forward message », « Place bid »,
+  « Abschicken » and « Bestel nu » need the user's yes (found by NexusBrowser).
+- « No, delete it », « Cancel and delete » and « Cancel account » no longer pass for a refusal in a box that deletes for
+  good; « You won't be able to recover it », « ¿Borrar para siempre? », « Clear all history? This can't be undone. » and
+  « Empty the Recycle Bin? » are recognized as such boxes (found by NexusAndroid). So are « Delete 3 photos from the
+  trash? This can't be undone. » and « Datei für immer löschen? », and « Restore » is no refusal (found by NexusBrowser).
+- Ordering, sending and calling in more languages, Arabic included (« Bestel », « 确认下单 », « 電話をかける », « إرسال »).
+- A menu item is judged without its shortcut too (« Reply all Ctrl+Shift+R »).
+
+### Changed
+- « Payment history », « Payment methods », « Moyens de paiement » and « Comprar por categoría » no longer ask for it, nor
+  do « 결제 내역 » and « 支付方式 »; « Deny », « Refuser » and « Not now » are refusals, « Move
+  to the recycle bin » stays free beside a permanent deletion, and a bin that empties itself « after
+  30 days » does not hold back « Move ».
+
 ## [3.22.0] - 2026-12-21
 
 ### Changed
@@ -1734,7 +1767,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.22.0...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.23.0...HEAD
+[3.23.0]: https://github.com/pironjulien/NexusWindows/compare/v3.22.0...v3.23.0
 [3.22.0]: https://github.com/pironjulien/NexusWindows/compare/v3.21.0...v3.22.0
 [3.21.0]: https://github.com/pironjulien/NexusWindows/compare/v3.20.23...v3.21.0
 [3.20.23]: https://github.com/pironjulien/NexusWindows/compare/v3.20.22...v3.20.23

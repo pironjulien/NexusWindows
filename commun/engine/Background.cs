@@ -89,7 +89,7 @@ static partial class Program
     // results, « kept-by-user » (the user acted), « not-taken » (nothing of the app took the foreground), « later-gesture »
     // (a later gesture took the token), « other-window » (a window not opened by the gesture took it), « token-busy ».
     internal static Task<string>? LastDialogWatch;
-    static void WatchOpenedDialog(nint window, nint noted, uint input)
+    internal static void WatchOpenedDialog(nint window, nint noted, uint input)
     {
         if (noted == 0 || Win32.ProcessOf(noted) == Win32.ProcessOf(window)) return; // the user was in that app: nothing to give back
         var exe = ProcessName(Win32.ProcessOf(window));
@@ -181,7 +181,8 @@ static partial class Program
         // A menu item of a Chromium or Electron process that had no simulated activation yet: invoking it (Edge's
         // « Paramètres ») let Edge use its launch right and come in front (omnibox probe of 14/12/2026), so it waits for
         // the user's yes like a first activation; nothing is sent before.
-        if (op == "click" && target.Role == "menuitem" && ChromiumInput.IsChromium(window) && !ChromiumInput.InForeground(window))
+        // An item of a page's own menu bar (VS Code's « File ») only opens its menu.
+        if (op == "click" && target.Role == "menuitem" && ChromiumInput.IsChromium(window) && !ChromiumInput.InForeground(window) && !PageMenu.OpensMenu(target, nodes))
             ChromiumInput.RequireFirstActivationAgreement(window);
         InputStarted = true;
         var own = target.NativeWindow;
@@ -577,8 +578,9 @@ static partial class Program
             var cls = Win32.ClassName(window);
             // LibreOffice (VCL): its menu bar and menus are drawn, nothing for UI Automation; walked by what they show.
             if (cls == "SALFRAME") return DrawnMenu.Walk(window, path, request);
+            // A WinForms or WPF window that embeds a browser keeps its own menu.
             if (!cls.StartsWith("WindowsForms10.", StringComparison.Ordinal) && !cls.StartsWith("HwndWrapper", StringComparison.Ordinal))
-                throw new BackgroundNotApplicableException("No Win32 menu bar in this window");
+                return ChromiumInput.HasChromiumContent(window) ? PageMenu.Walk(window, path) : throw new BackgroundNotApplicableException("No Win32 menu bar in this window");
             return MenuByNames(window, path.Split('>').Select(s => (s.Trim(), (string?)null)).ToArray(), request);
         }
         var wanted = path.Split('>').Select(MenuText).ToArray();
@@ -859,12 +861,15 @@ static partial class Program
     static Outcome UiaClick(nint window, Node target, bool invoke, bool select, bool browserView = false)
     {
         var cef = target.FrameworkId == "Chrome" && ChromiumInput.IsCefHost(window);
-        var order = ClickOrder(target.Role, invoke, select, cef, browserView);
+        var order = ClickOrder(target.Role, invoke, select, cef, browserView, pageItem: target.FrameworkId == "Chrome" && !browserView);
         // The Invoked proof is listened for only where a provider raises it (never the Win32/WinForms MSAA proxy).
         var listenInvoked = target.FrameworkId is not ("Win32" or "WinForm");
         return FirstCall(() => ComBridge.Call(new ProgramUiaClickJson(op: "click", windowId: (long)window, runtimeId: target.RuntimeId, nativeWindow: (long)target.NativeWindow, order: order, listenInvoked: listenInvoked)));
     }
-    internal static string[] ClickOrder(string role, bool invoke, bool select, bool cef, bool browserView = false)
+    // An item of a page's own menu, by its MSAA default action (PageMenu.cs).
+    internal static Outcome PressPageItem(nint window, Node target) =>
+        FirstCall(() => ComBridge.Call(new ProgramUiaClickJson(op: "click", windowId: (long)window, runtimeId: target.RuntimeId, nativeWindow: (long)target.NativeWindow, order: ["browserDefault"], listenInvoked: false)));
+    internal static string[] ClickOrder(string role, bool invoke, bool select, bool cef, bool browserView = false, bool pageItem = false)
     {
         // CEF/Steam: SelectionItem may change the accessible state without triggering the React tab. A click is Invoke, or
         // the MSAA default action when Invoke does not exist; the postcondition decides after THIS single send.
@@ -877,7 +882,9 @@ static partial class Program
             // and Chrome's views answer E_FAIL to Expand: it is pressed through its MSAA default action, which opens the
             // menu in the background like a click, its expanded state read back.
             role is "button" && browserView ? ["invoke", "toggle", "select", "browserDefault", "expand"] :
-            role is "button" ? ["invoke", "toggle", "select", "expand"] : ["invoke", "toggle", "select"];
+            role is "button" ? ["invoke", "toggle", "select", "expand"] :
+            // An item of a menu a Chromium page draws (VS Code) publishes no pattern: its MSAA default action clicks it.
+            role is "menuitem" && pageItem ? ["invoke", "toggle", "select", "browserDefault"] : ["invoke", "toggle", "select"];
         return order.Where(p => (p != "invoke" || invoke) && (p != "select" || select)).ToArray();
     }
     static Outcome UiaSetValue(nint window, Node target, string value) =>

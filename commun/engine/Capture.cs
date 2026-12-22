@@ -157,11 +157,68 @@ static partial class Capture
         Window(hwnd, Path.Combine(Path.GetTempPath(), "NexusWindows", "drawn-menu"));
         (string Path, byte[] Pixels, Win32.Rect Area) last;
         lock (LastGate) { if (Last is not { } l) return null; last = l; }
-        var (lines, unavailable, _) = Ocr.Read(last.Pixels, last.Area.Width, last.Area.Height);
+        // A menu's small text is read twice as large (« Rows » missed, « Eormula to Value » read, lab of 22/12/2026).
+        var by = last.Area.Width <= 800 && last.Area.Height <= 1400 && last.Pixels.Length >= last.Area.Width * last.Area.Height * 4 ? 2 : 1;
+        var (lines, unavailable, _) = by == 1 ? Ocr.Read(last.Pixels, last.Area.Width, last.Area.Height) : Ocr.Read(Enlarged(last.Pixels, last.Area.Width, last.Area.Height), last.Area.Width * 2, last.Area.Height * 2);
         if (unavailable != null) return null;
+        if (by == 2) lines = lines.Select(x => new Ocr.Line(x.Text, x.Left / 2, x.Top / 2, x.Width / 2, x.Height / 2) { Words = x.Words.Select(w => new Ocr.Word(w.Text, w.Left / 2, w.Top / 2, w.Width / 2, w.Height / 2)).ToList() }).ToList();
         var (dx, dy) = (last.Area.Left, last.Area.Top);
         return (lines.Select(x => new Ocr.Line(x.Text, x.Left + dx, x.Top + dy, x.Width, x.Height)
         { Words = x.Words.Select(w => new Ocr.Word(w.Text, w.Left + dx, w.Top + dy, w.Width, w.Height)).ToList() }).ToList(), last.Area);
+    }
+
+    // Twice as large, each new pixel the mean of its neighbours (BGRA).
+    internal static byte[] Enlarged(byte[] pixels, int width, int height)
+    {
+        var large = new byte[width * height * 16];
+        for (var y = 0; y < height * 2; y++)
+        {
+            var (y0, y1) = (y / 2, Math.Min(height - 1, (y + 1) / 2));
+            for (var x = 0; x < width * 2; x++)
+            {
+                var (x0, x1) = (x / 2, Math.Min(width - 1, (x + 1) / 2));
+                for (var c = 0; c < 4; c++)
+                    large[(y * width * 2 + x) * 4 + c] = (byte)((pixels[(y0 * width + x0) * 4 + c] + pixels[(y0 * width + x1) * 4 + c] + pixels[(y1 * width + x0) * 4 + c] + pixels[(y1 * width + x1) * 4 + c] + 2) / 4);
+            }
+        }
+        return large;
+    }
+    // Whether the row at that height (screen pixels) of a menu just read (ReadText) is the highlighted one: along it, nearly
+    // no pixel has the menu's own background, the colour most of its pixels share.
+    internal static bool RowHighlighted(nint hwnd, int y)
+    {
+        Window(hwnd, Path.Combine(Path.GetTempPath(), "NexusWindows", "drawn-menu"));
+        (string Path, byte[] Pixels, Win32.Rect Area) last;
+        lock (LastGate) { if (Last is not { } l) return false; last = l; }
+        return RowHighlighted(last.Pixels, last.Area.Width, last.Area.Height, y - last.Area.Top);
+    }
+    // What a menu shows now, to see a posted arrow take effect.
+    internal static int Fingerprint(nint hwnd)
+    {
+        Window(hwnd, Path.Combine(Path.GetTempPath(), "NexusWindows", "drawn-menu"));
+        lock (LastGate) { if (Last is not { } l) return 0; var hash = new HashCode(); hash.AddBytes(l.Pixels); return hash.ToHashCode(); }
+    }
+    internal static bool RowHighlighted(byte[] pixels, int width, int height, int row)
+    {
+        if (row < 2 || row >= height - 2 || width < 20 || pixels.Length < width * height * 4) return false;
+        static int Colour(byte[] p, int i) => p[i] >> 3 | (p[i + 1] >> 3) << 5 | (p[i + 2] >> 3) << 10;
+        var counts = new Dictionary<int, int>();
+        for (var i = 0; i + 3 < width * height * 4; i += 4 * 7) { var c = Colour(pixels, i); counts[c] = counts.GetValueOrDefault(c) + 1; }
+        var common = counts.OrderByDescending(c => c.Value).Take(2).Select(c => c.Key).ToArray();
+        var background = common[0];
+        // In a menu of one or two items the highlight may cover most of it: the background is then the colour of the strips
+        // above the first item and below the last one, and nothing is highlighted for sure when they do not say.
+        if (height < 90)
+        {
+            int Strip(int line) => Enumerable.Range(width / 4, width / 2).Select(x => Colour(pixels, (line * width + x) * 4)).GroupBy(c => c).MaxBy(g => g.Count())!.Key;
+            var (top, bottom) = (Strip(2), Strip(height - 3));
+            if (top != bottom || !common.Contains(top)) return false;
+            background = top;
+        }
+        int other = 0, seen = 0;
+        for (var line = row - 2; line <= row + 2; line += 2)
+            for (var x = width / 20 + 2; x < width - width / 20 - 2; x++) { seen++; if (Colour(pixels, (line * width + x) * 4) != background) other++; }
+        return other > seen * 0.85;
     }
 
     // Last image written, at full resolution (a single one, replaced at each capture): OCR reads it afterwards, only if the

@@ -996,31 +996,85 @@ unsafe sealed partial class ComUia
     // part of its UI Automation runtime id. Its name and default action are read there first, so another control is never
     // pressed; null when it has no default action (nothing sent).
     [LibraryImport("oleacc.dll")] private static partial int AccessibleObjectFromWindow(nint hwnd, uint objectId, in Guid iid, out nint accessible);
-    [StructLayout(LayoutKind.Explicit, Size = 24)] struct AccChild { [FieldOffset(0)] public ushort Vt; [FieldOffset(8)] public int Id; }
+    [StructLayout(LayoutKind.Explicit, Size = 24)] struct AccChild { [FieldOffset(0)] public ushort Vt; [FieldOffset(8)] public int Id; [FieldOffset(8)] public nint Pointer; }
     static readonly Guid IidAccessible = new("618736e0-3c3d-11cf-810c-00aa00389b71");
     public static bool? ChromiumDoDefaultAction(nint window, nint element, int[] runtimeId, Action beforeAct)
     {
         if (runtimeId.Length < 2 || runtimeId[^1] <= 0) throw new BackgroundNotApplicableException("No MSAA identity for this browser control: nothing was sent");
-        if (AccessibleObjectFromWindow(window, 0xFFFFFFFC /* OBJID_CLIENT */, IidAccessible, out var accessible) < 0 || accessible == 0)
-            throw new BackgroundNotApplicableException("No MSAA object for this browser window: nothing was sent");
+        var child = new AccChild { Vt = VT_I4, Id = -runtimeId[^1] };
+        var name = CurrentName(element);
+        // The browser's own controls are under the window's client object, a page's elements under its render widget's.
+        nint accessible = 0;
+        foreach (var host in new[] { window, Win32.FindWindowExW(window, 0, "Chrome_RenderWidgetHostHWND", null) })
+        {
+            if (host == 0 || AccessibleObjectFromWindow(host, 0xFFFFFFFC /* OBJID_CLIENT */, IidAccessible, out var candidate) < 0 || candidate == 0) continue;
+            if (name.Length > 0 && ReadAcc(candidate, &child, 10 /* get_accName */) == name) { accessible = candidate; break; }
+            Release(candidate);
+        }
+        // A page's element has another number there (a node of its page, lab of 22/12/2026): found by its place.
+        if (accessible == 0)
+        {
+            // Every render widget (docked tools, an embedded browser), then the window itself: a recent Edge has none.
+            var hosts = new List<nint>();
+            Win32.EnumChildWindows(window, (w, _) => { if (Win32.ClassName(w) == "Chrome_RenderWidgetHostHWND" && Win32.IsWindowVisible(w)) hosts.Add(w); return true; }, 0);
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            foreach (var host in hosts.Append(window)) if (accessible == 0) accessible = PageAccessible(host, element, name, clock);
+            child.Id = 0; // CHILDID_SELF
+        }
+        if (accessible == 0) throw new BackgroundNotApplicableException("The browser control's MSAA object is not this control: nothing was sent");
         try
         {
-            var child = new AccChild { Vt = VT_I4, Id = -runtimeId[^1] };
-            static string Read(nint accessible, AccChild* child, int slot)
-            {
-                nint bstr = 0;
-                if (((delegate* unmanaged[Stdcall]<nint, AccChild*, nint*, int>)Vt(accessible)[slot])(accessible, child, &bstr) < 0 || bstr == 0) return "";
-                try { return Marshal.PtrToStringBSTR(bstr); } finally { Marshal.FreeBSTR(bstr); }
-            }
-            var name = CurrentName(element);
-            if (name.Length == 0 || Read(accessible, &child, 10 /* get_accName */) != name)
-                throw new BackgroundNotApplicableException("The browser control's MSAA object is not this control: nothing was sent");
-            if (Read(accessible, &child, 20 /* get_accDefaultAction */).Length == 0) return null;
+            if (ReadAcc(accessible, &child, 20 /* get_accDefaultAction */).Length == 0) return null;
             beforeAct();
             Check(((delegate* unmanaged[Stdcall]<nint, AccChild*, int>)Vt(accessible)[25])(accessible, &child)); // accDoDefaultAction
             return true;
         }
         finally { Release(accessible); }
+    }
+
+    [LibraryImport("oleacc.dll")] private static partial int AccessibleChildren(nint container, int start, int count, AccChild* children, out int obtained);
+    [LibraryImport("oleaut32.dll")] private static partial int VariantClear(AccChild* variant);
+    const int PageNodes = 4000, PageSearchMs = 4000; // under the COM worker's time limit
+    // The MSAA object of a page's element: the one with its name and its very rectangle, searched level by level.
+    static nint PageAccessible(nint host, nint element, string name, System.Diagnostics.Stopwatch clock)
+    {
+        Win32.Rect at;
+        if (host == 0 || name.Length == 0 || ((delegate* unmanaged[Stdcall]<nint, Win32.Rect*, int>)Vt(element)[43])(element, &at) < 0 || at.Empty) return 0; // get_CurrentBoundingRectangle
+        if (AccessibleObjectFromWindow(host, 0xFFFFFFFC, IidAccessible, out var root) < 0 || root == 0) return 0;
+        var self = new AccChild { Vt = VT_I4 };
+        var pending = new Queue<nint>(); pending.Enqueue(root); var visited = 0; nint found = 0;
+        while (pending.Count > 0)
+        {
+            var node = pending.Dequeue();
+            if (found != 0 || ++visited > PageNodes || clock.ElapsedMilliseconds > PageSearchMs) { Release(node); continue; }
+            int left, top, width, height, count;
+            if (ReadAcc(node, &self, 10 /* get_accName */) == name &&
+                ((delegate* unmanaged[Stdcall]<nint, int*, int*, int*, int*, AccChild, int>)Vt(node)[22])(node, &left, &top, &width, &height, self) >= 0 && // accLocation
+                Math.Abs(left - at.Left) <= 2 && Math.Abs(top - at.Top) <= 2 && Math.Abs(width - at.Width) <= 3 && Math.Abs(height - at.Height) <= 3 &&
+                ReadAcc(node, &self, 20 /* get_accDefaultAction */).Length > 0) // not a frame of the same name around it
+            { found = node; continue; }
+            if (((delegate* unmanaged[Stdcall]<nint, int*, int>)Vt(node)[8])(node, &count) >= 0 && count is > 0 and <= PageNodes) // get_accChildCount
+            {
+                var children = new AccChild[count];
+                fixed (AccChild* first = children)
+                {
+                    if (AccessibleChildren(node, 0, count, first, out var obtained) >= 0)
+                        for (var i = 0; i < obtained; i++)
+                        {
+                            if (first[i].Vt == 9 /* VT_DISPATCH */ && first[i].Pointer != 0 && Marshal.QueryInterface(first[i].Pointer, IidAccessible, out var inner) >= 0) pending.Enqueue(inner);
+                            _ = VariantClear(&first[i]);
+                        }
+                }
+            }
+            Release(node);
+        }
+        return found;
+    }
+    static string ReadAcc(nint accessible, AccChild* child, int slot)
+    {
+        nint bstr = 0;
+        if (((delegate* unmanaged[Stdcall]<nint, AccChild*, nint*, int>)Vt(accessible)[slot])(accessible, child, &bstr) < 0 || bstr == 0) return "";
+        try { return Marshal.PtrToStringBSTR(bstr); } finally { Marshal.FreeBSTR(bstr); }
     }
 
     // Caret at the end of the text (an empty range at the end of the element's document, selected): typing is appended.

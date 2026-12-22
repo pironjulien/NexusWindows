@@ -838,7 +838,14 @@ static partial class Program
         if (cls.StartsWith("Chrome_", StringComparison.Ordinal) && (owner == 0 || (ex & (WS_EX_NOACTIVATE | WS_EX_TRANSPARENT)) != 0)) return false;
         if (!Win32.GetWindowRect(hwnd, out var box) || box.Width < 60 || box.Height < 40) return false;
         var pid = Win32.ProcessOf(hwnd);
-        if (owner != 0) return Win32.IsWindowVisible(owner) && Win32.ProcessOf(owner) == pid && Win32.Title(owner).Length > 0;
+        if (owner != 0)
+        {
+            if (!Win32.IsWindowVisible(owner) || Win32.ProcessOf(owner) != pid) return false;
+            if (Win32.Title(owner).Length > 0) return true;
+            // A submenu is owned by the menu it opened from, itself without a title (LibreOffice, lab of 22/12/2026).
+            var above = Win32.GetWindow(owner, Win32.GW_OWNER);
+            return above != 0 && above != hwnd && PopupOfApplication(owner, Win32.GetWindowLongW(owner, -20), Win32.ClassName(owner), ref above);
+        }
         nint main = 0;
         Win32.EnumWindows((w, _) =>
         {

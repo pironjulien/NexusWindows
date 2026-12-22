@@ -704,6 +704,17 @@ static partial class McpServer
         if (Rows(now.Where(w => !known.Contains(w.Id))) is { Count: > 0 } opened) data["windowsOpened"] = opened;
         if (Rows(before.Where(w => !present.Contains(w.Id))) is { Count: > 0 } closed) data["windowsClosed"] = closed;
     }
+    // The elements a window publishes besides its frame (itself, its title bar, its menu bars and what they hold) and that say
+    // something: a nameless pane tells nothing. LibreOffice
+    // publishes the frame alone, seven elements: what it draws is only in the image, which must come with the answer (replay
+    // of 21/12/2026: its « Confirm File Format » box was told without it).
+    internal static int ContentCount(JsonObject snapshot)
+    {
+        var all = Elements(snapshot).OfType<JsonObject>().ToList();
+        var bars = all.Where(e => Str(e, "role") is "titlebar" or "menubar").Select(e => (int)Number(e, "index", -1)).ToHashSet();
+        return all.Count(e => !Bool(e, "ocr") && Str(e, "name").Length + Str(e, "value").Length > 0 && Str(e, "role") is not ("window" or "titlebar" or "menubar") && (e["ancestors"] as JsonArray)?.Any(i => bars.Contains(i!.GetValue<int>())) != true);
+    }
+    internal const string NextOnImage = "The window's elements do not tell what these steps did: judge it on the image below. No step will be replayed automatically";
     // What an unproved batch says next, from the window as its steps found it and as they left it.
     internal static string NextAfter(bool changed, bool listed, bool image, bool focusOnly = false) => (changed
         ? "The window changed after these steps" + (listed ? " (below, with what each element was): read it to judge their effect" : "; read it to judge their effect")
@@ -752,7 +763,7 @@ static partial class McpServer
             // longer); its image comes with it only when an unproved batch changed nothing there. A window never listed,
             // or too poor to tell (canvas, self-drawn), is shown as before.
             // A browser page not published in the background says nothing through its toolbar: shown as before too.
-            var telling = Elements(settled).Count >= 6 && Str(settled, "publication") != "background-unreadable";
+            var telling = ContentCount(settled) >= 3 && Str(settled, "publication") != "background-unreadable";
             var unproved = status is "unverified" or "failed";
             if (presentation == "auto" && LookMemory(state, target.Id).Listed && telling) presentation = "changes";
             else if (unproved && presentation == "auto" && !acknowledgedOnly) presentation = "both";
@@ -763,6 +774,8 @@ static partial class McpServer
             var look = new JsonObject { ["window"] = target.Id, ["show"] = presentation };
             if (presentation == "changes" && unproved && !changedBySteps) look["capture_screenshot"] = true;
             var observed = ObserveCompatibleNative(state, look, false, fresh: settled);
+            if (status == "unverified" && !telling && result["structuredContent"]!["handOff"] == null && observed["structuredContent"]?["image"] != null)
+                result["structuredContent"]!["next"] = NextOnImage;
             if (status == "unverified" && telling && result["structuredContent"]!["handOff"] == null)
                 result["structuredContent"]!["next"] = NextAfter(changedBySteps, presentation == "changes" && !Bool(observed["structuredContent"], "nothingListed"), observed["structuredContent"]?["image"] != null, focusOnly);
             foreach (var block in observed["content"]!.AsArray()) result["content"]!.AsArray().Add(block!.DeepClone());

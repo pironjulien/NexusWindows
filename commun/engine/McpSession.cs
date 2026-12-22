@@ -502,6 +502,7 @@ static partial class McpServer
         }
         else if (kind == "typeText" && state.RetainedFocus != null) { selector = state.RetainedFocus.DeepClone().AsObject(); target = UniqueNative(snapshot, selector); }
         if (!actForeground && !Bool(step, "foreground") && state.BoundWindow is { } menuWindow && Win32.ClassName((nint)menuWindow.Id).StartsWith("Chrome_WidgetWin", StringComparison.Ordinal) &&
+            !ChromiumInput.HasChromiumContent((nint)menuWindow.Id) && // its menus are walked in the background (PageMenu.cs)
             DrawnMenuRefusal(snapshot, kind, action, target, placeOnly) is { } drawnMenu)
             throw new ActionRefusedException(drawnMenu);
         if (selector != null)
@@ -945,7 +946,8 @@ static partial class McpServer
         // together (two outward buttons under Enter, or the same button found twice, consumed the token at the first one
         // and refused the second for ever, even with the user's yes).
         var outward = new List<string>();
-        foreach (var label in triggers.Select(t => Str(t, "name")).Distinct(StringComparer.Ordinal))
+        // A menu item is judged without its shortcut too: « Reply all Ctrl+Shift+R » escaped the words anchored on the label.
+        foreach (var label in triggers.SelectMany(t => Str(t, "role") == "menuitem" ? new[] { Str(t, "name"), PageMenu.WithoutShortcut(Str(t, "name")) } : [Str(t, "name")]).Distinct(StringComparer.Ordinal))
         {
             if (settingSwitch && label == Str(target, "name")) continue;
             if (GardeFous.OutwardWord(label, context).Length > 0) outward.Add(label);
@@ -971,7 +973,7 @@ static partial class McpServer
         var text = kind == "typeText" ? Str(step, "text", Str(step, "value")) : "";
         bool held;
         if (kind is "click" or "secondary")
-            held = triggers.Any(t => (Bool(t, "ocr") || Str(t, "role") is "button" or "splitbutton" or "menuitem" or "custom" || Str(t, "role") == "link" && GardeFous.DeletionWords(Str(t, "name")).Verb) && !GardeFous.Refuses(Str(t, "name")));
+            held = triggers.Any(t => (Bool(t, "ocr") || Str(t, "role") is "button" or "splitbutton" or "menuitem" or "custom" || Str(t, "role") == "link" && GardeFous.DeletionWords(Str(t, "name")).Verb) && !GardeFous.Refuses(Str(t, "name")) && !GardeFous.MovesToBin(Str(t, "name")));
         else if (kind == "key") held = Str(step, "key").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Any(k => KeyMayAnswerYes(k, elements, leaf, inField));
         else held = kind == "typeText" && (text.IndexOfAny(['\r', '\n']) >= 0 ? KeyMayAnswerYes("enter", elements, leaf, inField) : !inField && Bool(step, "focusedText") && text.Length > 0);
         // A dialog its toolkit draws itself: its question and its buttons are only the lines the look read by OCR.
@@ -986,7 +988,7 @@ static partial class McpServer
     {
         var parts = chord.ToLowerInvariant().Split('+', StringSplitOptions.RemoveEmptyEntries); if (parts.Length == 0) return false;
         var key = parts[^1]; var alt = parts.Length == 2 && parts[0] == "alt";
-        static bool Yes(JsonObject? button) => button == null || !GardeFous.Refuses(Str(button, "name"));
+        static bool Yes(JsonObject? button) => button == null || !GardeFous.Refuses(Str(button, "name")) && !GardeFous.MovesToBin(Str(button, "name"));
         var pressed = leaf != null && Str(leaf, "role") is "button" or "splitbutton" or "link" ? leaf : null;
         if (key is "enter" or "return") return Yes(pressed ?? elements.FirstOrDefault(e => Bool(e, "isDefault")));
         if (key == "space") return parts.Length == 1 && !inField && (leaf == null || pressed != null) && Yes(pressed);
@@ -1001,8 +1003,11 @@ static partial class McpServer
     internal const int DialogTexts = 14, DialogButtons = 8;
     static bool Says(List<string> texts, List<string> buttons)
     {
-        var said = texts.Select(t => GardeFous.DeletionWords(t)).ToList();
-        return said.Any(w => w.Verb && w.Permanence) || said.Any(w => w.Permanence) && !said.Any(w => w.Bin) && (said.Any(w => w.Verb) || buttons.Any(b => GardeFous.DeletionWords(b).Verb));
+        var kept = texts.Select(t => GardeFous.WithoutLater(t)).ToList();
+        var said = kept.Select(t => GardeFous.DeletionWords(t)).ToList(); var bin = texts.Any(t => GardeFous.DeletionWords(t).Bin);
+        var verb = said.Any(w => w.Verb) || buttons.Any(b => GardeFous.DeletionWords(b).Verb);
+        return said.Any(w => w.Verb && w.Permanence) || verb && (said.Any(w => w.Permanence) && !bin || kept.Any(t => GardeFous.Irreversible(t)))
+            || kept.Any(t => t.Length <= 40 && GardeFous.DeletionWords(t).Bin && !GardeFous.MovesToBin(t) && GardeFous.ConfirmWord(t).Length > 0); // « Empty the Recycle Bin? »
     }
     internal static bool AsksPermanentDeletion(List<JsonObject> elements, JsonObject? around)
     {

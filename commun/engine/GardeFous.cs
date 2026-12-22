@@ -40,7 +40,7 @@ static class GardeFous
         PermanentDeletion Deletion);
     // The words by which a dialog says it deletes for good, those of the Recycle Bin, and the labels that refuse, each in the
     // comparable text (Plain) and in the original one (Script) for the scripts Plain does not keep.
-    internal sealed record PermanentDeletion(Regex Verb, Regex Permanence, Regex Bin, Regex Refusal, Regex VerbScript, Regex PermanenceScript, Regex BinScript, Regex RefusalScript);
+    internal sealed record PermanentDeletion(Regex Verb, Regex Permanence, Regex Bin, Regex Refusal, Regex VerbScript, Regex PermanenceScript, Regex BinScript, Regex RefusalScript, Regex Later, Regex LaterScript, Regex Irreversible, Regex IrreversibleScript, Regex ToBin, Regex ToBinScript);
 
     // The original text, lower case, compatibility forms unified, invisible characters removed.
     static string Script(string? text)
@@ -226,7 +226,8 @@ static class GardeFous
         }
 
         // Required like the other sections: a policy without them is refused, never silently weaker.
-        static string Pattern(JsonElement parent, string name) => parent.GetProperty(name).GetString() is { Length: > 0 } pattern ? pattern : throw new InvalidDataException($"Missing {name} in policy");
+        static string Pattern(JsonElement parent, string name) => parent.TryGetProperty(name, out var value) && value.GetString() is { Length: > 0 } pattern ? pattern :
+            throw new InvalidDataException($"Section confirmation.suppression_definitive.{name} missing: this policy file predates NexusWindows 3.23.0, start again from the shipped garde-fous.json");
         static Regex Compile(string pattern) => new(pattern, RegexOptions.Compiled | RegexOptions.CultureInvariant);
         static Regex? AnyOf(JsonElement parent, string name)
         {
@@ -241,7 +242,8 @@ static class GardeFous
         var forGood = confirmation.GetProperty("suppression_definitive"); var written = forGood.GetProperty("ecritures");
         Regex Whole(string name) => Compile(@"\b(" + Pattern(forGood, name) + @")\b");
         var deletion = new PermanentDeletion(Whole("verbe"), Whole("permanence"), Whole("corbeille"), Compile(Pattern(forGood, "refus")),
-            Compile(Pattern(written, "verbe")), Compile(Pattern(written, "permanence")), Compile(Pattern(written, "corbeille")), Compile(Pattern(written, "refus")));
+            Compile(Pattern(written, "verbe")), Compile(Pattern(written, "permanence")), Compile(Pattern(written, "corbeille")), Compile(Pattern(written, "refus")), Compile(Pattern(forGood, "plus_tard")), Compile(Pattern(written, "plus_tard")),
+            Whole("irreversible"), Compile(Pattern(written, "irreversible")), Whole("vers_corbeille"), Compile(Pattern(written, "vers_corbeille")));
         var compiled = new CompiledPolicy(
             key,
             agentRules,
@@ -398,11 +400,35 @@ static class GardeFous
         var flat = Plain(text); var script = Script(text);
         return (rule.Verb.IsMatch(flat) || rule.VerbScript.IsMatch(script), rule.Permanence.IsMatch(flat) || rule.PermanenceScript.IsMatch(script), rule.Bin.IsMatch(flat) || rule.BinScript.IsMatch(script));
     }
+    // « This can't be undone »: said of a deletion, it is for good even when the bin is named (« Delete 3 photos from the
+    // trash? »); moving to the bin can be undone. Forms of NexusBrowser.
+    public static bool Irreversible(string? text, string? policyFile = null) => Load(policyFile).Deletion is var rule && (rule.Irreversible.IsMatch(Plain(text)) || rule.IrreversibleScript.IsMatch(Script(text)));
+    // « Move to the recycle bin »: the way out of a permanent deletion, offered beside it.
+    public static bool MovesToBin(string? label, string? policyFile = null) => Load(policyFile).Deletion is var rule && (rule.ToBin.IsMatch(Plain(label)) || rule.ToBinScript.IsMatch(Script(label))) &&
+        DeletionWords(label, policyFile) is { Verb: false, Permanence: false };
     // A label that answers no or only closes, keeps or explains (« Non », « Annuler », « Keep all »).
     public static bool Refuses(string? label, string? policyFile = null)
     {
+        var rule = Load(policyFile).Deletion; var plain = Plain(label);
+        if (!rule.Refusal.IsMatch(plain) && !rule.RefusalScript.IsMatch(Script(label))) return false;
+        // « No conservar » deletes, « No, conservar » keeps.
+        if (KeepsNot.IsMatch(plain) && !Regex.IsMatch(label ?? "", @"^\s*\p{L}+\s*\p{P}\s") || Script(label).StartsWith("不保留", StringComparison.Ordinal)) return false;
+        // « No, delete it », « Cancel and delete » and « Cancel account » begin like a refusal and are none (NexusAndroid).
+        if (AfterNo.Match(label ?? "") is { Success: true } more && (KeepsNot.IsMatch(Plain(more.Groups[1].Value)) || DeletionWords(more.Groups[1].Value, policyFile).Verb && !Refuses(more.Groups[1].Value, policyFile))) return false;
+        // On the label itself: its flat form keeps « y » and « e » of a Cyrillic word (« Не удалять »).
+        return DeletionWords(label, policyFile).Verb ? !NoAnd.IsMatch((label ?? "").Trim().ToLowerInvariant()) : !CancelAccount.IsMatch(plain);
+    }
+    static readonly Regex AfterNo = new(@"^\s*[\p{L}'’]+(?:\s+[\p{L}'’]+){0,2}\s*[,.!;:，、。！/&–—-]\s*(.+)$", RegexOptions.CultureInvariant | RegexOptions.Singleline);
+    static readonly Regex KeepsNot = new(@"^(?:don t|do not|ne pas|nicht|no|nao|niet) (?:keep|conserver|garder|behalten|conservar|manter|behouden)\b", RegexOptions.CultureInvariant);
+    static readonly Regex NoAnd = new(@"^\w+ (?:and|then|et|puis|und|y|e|en|i|ve) ", RegexOptions.CultureInvariant);
+    static readonly Regex CancelAccount = new(@"^(?:annuler|cancel|cancelar|annulla|annuleren|anuluj) .*\b(?:accounts?|comptes?|cuentas?|contas?|konto)\b", RegexOptions.CultureInvariant);
+    // What a bin does later by itself is not the question (« Items in the Recycle Bin are deleted for good after 30 days. »):
+    // the text without those sentences, which name the bin; a question is always kept, and a file name is never cut.
+    public static string WithoutLater(string? text, string? policyFile = null)
+    {
         var rule = Load(policyFile).Deletion;
-        return rule.Refusal.IsMatch(Plain(label)) || rule.RefusalScript.IsMatch(Script(label));
+        return string.Join(' ', Regex.Split(text ?? "", @"(?<=[.!?…؟])\s+|(?<=[。！？])\s*|[\r\n]+").Where(s => s.EndsWith('?') || s.EndsWith('？') || s.EndsWith('؟') ||
+            !rule.Bin.IsMatch(Plain(s)) && !rule.BinScript.IsMatch(Script(s)) || !rule.Later.IsMatch(Plain(s)) && !rule.LaterScript.IsMatch(Script(s))));
     }
     // Shift+Delete: a permanent deletion in Explorer and most file and mail lists (a cut inside a text field).
     public static bool ErasesForGood(string? spec) =>

@@ -217,7 +217,7 @@ See the [MCP cookbook](../commun/mcp-cookbook.md) for native file dialogs.
 Since 1.5.0 the guardrails come from the policy shared by the three NexusWindows editions (Codex, Claude,
 Antigravity), `garde-fous.json`, with a `codex` entry. It lives in `commun/garde-fous.json`, shipped beside the
 engine.
-`NEXUS_GARDE_FOUS` can point to another file (a copy made before 3.21.0 lacks two sections and is refused); an imposed path is never silently replaced. A missing or invalid policy
+`NEXUS_GARDE_FOUS` can point to another file (a copy made before 3.23.0 lacks sections and is refused); an imposed path is never silently replaced. A missing or invalid policy
 refuses every action (fail closed), and the .NET helper refuses every window request without a readable policy.
 
 **Hard block** (refused before any read or input): the secure desktop (UAC, lock screen, sign-in), Windows credential

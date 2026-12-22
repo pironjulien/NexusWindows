@@ -47,10 +47,6 @@ static class DrawnMenu
     {
         var segments = path.Split('>', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (segments.Length == 0) throw new InvalidOperationException("Invalid menu path");
-        // A submenu of a drawn menu opens neither on a posted click nor on a posted pointer move (VCL follows the real
-        // pointer: lab of 18/12/2026, « Sheet > Fill Cells > Fill Down », « Data > Calculate > Formula to Value »).
-        if (segments.Length > 2)
-            throw new BackgroundNotApplicableException($"A submenu of this drawn menu (« {segments[1]} ») does not open in the background (measured): nothing was sent. The command's shortcut, when its menu shows one, goes in the background");
         if (!Win32.IsWindowEnabled(window)) throw new ActionRefusedException("Window is disabled (a modal dialog may be open)");
         var pid = Win32.ProcessOf(window);
         // VCL keeps its frame enabled under its own modal dialogs: a click on the menu bar then opens nothing (lab of
@@ -75,21 +71,51 @@ static class DrawnMenu
             while (stale.Any(Open) && wait.ElapsedMilliseconds < 400) Thread.Sleep(50);
         }
         var shownBefore = Popups(pid);
+        var pressed = Win32.Probe(); // the bar was read since `before`: the window the user is in now is theirs to get back
         Click(window, at);
+        var submenuOf = 0; var taken = false;
         for (var i = 1; i < segments.Length; i++)
         {
             var popup = WaitNewPopup(pid, [.. opened, .. shownBefore]);
+            // An application just started still has the right to come in front, and VCL takes it at the first click: it held
+            // the foreground during the whole walk, 4.7 s for a submenu (lab of 22/12/2026). The user's window gets it back
+            // before the walk goes on; a menu that closes with it is opened once more, that right spent.
+            if (i == 1 && Win32.GetForegroundWindow() is var front && front != pressed.Foreground && Win32.ProcessOf(front) == pid && Win32.ProcessOf(pressed.Foreground) != pid)
+            {
+                taken = true;
+                // Under the token, like every give-back, and only when no peer holds it.
+                using (ForegroundToken.HeldByThisThread ? null : ForegroundToken.TryAcquire("Drawn menu foreground give-back"))
+                    if (ForegroundToken.HeldByThisThread) ForegroundReturn.GiveBack(pressed.Foreground, front, pressed.LastInput, sameProcess: true);
+                Thread.Sleep(150);
+                if (popup != 0 && !Open(popup)) { Click(window, at); popup = WaitNewPopup(pid, shownBefore); }
+            }
+            if (popup == 0 && i > 1) { Close(window, opened, at); throw new InvalidOperationException($"The submenu « {segments[i - 1]} » did not open: the menus were closed, no command was clicked"); }
+            // The submenu opened is the one of the item asked for: beside it, never another item's.
+            if (i > 1 && !Beside(popup, submenuOf)) { Close(window, [.. opened, popup], at); throw new InvalidOperationException($"Another submenu than « {segments[i - 1]} » opened: the menus were closed, no command was clicked"); }
             if (popup == 0) { Close(window, opened, at); throw new InvalidOperationException($"The menu « {segments[i - 1]} » did not open after its click; outcome unknown"); }
             opened.Add(popup);
             var menu = Capture.ReadText(popup);
-            var item = menu is { } m ? Find(m.Lines, segments[i], anywhereInLine: false) : null;
+            var item = menu is { } m ? Find(m.Lines, segments[i], anywhereInLine: false) ?? FindMisread(m.Lines, segments[i]) : null;
             if (item is not { } p)
             {
                 Close(window, opened, at);
                 var read = menu is { } shown ? string.Join(" | ", shown.Lines.Take(30).Select(l => l.Text)) : "nothing";
                 throw new InvalidOperationException($"No item « {segments[i]} » read exactly in the menu « {segments[i - 1]} » (it shows: {read}): the menus opened were closed, nothing else was clicked");
             }
-            Click(popup, p);
+            if (i == 1 && segments.Length == 2) { Click(popup, p); break; }
+            // A submenu opens neither on a posted click nor on a posted pointer move, and its items take no posted click (VCL
+            // follows the real pointer, labs of 18 and 22/12/2026), but the menus take posted arrows: Down until that very item
+            // is seen highlighted, then Right opens it or Enter runs it. Never another item's: not highlighted, nothing runs.
+            submenuOf = p.Y;
+            Thread.Sleep(350); // a menu just opened ignores Enter for a moment (lab of 22/12/2026)
+            // Looked at once more just before the key: the user's own pointer crossing the menu moves its highlight.
+            if (!Highlight(popup, p.Y) || !Capture.RowHighlighted(popup, p.Y) && !Highlight(popup, p.Y))
+            {
+                Close(window, opened, at);
+                throw new InvalidOperationException($"The item « {segments[i]} » could not be highlighted in the background: the menus were closed, no command was run");
+            }
+            EmergencyStop.ThrowIfStopped();
+            Keys.PostPlainKey(popup, i < segments.Length - 1 ? 0x27 : 0x0D);
         }
         // The command's click closes the menus: read back, else its outcome is unknown.
         var clock = System.Diagnostics.Stopwatch.StartNew();
@@ -103,10 +129,61 @@ static class DrawnMenu
         }
         var after = Win32.Probe();
         return new ProgramMenuByNamesJson4(ok: true, technique: "background:messages", mechanism: "drawn menu read by OCR, posted clicks", effect: "sent",
-            foregroundTaken: after.Foreground != before.Foreground && after.Foreground != 0 && Win32.ProcessOf(after.Foreground) == pid,
+            foregroundTaken: taken || after.Foreground != before.Foreground && after.Foreground != 0 && Win32.ProcessOf(after.Foreground) == pid,
             cursorMoved: before.Cursor.X != after.Cursor.X || before.Cursor.Y != after.Cursor.Y, inputDuringAction: before.LastInput != after.LastInput,
             foreground: new ProgramRunActionJson2(before: (long)before.Foreground, after: (long)after.Foreground, watchFrom: null));
     }
+
+    const int MaxItems = 60, HighlightWaitMs = 1500;
+    static bool Highlight(nint popup, int y)
+    {
+        for (var step = 0; step <= MaxItems; step++)
+        {
+            EmergencyStop.ThrowIfStopped();
+            if (!Open(popup)) return false;
+            if (Capture.RowHighlighted(popup, y)) return true;
+            // One Down at a time, seen before the next: a second one posted to a busy application would land after the
+            // look and move the highlight to the item below.
+            var drawn = Capture.Fingerprint(popup);
+            Keys.PostPlainKey(popup, 0x28);
+            var clock = System.Diagnostics.Stopwatch.StartNew(); var moved = false;
+            while (!moved && clock.ElapsedMilliseconds < HighlightWaitMs) { Thread.Sleep(20); moved = Open(popup) && Capture.Fingerprint(popup) != drawn; }
+            if (!moved) return Open(popup) && Capture.RowHighlighted(popup, y);
+        }
+        return false;
+    }
+    // The one line OCR misread by a letter (« Eormula to Value », « Insert Colu mns », lab of 22/12/2026): one letter
+    // apart from the label (two make « Increase » and « Decrease » the same), itself at least eight letters long, the same length and the same digits (« budget-2026 » is
+    // not « budget-2025 », « Insert Rows » not « Insert Row »), and every other line clearly further from it.
+    internal static (int X, int Y)? FindMisread(IEnumerable<Ocr.Line> lines, string label)
+    {
+        var wanted = string.Concat(Words(label));
+        if (wanted.Length < 8) return null;
+        var ranked = lines.Select(line => (Line: line, Distance: MisreadDistance(line, wanted))).OrderBy(l => l.Distance).ToList();
+        if (ranked.Count == 0 || ranked[0].Distance > 1 || ranked.Count > 1 && ranked[1].Distance < ranked[0].Distance + 3) return null;
+        var found = ranked[0].Line; var read = Flat(found);
+        if (read.Length != wanted.Length || !read.Where(char.IsDigit).SequenceEqual(wanted.Where(char.IsDigit))) return null;
+        return (found.Left + Math.Min(found.Width / 2, 60), found.Top + found.Height / 2);
+    }
+    // Letters apart between the label and the line without its trailing shortcut.
+    static string Flat(Ocr.Line line) => string.Concat(Words(System.Text.RegularExpressions.Regex.Replace(line.Text, @"\s+(ctrl|shift|alt|strg|maj|cmd)\W.*$|\s+F\d{1,2}$", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase)));
+    static int MisreadDistance(Ocr.Line line, string wanted)
+    {
+        var read = Flat(line);
+        var row = Enumerable.Range(0, wanted.Length + 1).ToArray();
+        for (var i = 1; i <= read.Length; i++)
+        {
+            var diagonal = row[0]; row[0] = i;
+            for (var j = 1; j <= wanted.Length; j++)
+            {
+                var next = Math.Min(Math.Min(row[j], row[j - 1]) + 1, diagonal + (read[i - 1] == wanted[j - 1] ? 0 : 1));
+                diagonal = row[j]; row[j] = next;
+            }
+        }
+        return row[^1];
+    }
+    // A submenu starts at its item's height, unless the bottom of the screen pushed it up: it then still spans that height.
+    static bool Beside(nint popup, int y) => Win32.GetWindowRect(popup, out var box) && box.Top <= y + 6 && box.Bottom >= y - 6;
 
     static nint? OwnedDialog(nint window)
     {

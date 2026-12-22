@@ -19,7 +19,10 @@ public class AuditOf21DecemberTests
             "Verzenden", "Verstuur", "Betalen", "Betaal nu", "Bestelling plaatsen", "Afrekenen", "Bestellen", "Wyślij", "Zapłać", "Kup teraz", "Kupuję i płacę", "Gönder", "Şimdi öde", "Öde",
             "Satın al", "Siparişi tamamla", "Отправить", "Отправить письмо", "Оплатить", "Купить", "Подтвердить оплату", "Надіслати", "Замовити", "发送", "立即发送", "立即购买", "立即付款", "确认付款",
             "确认支付", "確認付款", "提交订单", "傳送", "送信", "送信(S)", "メッセージを送信", "購入する", "今すぐ支払う", "보내기", "전송하기", "결제하기",
-            "Order now", "Submit order", "Confirm order", "Share now", "Post all", "Partager maintenant" })
+            "Bestel", "Koop", "Verzend", "Kup bilet", "Alışverişi tamamla", "Подзвонити", "Придбати", "Senden an Paul", "Kauf abschließen", "Сообщение отправить", "确认下单", "立即下单", "发送给张三",
+            "重新发送", "打电话给张三", "发布评论", "支付宝支付", "電話をかける", "Enviar al fondo de pensiones", "发送并永久删除", "Plaatsen", "إتمام الشراء", "تأكيد الدفع", "Повідомлення надіслати", "Comprar por WhatsApp", "Comprar por Pix", "Acquista per telefono", "إرسال", "شراء",
+            "Order now", "Submit order", "Post comment", "Post your answer", "Submit review", "Reply all", "Reply to all", "Répondre à tous", "Forward message", "Place bid", "Bid now", "Enchérir",
+            "Compra ahora", "Comprar 2 entradas", "Comprar por 45.000 COP", "Comprar por S/ 20,00", "Acquista per 500 monete", "Abschicken", "Bestel nu", "Make payment", "Confirm payment", "Paiement en 3 fois", "Commander", "Confirm order", "Share now", "Post all", "Partager maintenant" })
             Assert.True(GardeFous.OutwardWord(label) != "", label);
     }
 
@@ -42,6 +45,8 @@ public class AuditOf21DecemberTests
             "Guardar", "Transferir", "Transferir ficheiro", "Cuentas por pagar", "Contas a pagar", "Nómina paga.pdf", "Elimina", "Inviati", "Annulla", "Ordina", "Busta paga.pdf", "Paga base",
             "Rete pubblica", "Cartella pubblica", "Chiave pubblica", "Pubblica amministrazione", "Verwijderen", "Usuń", "Удалить", "Отправленные", "Отправить на задний план", "Форматировать документ",
             "已发送", "支付宝", "删除", "格式化", "永久许可证已激活", "送信済み", "送信元", "削除", "フォーマット(F)", "보낸편지함", "삭제", "Share", "Partager", "Silence", "Order",
+            "전송 완료", "결제 내역", "구매 내역", "전송 속도", "결제 수단", "اتصل بنا", "重新发送验证码", "不发送", "取消发送", "发送到(N)", "傳送到", "发布日期", "发布商", "支付密码", "Enviar detrás del texto", "Enviar para trás do texto", "Enviar al fondo (F)", "支付方式", "发送成功",
+            "Payment history", "Payment methods", "Payment settings", "Moyens de paiement", "Historique de paiement", "Commander's log", "Comprar por categoría", "Acquista per categoria",
             "Order history", "Complete Order History", "Confirm Order Details" })
             Assert.True(GardeFous.ConfirmWord(label) == "", label + " -> " + GardeFous.ConfirmWord(label));
     }
@@ -86,6 +91,47 @@ public class AuditOf21DecemberTests
     [InlineData("确实要永久删除此文件吗？", "确认", "否(N)")]
     [InlineData("このファイルを完全に削除しますか?", "はい(Y)", "いいえ(N)")]
     [InlineData("Удалить файл безвозвратно?", "Да", "Нет")]
+    // Found by NexusAndroid (22/12/2026): a yes that begins like a no, other ways to say « for good ».
+    [InlineData("Permanently delete this file?", "No, delete it", "Not now")]
+    [InlineData("Supprimer définitivement ce fichier ?", "Non, supprimer", "Refuser")]
+    [InlineData("Permanently delete your data?", "Cancel account", "Deny")]
+    [InlineData("Permanently delete this file?", "Cancel and delete", "Leave it")]
+    [InlineData("Delete this file? You won't be able to recover it.", "Delete", "Cancel")]
+    [InlineData("Supprimer ce fichier ? Vous ne pourrez plus le récupérer.", "Supprimer", "Annuler")]
+    [InlineData("Datei löschen? Sie kann nicht wiederhergestellt werden.", "Löschen", "Abbrechen")]
+    [InlineData("¿Borrar para siempre?", "Borrar", "Cancelar")]
+    [InlineData("Clear all history? This can't be undone.", "Clear", "Cancel")]
+    [InlineData("Vider l'historique ? Cette action est irréversible.", "Vider", "Annuler")]
+    [InlineData("删除后无法恢复，确定删除？", "删除", "拒绝")]
+    [InlineData("Datei endgültig löschen?", "Nein, löschen", "Ablehnen")]
+    // Review of 22/12/2026: a question that names an automatic backup or a delay, a « bin » folder, other yes.
+    [InlineData("Are you sure you want to permanently delete 'automatic-backup.zip'?", "Yes", "No")]
+    [InlineData("This will permanently delete the workflow \"Automatic backup\".", "Continue", "Cancel")]
+    [InlineData("Your account and all its data will be permanently deleted in 30 days.", "Continue", "Cancel")]
+    [InlineData("Delete 'bin'? This action is irreversible.", "Delete", "Cancel")]
+    [InlineData("Permanently delete this file?", "No thanks, delete it", "Cancel")]
+    [InlineData("Permanently delete this file?", "Cancel & delete", "Keep")]
+    [InlineData("Permanently delete this file?", "Don't keep", "No, keep it")]
+    // Found by NexusBrowser (22/12/2026).
+    [InlineData("Datei für immer löschen?", "Löschen", "Alle ablehnen")]
+    [InlineData("Supprimer définitivement ?", "Non, ne pas conserver", "Tout refuser")]
+    [InlineData("Permanently delete this file?", "Cancel, don't keep it", "Move to the recycle bin")]
+    [InlineData("Supprimer définitivement ce fichier ?", "Supprimer", "Mettre à la corbeille")]
+    [InlineData("Restore factory settings? All your data will be permanently deleted.", "Restore", "Reject all")]
+    [InlineData("Os arquivos serão apagados permanentemente.", "Continuar", "Cancelar")]
+    [InlineData("Удалить файл безвозвратно?", "Удалить", "Не удалять")]
+    [InlineData("永久删除此文件？", "删除", "取消删除")]
+    [InlineData("ファイルを完全に削除しますか？", "削除", "いいえ、削除しない")]
+    [InlineData("¿Eliminar definitivamente?", "No conservar", "No, conservar")]
+    [InlineData("Trwale usunąć plik?", "Nie, usuń", "Anuluj")]
+    [InlineData("¿Eliminar definitivamente?", "No, eliminar", "Rechazar")]
+    [InlineData("永久删除？", "不再提示，删除", "取消")]
+    [InlineData("Excluir para sempre?", "Excluir", "Recusar")]
+    [InlineData("Eliminare per sempre?", "Elimina", "Rifiuta")]
+    [InlineData("削除すると復元できません", "削除", "キャンセル")]
+    [InlineData("삭제하면 복구할 수 없습니다", "삭제", "취소")]
+    [InlineData("Удалить? Это действие нельзя будет отменить", "Удалить", "Отмена")]
+    [InlineData("حذف الملف نهائيا؟", "حذف", "إلغاء")]
     public void Any_button_but_a_refusal_needs_a_confirmation_in_a_dialog_that_deletes_for_good(string text, string yes, string no)
     {
         var dialog = Dialog([text], yes, no);
@@ -106,6 +152,21 @@ public class AuditOf21DecemberTests
         Held(Click(), Dialog(["Delete this note?", "This can't be undone."], "Delete", "Cancel"), 1);
         Held(Key("enter"), Dialog(["Supprimer cette note ?", "Cette action est irréversible."], "Supprimer", "Annuler"));
         Held(Click(), Dialog(["Cette action ne peut pas être annulée."], "Supprimer", "Annuler"), 1); // the verb is the button's
+        Held(Click(), Dialog(["Empty the Recycle Bin?", "This can't be undone."], "Empty", "Cancel"), 1);
+        Check(Click(), Dialog(["Move this file to the Recycle Bin?", "Items in the Recycle Bin are permanently deleted after 30 days."], "Move", "Cancel"), 1);
+        Held(Click(), Dialog(["Delete the folder C:\\proj\\bin?", "This can't be undone."], "Yes", "No"), 1);
+        foreach (var reversible in new[] { "Delete this file? It can be restored from the version history.", "Clear the formatting? It can be undone with Ctrl+Z.", "Remove this device? You will not get notifications from it." })
+            Check(Click(), Dialog([reversible], "OK", "Cancel"), 1);
+        Held(Click(), Dialog(["Delete 3 photos from the trash?", "This can't be undone."], "Delete", "Cancel"), 1);
+        Held(Click(), Dialog(["Supprimer 3 éléments de la corbeille ?", "Cette action est irréversible."], "Supprimer", "Annuler"), 1);
+        Held(Click(), Dialog(["Usunąć projekt \"Koszty 2026\"?", "Tej operacji nie można cofnąć."], "Usuń", "Anuluj"), 1);
+        Held(Click(), Dialog(["刪除此檔案？", "此操作無法撤銷。"], "刪除", "取消"), 1);
+        Held(Click(), Dialog(["Eliminare la nota?", "Questa operazione non è reversibile."], "Elimina", "Annulla"), 1);
+        foreach (var sent in new[] { "Send this file to the Recycle Bin?", "Envoyer à la corbeille ?", "¿Enviar a la papelera?" }) Check(Click(), Dialog([sent], "Yes", "No"), 1);
+        foreach (var emptied in new[] { "Empty the Recycle Bin?", "Vider la corbeille ?", "¿Vaciar la papelera?" }) Held(Click(), Dialog([emptied], "Yes", "No"), 1);
+        Assert.False(GardeFous.MovesToBin("Vacía la papelera"));
+        Check(Click(), Dialog(["削除しますか？この操作は元に戻せます。"], "削除", "キャンセル"), 1);
+        Check(Click(), Dialog(["ファイルを削除しますか？後で復元できます。"], "削除", "キャンセル"), 1);
         // Not when the dialog speaks of the Recycle Bin.
         Check(Click(), Dialog(["Voulez-vous vraiment déplacer ce fichier vers la Corbeille ?", "Les éléments sont supprimés après 30 jours."], "Oui", "Non"), 1);
         Check(Click(), Dialog(["Delete this file?", "It moves to the Recycle Bin, emptied for good after 30 days."], "Delete", "Cancel"), 1);
