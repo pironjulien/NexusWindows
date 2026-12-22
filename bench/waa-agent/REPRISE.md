@@ -36,6 +36,12 @@ LibreOffice donnent 4, 3 et 1 avec la 3.22.0 (`rp-lovlc-strict-3.22.0`, `rp-lo-s
 0e47de2a, et sa « Document Recovery » cache les fenêtres suivantes. Un rejeu LibreOffice isolé ne départage donc pas deux
 versions : en faire plusieurs de chaque.
 
+**3.23.1** (22/12) : garde-fous revus depuis les gestes de tous les jours (un « Oui » jugé sur sa question, un mail ou un
+fichier qui s'ouvre sans accord, Entrée jugée sur ce qu'elle active vraiment). `test.ps1` vert (748 tests), banc scripté
+60/60, 0/0/0, 318 ms, WAA scripté 90/105 (90/90 hors Edge), 0 faux succès ; menus revus au labo. Publiée, épinglée dans
+NexusSystem et `waa.ps1` (SHA-256 d6a76ec0…), installée sur ce poste. Pas de rejeu : seuls les garde-fous et la recherche
+d'un article de menu ont changé.
+
 **Agent des passages du 7 janvier : Claude Opus 5.6** (décision de Julien, 21/12), effort medium, mêmes prix qu'Opus 5.5.
 Les registres d'avant le 21/12 comptent la lecture du cache à 0,40 $ au lieu de 0,20 $ : `full-normal` a coûté environ
 41 $ et `full-strict` 45 $. L'écart avec les notes de décembre mêlera donc le modèle et NexusWindows ; le témoin (même
@@ -176,7 +182,8 @@ publiées doit citer ces écarts.
   401 (code 4), seuil non atteint (0 < 9, code 5), reprise qui saute tout. **Refait le 19/12 à 1h07 avec 3.20.21
   épinglée** (SHA-256 d048f730…, 10 min 36, 0 $) : mêmes contrôles, tous OK. **Refait le 21/12 à 23h09 avec 3.22.0
   épinglée et Opus 5.6 réglé** (SHA-256 70027127…, 12 min 17, 0 $) : tous OK. **Refait le 22/12 avec 3.23.0 épinglée**
-  (SHA-256 8188446a…, 0 $) : tous OK ; à refaire si une version plus récente est épinglée.
+  (SHA-256 8188446a…, 0 $) : tous OK, et **avec 3.23.1 épinglée**
+  (SHA-256 d6a76ec0…, 0 $) : tous OK ; à refaire si une version plus récente est épinglée.
 - **Mini-passage STRICT avec le modèle** (reste du crédit actuel, `results/mini-strict-3.20.14`, **pas une note**) :
   3 tâches jouées sur 5 avant la réserve du plafond (0,85 $ dépensés sur 2 $ : la réserve d'un appel au prix de repli
   bloque le reste). Calc ✓ ; Writer ✗ ; VLC ✗, faux succès **du modèle** (NexusWindows a répondu « ~ », jamais ✓) ;
