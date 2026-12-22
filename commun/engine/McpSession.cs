@@ -970,7 +970,7 @@ static partial class McpServer
         // A menu item is judged without its shortcut too: « Reply all Ctrl+Shift+R » escaped the words anchored on the label.
         // Each label by what its control does with it (GestureLabels): a mail row or a file only opens.
         foreach (var (label, does) in triggers.SelectMany(t => (Str(t, "role") == "menuitem" ? new[] { Str(t, "name"), PageMenu.WithoutShortcut(Str(t, "name")) } : [Str(t, "name")])
-            .Select(name => (name, settingSwitch && ReferenceEquals(t, target) ? GestureLabels.Kind.Choice : GestureLabels.KindOf(t)))).Distinct())
+            .Select(name => (name, settingSwitch && ReferenceEquals(t, target) ? Str(t, "role") == "radio" ? GestureLabels.Kind.Field : GestureLabels.Kind.Choice : GestureLabels.KindOf(t)))).Distinct())
         {
             if (GestureLabels.Outward(label, does, context).Length > 0) { if (!outward.Contains(label)) outward.Add(label); }
             else if (GestureLabels.Confirm(label, does, context).Length > 0 && !Bool(step, "confirm")) throw new NativeConfirmationException($"Irreversible action \"{label}\": nothing sent; confirm:true requires the user's explicit order");
@@ -1054,6 +1054,25 @@ static partial class McpServer
     // Toolbars, key bindings and preferences are reset without loss of anything else.
     static readonly System.Text.RegularExpressions.Regex ResetsDevice = new(@"\b(pc|ordinateur|appareil|telephone|tablette|computer|phone|tablet|device|app|application)\b", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
     internal const int DialogTexts = 14, DialogButtons = 8;
+    // The question itself, or what it announces (« This will uninstall VLC. Continue? »); never leaving or having finished an
+    // uninstaller (« Are you sure you want to quit VLC Uninstall? »), nor preferences that hold nothing else.
+    static bool AsksToDestroy(string text)
+    {
+        if (!text.Contains('?')) return false;
+        foreach (var sentence in System.Text.RegularExpressions.Regex.Split(text, @"(?<=[.!?…])\s+|[\r\n]+"))
+        {
+            var flat = GardeFous.Plain(sentence);
+            if (!sentence.Contains('?') && !Announced.IsMatch(flat) || LeavesUninstaller.IsMatch(flat) || GardeFous.MovesToBin(sentence) || GardeFous.LocalWord(sentence) is not { Length: > 0 } local) continue;
+            if (local.StartsWith("reinitialis", StringComparison.Ordinal) || local.StartsWith("reset", StringComparison.Ordinal))
+                if (!ResetsDevice.IsMatch(flat) || Preferences.IsMatch(flat) && !HoldsData.IsMatch(flat)) continue;
+            return true;
+        }
+        return false;
+    }
+    const System.Text.RegularExpressions.RegexOptions Invariant = System.Text.RegularExpressions.RegexOptions.CultureInvariant;
+    static readonly System.Text.RegularExpressions.Regex Announced = new("^((this|ce|cet|cette|l)( \\w+)? (will|va)|setup will|you (are|re) about to|you have chosen to|vous allez|vous etes sur le point|cela va|ceci va)\\b", Invariant),
+        LeavesUninstaller = new("\\b(quit|exit|cancel|abort|stop|complete|finish|view|quitter|annuler|arreter|terminer)\\b(?!.* (and|et) ((le|la|l|les) )?(uninstall|desinstall)).*\\b(uninstall|desinstall\\w*)", Invariant),
+        Preferences = new("\\b(parametres|preferences|settings|disposition|layout|raccourcis|shortcuts)\\b", Invariant), HoldsData = new("\\b(data|donnees|factory|usine|default|defaut)\\b", Invariant);
     static bool Says(List<string> texts, List<string> buttons)
     {
         var kept = texts.Select(t => GardeFous.WithoutLater(t)).ToList();
@@ -1061,8 +1080,7 @@ static partial class McpServer
         var verb = said.Any(w => w.Verb) || buttons.Any(b => GardeFous.DeletionWords(b).Verb);
         return said.Any(w => w.Verb && w.Permanence) || verb && (said.Any(w => w.Permanence) && !bin || kept.Any(t => GardeFous.Irreversible(t)))
             // « Are you sure you want to uninstall this product? »: a local destruction named by the question alone.
-            || kept.Any(t => t.Contains('?') && !GardeFous.MovesToBin(t) && GardeFous.LocalWord(t) is { Length: > 0 } local &&
-                (!(local.StartsWith("reinitialis", StringComparison.Ordinal) || local == "reset all settings") || ResetsDevice.IsMatch(GardeFous.Plain(t))))
+            || kept.Any(AsksToDestroy)
             || kept.Any(t => t.Length <= 40 && GardeFous.DeletionWords(t).Bin && !GardeFous.MovesToBin(t) && GardeFous.ConfirmWord(t).Length > 0); // « Empty the Recycle Bin? »
     }
     internal static bool AsksPermanentDeletion(List<JsonObject> elements, JsonObject? around)

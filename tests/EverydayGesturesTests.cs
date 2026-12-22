@@ -35,6 +35,9 @@ public class EverydayGesturesTests
     [InlineData("Passer la commande ?")]
     [InlineData("Vous allez virer 500 € à Paul Martin.")]
     [InlineData("Transfer the funds?")]
+    [InlineData("Transférer 1 500,00 € à Paul ?")]
+    [InlineData("Transfer 500 to Paul?")]
+    [InlineData("Transfer 1,500.00 USD to John Smith?")]
     [InlineData("Voulez-vous envoyer ce message sans objet ?")]
     [InlineData("Do you want to close this window and send the message?")]
     [InlineData("Do you want to send this message\nwithout a subject?")]
@@ -91,6 +94,16 @@ public class EverydayGesturesTests
     [InlineData("No message will be sent. Continue?")]
     [InlineData("Send message\nAre you sure you want to close this window?")]
     [InlineData("删除此文件？")]
+    [InlineData("Are you sure you want to quit VLC media player Uninstall?")]
+    [InlineData("You must restart your computer to complete the uninstall. Do you want to restart now?")]
+    [InlineData("Uninstall was successful. Do you want to restart?")]
+    [InlineData("Do you want to transfer 3 files?")]
+    [InlineData("Do you want to transfer 1,024 files?")]
+    [InlineData("Do you want to transfer 3 selected items to the USB drive?")]
+    [InlineData("Transfer 1.2 GB to the USB drive?")]
+    [InlineData("Voulez-vous transférer les 12 photos ?")]
+    [InlineData("Voulez-vous réinitialiser les paramètres de l'application ?")]
+    [InlineData("Do you want to reset the app settings?")]
     [InlineData("Allow www.example.com to send notifications?")]
     [InlineData("Autoriser ce site à envoyer des notifications ?")]
     [InlineData("Get Premium for $9.99/month")]
@@ -115,7 +128,7 @@ public class EverydayGesturesTests
     public void A_row_a_file_or_a_title_only_opens()
     {
         foreach (var name in new[] { "Bob Martin, Invoice 42, Please send me the file before Monday evening", "EDF — Votre facture de 84,20 € est disponible", "Livraison express 4,99 €", "buy-list.xlsx", "facture 49 EUR.pdf", "call notes.docx",
-            "payment.pdf", "Paiement loyer.pdf", "uninstall.exe", "A payer", "Paiement", "1 200 €", "payment.ts", "Maman Tu peux m'appeler ?", "How to buy a car in 2026: tips", "OK Computer - Radiohead", "Call history" })
+            "payment.pdf", "Paiement loyer.pdf", "uninstall.exe", "A payer", "Paiement", "Bank transfer", "1 200 €", "payment.ts", "Maman Tu peux m'appeler ?", "How to buy a car in 2026: tips", "OK Computer - Radiohead", "Call history" })
             foreach (var role in new[] { "listitem", "treeitem", "dataitem", "tab" })
             {
                 Free(role + " " + name, On(role, name));
@@ -124,6 +137,9 @@ public class EverydayGesturesTests
         foreach (var name in new[] { "How to buy a car in 2026: tips", "Comment envoyer un colis", "Purchase history", "Payment information", "Votre facture de 84,20 €" }) Free("link " + name, On("link", name));
         foreach (var name in new[] { "Envoyer", "Buy now", "Payer ma commande", "Envoyer la facture", "Place your order" }) Held("link " + name, On("link", name));
         foreach (var name in new[] { "Call 555-0100", "Call +33 6 12 34 56 78", "Envoyer (Ctrl+Entrée)", "Send anyway", "Delete account permanently" }) Held("link " + name, On("link", name));
+        foreach (var name in new[] { "Buy for $4.99", "Acheter pour 4,99 €", "S'abonner pour 9,99 €/mois", "Transfer funds", "Send file", "Publier sur le Web", "Publish changes", "Send payment details", "Send logs", "Call Paul", "Vérifier et payer", "Place order and pay",
+            "I agree and pay", "Commander et payer", "Envoyer de l'argent", "Payer en 3 fois", "Send friend request", "Signer et envoyer", "Désinstaller VLC", "Permanently delete file", "Procéder au paiement" }) Held("link " + name, On("link", name));
+        foreach (var name in new[] { "Publish to GitHub public repository pironjulien/demo", "Git: Publish Branch...", "GitHub: Publish to GitHub" }) Held("row " + name, On("listitem", name));
         foreach (var name in new[] { "Call center", "Uninstall instructions", "Buy and sell" }) Free("link " + name, On("link", name));
         foreach (var name in new[] { "Valider", "Confirmer", "OK" }) { Held("payment link " + name, On("link", name, "Virement - Ma Banque")); Free("link " + name, On("link", name)); }
         foreach (var name in new[] { "Send", "Envoyer", "Buy now" }) Held("row " + name, On("listitem", name));
@@ -147,7 +163,11 @@ public class EverydayGesturesTests
     [Fact]
     public void A_switch_changes_a_setting_unless_it_is_a_command()
     {
-        foreach (var role in new[] { "checkbox", "button", "radio" })
+        // A radio button only chooses (« Virement », a price); so does a box named after a means of payment.
+        string Choose(string role, string name) { var window = Window(E(1, role, name, [0])); window["elements"]![1]!["checked"] = false; return Run(Click("checked"), window, 1); }
+        foreach (var name in new[] { "Virement", "Paiement", "Bank transfer", "4,99 €", "Uninstall", "Reply", "Subscribe" }) Free("radio " + name, Choose("radio", name));
+        foreach (var name in new[] { "Virement", "Paiement", "Bank transfer", "4,99 €" }) Free("checkbox " + name, Choose("checkbox", name));
+        foreach (var role in new[] { "checkbox", "button" })
         {
             string Flip(string name) { var window = Window(E(1, role, name, [0])); window["elements"]![1]!["checked"] = false; return Run(Click("checked"), window, 1); }
             foreach (var name in new[] { "Publish", "Rendre public", "Subscribe", "S'abonner", "Make this repository public", "Buy now" }) Held(role + " " + name, Flip(name));
@@ -196,7 +216,7 @@ public class EverydayGesturesTests
         JsonObject Ask(string text, params string[] buttons) => Window([.. buttons.Select((b, i) => E(i + 1, "button", b, [0], focused: i == 0, isDefault: i == 0)), E(buttons.Length + 1, "text", text, [0])]);
         foreach (var (text, yes) in new[] { ("Deleting this volume will erase all data on it. Back up any data you want to keep before deleting. Do you want to continue?", "Yes"),
             ("La suppression de ce volume effacera toutes les données qu'il contient. Voulez-vous continuer ?", "Oui"), ("Are you sure you want to uninstall this product?", "Yes"), ("Êtes-vous sûr de vouloir désinstaller ce produit ?", "Oui"),
-            ("Are you sure you want to completely remove VLC and all of its components?", "Yes") })
+            ("This will uninstall VLC media player. Continue?", "Yes"), ("You're about to uninstall Zoom. Are you sure?", "Yes"), ("Ce programme va désinstaller Zoom. Voulez-vous continuer ?", "Oui"), ("Do you want to quit Zoom and uninstall it?", "Yes"), ("Voulez-vous arrêter Zoom et le désinstaller ?", "Oui"), ("Reset this device to factory settings?", "Reset"), ("Réinitialiser le téléphone aux paramètres d'usine ?", "Oui"), ("Voulez-vous réinitialiser l'application ?", "Oui"), ("Are you sure you want to completely remove VLC and all of its components?", "Yes") })
         { Held(text, Run(Click(), Ask(text, yes, "No"), 1)); Held(text, Run(Key("enter"), Ask(text, yes, "No"))); Free("No", Run(Click(), Ask(text, yes, "No"), 2)); }
         const string Reset = "This will permanently delete the app's data on this device, including your preferences and sign-in details.";
         Held("one button", Run(Click(), Ask(Reset, "Reset"), 1)); Free("an information", Run(Click(), Ask("The file was permanently deleted.", "OK"), 1));

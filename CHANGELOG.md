@@ -11,6 +11,20 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.23.2] - 2026-12-22
+
+What 3.23.1 had broken, found by comparing the answers of both versions to the same gestures.
+
+### Security
+- A link that pays, sends or publishes asks again whatever follows or precedes its verb (« Vérifier et payer », « Buy for
+  $4.99 », « Send file »); only one that reads as a title stays free (« How to buy a car », « Purchase history »).
+- « Publish to GitHub public repository » and « Git: Publish Branch » ask again in VS Code's command list.
+
+### Fixed
+- Choosing a means of payment or a price with a radio button or a box (« Virement », « 4,99 € ») is free again.
+- Leaving an uninstaller, restarting after an uninstall, resetting an application's preferences and transferring a number of
+  files are no longer refused.
+
 ## [3.23.1] - 2026-12-22
 
 A second look at the guards, from everyday gestures rather than from what had changed (with NexusBrowser 2.45.1).
@@ -1793,7 +1807,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.23.1...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.23.2...HEAD
+[3.23.2]: https://github.com/pironjulien/NexusWindows/compare/v3.23.1...v3.23.2
 [3.23.1]: https://github.com/pironjulien/NexusWindows/compare/v3.23.0...v3.23.1
 [3.23.0]: https://github.com/pironjulien/NexusWindows/compare/v3.22.0...v3.23.0
 [3.22.0]: https://github.com/pironjulien/NexusWindows/compare/v3.21.0...v3.22.0

@@ -31,8 +31,27 @@ static class GestureLabels
         Kind.Command => confirm ? GardeFous.ConfirmWord(label, title) : GardeFous.OutwardWord(label, title),
         Kind.Line => confirm ? GardeFous.ConfirmWord(label, title, ocr: true) : GardeFous.OutwardWord(label, title, ocr: true),
         Kind.Choice => ActsAtOnce(label, confirm),
-        _ => WholeCommand(label, kind == Kind.Title, confirm) is { Length: > 0 } word ? word : kind == Kind.Link ? InWindow(label, title, confirm) : "",
+        Kind.Title => WholeCommand(label, true, confirm),
+        _ => WholeCommand(label, false, confirm) is { Length: > 0 } word ? word : ReadsAsTitle(label) ? "" : LinkWord(label, confirm) is { Length: > 0 } any ? any : InWindow(label, title, confirm),
     };
+    // A link is often a button (« Vérifier et payer », « Buy for $4.99 »): a word anywhere in it counts as on a button, unless the
+    // label reads as the title of a page (« How to buy a car », « Purchase history ») or only quotes a price.
+    static readonly Regex TitleStart = new(@"^(how|why|what|when|where|who|which|comment|pourquoi|quand|quel(le)?s?|ou|qui|guide|tips|faq|help|aide|about|a propos|your|votre|vos)\b", Options);
+    static readonly Regex TitleNoun = new(@"\b(call|appel|purchase|buy|payment|paiement|publish|send|uninstall|checkout|virement)( and sell)? ?(history|historique|informations?|infos?|cent(er|re)|instructions|polic(y|ies)|guide|tips|settings|options|preferences|parametres|methods?|status|details|terms|conditions|help|quality|logs?|of duty)?$", Options);
+    static readonly Regex SendsWhat = new(@"^(send|submit)\b(?! (settings|options|preferences|history)$)", Options); // « Send payment details »
+    static bool ReadsAsTitle(string label)
+    {
+        var flat = GardeFous.Plain(label);
+        return flat.Count(c => c == ' ') >= 8 || TitleStart.IsMatch(flat) || !SendsWhat.IsMatch(flat) && TitleNoun.Match(flat) is { Success: true } noun && (noun.Groups[2].Length > 0 || noun.Groups[3].Length > 0);
+    }
+    static string LinkWord(string label, bool confirm)
+    {
+        var flat = GardeFous.Plain(label);
+        foreach (var words in GardeFous.Words(confirm))
+            if (GardeFous.Undenied(label, flat, words).Length > 0 && words.Matches(flat).FirstOrDefault(m => !char.IsDigit(m.Value[0]) && !char.IsDigit(m.Value[^1]) && !Priced.IsMatch(m.Value)) is { } word) return word.Value;
+        return "";
+    }
+    static readonly Regex Priced = new("^(\\d.*|(eur|usd|gbp|jpy|chf) .*)$", Options);
     // A plain link « Valider » in a window about a payment: the verb of that window, alone.
     static string InWindow(string label, string title, bool confirm)
     {
@@ -45,8 +64,12 @@ static class GestureLabels
     internal static string ActsAtOnce(string label, bool confirm = false)
     {
         var flat = Regex.Replace(GardeFous.Plain(label), " (now|maintenant)$", "", Options);
+        // A means of payment or a price is a choice (« Virement », « 4,99 € »).
+        if (flat.Length == 0 || char.IsDigit(flat[0]) || char.IsDigit(flat[^1]) || Means.IsMatch(flat)) return "";
         return GardeFous.Words(confirm).FirstOrDefault(r => r.Match(flat) is { Success: true } m && m.Length == flat.Length) != null ? flat : "";
     }
+
+    static readonly Regex Means = new("^(payment|paiement|virement|checkout|purchase|(bank |wire )?transfer)$", Options);
 
     // What a whole command may put before its verb, and after it; anything else makes a title (« How to buy a car »).
     static readonly Regex Start = new(@"^((yes|oui|ok|please|confirm\w*|valid(er|ez)|finali\w+|complete|finish|secure|express|quick|1|one|click|proceed|continue|continuer|go|pass(er|ez)|all(er|ez)|make|start|begin|commenc(er|ez)|demarr(er|ez)|faire|lancer|nouveau|new|an?|une?|" +
@@ -54,13 +77,16 @@ static class GestureLabels
     const string Now = "now|today|online|here|again|later|maintenant|plus tard|en ligne|ici|ahora|agora|ora|jetzt|nu";
     static readonly Regex End = new($@"^( ({Now}|all|tout|tous|it|them|us|ctrl|alt|enter|entree|anyway|quand meme|permanently|definitivement|(and|et) (archive\w*|archiver|close|fermer)|\d+|eur|usd|gbp|(my|your|our|the|this|that|mon|ma|mes|votre|vos|notre|le|la|les|l|ce|cet|cette)( \w+){{1,2}}|(to|with|by|via|a|au|avec|par)( \w+){{1,2}}|" +
         @"(an? |une? )?(messages?|e ?mails?|mails?|orders?|commandes?|payments?|paiements?|requests?|demandes?|comments?|commentaires?|repl(y|ies)|reponses?|posts?|articles?|invoices?|factures?|feedback|avis|money|argent)))*$", Options);
-    static readonly Regex Noun = new("^(payment|paiement|virement|checkout|purchase|call)$", Options);
+    static readonly Regex Publishing = new("^((git|github) )?publish (branch|to github( (public|private) repository.*)?)$", Options);
+    static readonly Regex Noun = new("^(payment|paiement|virement|(bank |wire )transfer|checkout|purchase|call)$", Options);
     static readonly Regex NounEnd = new($"^( ({Now}))*$", Options);
     static readonly Regex FileName = new(@"\.\w{1,5}$", Options);
     static string WholeCommand(string label, bool title, bool confirm)
     {
         if (title && FileName.IsMatch(label.Trim())) return "";
         var flat = GardeFous.Plain(label);
+        // Rows of VS Code's command list, which create the repository and push the code.
+        if (title && Publishing.IsMatch(flat)) return "publish";
         if (flat.Count(c => c == ' ') >= 8) return "";
         foreach (var words in GardeFous.Words(confirm))
             foreach (Match m in words.Matches(flat))
@@ -102,7 +128,7 @@ static class GestureLabels
     static readonly Regex GoesElsewhere = new("^(continue|continuer|poursuivre) (?!(and|et|to (pay|order|send|publish)|anyway|quand meme|now|maintenant)\\b)", Options);
     static readonly Regex Spoken = new(
         @"\b(commenter|partager|repondre|postuler|(to|and|then|now|please|you) (post|comment(?! out)|order|share|reply|forward(?! ports?\b)|bid|donate|refund|book|reserve(?! ((some|the|more|\d+) )*(disk|space|gb|go|mb|mo|tb)\b))|" +
-        @"transfer(er|ez)? ((de|l|the|this|your|my|some|all|les|des|le|cet|cette|mon|votre) )*(money|funds?|argent|fonds|amount|somme|montant|solde|balance|call|appel|domain|domaine|ownership|propriete|\d+)|place (this|an|the|your|my) order|" +
+        @"transfer(er|ez)? ((de|l|the|this|your|my|some|all|les|des|le|cet|cette|mon|votre) )*(money|funds?|argent|fonds|amount|somme|montant|solde|balance|call|appel|domain|domaine|ownership|propriete|(?!(\d+ )+(\w+ )?(files?|fichiers?|photos?|images?|videos?|items?|elements?|documents?|dossiers?|folders?|songs?|morceaux|contacts?|messages?|e ?mails?|kb|mb|gb|tb|ko|mo|go)\b)\d+)|place (this|an|the|your|my) order|" +
         @"(confirm(er|ez)?|valid(er|ez)|finalis(er|ez)|proceed with|go ahead with|proceder (a|au)) (la |le |l |ce |cet |cette |votre |ma |mon |your |my |the |this )?(reservation|booking|transfert|transfer|achat|envoi|commande|order|purchase)|" +
         @"regl(er|ez) (la |le |l |votre |ma |cette )?(facture|commande|achat|reservation|montant|solde)|rembours(er|ez)|" +
         @"enviar|publicar|comprar|pagar|compartir|compartilhar|reenviar|encaminhar|donar|doar|llamar|(confirmar|realizar|finalizar) (el |la |o |a |su |tu |seu )?(envio|pedido|compra|pago|pagamento)|" +
@@ -152,7 +178,7 @@ static class GestureLabels
                 continue;
             }
             // Clause by clause: « Close and send? » sends, « Quitter sans envoyer ? » does not.
-            foreach (var clause in GardeFous.Clauses.Split(sentence).Select(c => Asides.Replace(InvertedYou.Replace(GardeFous.Plain(c), "$1"), " ")))
+            foreach (var clause in GardeFous.Clauses.Split(Regex.Replace(sentence, @"(?<=\d)[.,](?=\d)", " ")).Select(c => Asides.Replace(InvertedYou.Replace(GardeFous.Plain(c), "$1"), " ")))
             {
                 var word = GardeFous.Undenied(clause, clause, GardeFous.Words(false)[0]);
                 if (word.Length > 0 && (char.IsDigit(word[0]) || word is "eur" or "usd" || !Asked(word, clause))) word = "";
