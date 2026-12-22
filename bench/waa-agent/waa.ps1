@@ -58,8 +58,8 @@ if ($Replay -and -not (Test-Path -LiteralPath (Join-Path $Replay 'tasks'))) { th
 $Distro = 'Ubuntu-24.04'
 $WaaRepo = 'https://github.com/microsoft/WindowsAgentArena'
 $WaaCommit = 'eb220c4dcf64babefc1bfc287edda91ab04132ed'
-$NexusVersion = '3.23.1'
-$NexusSha256 = 'd6a76ec051b705ac3bda106a64169356a2ac6a0eeba3f01579e454418c2dad7f'
+$NexusVersion = '3.23.2'
+$NexusSha256 = '5ee6f8513deeae8ff0af95e395a48fd53b246b8322fedf3a938c16fcd8540e8d'
 $IsoUrl = 'https://go.microsoft.com/fwlink/?LinkId=2382600&clcid=0x409&culture=en-us&country=us'
 $Root = '/root/waa'                      # in the WSL distro (ext4: fast bind mounts for the 30 GB disk)
 $Here = $PSScriptRoot
