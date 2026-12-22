@@ -1,0 +1,28 @@
+{
+  "nexuswindows": {
+    "version": "3.20.0",
+    "url": "https://github.com/pironjulien/NexusWindows/releases/download/v3.20.0/NexusWindows-win-x64.zip",
+    "sha256": "842f6b9c685acee414b76a2461de1f86738c1d0cddd599d27f75b5578b465a3a",
+    "command": "engine\\NexusWindows.exe --mcp --agent claude"
+  },
+  "cua": {
+    "version": "0.76.3",
+    "url": "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.76.3/cua-driver-rs-0.76.3-windows-x86_64-binary.zip",
+    "sha256": "be2aee04a0cb2b9167910f1a34e5a42c7d01d6493dd3123de315cd63ad0899a4",
+    "command": "cua-driver.exe mcp"
+  },
+  "windowsMcp": {
+    "version": "0.9.1",
+    "python": "3.14.8",
+    "lock": "windows-mcp.lock",
+    "command": "python -I -m windows_mcp serve",
+    "config": "[control] consent_countdown_seconds = 0 (default 10: a countdown dialog before each control period)"
+  },
+  "nexuswindowsMeasured": {
+    "sha256": "f72bbaacdeecc593bad5f43a9b056812d8053a42f7ac261bb4c9a919dddedac5",
+    "commit": "76cbe07aaf19efd3ad442e3e955c51fe867962a8",
+    "dirty": true,
+    "sourceHash": "c4174b9aee2e647a81bd7e84d4f67d543677ec04a1268e82d2b655b33f5ff2d0",
+    "otherSource": false
+  }
+}
