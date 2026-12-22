@@ -35,8 +35,8 @@ jobs:
     permissions:
       id-token: write  # GitHub OIDC login to the registry (io.github.pironjulien namespace)
     env:
-      PUBLISHER_VERSION: v1.8.33
-      PUBLISHER_SHA256: 826bc9bcb14468966d32860c3009b1f47457ada2a07315d33e7a48efebb423d2
+      PUBLISHER_VERSION: v1.8.41
+      PUBLISHER_SHA256: 19c312e8ca959461cdcd66dd64439a0cbfba0ba0ad546faf9ab2b69d66955821
       SERVER: ${{ inputs.server }}
       STATUS: ${{ inputs.status }}
       MESSAGE: ${{ inputs.message }}
