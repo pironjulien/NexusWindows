@@ -141,6 +141,9 @@ public class EverydayGesturesTests
             "I agree and pay", "Commander et payer", "Envoyer de l'argent", "Payer en 3 fois", "Send friend request", "Signer et envoyer", "Désinstaller VLC", "Permanently delete file", "Procéder au paiement" }) Held("link " + name, On("link", name));
         foreach (var name in new[] { "Publish to GitHub public repository pironjulien/demo", "Git: Publish Branch...", "GitHub: Publish to GitHub" }) Held("row " + name, On("listitem", name));
         foreach (var name in new[] { "Call center", "Uninstall instructions", "Buy and sell" }) Free("link " + name, On("link", name));
+        foreach (var name in new[] { "Valider l'opération", "Valider la transaction", "Confirm transaction", "Valider le règlement", "Submit transfer" }) { Held("payment link " + name, On("link", name, "Paiement sécurisé - Ma Banque")); Free("link " + name, On("link", name)); }
+        foreach (var name in new[] { "Submit a payment", "Submit a request for payment" }) Held("payment link " + name, On("link", name, "Checkout - Shop"));
+        foreach (var name in new[] { "Confirm your address", "Submit feedback", "Valider le code promo", "Valider mes choix", "How to confirm your card", "Submit a request", "Soumettre une demande", "OK, j'ai compris" }) Free("payment link " + name, On("link", name, "Checkout - Shop"));
         foreach (var name in new[] { "Valider", "Confirmer", "OK" }) { Held("payment link " + name, On("link", name, "Virement - Ma Banque")); Free("link " + name, On("link", name)); }
         foreach (var name in new[] { "Send", "Envoyer", "Buy now" }) Held("row " + name, On("listitem", name));
         Free("a field", On("edit", "Envoyer un message dans #général"));
@@ -186,6 +189,10 @@ public class EverydayGesturesTests
         Free("mail body", Run(line, Editor("Send"), title: Mail)); Free("mail To", Run(Key("enter"), Editor("Send", "To", "edit"), title: Mail)); Held("mail ctrl+enter", Run(Key("ctrl+enter"), Editor("Send"), title: Mail));
         var cancel = Window(E(1, "button", "Envoyer", [0], isDefault: true), E(2, "button", "Annuler", [0], focused: true));
         Free("Cancel focused, space", Run(Key("space"), cancel)); Free("Cancel focused, enter", Run(Key("enter"), cancel));
+        // GitHub Desktop: the dialog that publishes, and the same button in the toolbar beside the commit fields.
+        JsonObject Publishing(params JsonObject[] more) => Window([E(1, "edit", "Name", [0], focused: true), E(2, "button", "Publish repository", [0]), .. more]);
+        Held("publish dialog", Run(Key("enter"), Publishing(E(3, "button", "Cancel", [0])))); Held("publish dialog, line", Run(new() { ["kind"] = "typeText", ["text"] = "demo\n" }, Publishing(E(3, "button", "Annuler", [0]))));
+        Free("commit summary", Run(Key("enter"), Publishing(E(3, "button", "Commit to main", [0])))); Free("Cancel focused", Run(Key("enter"), Window(E(1, "button", "Cancel", [0], focused: true), E(2, "button", "Publish repository", [0]))));
         // The step's own click moves the focus first: what held it before says nothing.
         foreach (var (role, name) in new[] { ("button", "Attach"), ("listitem", "Paul"), ("tab", "Chat") })
             Held("own focus from " + name, Run(new() { ["kind"] = "typeText", ["focusedText"] = true, ["text"] = "Hello\n", ["focusPoint"] = new JsonObject { ["x"] = 1, ["y"] = 1 } },

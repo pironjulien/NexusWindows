@@ -52,11 +52,16 @@ static class GestureLabels
         return "";
     }
     static readonly Regex Priced = new("^(\\d.*|(eur|usd|gbp|jpy|chf) .*)$", Options);
-    // A plain link « Valider » in a window about a payment: the verb of that window, alone.
+    // A link « Valider » or « Valider l'opération » in a window about a payment: a label that starts with the verb of that window
+    // (what it confirms besides a payment, an address or a choice, is left out by GardeFous). In a window that formats or
+    // resets, the verb alone.
+    // The header link of a help centre, a notice acknowledged.
+    static readonly Regex OpensForm = new("^((submit|soumettre) (an?|une?) (support )?(request|ticket|case|review|claim|issue|idea|demande|avis|reclamation)|ok (j ai )?compris)$", Options);
     static string InWindow(string label, string title, bool confirm)
     {
         var flat = Regex.Replace(GardeFous.Plain(label), " (now|maintenant)$", "", Options);
-        return (confirm ? GardeFous.ConfirmWord(label, title) : GardeFous.OutwardWord(label, title)) is { Length: > 0 } word && word.StartsWith(flat + " (", StringComparison.Ordinal) ? word : "";
+        return (confirm ? GardeFous.ConfirmWord(label, title) : GardeFous.OutwardWord(label, title)) is { Length: > 0 } word && (word.StartsWith(flat + " (", StringComparison.Ordinal) ||
+            !confirm && !OpensForm.IsMatch(flat) && word.EndsWith(" window)", StringComparison.Ordinal) && flat.StartsWith(word[..word.IndexOf(" (", StringComparison.Ordinal)] + " ", StringComparison.Ordinal)) ? word : "";
     }
 
     // A box ticked or a switch flipped changes a setting (« Envoyer des demandes « Ne pas me suivre » »), unless its whole label is
@@ -113,7 +118,10 @@ static class GestureLabels
     static readonly Regex PhoneNumber = new(@"^\s*\+?[\d .()/-]{6,}\s*$", Options);
     internal static bool DialsOnEnter(string field, params string[] texts) => Dials.IsMatch(GardeFous.Plain(field)) || texts.Any(t => PhoneNumber.IsMatch(t));
     static readonly Regex Publishes = new(@"^(publish|publier|publiez)\b", Options);
-    internal static bool EnterMayPress(string label, bool inEditor, bool dials) => GardeFous.Plain(label) is var flat && (dials && Calling.IsMatch(flat) || !NotByEnter.IsMatch(flat)) && !(inEditor && Publishes.IsMatch(flat));
+    // « Publish repository » is a toolbar button of GitHub Desktop, and the button of the dialog that publishes, where Enter in a
+    // field presses it: told apart by the « Cancel » beside it.
+    static readonly Regex PublishesInDialog = new("^publish repository$", Options);
+    internal static bool EnterMayPress(string label, bool inEditor, bool dials, bool inDialog) => GardeFous.Plain(label) is var flat && (inDialog && PublishesInDialog.IsMatch(flat) || dials && Calling.IsMatch(flat) || !NotByEnter.IsMatch(flat)) && !(inEditor && Publishes.IsMatch(flat));
     // Classic Outlook's compose window: Enter is a new line or accepts a recipient; only Ctrl+Enter, Alt+S and the button send.
     static readonly Regex ComposeWindow = new(@" - message \((html|plain text|rich text|texte brut|texte enrichi)\)\s*$", Options | RegexOptions.IgnoreCase);
     internal static bool ComposesMail(string title) => ComposeWindow.IsMatch(title);

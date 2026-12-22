@@ -952,9 +952,10 @@ static partial class McpServer
                 var nearby = sends || keyKinds.Contains("submit") && leafRole is not ("listitem" or "treeitem" or "dataitem" or "tab") && !GestureLabels.ComposesMail(context);
                 var inEditor = leafRole == "document" && !Str(leaf!, "automationId").Equals("RootWebArea", StringComparison.OrdinalIgnoreCase);
                 var dials = leaf != null && GestureLabels.DialsOnEnter(Str(leaf, "name"), Str(leaf, "value"), Str(step, "text", Str(step, "value")));
+                var inDialog = elements.Any(e => Str(e, "role") == "button" && GardeFous.Plain(Str(e, "name")) is "cancel" or "annuler");
                 var onlySpace = leaf != null && !sends && !keyKinds.Contains("submit"); // Space never presses the default button from a known focus
                 triggers.AddRange(elements.Where(e => (surface == null || WebRoot(observation, e) == surface) && (Bool(e, "focused") || Bool(e, "isDefault") && !onlySpace ||
-                    nearby && Str(e, "role") is "button" or "menuitem" && GardeFous.OutwardWord(Str(e, "name")).Length > 0 && (sends || GestureLabels.EnterMayPress(Str(e, "name"), inEditor, dials)))));
+                    nearby && Str(e, "role") is "button" or "menuitem" && GardeFous.OutwardWord(Str(e, "name")).Length > 0 && (sends || GestureLabels.EnterMayPress(Str(e, "name"), inEditor, dials, inDialog)))));
                 if ((sends || keyKinds.Contains("submit")) && leafRole is "edit" or "document" or "combobox" && GestureLabels.SendsOnEnter(Str(leaf!, "name"))) outward.Add(Str(leaf!, "name"));
             }
             foreach (var alt in keyKinds.Where(k => k.StartsWith("alt+", StringComparison.Ordinal))) triggers.AddRange(elements.Where(e => Str(e, "accessKey").Replace(" ", "").Equals(alt, StringComparison.OrdinalIgnoreCase)));

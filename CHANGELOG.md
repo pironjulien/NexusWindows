@@ -11,6 +11,17 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.23.3] - 2026-12-22
+
+### Security
+- A link such as « Valider l'opération » or « Confirm transaction » asks again in a window whose title is about a payment.
+- Enter in a field of GitHub Desktop's « Publish repository » dialog asks again; the toolbar button of the same name still
+  holds back no commit message.
+
+### Fixed
+- A WPF menu command was sometimes « not found at this level »: WPF closes an open submenu when the foreground changes
+  elsewhere. It is opened again once read back closed.
+
 ## [3.23.2] - 2026-12-22
 
 What 3.23.1 had broken, found by comparing the answers of both versions to the same gestures.
@@ -1807,7 +1818,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.23.2...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.23.3...HEAD
+[3.23.3]: https://github.com/pironjulien/NexusWindows/compare/v3.23.2...v3.23.3
 [3.23.2]: https://github.com/pironjulien/NexusWindows/compare/v3.23.1...v3.23.2
 [3.23.1]: https://github.com/pironjulien/NexusWindows/compare/v3.23.0...v3.23.1
 [3.23.0]: https://github.com/pironjulien/NexusWindows/compare/v3.22.0...v3.23.0

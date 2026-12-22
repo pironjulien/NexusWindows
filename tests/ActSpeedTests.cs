@@ -105,6 +105,20 @@ public class ActSpeedTests
 
     static JsonObject Structured(JsonNode reply) => SelfTest.Data(reply);
 
+    [Fact]
+    public void A_wpf_submenu_that_closed_again_is_opened_once_more()
+    {
+        Assert.SkipWhen(Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true", "Live windows: run on a desktop (test.ps1).");
+        using var lab = new SpeedLab();
+        using var server = new McpStdioTests.Server(["--mcp", "--agent", "claude"]);
+        server.Rpc("initialize", new { protocolVersion = "2025-06-18", capabilities = new { }, clientInfo = new { name = "submenu-test", version = "1" } });
+        var look = Structured(server.Rpc("tools/call", new { name = "look", arguments = new { window = lab.Window } }));
+        var reply = Structured(server.Rpc("tools/call", new { name = "act", arguments = new { window = lab.Window, observation = look["observation"]!.GetValue<string>(), steps = new[] { new { kind = "menu", path = "Shy > Once" } }, fallback = false } }));
+        for (var wait = Stopwatch.StartNew(); lab.Count("once") == 0 && wait.ElapsedMilliseconds < 2000;) Thread.Sleep(10);
+        Assert.Equal(1, lab.Count("closed itself"));
+        Assert.True(lab.Count("once") == 1, reply.ToJsonString());
+    }
+
     // An act of one background step reads the window three times (before the gesture, its proof, the settle), waits the
     // settle's 50 ms, and the gesture itself: at most three looks' worth of reads + 50 ms + 60 ms for the gesture and
     // the answer. The best of seven runs on both sides keeps the load of the machine out of the comparison, and a task

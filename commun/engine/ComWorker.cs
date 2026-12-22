@@ -145,6 +145,7 @@ static partial class ComWorker
     // (Codex's review of 22/10).
     static ProgramKeyActionJson MenuPath(nint window, JsonElement request)
     {
+        const int SubmenuItemsMs = 500, SubmenuOpenings = 3;
         var segments = request.GetProperty("path").EnumerateArray()
             .Select(p => (Name: p.GetProperty("name").GetString() ?? "", AutomationId: p.TryGetProperty("automationId", out var a) ? a.GetString() : null)).ToArray();
         if (segments.Length == 0 || segments.Any(p => p.Name.Length == 0)) throw new BackgroundNotApplicableException("Invalid menu path");
@@ -165,13 +166,25 @@ static partial class ComWorker
                     {
                         try
                         {
-                            BeforeAct();
-                            ComUia.CallSlot(expand, 3); // Expand
-                            expanded.Add(scope);
-                            WaitState(expand, s => s is 1 or 2);
+                            // WPF closes an open submenu when the foreground changes anywhere (22/12/2026: read collapsed right
+                            // after it opened, « not found at this level »), and may say « expanded » before its items are
+                            // published. Opened again only once read back closed: opening runs no command.
+                            for (var attempt = 0; attempt < SubmenuOpenings && item == 0; attempt++)
+                            {
+                                BeforeAct();
+                                ComUia.CallSlot(expand, 3); // Expand
+                                if (attempt == 0) expanded.Add(scope);
+                                WaitState(expand, s => s is 1 or 2);
+                                var clock = Stopwatch.StartNew(); var closed = false;
+                                while ((item = ComUia.Shared.MenuChild(scope, name, automationId)) == 0 && !closed && clock.ElapsedMilliseconds < SubmenuItemsMs)
+                                {
+                                    Thread.Sleep(10);
+                                    closed = ComUia.ReadInt(expand, 5) == 0;
+                                }
+                                if (!closed) break; // open, and the item is not there
+                            }
                         }
                         finally { ComUia.Release(expand); }
-                        item = ComUia.Shared.MenuChild(scope, name, automationId);
                     }
                 }
                 if (item == 0) throw new BackgroundNotApplicableException($"No background technique applies: menu item « {name} » not found at this level of the menu");
