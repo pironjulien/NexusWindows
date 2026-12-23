@@ -36,4 +36,22 @@ public sealed class RuntimeReceiptTests
         Assert.Equal("stopped", Read(first.PathName)["state"].S());
         Assert.Empty(Directory.GetFiles(Path.GetDirectoryName(first.PathName)!, "*.tmp"));
     }
+
+    [Fact]
+    public void Receipts_of_ended_processes_are_removed_and_those_of_running_ones_kept()
+    {
+        var root = Path.Combine(TestEnvironment.SharedHome, "receipt-prune-" + Guid.NewGuid().ToString("N"));
+        using var mine = new RuntimeReceipt("claude", "mine", root);
+        var folder = Path.GetDirectoryName(mine.PathName)!;
+        string Receipt(string name) { var path = Path.Combine(folder, name); File.WriteAllText(path, "{}"); return path; }
+        var ended = Receipt("windows-codex-2147483646-638000000000000000-s.json");
+        var reused = Receipt($"windows-claude-{Environment.ProcessId}-638000000000000000-s.json"); // same PID, another birth
+        var temporary = Receipt($"windows-claude-2147483646-638000000000000000-s.json.{Guid.NewGuid():N}.tmp");
+        var kept = new[] { mine.PathName, Receipt("windows-notes.json"), Receipt("browser-claude-2147483646-638000000000000000-s.json") };
+        Assert.Equal(0, RuntimeReceipt.Prune(folder, DateTimeOffset.UtcNow)); // within the grace period
+        Assert.Equal(3, RuntimeReceipt.Prune(folder, DateTimeOffset.UtcNow.AddHours(2)));
+        foreach (var path in new[] { ended, reused, temporary }) Assert.False(File.Exists(path), path);
+        foreach (var path in kept) Assert.True(File.Exists(path), path);
+        Assert.Equal(0, RuntimeReceipt.Prune(Path.Combine(root, "none"), DateTimeOffset.UtcNow));
+    }
 }

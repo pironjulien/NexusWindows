@@ -47,8 +47,9 @@ static partial class Capture
     static bool Same(Win32.Rect a, Win32.Rect b) => a.Left == b.Left && a.Top == b.Top && a.Right == b.Right && a.Bottom == b.Bottom;
 
     // marks: numbered elements (Marks.cs), treeFrame: frame read with the tree; absent or different from the captured
-    // frame (window moved between the two reads) → no marks, the reason is returned.
-    public static object Window(nint hwnd, string directory, int[]? zoom = null, List<Mark>? marks = null, Win32.Rect? treeFrame = null)
+    // frame (window moved between the two reads) → no marks, the reason is returned. textOnly: read by OCR and never shown,
+    // so nothing is encoded nor written; path only names the pixels kept for Recognize.
+    public static object Window(nint hwnd, string directory, int[]? zoom = null, List<Mark>? marks = null, Win32.Rect? treeFrame = null, bool textOnly = false)
     {
         if (!Path.IsPathFullyQualified(directory)) throw new InvalidOperationException("Capture directory must be absolute");
         foreach (var variable in new[] { "OneDrive", "OneDriveConsumer", "OneDriveCommercial" })
@@ -129,7 +130,12 @@ static partial class Capture
             int imageWidth = crop.Width, imageHeight = crop.Height;
             var encoding = "";
             var mimeType = "image/webp";
-            if (!blank)
+            if (!blank && textOnly)
+            {
+                file = "text-" + Guid.NewGuid().ToString("N");
+                lock (LastGate) Last = (file, pixels, crop);
+            }
+            else if (!blank)
             {
                 var (encoded, w, h, how) = Encode(pixels, crop.Width, crop.Height, enlarge, annotate);
                 imageWidth = w; imageHeight = h; encoding = how; mimeType = encoded.MimeType;
@@ -226,8 +232,8 @@ static partial class Capture
     static readonly object LastGate = new();
     static (string Path, byte[] Pixels, Win32.Rect Area)? Last;
 
-    // Text lines of the image `path` (this process's last capture), positions in SCREEN pixels.
-    public static object Recognize(string path)
+    // Text lines of the image `path` (this process's last capture), positions in SCREEN pixels; words: each line's words too.
+    public static object Recognize(string path, bool words = false)
     {
         (string Path, byte[] Pixels, Win32.Rect Area) last;
         lock (LastGate)
@@ -239,7 +245,8 @@ static partial class Capture
         var (lines, unavailable, ms) = Ocr.Read(last.Pixels, last.Area.Width, last.Area.Height);
         return new CaptureRecognizeJson2(
             ok: true, ms: ms, unavailable: unavailable, missing: unavailable != null && Ocr.Missing,
-            lines: lines.Select(x => new CaptureRecognizeJson3(text: x.Text, left: last.Area.Left + x.Left, top: last.Area.Top + x.Top, width: x.Width, height: x.Height)).ToArray()
+            lines: lines.Select(x => new CaptureRecognizeJson3(text: x.Text, left: last.Area.Left + x.Left, top: last.Area.Top + x.Top, width: x.Width, height: x.Height,
+                words: words ? x.Words.Select(w => new CaptureRecognizeJson4(text: w.Text, left: last.Area.Left + w.Left, top: last.Area.Top + w.Top, width: w.Width, height: w.Height)).ToArray() : null)).ToArray()
         );
     }
 

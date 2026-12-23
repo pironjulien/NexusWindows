@@ -176,7 +176,8 @@ times shorter than the full list.
 When a window publishes almost no UI Automation elements (fewer than 6: Tk, canvases) or a Chromium page stops
 publishing its content, the text of the window image is read with the Windows built-in OCR engine
 (`Windows.Media.Ocr`, local, offline) and listed as `[N] Text "…" (OCR)` with its position; such an element can be
-targeted by number or by name (click at its position, recomputed if the window moved). Measured on the lab apps: 10 to
+targeted by number or by name (click at its position, recomputed if the window moved). The safeguards also read the image
+before a click or a drag where no published name tells what is there (see [Security](#security)). Measured on the lab apps: 10 to
 21 ms per window; text correct 16/16 (WPF), 20/23 (Edge), 6/7 (Tk).
 
 ### Four outcomes per step
@@ -392,6 +393,14 @@ with it.
   Portuguese, Italian, Dutch, Polish, Turkish, Russian, Ukrainian, Chinese, Japanese,
   Korean and Arabic; in another language,
   only your instructions to the AI hold such a gesture. A routine never records nor replays `confirm`.
+- **Where nothing published tells what a click presses** (a self-drawn window, a canvas, a web page or PDF that publishes
+  nothing there, a button without a name or a text of its own, whatever the name of its row or tab), a click or a drag, by
+  coordinates or by `[N]`, is judged on the text OCR reads there: a button's words are held, a drawn sentence is not a
+  button. Limits: without text (an icon, a drawing) the gesture goes and its step says that nothing could be judged, also
+  when Windows has no OCR language; a window that cannot be read is refused without `confirm`, except for a named control
+  with its own UI Automation gesture. A key (Enter, Space) is not judged on the text of a button that is only drawn, a
+  button that a named row draws without publishing it is judged as that row, and a drag is judged where it starts, not
+  where it drops.
 - **Approval bound to the exact action**: an outward gesture (sending, calling, paying, publishing, transferring) also
   needs `accord: "<token>"`. The first try is refused before any input with a summary of the exact action (trigger,
   process, window title, values of the window's editable fields) and a single-use token. The user's current explicit

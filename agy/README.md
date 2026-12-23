@@ -157,6 +157,9 @@ Tool descriptions, server instructions, tool and parameter names and tool replie
   the sign-in screen, lock screen and UAC prompt are refused. An action labelled pay, buy, order, transfer money,
   send, publish, delete permanently, uninstall, format, reset, cancel a subscription, erase data or make a repository
   public, Shift+Delete outside a text field and any button but a refusal in a dialog that deletes for good need `confirm: true` on the step, and so does any key, `submit` or coordinate click that would trigger one.
+  Where no published name or text tells what a click or a drag presses (self-drawn window, canvas, unnamed button), the
+  text read there by OCR is judged; without text the gesture goes and its step says so. Not judged: a key (Enter, Space)
+  on a button whose text is only drawn, and the place where a drag drops.
   The current explicit end-to-end request or approval covers preparation and confirmation dialogs for the same
   operation: compare fresh action summaries and use fresh exact single-use tokens without another user question
   when covered. Otherwise ask at most once for the missing decision; a material scope change is separate. This

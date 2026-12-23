@@ -41,6 +41,15 @@ public sealed partial class RepositoryDocsTests
         Assert.EndsWith($"...v{McpServer.Version}", links[McpServer.Version], StringComparison.Ordinal);
     }
 
+    // The release workflow's own check runs only once pushed: an ARM64 PC was given the x64 bundle by the registry.
+    [Fact]
+    public void The_registry_entry_lists_the_bundle_of_each_architecture()
+    {
+        var server = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(TestEnvironment.RepositoryRoot, "server.json")))!;
+        Assert.Equal(new[] { "nexus-windows-claude.mcpb", "nexus-windows-claude-arm64.mcpb" }.Select(name => $"https://github.com/pironjulien/NexusWindows/releases/download/v{McpServer.Version}/{name}"),
+            server["packages"]!.AsArray().Select(package => package!["identifier"]!.GetValue<string>()));
+    }
+
     [GeneratedRegex(@"^Version \d+\.\d+\.\d+", RegexOptions.Multiline)]
     private static partial Regex StatedVersion();
 

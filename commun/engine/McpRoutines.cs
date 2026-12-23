@@ -272,6 +272,7 @@ static partial class McpServer
                 // and the user's Gmail star stayed off after two such clicks (18/12/2026; not reproduced in the lab, where
                 // they took). Still « ~ », with what is true and how to check it, never a ✓ or a ✗ after input.
                 NoteUnreadablePoint(stepResult, step, before);
+                NoteUnjudgedPoint(stepResult, step);
                 if (stepFirst != null) stepResult["firstActivation"] = stepFirst;
             }
             catch (Exception e) { stepResult = RoutineFailure(e, preparationInputAttempted || Program.InputStarted); alreadyTrue = e.Message == AlreadyTrueRefusal && !preparationInputAttempted && !Program.InputStarted; }

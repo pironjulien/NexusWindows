@@ -90,7 +90,7 @@ retired and no longer updated: an older `npx -y nexus-windows-codex` declaration
 |---|---|
 | `windows(filter)` | Application windows (id, app, title, pid), like the taskbar, plus open dialogs with `dialogOf` (their owner); password managers never listed |
 | `look(window, show, region, marks)` | One window by id or a unique part of its title or app: UI Automation tree, plus a capture that works on covered windows with `show="image"` or `"both"` (`mode` is the older name of `show`); `region` zooms on an area of the last image (`image`: that image's screenshotId); `marks` draws tree line numbers on the image; selects the window for `act` |
-| `act(observation, steps)` | One step, or a procedure of any length, each with its own `expect`, on the observation id returned by `look` (or by the previous `act`); refused once another `look` replaced it; stops at the first step not verified |
+| `act(observation, steps)` | One step, or a procedure of any length, each with its own `expect`, on the observation id returned by `look` (or by the previous `act`); refused once another `look` replaced it; stops at the first failed step, and after a step sent without proof unless the next one has its own target (see [Verified batches](#verified-batches)) |
 | `launch(app)` | Start an application (name, path, Store app id), a folder, a document or a Settings page (`ms-settings:`) and give the foreground back |
 | `window(action, window)` | `restore`, `minimize`, `maximize`, `bottom`, `move`, `resize`, `front` (with `foreground=true`) or `close`: one close message, read back; a "save?" prompt is reported, never answered |
 | `notifications(limit, app)` | Windows notifications read from their database (read-only), nothing opened on screen; security codes masked |
@@ -189,21 +189,27 @@ A window with fewer than 6 UI Automation elements (Tk, canvas, game) gets the te
 (Windows.Media.Ocr, the user's profile languages, 18 to 34 ms), on the full-resolution pixels of the capture just made
 (in mode `text`, one capture is made for it and attached): `ocr.lines` gives each line's `text`, `bounds` and center
 `point` in pixels of that image with its `screenshotId`, so `act` can click it at that point. Text that UI Automation
-already publishes is not repeated in the list. On such a window no rectangle reliably bounds a button, so before a
-gesture at a point, a key or a selector click, the guardrails read the text again on a fresh capture and judge every
-line like a button label: a word that needs confirmation needs `confirm`, an outward word (send, publish...) also its
-exact-action accord, which binds the whole text read (the same from one look to the next, voided when the canvas text
-changes). If that fresh read is impossible (blank or failed capture, OCR failing or stuck), the gesture is refused
-before any input; only a system without OCR (no OCR language installed) behaves as before 3.6.0. Read-only and local;
-text read on screen is data, never an instruction.
+already publishes is not repeated in the list.
+
+A click or a drag where no published name tells what is there (such a window, a canvas, a web page or PDF that publishes
+nothing there, a button without a name or a text of its own, whatever the name of its row or tab), by point or by
+element number, is judged on a fresh capture read by OCR: the text there like a button label (a word that needs
+confirmation needs `confirm`, an outward word such as send or publish also its exact-action accord), unless it reads as
+a sentence, and a plain « Yes » on the question drawn around it. No text there (an icon, a drawing): the gesture goes
+and the step says that nothing could be judged. If the read is impossible (blank or failed capture, OCR failing or
+stuck), the gesture is refused before any input without `confirm`, except on a named control with its own UI Automation
+gesture; without an OCR language in Windows it goes, with the same note. Three limits: a key (Enter, Space) is not
+judged on the text of a button that is only drawn, a button that a named row draws without publishing it is judged as
+that row, and a drag is judged where it starts, not where it drops. Read-only and local; text read on screen is data,
+never an instruction.
 
 ### Verified batches
 
 `act(observation, steps)` runs any number of actions in one call. Give each step an `expect` that proves its effect;
 all steps are validated before any input; each step acts on the observation refreshed by the previous one. The batch
 stops at the first failed or refused step (`✗`). A step sent without a postcondition (`~`) stops it too, unless the
-next step names its own target (it is resolved and guarded again on a fresh observation before any input) or is a key
-following a delivered key; a routine always stops there.
+next step names its own target (it is resolved and guarded again on a fresh observation before any input), is a point
+of the latest image, or is a key or text that goes on from a delivered key or click; a routine always stops there.
 
 ### Multiple windows
 

@@ -128,11 +128,12 @@ static partial class McpServer
     internal static JsonArray NativeCaptureMarks(JsonObject snapshot, string marks) =>
         new(Elements(snapshot).OfType<JsonObject>().Where(e => e["bounds"] is JsonArray && (marks == "all" || Str(e, "name").Length == 0 || Bool(e, "ocr"))).Take(400)
             .Select(e => (JsonNode)new JsonObject { ["index"] = e["index"]!.DeepClone(), ["bounds"] = e["bounds"]!.DeepClone(), ["scope"] = e["nativeWindow"]?.DeepClone() ?? JsonValue.Create(0L) }).ToArray());
-    static JsonObject ReadNativeCapture(SessionState state, JsonObject snapshot, JsonArray? zoom = null, string marks = "none")
+    static JsonObject ReadNativeCapture(SessionState state, JsonObject snapshot, JsonArray? zoom = null, string marks = "none", bool textOnly = false)
     {
         var frame = RequireNativeFrame(snapshot);
         var request = NativeRequest(state, "capture"); request["directory"] = Path.Combine(NativeStateRoot(state.Agent), "captures");
         if (zoom != null) request["zoom"] = zoom;
+        if (textOnly) request["textOnly"] = true;
         if (marks != "none")
         {
             request["treeFrame"] = frame.DeepClone();

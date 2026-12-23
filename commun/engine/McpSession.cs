@@ -428,7 +428,7 @@ static partial class McpServer
         var replaceField = original["replace"] is JsonValue replaceValue && replaceValue.TryGetValue<bool>(out var replaceWanted) && replaceWanted;
         // kind skips the older form's translation: a check beside it would be dropped without a word, so it is refused.
         if (original["kind"] != null && original["check"] != null) throw new InvalidOperationException("check belongs to the older do form; with kind, prove the step with expect");
-        var step = LegacyStep(original); step.Remove("observedIdentity"); step.Remove("focusedText"); step.Remove("indexAsPoint"); step.Remove("ocrTarget"); step.Remove("ocrAround"); step.Remove("observedDestination"); step.Remove("placeOnly"); step.Remove("futureIntent"); step.Remove("focusPoint"); step.Remove("clearCount");
+        var step = LegacyStep(original); step.Remove("observedIdentity"); step.Remove("focusedText"); step.Remove("indexAsPoint"); step.Remove("ocrTarget"); step.Remove("ocrAround"); step.Remove("pointText"); step.Remove("pointOver"); step.Remove("observedDestination"); step.Remove("placeOnly"); step.Remove("futureIntent"); step.Remove("focusPoint"); step.Remove("clearCount");
         var action = Str(step, "kind", Str(step, "do", Str(step, "action", "")));
         if (action.Length == 0) throw new InvalidOperationException("Every step needs action or kind");
         var kind = StepKind(action);
@@ -896,6 +896,8 @@ static partial class McpServer
         var kind = Str(step, "kind");
         var triggers = new List<JsonObject>();
         if (step["ocrTarget"] is JsonObject ocrTrigger && kind is "click" or "drag" or "secondary") triggers.Add(ocrTrigger);
+        if (step["pointText"] is JsonObject pointText && kind is "click" or "drag") triggers.Add(pointText); // PointText.cs
+        if (kind is "click" or "drag") triggers.AddRange((step["pointOver"] as JsonArray ?? []).OfType<JsonObject>());
         var context = currentTitle ?? Win32.Title((nint)state.BoundWindow!.Value.Id);
         var outward = new List<string>();
         // A switch flipped (an element with a checked state, as check/uncheck aim at) changes a setting and sends nothing:
@@ -914,6 +916,8 @@ static partial class McpServer
             foreach (var i in target["ancestors"] as JsonArray ?? [])
                 if (Elements(observation).OfType<JsonObject>().FirstOrDefault(e => Number(e, "index", -1) == i!.GetValue<int>()) is { } ancestor &&
                     Str(ancestor, "role") is "button" or "splitbutton" or "link" or "menuitem") triggers.Add(ancestor);
+            // An unnamed control whose label was found inside it is judged on that label, not as a button nothing is known of.
+            if (Str(step["pointText"], "name").Length > 0) triggers.RemoveAll(t => IsControl(t) && !Named(t));
         }
         if (kind == "menu")
         {
@@ -959,6 +963,7 @@ static partial class McpServer
                 if ((sends || keyKinds.Contains("submit")) && leafRole is "edit" or "document" or "combobox" && GestureLabels.SendsOnEnter(Str(leaf!, "name"))) outward.Add(Str(leaf!, "name"));
             }
             foreach (var alt in keyKinds.Where(k => k.StartsWith("alt+", StringComparison.Ordinal))) triggers.AddRange(elements.Where(e => Str(e, "accessKey").Replace(" ", "").Equals(alt, StringComparison.OrdinalIgnoreCase)));
+            triggers = [.. triggers.Select(t => WithLabel(t, elements))]; // PointText.cs
         }
         // Deleting for good (audit of 21/12/2026: Shift+Delete, then « Oui » on « Voulez-vous vraiment supprimer ce fichier de
         // façon permanente ? », went out without confirm; neither carries a word of the policy).
@@ -1016,7 +1021,7 @@ static partial class McpServer
         var kind = Str(step, "kind"); var elements = Elements(observation).OfType<JsonObject>().ToList();
         var (leaf, inField) = KeyLeaf(step, observation, elements);
         var pressed = new List<string?>();
-        if (kind is "click" or "secondary") pressed.AddRange(triggers.Where(t => Bool(t, "ocr") || Str(t, "role") is "button" or "splitbutton" or "menuitem" or "custom" or "link").Select(t => Str(t, "name")));
+        if (kind is "click" or "secondary") pressed.AddRange(triggers.Where(t => Bool(t, "ocr") || Str(t, "role") is "button" or "splitbutton" or "menuitem" or "custom" or "link").Select(t => Bool(t, "ocr") && Str(t, "name").Length == 0 ? null : Str(t, "name")));
         else if (kind == "key") foreach (var chord in Str(step, "key").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)) { if (KeyPresses(chord, elements, leaf, inField, out var button)) pressed.Add(button == null ? null : Str(button, "name")); }
         else if (kind == "typeText" && Str(step, "text", Str(step, "value")).IndexOfAny(['\r', '\n']) >= 0 && KeyPresses("enter", elements, leaf, inField, out var button) && button != null) pressed.Add(Str(button, "name"));
         if (pressed.Count == 0) return "";
@@ -1041,10 +1046,12 @@ static partial class McpServer
         var parts = chord.ToLowerInvariant().Split('+', StringSplitOptions.RemoveEmptyEntries); if (parts.Length == 0) return false;
         var key = parts[^1]; var alt = parts.Length == 2 && parts[0] == "alt";
         var pressed = leaf != null && Str(leaf, "role") is "button" or "splitbutton" or "link" ? leaf : null;
-        if (key is "enter" or "return") { button = pressed ?? elements.FirstOrDefault(e => Bool(e, "isDefault")); return true; }
+        if (pressed != null) pressed = WithLabel(pressed, elements); // PointText.cs
+        if (key is "enter" or "return") { button = pressed ?? (elements.FirstOrDefault(e => Bool(e, "isDefault")) is { } standard ? WithLabel(standard, elements) : null); return true; }
         if (key == "space") { button = pressed; return parts.Length == 1 && !inField && (leaf == null || pressed != null); }
         if (key.Length != 1 || !char.IsLetterOrDigit(key[0]) || !(alt || parts.Length == 1 && !inField)) return false;
         button = elements.FirstOrDefault(e => Str(e, "accessKey").Replace(" ", "").Equals("alt+" + key, StringComparison.OrdinalIgnoreCase));
+        if (button != null) button = WithLabel(button, elements);
         return true;
     }
     // A dialog that asks to delete for good, around the element aimed at: the smallest enclosing container whose texts say
@@ -1141,14 +1148,15 @@ static partial class McpServer
             throw new ActionRefusedException("Text input requires an editable field; no input sent");
         using var textSubmit = kind is ("setValue" or "typeText") && target != null && Str(step, "text", Str(step, "value")).IndexOfAny(['\r', '\n']) >= 0
             ? new NativeTextSubmitScope(state, step, snapshot, target) : null;
+        if (target != null) JudgePressed(step, snapshot, target, 0, 0, () => ReadDrawnText(state, step, snapshot, target)); // PointText.cs
         var underPoint = new List<JsonObject>(); // the buttons at the point: a dialog drawn over deeper content is not the deepest
         if (target == null && kind is "click" or "drag")
         {
             var at = NativePoint(state, step, snapshot, null);
-            var hits = Elements(snapshot).OfType<JsonObject>().Where(e => e["bounds"] is JsonArray b && b.Count == 4 &&
-                at.X >= b[0]!.GetValue<double>() && at.Y >= b[1]!.GetValue<double>() && at.X < b[0]!.GetValue<double>() + b[2]!.GetValue<double>() && at.Y < b[1]!.GetValue<double>() + b[3]!.GetValue<double>()).ToList();
+            var hits = HitsAt(snapshot, at.X, at.Y);
+            JudgePressed(step, snapshot, null, at.X, at.Y, () => ReadDrawnText(state, step, snapshot, null));
             target = hits.OrderByDescending(e => Number(e, "depth")).FirstOrDefault();
-            if (kind == "click") underPoint = hits.Where(e => Str(e, "role") is "button" or "splitbutton" && !ReferenceEquals(e, target)).ToList();
+            if (kind == "click") underPoint = hits.Where(e => Str(e, "role") is "button" or "splitbutton" && !ReferenceEquals(e, target) && (Named(e) || Str(step["pointText"], "name").Length == 0)).ToList();
             // The coordinate remains the requested point; the hit element is read only for safeguards. Except where a posted
             // click has no effect (WPF, UWP): the single element under the point that has its own UIA gesture (Invoke, Toggle,
             // SelectionItem) gets it in the background instead of the foreground fallback, like trycua/cua (31/10).

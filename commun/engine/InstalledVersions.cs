@@ -16,6 +16,7 @@ using System.Text.RegularExpressions;
 //   - removes the source installer's leftovers (commun\native-runtime.ps1): its build\<sha-256>-<guid> and
 //     build\launcher-<sha-256>-<guid> staging folders once older than the grace period, and its launcher\<sha-256>
 //     builds other than the one the stable launcher is a copy of.
+// The hourly pass below also removes the runtime receipts of ended processes (RuntimeReceipt.Prune).
 // The engine also runs this pass itself (StartBackgroundPass, since 3.17.12): a version an AI session was running at
 // the last installation is kept then, and nothing else would remove it until the next version. An MCP server started
 // from the installed version runs it in the background, 20 s after its start and at most once an hour, under the same
@@ -130,6 +131,7 @@ static partial class InstalledVersions
             // have just run its pass.
             if (!IsInstalledEngine(profile, executable)) return (Pass.NotInstalledEngine, null);
             if (Recent(profile, now)) return (Pass.Recent, null);
+            RuntimeReceipt.Prune(RuntimeReceipt.Folder(), now);
             var running = scan();
             var outcome = Prune(profile, running.Paths, now, running.Unidentified);
             WriteStamp(profile, now);

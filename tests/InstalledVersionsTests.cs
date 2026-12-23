@@ -141,7 +141,12 @@ public sealed class InstalledVersionsTests : IDisposable
         var now = DateTimeOffset.UtcNow;
         var self = InstalledEngine('a'); var other = Path.Combine(running, "NexusWindows.exe");
 
+        // The pass also removes the runtime receipts of ended sessions.
+        var receipt = Path.Combine(RuntimeReceipt.Folder(), "windows-claude-2147483646-638000000000000000-s.json");
+        Directory.CreateDirectory(RuntimeReceipt.Folder()); File.WriteAllText(receipt, "{}"); File.SetLastWriteTimeUtc(receipt, DateTime.UtcNow.AddHours(-2));
+
         var first = InstalledVersions.StartupPass(Profile, self, () => Running(self, other), now, mutex);
+        Assert.False(File.Exists(receipt));
         Assert.Equal(InstalledVersions.Pass.Done, first.State);
         Assert.True(Directory.Exists(installed) && Directory.Exists(running));
         Assert.False(Directory.Exists(earlier));

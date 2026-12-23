@@ -48,13 +48,55 @@ internal sealed class RuntimeReceipt : IDisposable
     internal RuntimeReceipt(string agent, string sessionId, string? sharedHome = null)
     {
         identity = Identity(agent, sessionId);
-        var home = sharedHome ?? Environment.GetEnvironmentVariable("NEXUS_SHARED_HOME");
-        if (string.IsNullOrWhiteSpace(home)) home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nexus");
-        path = Path.Combine(home, "status", "runtime", $"windows-{agent}-{Environment.ProcessId}-{identity["processStartTicks"]}-{sessionId}.json");
+        path = Path.Combine(Folder(sharedHome), $"windows-{agent}-{Environment.ProcessId}-{identity["processStartTicks"]}-{sessionId}.json");
         Write("idle");
     }
 
     internal string PathName => path;
+
+    internal static string Folder(string? sharedHome = null)
+    {
+        var home = sharedHome ?? Environment.GetEnvironmentVariable("NEXUS_SHARED_HOME");
+        if (string.IsNullOrWhiteSpace(home)) home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nexus");
+        return Path.Combine(home, "status", "runtime");
+    }
+
+    // One file per session and nothing removed them (audit of 23/12/2026: 2,982 files, two live servers). The receipts of
+    // this product whose process, identified by its PID and its birth, no longer exists go once an hour old, with the
+    // hourly pass (InstalledVersions.StartupPass). A process whose birth cannot be read keeps its own. Never throws.
+    internal static readonly TimeSpan PruneGrace = TimeSpan.FromHours(1);
+    static readonly System.Text.RegularExpressions.Regex Named = new(@"^windows-[a-z]+-(\d+)-(\d+)-.+\.json(\.[0-9a-f]{32}\.tmp)?$", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+    internal static int Prune(string folder, DateTimeOffset now)
+    {
+        var removed = 0;
+        try
+        {
+            if (!Directory.Exists(folder)) return 0;
+            var births = new Dictionary<int, string?>(); // running processes; null: birth unreadable
+            foreach (var process in Process.GetProcesses())
+                using (process) births[process.Id] = null;
+            var read = new HashSet<int>();
+            foreach (var file in new DirectoryInfo(folder).EnumerateFiles("windows-*"))
+            {
+                if (Named.Match(file.Name) is not { Success: true } name || now - file.LastWriteTimeUtc < PruneGrace || !int.TryParse(name.Groups[1].Value, out var pid)) continue;
+                if (births.ContainsKey(pid) && read.Add(pid)) births[pid] = Birth(pid);
+                if (births.TryGetValue(pid, out var birth) && (birth == null || birth == name.Groups[2].Value)) continue;
+                try { file.Delete(); removed++; }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException) { } // left for the next pass
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+        return removed;
+    }
+    static string? Birth(int pid)
+    {
+        try
+        {
+            using var process = Process.GetProcessById(pid);
+            return process.StartTime.ToUniversalTime().Ticks.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception) { return null; }
+    }
 
     internal void Write(string state)
     {

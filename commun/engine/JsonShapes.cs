@@ -26,7 +26,9 @@ sealed record CaptureWindowJson(bool ok, string method, string? wgcError, string
 sealed record CaptureWindowJson2(int left, int top, int width, int height);
 sealed record CaptureRecognizeJson(bool ok, object[] lines, string unavailable, bool missing);
 sealed record CaptureRecognizeJson2(bool ok, long ms, string? unavailable, bool missing, CaptureRecognizeJson3[] lines);
-sealed record CaptureRecognizeJson3(string text, int left, int top, int width, int height);
+sealed record CaptureRecognizeJson3(string text, int left, int top, int width, int height,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] CaptureRecognizeJson4[]? words = null);
+sealed record CaptureRecognizeJson4(string text, int left, int top, int width, int height);
 sealed record CaptureScreenJson(bool ok, string method, string path, int width, int height, string mimeType, int size_bytes, string encoding, CaptureWindowJson2 frame, bool full_screen);
 sealed record CdpCallJson(int id, string method, object @params);
 sealed record CdpCallJson2(string fixture, string? session, int id, string method, string phase, int? textLength);
@@ -92,7 +94,7 @@ sealed record ProgramExecuteRequestJson3(bool ok, bool grid);
 sealed record ProgramExecuteRequestJson4(bool ok, bool grid, global::System.Collections.Generic.List<string> headers, global::System.Collections.Generic.List<string[]> rows, int rowCount, int columnCount);
 sealed record ProgramInspectJson(bool ok, uint processId, string? processStartedUtc, int contentProcessId, string? contentProcessStartedUtc, string app, string revision, long treeMs, string publication, global::Program.StoreResume? storeResume, bool? storeContentReady, CaptureWindowJson2? frame, ProgramInspectJson2 accessibility, global::System.Collections.Generic.List<ProgramInspectJson3> elements);
 sealed record ProgramInspectJson2(string tree, string? focused_element, string document_text, bool document_truncated);
-sealed record ProgramInspectJson3(int index, int depth, string role, string name, string automationId, string? value, bool valueTruncated, string description, bool disabled, bool? selected, bool? @checked, bool? expanded, bool focused, bool visible, bool password, global::System.Collections.Generic.List<string> actions, int[] ancestors, int[] runtimeId, long nativeWindow, double[] bounds, string accessKey, bool isDefault, bool invoke, string[] flags);
+sealed record ProgramInspectJson3(int index, int depth, string role, string name, string automationId, string? value, bool valueTruncated, string description, bool disabled, bool? selected, bool? @checked, bool? expanded, bool focused, bool visible, bool password, global::System.Collections.Generic.List<string> actions, int[] ancestors, int[] runtimeId, long nativeWindow, double[] bounds, string accessKey, bool isDefault, bool invoke, bool editable, string[] flags);
 sealed record ProgramRelatedJson(long id, uint pid, global::System.Collections.Generic.List<long> ownerChain, string className, string title, bool enabled, bool popup, int z);
 sealed record ProgramRelatedJson2(bool ok, bool boundEnabled, uint boundPid, global::System.Collections.Generic.List<object> windows);
 sealed record ProgramOpenSettingsJson(bool ok, bool? opened, long window, string foregroundReturned);

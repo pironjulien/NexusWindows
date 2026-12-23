@@ -265,10 +265,10 @@ static partial class Program
                         treeFrame = new Win32.Rect { Left = t.GetProperty("left").GetInt32(), Top = t.GetProperty("top").GetInt32(),
                             Right = t.GetProperty("left").GetInt32() + t.GetProperty("width").GetInt32(), Bottom = t.GetProperty("top").GetInt32() + t.GetProperty("height").GetInt32() };
                 }
-                return Capture.Window(hwnd, Text(request, "directory"), zoom, marks, treeFrame);
+                return Capture.Window(hwnd, Text(request, "directory"), zoom, marks, treeFrame, request.TryGetProperty("textOnly", out var textOnly) && textOnly.ValueKind == JsonValueKind.True);
             }
             // OCR of THIS window's last capture (path returned by capture), read only.
-            if (op == "ocr") return Capture.Recognize(Text(request, "path"));
+            if (op == "ocr") return Capture.Recognize(Text(request, "path"), request.TryGetProperty("words", out var words) && words.ValueKind == JsonValueKind.True);
             if (op == "related") return Related(hwnd, pid);
             if (op == "table")
             {
@@ -556,7 +556,7 @@ static partial class Program
                 value: n.Value, valueTruncated: n.ValueTruncated, description: n.Description, disabled: n.Disabled, selected: n.Selected, @checked: n.Checked,
                 expanded: n.Expanded, focused: n.Focused, visible: !n.Offscreen && n.Bounds.Length == 4 && n.Bounds[2] > 0 && n.Bounds[3] > 0, password: n.Password, actions: n.Actions, ancestors: n.Ancestors, runtimeId: n.RuntimeId,
                 nativeWindow: (long)n.NativeWindow, bounds: n.Bounds,
-                accessKey: n.AccessKey, isDefault: n.IsDefault, invoke: n.HasInvoke, flags: Flags(n))).ToList()); // before the tree is released
+                accessKey: n.AccessKey, isDefault: n.IsDefault, invoke: n.HasInvoke, editable: n.Editable, flags: Flags(n))).ToList()); // before the tree is released
     }
 
     internal static string[] Flags(Node n) => (n.Offscreen, n.Unreadable) switch

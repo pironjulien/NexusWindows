@@ -575,6 +575,7 @@ unsafe sealed partial class ComUia
             HasInvoke = CachedBool(element, IsInvokeAvailable) == true, HasToggle = CachedBool(element, IsToggleAvailable) == true,
             HasText = hasText, Bounds = Bounds(element), Offscreen = CachedBool(element, IsOffscreenProperty) == true,
             AccessKey = CachedString(element, AccessKeyProperty) ?? "",
+            Editable = readDocumentText && role == "document" && hasText && !password && EditableText(element),
         };
         // STATE_SYSTEM_DEFAULT: from the cache, or read live on an invokable element of a WPF read (wpfTreeRequest).
         var state = currentDefaultState ? node.HasInvoke ? CurrentInt(element, LegacyIAccessibleStateProperty) : 0 : CachedInt(element, LegacyIAccessibleStateProperty);
@@ -677,6 +678,26 @@ unsafe sealed partial class ComUia
         }
         finally { Release(pattern); }
         return names;
+    }
+    // Whether the text of a document can be typed into (UIA_IsReadOnlyAttributeId of its whole range): a text editor, not a
+    // web page or a PDF. Unsupported or mixed: not proven, false.
+    static bool EditableText(nint element)
+    {
+        var pattern = Pattern(element, TextPatternId);
+        if (pattern == 0) return false;
+        try
+        {
+            nint range;
+            if (((delegate* unmanaged[Stdcall]<nint, nint*, int>)Vt(pattern)[7])(pattern, &range) < 0 || range == 0) return false; // get_DocumentRange
+            try
+            {
+                Variant value;
+                if (((delegate* unmanaged[Stdcall]<nint, int, Variant*, int>)Vt(range)[9])(range, 40015, &value) < 0) return false; // GetAttributeValue
+                try { return value.Vt == VT_BOOL && value.Bool == 0; } finally { VariantClear(ref value); }
+            }
+            finally { Release(range); }
+        }
+        finally { Release(pattern); }
     }
     // Text of a document (current Text pattern), bounded to MaxText + 1 characters to report truncation.
     public static string? DocumentText(nint element)
@@ -1184,7 +1205,7 @@ sealed class Node
     public string FrameworkId = "";
     public string? Value;
     // Offscreen: UIA IsOffscreen (scrolled out of the visible part, minimized window...), reported to the session.
-    public bool Disabled, Focused, Password, ValueTruncated, HasInvoke, HasToggle, HasText, Offscreen, IsDefault;
+    public bool Disabled, Focused, Password, ValueTruncated, HasInvoke, HasToggle, HasText, Offscreen, IsDefault, Editable;
     // Unreadable: the provider failed to describe this element's children (TreeReadFallback); the subtree is missing.
     public bool Unreadable;
     public string AccessKey = "";

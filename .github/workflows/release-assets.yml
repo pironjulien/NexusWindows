@@ -2,8 +2,8 @@
 # - Development: every push to main checks one version everywhere (commun/engine, the launcher, server.json, the
 #   manifests and CHANGELOG.md), runs test.ps1 and builds (commun/package.ps1) NexusWindows-win-x64.zip and
 #   NexusWindows-win-arm64.zip (stable launcher and engine, both Native AOT: what get.ps1 installs), the
-#   Claude Desktop extension nexus-windows-claude.mcpb (x64, the name NexusSystem and the MCP registry use) and
-#   nexus-windows-claude-arm64.mcpb, get.ps1 and SHA256SUMS.txt. product-dev-release attests them (Sigstore, keyless:
+#   Claude Desktop extension nexus-windows-claude.mcpb (x64, the name NexusSystem uses) and nexus-windows-claude-arm64.mcpb,
+#   both listed in the MCP registry, get.ps1 and SHA256SUMS.txt. product-dev-release attests them (Sigstore, keyless:
 #   `gh attestation verify <file> --repo pironjulien/NexusWindows --signer-repo pironjulien/NexusSystem`, bundle
 #   NexusWindows-X.Y.Z.intoto.jsonl) and publishes the pre-release vX.Y.Z-dev.N (NexusSystem's development channel).
 # - Stable: right after that build when its version is not released yet, or "Run workflow" (promote: a vX.Y.Z-dev.N,
@@ -69,7 +69,8 @@ jobs:
           }
           $wrong = @($found.GetEnumerator() | Where-Object { $_.Value -ne $version } | ForEach-Object { "$($_.Key)=$($_.Value)" })
           if ($wrong) { throw "Version $version expected: $($wrong -join ', ')" }
-          if ($server.packages[0].identifier -ne "https://github.com/pironjulien/NexusWindows/releases/download/v$version/nexus-windows-claude.mcpb") { throw 'server.json names another bundle.' }
+          $bundles = 'nexus-windows-claude.mcpb', 'nexus-windows-claude-arm64.mcpb' | ForEach-Object { "https://github.com/pironjulien/NexusWindows/releases/download/v$version/$_" }
+          if (($server.packages.identifier -join ' ') -cne ($bundles -join ' ')) { throw "server.json must list exactly: $($bundles -join ', ')" }
           if (-not (Select-String -Path CHANGELOG.md -SimpleMatch "## [$version]" -Quiet)) { throw "CHANGELOG.md has no [$version] section." }
           "version=$version" >> $env:GITHUB_OUTPUT
       - name: Tests (test.ps1)

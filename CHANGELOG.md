@@ -11,6 +11,34 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.23.6] - 2026-12-23
+
+### Security
+- A click or a drag at a point of a window that draws its own interface, a canvas, a PDF or an unpublished page (Firefox
+  included) is judged on the text drawn there: « Send », « Pay » or « Uninstall » clicked by its coordinates now needs the
+  user's yes, as when it is aimed at by name, and so does a drawn « Yes » under a question that sends, pays or deletes for
+  good. A drawn sentence (nine words or more, « How to... ») that only contains such a word is no button and opens
+  freely, unless it starts with it. The window is read by OCR only when nothing published tells what is there. Where no
+  text can be read (an icon, a drawing) the gesture goes and its step says that nothing could be judged; when the window
+  itself cannot be read, it is refused without `confirm: true`, except on a named control with its own UI Automation
+  gesture.
+- What a click or a drag presses, by coordinates, number or name, is the deepest control there, and only its own label is
+  judged: its name, else the published text it contains (an icon and « Send » in a button without a name, wherever the
+  click falls in it), else the text drawn in it. The name of the row or tab around it no longer passes for its label, and
+  an element that is no control (a group) is judged on what its center presses. A named button laid over deeper content,
+  such as a dialog drawn over its page, is judged as well. Enter, Space or an access key on a button without a name
+  counts its published text too.
+
+### Fixed
+- The runtime receipts in `~\.nexus\status\runtime` were never removed, one file per session: the hourly maintenance pass
+  now deletes those whose process has ended.
+- « Cancel » clicked on a button whose text is published inside it, under a question that deletes for good, was refused as
+  if it were the yes.
+- The MCP registry entry lists the ARM64 bundle beside the x64 one.
+- Codex guide: when a batch stops after a step that was not read back.
+- Guides of the three profiles: what the safeguards read by OCR, and what they do not judge: a key (Enter, Space) on a
+  button whose text is only drawn, an icon without text, and the place where a drag drops.
+
 ## [3.23.5] - 2026-12-22
 
 ### Fixed
@@ -1832,7 +1860,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.23.5...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.23.6...HEAD
+[3.23.6]: https://github.com/pironjulien/NexusWindows/compare/v3.23.5...v3.23.6
 [3.23.5]: https://github.com/pironjulien/NexusWindows/compare/v3.23.4...v3.23.5
 [3.23.4]: https://github.com/pironjulien/NexusWindows/compare/v3.23.3...v3.23.4
 [3.23.3]: https://github.com/pironjulien/NexusWindows/compare/v3.23.2...v3.23.3

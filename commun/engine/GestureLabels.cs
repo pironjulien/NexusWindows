@@ -9,10 +9,12 @@ static class GestureLabels
     const RegexOptions Options = RegexOptions.CultureInvariant;
     // Command: a button or a menu item, a word anywhere in its label counts. Link: a link, a text, a group; its label must be a
     // command. Title: a row, a file, a tab; the command and nothing else. Choice: a box or a radio button. Field: never.
-    // Line: a line of text read by OCR, a command whose neighbour may be on the same line.
-    internal enum Kind { Command, Line, Link, Title, Choice, Field }
+    // Line: a line of text read by OCR, a command whose neighbour may be on the same line. Drawn: the text drawn where a
+    // gesture lands (PointText.cs), a button unless it reads as a sentence.
+    internal enum Kind { Command, Line, Drawn, Link, Title, Choice, Field }
     internal static Kind KindOf(JsonObject element)
     {
+        if (element["drawn"] != null) return Kind.Drawn;
         if (element["ocr"] is JsonValue ocr && ocr.TryGetValue<bool>(out var read) && read) return Kind.Line;
         return (element["role"]?.ToString() ?? "") switch
         {
@@ -30,6 +32,7 @@ static class GestureLabels
         Kind.Field => "",
         Kind.Command => confirm ? GardeFous.ConfirmWord(label, title) : GardeFous.OutwardWord(label, title),
         Kind.Line => confirm ? GardeFous.ConfirmWord(label, title, ocr: true) : GardeFous.OutwardWord(label, title, ocr: true),
+        Kind.Drawn => Judge(label, Kind.Line, title, confirm) is { Length: > 0 } word && !(ReadsAsTitle(label) && !StartsWithWord(label, word)) ? word : "",
         Kind.Choice => ActsAtOnce(label, confirm),
         Kind.Title => WholeCommand(label, true, confirm),
         _ => WholeCommand(label, false, confirm) is { Length: > 0 } word ? word : ReadsAsTitle(label) ? "" : LinkWord(label, confirm) is { Length: > 0 } any ? any : InWindow(label, title, confirm),
@@ -44,6 +47,8 @@ static class GestureLabels
         var flat = GardeFous.Plain(label);
         return flat.Count(c => c == ' ') >= 8 || TitleStart.IsMatch(flat) || !SendsWhat.IsMatch(flat) && TitleNoun.Match(flat) is { Success: true } noun && (noun.Groups[2].Length > 0 || noun.Groups[3].Length > 0);
     }
+    // « Pay 49.99 now and start your subscription for one year » is a button whatever its length.
+    static bool StartsWithWord(string label, string word) => GardeFous.Plain(label).StartsWith(word.Split(" (")[0], StringComparison.Ordinal);
     static string LinkWord(string label, bool confirm)
     {
         var flat = GardeFous.Plain(label);

@@ -117,7 +117,14 @@ code or create a second client for an ordinary task. A step is `kind` + its fiel
   read or typed into.
 - Paying, buying, sending, publishing, deleting for good, emptying the trash, formatting, uninstalling, resetting,
   cancelling or making something public needs `confirm=true` on that step, set only on the user's explicit order for
-  that gesture or after their "yes". Coordinates or keys do not bypass it.
+  that gesture or after their "yes". Coordinates, numbers and keys are judged too, on the control they press.
+- What the server cannot judge: ask the user before any of these that could send, pay, publish or delete.
+  - A click or a drag where no published name or text tells what is there (canvas, self-drawn window, unnamed button) is
+    judged on the text OCR reads there. No text (an icon, a drawing): it goes, and the step says that nothing could be
+    judged. A window that cannot be read: refused without `confirm=true`.
+  - A key (Enter, Space, a letter) is not judged on the text of a button that is only drawn: click the button instead.
+  - A button that a named row draws without publishing it is judged as that row.
+  - A drag is judged where it starts, never where it drops.
 - Sending, calling, paying, publishing, transferring: `confirm=true` is not enough. The first try is refused with a
   summary of the exact action (trigger, window, field contents) and a single-use token. Present that summary concisely.
   If the user's explicit end-to-end instruction or approval in this conversation already covers the same operation,
