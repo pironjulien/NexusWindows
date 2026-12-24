@@ -194,7 +194,7 @@ static partial class McpServer
         var ceiling = (double)NativeInteraction.BudgetFor(steps);
         var budget = Math.Clamp(args["time_budget"] != null ? Number(args, "time_budget") * 1000 : Number(args, "timeBudgetMs", ceiling), 0, ceiling);
         var physicalAllowed = RoutinePhysicalAllowed(state.Agent, args);
-        if (RoutineBoolean(args, "interaction", false) && !physicalAllowed) throw new GuardRailException("interaction:true requires permission for foreground input; nothing sent");
+        if (RoutineBoolean(args, "interaction", false) && !physicalAllowed) throw new GuardRailException("An interaction requires permission for foreground input; nothing sent");
         using var interaction = RoutineBoolean(args, "interaction", false) && state.Interaction == null ? NativeInteraction.Begin(state, steps) : null;
         var completedThisCall = 0;
         for (var i = next; i < steps.Count; i++)

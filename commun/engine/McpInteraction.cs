@@ -43,7 +43,7 @@ static partial class McpServer
             foreach (var step in steps.OfType<JsonObject>())
             {
                 if (step["expect"] is not JsonObject || new[] { "point", "from", "to", "x", "y", "box_2d" }.Any(k => step[k] != null))
-                    throw new ActionRefusedException("interaction:true needs semantic steps with an explicit postcondition for every step");
+                    throw new ActionRefusedException("An interaction needs semantic steps with an explicit postcondition for every step");
             }
         }
         public static NativeInteraction Begin(SessionState state, JsonArray steps)

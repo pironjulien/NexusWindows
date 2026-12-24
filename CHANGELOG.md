@@ -11,6 +11,19 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.23.7] - 2026-12-24
+
+### Fixed
+- A target without a name that is no longer in the window was refused with a message about « a virtualized list », even
+  where there was no list. The refusal now says that the target is absent from the current window, that nothing was sent
+  for this step, and what to aim at.
+- Refusals recorded without their cause keep it in the logs: a launch refused for its arguments (a browser profile, a
+  control switch, an unknown application...), a click whose point is covered by another window, and an interaction
+  whose steps lack a postcondition. The arguments themselves are still never recorded.
+- The watch that gives the foreground back after a background gesture recorded « kept-by-user », as a foreground taking,
+  as soon as the user touched the mouse or the keyboard. It is now recorded only when a window of the gesture was in
+  front at that moment.
+
 ## [3.23.6] - 2026-12-23
 
 ### Security
@@ -1860,7 +1873,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.23.6...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.23.7...HEAD
+[3.23.7]: https://github.com/pironjulien/NexusWindows/compare/v3.23.6...v3.23.7
 [3.23.6]: https://github.com/pironjulien/NexusWindows/compare/v3.23.5...v3.23.6
 [3.23.5]: https://github.com/pironjulien/NexusWindows/compare/v3.23.4...v3.23.5
 [3.23.4]: https://github.com/pironjulien/NexusWindows/compare/v3.23.3...v3.23.4

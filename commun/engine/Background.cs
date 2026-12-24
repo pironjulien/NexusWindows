@@ -86,7 +86,7 @@ static partial class Program
     internal const int DialogWatchMs = 3000;
     // What the watch of the last gesture ended with, for the journal (audit of 18/12/2026: a background click brought
     // Chrome in front and nothing said whether the user's window came back): « restored » and the other give-back
-    // results, « kept-by-user » (the user acted), « not-taken » (nothing of the app took the foreground), « later-gesture »
+    // results, « kept-by-user » (the user acted while a window of the gesture was in front), « not-taken » (none was), « later-gesture »
     // (a later gesture took the token), « other-window » (a window not opened by the gesture took it), « token-busy ».
     internal static Task<string>? LastDialogWatch;
     internal static void WatchOpenedDialog(nint window, nint noted, uint input)
@@ -105,7 +105,11 @@ static partial class Program
                 while (clock.ElapsedMilliseconds < DialogWatchMs)
                 {
                     Thread.Sleep(10);
-                    if (Win32.Probe().LastInput != input) { result = "kept-by-user"; return; } // the user acted: his choice stands
+                    if (Win32.Probe().LastInput != input) // the user acted: his choice stands
+                    {
+                        var front = Win32.GetForegroundWindow();
+                        result = WatchEndedByUser(front, noted, () => OpenedBy(front, window, exe)); return;
+                    }
                     // A later gesture of this session took the token (window focus, foreground step): the window it
                     // put in front on purpose was sent back behind within these 3 s.
                     if (ForegroundToken.Generation != started) { result = "later-gesture"; return; }
@@ -124,6 +128,10 @@ static partial class Program
             finally { ended.TrySetResult(result); }
         }) { IsBackground = true, Name = "chromium-dialog-foreground" }.Start();
     }
+    // The user's first key or movement ends the watch: a window is kept by his choice only when the gesture had put one in
+    // front. Working on in his own window is no taking (journals of December 2026: 22 takings recorded, none proved).
+    internal static string WatchEndedByUser(nint front, nint noted, Func<bool> openedByGesture) =>
+        front == 0 || front == noted || !openedByGesture() ? "not-taken" : "kept-by-user";
     internal static bool OpenedBy(nint candidate, nint window, string exe)
     {
         for (var owner = Win32.GetWindow(candidate, Win32.GW_OWNER); owner != 0; owner = Win32.GetWindow(owner, Win32.GW_OWNER))

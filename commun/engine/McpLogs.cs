@@ -47,7 +47,20 @@ static partial class McpServer
             "Target still out of view", "Target exposes no checked state", "The named window differs from the last look", "Window moved or resized since the native capture",
             "A previous simulated press in this application is not finished", "Password controls require the dedicated supported workflow", "Password controls are refused", "Text input requires an editable field",
             "The field is read-only", "The field became disabled", "The command is not in the required open menu", "The Explorer view changed", "Routine target/context changed",
-            "Unknown tool", "Unknown selector field", "Unsupported native action", "No window matches" })
+            "Unknown tool", "Unknown selector field", "Unsupported native action", "No window matches",
+            "Target absent from the current window", "The target window is not at the point aimed at",
+            "An interaction needs semantic steps with an explicit postcondition for every step", "An interaction requires permission for foreground input",
+            // Launch refusals share words with the arguments they refuse (--profile-directory and « profile »): cleaned as
+            // ordinary messages they passed for an echo of the call, and only the exception's type was left (22/12/2026).
+            "A browser profile is never supplied by the model", "Launch switch opens a control channel", "Neither an executable nor a Start menu application",
+            "Opaque Start menu arguments may not neutralize the control/profile guards", "Opaque Start menu arguments may not select a browser profile or control channel",
+            "single-argument would neutralize the tool's own profile/control switches", "-- would neutralize the tool's own profile/control switches",
+            "DevTools needs the browser's main executable", "devtools=true requires a verified Chromium or Electron executable", "devtools=true needs the full Chromium/Electron executable path",
+            "Start menu unreadable", "Several Start menu applications have this exact name", "Ambiguous Start menu name", "Nothing to launch",
+            "Opening an address takes no args, devtools or restart", "Opening a document or folder takes no args, devtools or restart",
+            "restart=true is supported only for the genuine Steam client", "Not a Windows program",
+            "--single-argument would neutralize Steam's startup switches", "-- would neutralize Steam's startup switches",
+            "Steam switch opens a control channel or selects a profile", "Steam closing URIs bypass explicit restart and its running-game check" })
             if (message.StartsWith(category, StringComparison.OrdinalIgnoreCase)) return category;
         foreach (var kind in new[] { "ActionRefusedException", "AfterInputException", "BackgroundNotApplicableException", "EmergencyStopException", "InvalidOperationException", "ArgumentException", "IOException", "JsonException", "TimeoutException", "Win32Exception" })
             if (message == kind || message.StartsWith(kind + ":", StringComparison.Ordinal)) return kind;

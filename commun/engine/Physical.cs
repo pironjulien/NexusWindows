@@ -121,9 +121,12 @@ static partial class Physical
         {
             var hit = WindowFromPoint(new Win32.Point { X = px, Y = py });
             if (!OfTarget(hit, window) && !McpServer.NativeInteraction.AllowsForeground(window, hit))
-                throw new InvalidOperationException($"The point ({px}, {py}) does not hit the target window (covered?): stopped, nothing else sent");
+                throw new InvalidOperationException(PointMissed(px, py));
         }
     }
+
+    // The cause comes before the coordinates: the journal cuts a message at its first parenthesis (« The point » alone, 22/12/2026).
+    internal static string PointMissed(int x, int y) => $"The target window is not at the point aimed at, covered or moved ({x}, {y}): stopped, nothing else sent";
 
     static Input Mouse(uint flags, int dx = 0, int dy = 0, int data = 0) =>
         new() { Type = INPUT_MOUSE, U = new InputUnion { Mouse = new MouseInput { Dx = dx, Dy = dy, Data = unchecked((uint)data), Flags = flags } } };

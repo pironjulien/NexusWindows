@@ -586,7 +586,7 @@ static partial class McpServer
         TreeViewOf(element, observation) is var tree and not 0 && Win32.ClassName(Win32.GetAncestor(tree, Win32.GA_ROOT)) == "#32770";
     internal static bool FocusedInputSink(JsonObject step, JsonObject target) =>
         Str(step, "kind") is "typeText" or "key" && Str(target, "role") is "edit" or "document" && Bool(target, "focused");
-    static JsonObject PrepareNativeTarget(SessionState state, JsonObject step, JsonObject before, Action beforeInput)
+    internal static JsonObject PrepareNativeTarget(SessionState state, JsonObject step, JsonObject before, Action beforeInput)
     {
         if (step["ocrTarget"] != null) return before;
         var selector = step["selector"] as JsonObject ?? step["focus"] as JsonObject;
@@ -645,7 +645,7 @@ static partial class McpServer
             }
             catch { if (entered || Program.InputStarted) { beforeInput(); Program.InputStarted = true; } throw; }
         }
-        if (Str(selector, "name").Length == 0) throw new ActionRefusedException("Only an exact named target can be materialized in a virtualized list");
+        if (Str(selector, "name").Length == 0) throw new ActionRefusedException("Target absent from the current window; nothing was sent for this step. Aim at an element the window shows now, or give its exact name if it is in a list that is not scrolled to it");
         var request = NativeRequest(state, "realizeNamed"); request["selector"] = selector.DeepClone();
         if (Str(selector, "role").StartsWith("legacy/", StringComparison.Ordinal)) request["selector"]!.AsObject().Remove("role");
         JsonObject result;

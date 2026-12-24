@@ -326,6 +326,18 @@ public class PointTextTests
         Assert.Equal(0, lab.Received());
     }
 
+    [System.Runtime.InteropServices.DllImport("wtsapi32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, EntryPoint = "WTSQuerySessionInformationW")]
+    private static extern bool WtsQuery(nint server, int session, int info, out nint buffer, out int bytes);
+    [System.Runtime.InteropServices.DllImport("wtsapi32.dll", EntryPoint = "WTSFreeMemory")]
+    private static extern void WtsFree(nint memory);
+    private static bool SessionDisconnected()
+    {
+        const int current = -1, connectState = 8, disconnected = 4;
+        if (!WtsQuery(0, current, connectState, out var buffer, out _)) return false;
+        try { return System.Runtime.InteropServices.Marshal.ReadInt32(buffer) == disconnected; }
+        finally { WtsFree(buffer); }
+    }
+
     // WPF, where a tab is the parent of all its content and a row that of its buttons: the point on the icon of « Send », then the
     // number of a button whose text only its template draws.
     [Fact]
@@ -334,7 +346,10 @@ public class PointTextTests
         using var lab = new Lab();
         JsonObject Act(long window, string id, bool byPoint, double across = 0.08)
         {
-            var look = lab.Look(window); var elements = look["elements"]!.AsArray().OfType<JsonObject>().ToList();
+            var look = lab.Look(window);
+            // WPF stops drawing while nobody is connected to the Windows session (a remote desktop left open): the image is blank.
+            if (look["elements"] is null) Assert.SkipWhen(SessionDisconnected() && look.ToJsonString().Contains("blank image", StringComparison.Ordinal), "WPF draws nothing in a disconnected Windows session.");
+            var elements = look["elements"]!.AsArray().OfType<JsonObject>().ToList();
             if (id.EndsWith("rawn", StringComparison.Ordinal)) Assert.SkipWhen(look["ocr"]?["missing"]?.GetValue<bool>() == true, "No OCR language in this Windows.");
             var button = Assert.Single(elements, e => e["automationId"]?.GetValue<string>() == id);
             if (id != "row") Assert.Equal("", button["name"]?.GetValue<string>() ?? "");
