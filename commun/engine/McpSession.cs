@@ -290,14 +290,14 @@ static partial class McpServer
     static string OcrWords(string text) => new(text.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
     static JsonObject ObserveNative(SessionState state, JsonObject args, bool modern)
         => ObserveCompatibleNative(state, args, modern);
-    static JsonArray ImageRegion(JsonObject basis, JsonArray box, bool normalized)
+    internal static JsonArray ImageRegion(JsonObject basis, JsonArray box, bool normalized)
     {
         if (box.Count != 4 || basis["frame"] is not JsonObject f) throw new InvalidOperationException("Region requires a native frame");
         var v = box.Select(n => n!.GetValue<double>()).ToArray();
         if (v.Any(n => !double.IsFinite(n))) throw new InvalidOperationException("Invalid region");
         var width = normalized ? 1000 : Number(basis, "width"); var height = normalized ? 1000 : Number(basis, "height");
         var (x1, y1, x2, y2) = normalized ? (v[1], v[0], v[3], v[2]) : (v[0], v[1], v[2], v[3]);
-        if (width <= 0 || height <= 0 || x1 < 0 || y1 < 0 || x2 <= x1 || y2 <= y1 || x2 > width || y2 > height) throw new InvalidOperationException("Region outside current image");
+        if (width <= 0 || height <= 0 || x1 < 0 || y1 < 0 || x2 <= x1 || y2 <= y1 || x2 > width || y2 > height) throw new InvalidOperationException(FormattableString.Invariant($"Region outside current image, {x1:0.#},{y1:0.#},{x2:0.#},{y2:0.#} in {width:0.#} x {height:0.#}"));
         return new JsonArray((int)(Number(f, "left") + x1 * Number(f, "width") / width), (int)(Number(f, "top") + y1 * Number(f, "height") / height),
             (int)Math.Ceiling((x2 - x1) * Number(f, "width") / width), (int)Math.Ceiling((y2 - y1) * Number(f, "height") / height));
     }
@@ -717,7 +717,16 @@ static partial class McpServer
         return StepResult("sent-unconfirmed", "~", null, false, "Input sent; no exact postcondition was supplied. Look before deciding the next gesture.", outcome);
     }
     static JsonObject ProveNative(SessionState state, JsonObject step, JsonObject before, JsonObject? outcome, string? error = null, bool inputEverSent = true) =>
-        FinishForegroundWatch(state, outcome, ProveNativeRead(state, step, before, outcome, error, inputEverSent));
+        FinishForegroundWatch(state, outcome, NameExpandCollapse(step, outcome, ProveNativeRead(state, step, before, outcome, error, inputEverSent)));
+    // An expand or a collapse whose outcome is unknown says which one it was and the provider's error code, if any.
+    internal static JsonObject NameExpandCollapse(JsonObject step, JsonObject? outcome, JsonObject result)
+    {
+        if (Str(step, "kind") != "secondary" || Str(step, "action") is not ("Expand" or "Collapse") || Str(result, "status") is not ("unknown" or "unmet")) return result;
+        var message = Str(result, "message");
+        var code = message.StartsWith("COM error 0x", StringComparison.Ordinal) ? "" : System.Text.RegularExpressions.Regex.Match(Str(outcome, "mechanism"), "COM error 0x[0-9A-F]{8}").Value;
+        result["message"] = $"{Str(step, "action")} outcome unknown, {(code.Length > 0 ? code + "; " : "")}{message}";
+        return result;
+    }
     // The end of a background gesture's foreground watch (Program.ActivationWatchMs) left to the step: after the step's read
     // back, what is left of the 30 ms is waited, then the foreground is read again. Taken when it went, at the gesture's
     // return or at the end of the watch, to a window of the target's process that was not in front before.

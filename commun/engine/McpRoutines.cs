@@ -300,7 +300,7 @@ static partial class McpServer
                 finally { state.BriefKey = false; }
             }
             stepResult["index"] = i; stepResult["action"] = Str(step, "kind"); results.Add(EngineJson.Node(stepResult));
-            Journal.WriteEntry(state.Agent, Version, state.SessionId, named.App, Str(step, "kind"), Str(stepResult, "status"), Str(stepResult, "technique"), actionTimer.ElapsedMilliseconds, Bool(stepResult, "foregroundTaken"), Str(stepResult, "message"));
+            JournalAction(state, named.App, Str(step, "kind"), Str(stepResult, "status"), Str(stepResult, "technique"), actionTimer.ElapsedMilliseconds, Bool(stepResult, "foregroundTaken"), Str(stepResult, "message"));
             JournalDialogWatch(state, named.App, Bool(stepResult, "foregroundTaken"));
             if (Str(stepResult, "status") == "verified") transitions++;
             // A step delivered without a postcondition (sent-unconfirmed) no longer ends a one-off batch when the next step

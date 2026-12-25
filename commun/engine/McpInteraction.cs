@@ -52,6 +52,8 @@ static partial class McpServer
             return Open(state, legacy: false, activate: true, shellOpening: false, BudgetFor(steps));
         }
         public static NativeInteraction BeginLegacy(SessionState state, JsonArray? steps = null) => Open(state, legacy: true, activate: true, shellOpening: false, BudgetFor(steps));
+        // Test seam: what brings the window in front.
+        internal static Action<nint, Action> Activation { get; set; } = (window, started) => Physical.Activate(window, started);
         internal static NativeInteraction BeginLegacyShell(SessionState state) => Open(state, legacy: true, activate: false, shellOpening: true);
         static NativeInteraction Open(SessionState state, bool legacy, bool activate, bool shellOpening, long budget = DefaultBudgetMs)
         {
@@ -75,7 +77,12 @@ static partial class McpServer
                 state.Interaction = lease;
                 current = lease;
                 lease.Check();
-                if (activate) Physical.Activate(identity!.Value.Window, () => { lease.Check(); Program.InputStarted = true; });
+                if (activate)
+                {
+                    var left = Program.InputLeft; // the activation alone, done or refused, is no input: the journal does not count it
+                    try { Activation(identity!.Value.Window, () => { lease.Check(); Program.InputStarted = true; }); }
+                    finally { Program.InputLeft = left; }
+                }
                 return lease;
             }
             catch { if (lease != null) lease.Dispose(); else { presence?.Dispose(); token.Dispose(); } throw; }

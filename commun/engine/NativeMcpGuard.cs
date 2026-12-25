@@ -31,7 +31,8 @@ static class NativeMcpGuard
         process.BeginOutputReadLine(); process.BeginErrorReadLine();
         return new OwnedGuard(process);
     }
-    public static void WaitForPause()
+    // launch: the caller is a launch, whose message says that nothing was launched and what to do next.
+    public static void WaitForPause(bool launch = false)
     {
         var timer = Stopwatch.StartNew();
         while (timer.ElapsedMilliseconds < 8000)
@@ -40,13 +41,21 @@ static class NativeMcpGuard
             if (ready && source == "raw-input" && Clock.ElapsedMilliseconds - Interlocked.Read(ref lastInput) >= 1618) return;
             Thread.Sleep(50);
         }
-        RequirePause();
+        RequirePause(launch);
     }
-    public static void RequirePause()
+    public static void RequirePause(bool launch = false)
     {
-        if (!ready || source != "raw-input") throw new JulienActiveException("Native physical input deferred: user presence is not known reliably; observe later");
-        if (Clock.ElapsedMilliseconds - Interlocked.Read(ref lastInput) < 1618) throw new JulienActiveException("Native physical input deferred: the user is typing or moving the mouse; observe later");
+        if (!ready || source != "raw-input") throw new JulienActiveException(PauseRefusal(presenceKnown: false, launch));
+        if (Clock.ElapsedMilliseconds - Interlocked.Read(ref lastInput) < 1618) throw new JulienActiveException(PauseRefusal(presenceKnown: true, launch));
     }
+    // The cause comes first: the journal cuts a message at its first colon (« Native physical input deferred » alone).
+    internal static string PauseRefusal(bool presenceKnown, bool launch) => (presenceKnown, launch) switch
+    {
+        (true, true) => "The user is typing or moving the mouse, nothing was launched; send the same launch again in a few seconds",
+        (false, true) => "User presence is not known reliably, nothing was launched; this session does not read the keyboard and mouse: tell the user if it lasts, do not resend in a loop",
+        (true, false) => "The user is typing or moving the mouse, native physical input deferred; observe later",
+        (false, false) => "User presence is not known reliably, native physical input deferred; observe later",
+    };
     public static IDisposable PhysicalScope()
     {
         RequirePause(); inputAtStart = Interlocked.Read(ref lastInput); active = true; return new Scope();

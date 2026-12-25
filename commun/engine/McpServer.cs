@@ -12,7 +12,7 @@ using System.Text.Json.Nodes;
 // - applies the common guardrails (GardeFous.cs), logs every action (Journal.cs) and drives Windows in process through Program.Execute.
 static partial class McpServer
 {
-    public const string Version = "3.23.7";
+    public const string Version = "3.23.8";
     static readonly string[] ModernProtocolVersions = ["2026-07-28"];
     static readonly string[] LegacyProtocolVersions = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
     const string ProtocolVersionMeta = "io.modelcontextprotocol/protocolVersion";
@@ -142,7 +142,7 @@ static partial class McpServer
                 ["name"] = "launch",
                 ["title"] = "Launch an app, folder or document",
                 ["annotations"] = WithTitle(moveAnnotations, "Launch an app, folder or document"),
-                ["description"] = "Open an application (name, absolute path or Store app id), a folder, a document or a Settings page (ms-settings:...) and give the foreground back to the user.",
+                ["description"] = "Open an application (name, absolute path or Store app id), a folder, a document or a Settings page (ms-settings:...) and give the foreground back to the user. " + LaunchPauseNote,
                 ["inputSchema"] = new JsonObject
                 {
                     ["type"] = "object",
@@ -239,7 +239,7 @@ static partial class McpServer
         actProps["time_budget"] = new JsonObject { ["type"] = "number", ["minimum"] = 0, ["maximum"] = 30 };
         // The updated window after the steps (then, settle_ms): "auto" by default for the three profiles.
         actProps["then"] = new JsonObject { ["type"] = "string", ["enum"] = new JsonArray("auto", "both", "image", "elements", "changes", "text", "none") };
-        actProps["settle_ms"] = new JsonObject { ["type"] = "integer", ["minimum"] = 0, ["maximum"] = 5000 };
+        actProps["settle_ms"] = new JsonObject { ["type"] = "integer", ["minimum"] = 0, ["maximum"] = 5000, ["description"] = "Fixed wait after the steps, before the window is read again: the whole duration is always waited. To wait for a result, add a wait step with its expect instead: it ends as soon as the result shows" };
         var launchProps = tools[3]!["inputSchema"]!["properties"]!.AsObject();
         launchProps["then"] = actProps["then"]!.DeepClone();
         actProps["then"]!["description"] = "What the answer shows of the window afterwards: auto (default: what changed since it was last listed, else its elements; an image when unproved steps changed nothing), elements (all), changes, image, both, text, none"; launchProps["wait_s"] = new JsonObject { ["type"] = "number", ["minimum"] = 0 };
@@ -253,7 +253,7 @@ static partial class McpServer
             var tool = tools.OfType<JsonObject>().First(t => Str(t, "name") == Str(contract, "name"));
             if (agent == "codex")
             {
-                tool["description"] = contract["description"]!.DeepClone();
+                tool["description"] = Str(contract, "description") + (Str(tool, "name") == "launch" ? " " + LaunchPauseNote : "");
                 foreach (var kv in contract["inputSchema"]!["properties"]!.AsObject()) tool["inputSchema"]!["properties"]![kv.Key] = kv.Value!.DeepClone();
                 // The engine's defaults are those of the three profiles; the frozen Node adapter keeps its own.
                 if (Str(tool, "name") == "look")
@@ -274,6 +274,8 @@ static partial class McpServer
         show["show"] = JsonNode.Parse("""{"type":"string","enum":["auto","elements","text","image","both","changes","table","none"],"description":"auto (default: the elements, the image only when the tree is too thin), elements, text (document text), image, both (elements and image), changes (only what changed since the last list), table (with within), none"}""");
         return tools;
     }
+
+    internal const string LaunchPauseNote = "It first waits, 8 s at most, for a pause in the user's typing or mouse; if they go on, nothing is launched and the answer says so: send the same launch again in a few seconds.";
 
     // The step kinds the engine runs (NormalizeStep): the schema's enum and the refusal of an unknown kind both list them.
     internal static readonly string[] StepKinds = ["click", "double_click", "right_click", "setValue", "clear", "typeText", "key", "select",
@@ -335,6 +337,8 @@ static partial class McpServer
         public (long Id, string App, string Title, long Pid)? BoundWindow { get => boundWindow; set { boundWindow = value; if (value is { } bound) CallApp = bound.App; } }
         // App of the window the current call resolved, for its debug record (McpLogs.cs); reset at each call.
         public string? CallApp { get; set; }
+        // True once the current call wrote its line of the shared journal (JournalAction): its failure adds no second one.
+        public bool CallJournaled { get; set; }
         public string? CurrentObservationId { get; set; }
         public JsonElement? CurrentObservation { get; set; }
         public DateTimeOffset ObservedAt { get; set; }
@@ -644,7 +648,7 @@ static partial class McpServer
                 var winState = res.TryGetProperty("state", out var st) ? st.GetString() ?? "open" : "open";
                 if (winState == "closed") state.BoundWindow = null;
                 var status = winState == "closed" || (res.TryGetProperty("verified", out var vp) && vp.ValueKind == JsonValueKind.True) ? "verified" : "unknown";
-                Journal.WriteEntry(state.Agent, Version, state.SessionId, target.App, action == "close" ? "close" : "window", status, "win32", sw.ElapsedMilliseconds,
+                JournalAction(state, target.App, action == "close" ? "close" : "window", status, "win32", sw.ElapsedMilliseconds,
                     res.TryGetProperty("foregroundTaken", out var foreground) && foreground.ValueKind == JsonValueKind.True, null);
                 var data = JsonNode.Parse(res.GetRawText())!.AsObject();
                 data["status"] = status;

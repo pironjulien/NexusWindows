@@ -30,7 +30,7 @@ static class Journal
     static readonly HashSet<string> ValidKinds = new(StringComparer.Ordinal)
     {
         "click", "setValue", "typeText", "key", "secondary", "scroll", "drag", "select", "menu", "contextMenu",
-        "activate", "openSettings", "openFolder", "launch", "close", "hover", "wait", "window",
+        "activate", "openSettings", "openFolder", "launch", "close", "hover", "focus", "wait", "window", "routine",
     };
 
     static readonly Regex CutRegex = new(@"[«""“'’(\[:{]", RegexOptions.Compiled | RegexOptions.CultureInvariant);

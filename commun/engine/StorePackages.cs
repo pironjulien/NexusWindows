@@ -92,6 +92,21 @@ static partial class Program
         return candidates.Count == 1 ? candidates.Single() : 0;
     }
     internal sealed record StoreResume(bool Requested, string Status, int? StateAfter = null);
+    // A transport loss can follow Resume: an input may have left until the reply, or a refusal before any input, proves
+    // the contrary (every observation of a packaged app asks this).
+    internal static JsonElement AskStore(Func<JsonElement> ask)
+    {
+        var left = InputLeft;
+        InputStarted = true;
+        try
+        {
+            var result = ask();
+            InputStarted = result.GetProperty("inputSent").GetBoolean();
+            if (!InputStarted) InputLeft = left;
+            return result;
+        }
+        catch (Exception error) when (error.Data["beforeInput"] is true) { InputStarted = false; InputLeft = left; throw; }
+    }
     static StoreResume ResumeStoreIfNeeded(nint window, int contentPid, string expectedApp)
     {
         var package = StorePackages.FullName(contentPid);
@@ -103,17 +118,14 @@ static partial class Program
             if (host.ProcessName.Equals("ApplicationFrameHost", StringComparison.OrdinalIgnoreCase)
                 && StoreContentProcess(window, expectedApp) != contentPid)
                 return new(false, "native-association-unavailable");
-        InputStarted = true; // A transport loss can follow Resume; never pretend it was only a query.
         try
         {
-            var result = ComBridge.CallData(new ProgramResumeStoreIfNeededJson(op: "resumeStore", windowId: (long)window, expectedWindowPid: pid,
-                expectedWindowBirth: birth, contentPid: contentPid, expectedContentBirth: contentBirth, expectedApp: expectedApp, package: package));
-            InputStarted = result.GetProperty("inputSent").GetBoolean();
+            var result = AskStore(() => ComBridge.CallData(new ProgramResumeStoreIfNeededJson(op: "resumeStore", windowId: (long)window, expectedWindowPid: pid,
+                expectedWindowBirth: birth, contentPid: contentPid, expectedContentBirth: contentBirth, expectedApp: expectedApp, package: package)));
             return new(result.GetProperty("requested").GetBoolean(), "queried", result.GetProperty("stateAfter").GetInt32());
         }
         catch (Exception error) when (error.Data["beforeInput"] is true)
         {
-            InputStarted = false;
             if (Win32.ProcessOf(window) != pid || ProcessStartedUtc(pid) != birth
                 || ProcessStartedUtc((uint)contentPid) != contentBirth || StorePackages.FullName(contentPid) != package
                 || !StoreApplicationMatches(window, contentPid, expectedApp))

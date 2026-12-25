@@ -69,6 +69,8 @@ code or create a second client for an ordinary task. A step is `kind` + its fiel
      `look(show="changes")` compares the same way. `look(show="text")` to
      read a long document; `look(region=[...])` to zoom. An image identical to the last one sent for that window is
      not attached again (`show="image"` always attaches it).
+   - `settle_ms` is a fixed wait before the final observation, always waited in full. To wait for a result, add a `wait`
+     step with its `expect`: it ends as soon as the result shows.
    - Dense windows (chat apps, IDEs): the list skips unnamed layout wrappers and, when it is cut, its summary names
      the big regions (`[N] list "Messages" (340)`): `look(within=N)` then lists only that region.
    - Tables (Explorer Details view, Task Manager, grids): `look(within=N, show="table")` returns the column headers
@@ -98,6 +100,9 @@ code or create a second client for an ordinary task. A step is `kind` + its fiel
 5. Open a folder or a document: `launch(app="C:\\...\\report.pdf")` opens it with its default app, without the
    foreground, and verifies the opening. `launch(app="ms-settings:...")` opens a Settings page behind the user's
    window. Use a dedicated tool for calling or messaging; launch does not provide a confirmation parameter.
+   `launch` first waits, 8 s at most, for a pause in the user's typing or mouse. "The user is typing or moving the
+   mouse, nothing was launched": send the same launch again in a few seconds. "User presence is not known reliably" is
+   another case: tell the user if it lasts, do not resend in a loop.
 6. Windows notifications: `notifications(app="...")` reads the notification center (app, time, texts; security codes
    masked) without opening anything on screen. The taskbar and its system icons (network, volume, clock, hidden
    icons) are `look(window="taskbar")`.

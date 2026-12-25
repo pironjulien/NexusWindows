@@ -215,6 +215,16 @@ static unsafe partial class Steam
         if (titled.Length > 1 || titled.Length == 0 && titles.Count > 1) throw new ActionRefusedException("Steam window is ambiguous; select its verified window from windows, never guess the first one");
         return titled.Length == 1 ? titled[0] : titles.Count == 1 ? 0 : -1;
     }
+    // The start that follows a restart's shutdown: held back, it says that Steam was closed, never that nothing was done.
+    public static void StartAgain(bool closed, Action start)
+    {
+        const string stopped = "Steam was closed but not started again";
+        try { start(); }
+        catch (JulienActiveException) when (closed)
+        { throw new JulienActiveException(stopped + ", the user is typing or moving the mouse; send the same launch again in a few seconds, without restart"); }
+        catch (ActionRefusedException error) when (closed)
+        { throw new ActionRefusedException(stopped + ": " + error.Message.TrimEnd('.') + ". Send the same launch again without restart"); }
+    }
     public static string? ReuseCommand(string args, bool hasWindow) => args.Trim().Length > 0 ? args : hasWindow ? null : "steam://open/main";
     public static void RequireReusableEndpoint(bool devtools, int? port)
     {
@@ -354,7 +364,7 @@ static partial class Program
                 // A client restarted between the check and now is never taken for a new start.
                 if (roots.Count > 0) throw new InvalidOperationException("Steam started during launch preparation; startup flags were not applied; observe before deciding");
                 if (devtools && Steam.PortConflict(helpers) is { } laterConflict) throw new InvalidOperationException(laterConflict);
-                Start(Steam.StartInfo(exe, args, devtools));
+                Steam.StartAgain(restarted, () => Start(Steam.StartInfo(exe, args, devtools)));
                 requestedArgsTransmitted = args.Trim().Length > 0;
             }
             var wait = Stopwatch.StartNew(); long seen = 0, seenPid = 0, seenAt = 0;

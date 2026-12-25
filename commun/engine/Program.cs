@@ -148,7 +148,11 @@ static partial class Program
     }
     // True as soon as an input may have left (RunAction, menu WM_COMMAND): before that, any error of an action comes
     // before the input.
-    [ThreadStatic] internal static bool InputStarted;
+    internal static bool InputStarted { get => inputStarted; set { inputStarted = value; InputLeft |= value; } }
+    [ThreadStatic] static bool inputStarted;
+    // The same for a whole MCP call, for its journal line only (McpLogs.cs), never for the answer: each request, a read
+    // included, resets InputStarted, never this. What proves that nothing left, or only activates a window, puts it back.
+    [ThreadStatic] internal static bool InputLeft;
     internal static object Execute(JsonElement request)
     {
         InputStarted = false;
@@ -1211,10 +1215,15 @@ static partial class Program
     }
     // Closing: WM_CLOSE posted once (never replayed), then read back for 3 s: closed, hidden, or still open with the
     // window it opened (save?) to look at.
-    static object CloseWindow(nint hwnd, Action started)
+    internal static object CloseWindow(nint hwnd, Action started)
     {
+        var left = InputLeft;
         started();
-        if (!Win32.PostMessageW(hwnd, 0x0010, 0, 0)) throw new ActionRefusedException("The close message could not be posted; nothing was sent");
+        if (!Win32.PostMessageW(hwnd, 0x0010, 0, 0))
+        {
+            InputLeft = left; // Windows took no message: a refusal in the journal
+            throw new ActionRefusedException("The close message could not be posted; nothing was sent");
+        }
         var clock = Stopwatch.StartNew();
         while (clock.ElapsedMilliseconds < 3000)
         {

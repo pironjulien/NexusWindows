@@ -366,8 +366,9 @@ static partial class McpServer
         // Windows fails such a file silently (event log only): the launch would wait for a window that never comes.
         if (plan.Kind == "executable" && !ClaudePe(plan.Executable!)) throw new ActionRefusedException("Not a Windows program (no executable header): " + Path.GetFileName(plan.Executable) + "; nothing was launched");
         state.CurrentObservation = null; state.CurrentObservationId = null;
-        NativeMcpGuard.WaitForPause();
-        using var token = ForegroundToken.Acquire("launch application"); NativeMcpGuard.RequirePause(); EmergencyStop.ThrowIfStopped();
+        state.CallApp = plan.Kind is "document" or "folder" ? null : plan.Name;
+        NativeMcpGuard.WaitForPause(launch: true);
+        using var token = ForegroundToken.Acquire("launch application"); NativeMcpGuard.RequirePause(launch: true); EmergencyStop.ThrowIfStopped();
         var probe = Win32.Probe();
         var watch = new LaunchForegroundWatch(probe.Foreground, probe.LastInput);
         void ReturnForeground() => watch.Tick();
@@ -380,7 +381,7 @@ static partial class McpServer
                 var result = ObjectOf(ExecuteInternal(request));
                 if (plan.Kind == "steam" && plan.Devtools) RegisterClaudeSteamLease(state, result, plan.Executable!);
                 var response = ClaudeFinishLaunchGuarded(state, result, show, modern, watch);
-                Journal.WriteEntry(state.Agent, Version, state.SessionId, plan.Name, "launch", Bool(result, "opened") ? "verified" : "unknown", "native:" + plan.Kind, timer.ElapsedMilliseconds, false, null);
+                JournalAction(state, plan.Name, "launch", Bool(result, "opened") ? "verified" : "unknown", "native:" + plan.Kind, timer.ElapsedMilliseconds, false, null);
                 return response;
             }
             finally { ReturnForeground(); }
@@ -527,7 +528,7 @@ static partial class McpServer
         try
         {
             var response = ClaudeFinishLaunchGuarded(state, data, show, modern, watch);
-            Journal.WriteEntry(state.Agent, Version, state.SessionId, plan.Kind is "document" or "folder" ? null : plan.Name, "launch", verified ? "verified" : "unknown", "native:" + plan.Kind, clock.ElapsedMilliseconds, false, null);
+            JournalAction(state, plan.Kind is "document" or "folder" ? null : plan.Name, "launch", verified ? "verified" : "unknown", "native:" + plan.Kind, clock.ElapsedMilliseconds, false, null);
             return response;
         }
         finally { ReturnForeground(); }

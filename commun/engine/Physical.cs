@@ -106,7 +106,15 @@ static partial class Physical
             }
         }
         var holder = Win32.GetForegroundWindow();
-        throw new ActionRefusedException($"Windows refuses to bring the window to the front (foreground held by {(holder == 0 ? "no window" : Win32.ClassName(holder))}): nothing was sent");
+        throw new ActionRefusedException(ForegroundHeld(holder == 0 ? null : Win32.ClassName(holder)));
+    }
+
+    // The holder comes before the first colon, where the journal cuts: its technical class only, up to the first character
+    // that is not one of a class name (« HwndWrapper[App.exe... » gives HwndWrapper), never a title.
+    internal static string ForegroundHeld(string? holderClass)
+    {
+        var name = System.Text.RegularExpressions.Regex.Match(holderClass ?? "", @"^[A-Za-z0-9_.#-]{1,40}").Value;
+        return $"Foreground refused by Windows, held by {(holderClass == null ? "no window" : name.Length > 0 ? name : "another window")}: the window could not be brought to the front, nothing was sent";
     }
 
     // Before each batch: emergency stop, target in front, point on the target (a window slipped in between: stop, nothing else).

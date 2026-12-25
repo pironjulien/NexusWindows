@@ -11,6 +11,26 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.23.8] - 2026-12-25
+
+### Changed
+- A `launch` given up because the user keeps typing or moving the mouse says that nothing was launched and that the same
+  launch can be sent again in a few seconds; presence that cannot be read has its own message. The tool's description and
+  the guides announce it.
+- `settle_ms` is described in the schema and the guides: the whole duration is always waited, and a `wait` step with its
+  `expect` is the way to wait for a result.
+
+### Fixed
+- `launch(app="steam", restart=true)` whose new start is held back once Steam is closed (the user is active, the start is
+  refused) says that Steam was closed and not started again, and to send the launch again without `restart`.
+- An `act`, a `launch` or a window gesture that failed before its first step wrote nothing in the shared journal. It now
+  writes one line: the first action asked for, refused, deferred (the user is active), stopped, or failed when something
+  may have been sent (bringing the window in front or back is not counted), with its short cause and the application when
+  it is known. A `focus` step is journaled under its name, no longer as `invalid`.
+- Causes cut in the logs: who holds the foreground (its window class) when Windows refuses it, a user typing or whose
+  presence cannot be read, the numbers of a region outside the image, and which of expand or collapse has an unknown
+  outcome, with the provider's error code.
+
 ## [3.23.7] - 2026-12-24
 
 ### Fixed
@@ -1873,7 +1893,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.23.7...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.23.8...HEAD
+[3.23.8]: https://github.com/pironjulien/NexusWindows/compare/v3.23.7...v3.23.8
 [3.23.7]: https://github.com/pironjulien/NexusWindows/compare/v3.23.6...v3.23.7
 [3.23.6]: https://github.com/pironjulien/NexusWindows/compare/v3.23.5...v3.23.6
 [3.23.5]: https://github.com/pironjulien/NexusWindows/compare/v3.23.4...v3.23.5

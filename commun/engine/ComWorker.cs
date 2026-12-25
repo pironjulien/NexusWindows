@@ -329,7 +329,7 @@ static partial class ComWorker
         "browserExpand" => BrowserDefaultAction(window, element, runtimeId, openOnly: true),
         "select" => WithPattern<Outcome?>(element, ComUia.SelectionItemPatternId, p => Select(p), () => null),
         // A button that only opens its popup (Edge's settings select-trigger, aria-haspopup): clicked means expanded.
-        "expand" => WithPattern<Outcome?>(element, ComUia.ExpandCollapsePatternId, p => { BeforeAct(); ComUia.CallSlot(p, 3); return new(Uia, "ExpandCollapse.Expand" + OpensPopup, EffectAfterCall(ComUia.ReadInt(p, 5) is 1 or 2)); }, () => null),
+        "expand" => WithPattern<Outcome?>(element, ComUia.ExpandCollapsePatternId, p => { BeforeAct(); WithErrorCode(() => ComUia.CallSlot(p, 3)); return new(Uia, "ExpandCollapse.Expand" + OpensPopup, EffectAfterCall(ComUia.ReadInt(p, 5) is 1 or 2)); }, () => null),
         _ => null,
     });
     // A Chromium browser's own button pressed through its MSAA default action (ComUia.ChromiumDoDefaultAction). On one
@@ -393,7 +393,7 @@ static partial class ComWorker
         {
             Func<int, bool> reached = action == "Expand" ? s => s is 1 or 2 : s => s == 0;
             return ExpandCollapseOnce(action,
-                () => { BeforeAct(); ComUia.CallSlot(pattern, action == "Expand" ? 3 : 4); },
+                () => { BeforeAct(); WithErrorCode(() => ComUia.CallSlot(pattern, action == "Expand" ? 3 : 4)); },
                 () => reached(WaitState(pattern, reached)));
         }, () => null),
         () => WithPattern<Outcome?>(element, ComUia.InvokePatternId, pattern =>
@@ -403,6 +403,14 @@ static partial class ComWorker
             return new Outcome(Uia, "Invoke (ExpandCollapsePattern absent)", "sent");
         }, () => null));
 
+    // The provider's error keeps its kind and its HRESULT, and its message starts with that code: the system text alone is
+    // localized, and the journal cuts it before the code.
+    internal static void WithErrorCode(Action call)
+    {
+        try { call(); }
+        catch (COMException error) { throw new COMException($"COM error 0x{error.HResult:X8}: {error.Message}", error.HResult); }
+        catch (Exception error) { throw new InvalidOperationException($"COM error 0x{error.HResult:X8}: {error.Message}", error); }
+    }
     internal static string EffectAfterCall(bool reached) => reached ? "applied" : "sent";
     internal static Outcome ChooseExpandCollapse(string action, bool invokeFallback, Func<Outcome?> expand, Func<Outcome?> invoke)
     {

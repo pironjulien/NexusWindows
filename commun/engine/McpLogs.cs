@@ -38,6 +38,15 @@ static partial class McpServer
         // logs of 16/12/2026: six failed typeText on Notepad recorded as « Target » alone, the cause cut at the quote).
         if (System.Text.RegularExpressions.Regex.Match(message, "^(Target|Ambiguous target|Ambiguous field target) \"[^\"]*\"(:| )?\\s*(absent from current observation)?") is { Success: true } named)
             return named.Groups[3].Success ? "Target absent from current observation: look again (nothing was sent)" : named.Groups[1].Value + " (several elements match)";
+        // Causes made of fixed words, class names and numbers only: kept whole, even when the call holds one of their words.
+        if (Regex.Match(message, @"^(Foreground refused by Windows, held by [A-Za-z0-9_.# -]+|Region outside current image, [0-9.,-]+ in [0-9.]+ x [0-9.]+|\d+ windows match)") is { Success: true } exact)
+            return exact.Value.TrimEnd();
+        if (Regex.Match(message, "^(Expand|Collapse) outcome unknown, (COM error 0x[0-9A-F]{8})?") is { Success: true } transition)
+        {
+            var known = transition.Value.TrimEnd(',', ' ');
+            var rest = DebugDiagnostic(message[transition.Length..].TrimStart(':', ';', ' '), mode, caller);
+            return transition.Groups[2].Success || rest == null || rest == DiagnosticOmitted ? known : known + ", " + rest;
+        }
         // Errors can echo a caller's key, target or typed text without quotes or punctuation: these fixed categories are
         // kept alone, never with their suffix.
         foreach (var category in new[] { "Target not found", "Target missing", "Irreversible action", "Application identity changed", "Window identity changed", "Emergency stop", "Unknown modifier", "Unknown key", "Incomplete key combination", "User resumed", "Interaction budget expired",
@@ -48,7 +57,8 @@ static partial class McpServer
             "A previous simulated press in this application is not finished", "Password controls require the dedicated supported workflow", "Password controls are refused", "Text input requires an editable field",
             "The field is read-only", "The field became disabled", "The command is not in the required open menu", "The Explorer view changed", "Routine target/context changed",
             "Unknown tool", "Unknown selector field", "Unsupported native action", "No window matches",
-            "Target absent from the current window", "The target window is not at the point aimed at",
+            "Target absent from the current window", "The target window is not at the point aimed at", "This index was not displayed in the previous look",
+            "User presence is not known reliably", "The user is typing or moving the mouse", "Steam was closed but not started again",
             "An interaction needs semantic steps with an explicit postcondition for every step", "An interaction requires permission for foreground input",
             // Launch refusals share words with the arguments they refuse (--profile-directory and « profile »): cleaned as
             // ordinary messages they passed for an echo of the call, and only the exception's type was left (22/12/2026).
@@ -302,8 +312,7 @@ static partial class McpServer
             var ok = error == null && !Bool(response, "isError") && (paused || !explicitFailure && !unresolved || tool == "act" && SentWithoutExpectOnly(data));
             if (!new[] { "windows", "look", "act", "launch", "window", "notifications", "clipboard", "logs", "rpc" }.Contains(tool)) tool = "invalid";
             var caller = CallerValues(args);
-            // The window the call resolved; before any resolution, a window named by its executable (never a title).
-            var app = state.CallApp ?? (Str(args, "window") is { } named && Regex.IsMatch(named.Trim(), @"^[A-Za-z0-9_.-]{1,64}\.exe$", RegexOptions.IgnoreCase) ? named.Trim() : null);
+            var app = CallApplication(state, args);
             var raw = new JsonObject { ["ts"] = DateTimeOffset.UtcNow.ToString("O"), ["tool"] = tool, ["ms"] = milliseconds, ["ok"] = ok,
                 ["error"] = error != null ? DebugException(error, caller) : ok ? null : FailureCause(data, caller), ["args"] = args.DeepClone(), ["steps"] = data?["steps"]?.DeepClone() ?? new JsonArray(),
                 ["app"] = app, ["version"] = Version, ["session"] = state.SessionId, ["requested"] = requested };
@@ -312,6 +321,56 @@ static partial class McpServer
             File.AppendAllText(Path.Combine(directory, $"{DateTime.Now:yyyy-MM-dd}.jsonl"), record.ToJsonString(JsonOut) + "\n", new UTF8Encoding(false));
         }
         catch { /* Diagnostic persistence never changes or repeats the operation. */ }
+    }
+    // The window the call resolved; before any resolution, a window named by its executable (never a title).
+    static string? CallApplication(SessionState state, JsonObject args) =>
+        state.CallApp ?? (Str(args, "window") is { } named && Regex.IsMatch(named.Trim(), @"^[A-Za-z0-9_.-]{1,64}\.exe$", RegexOptions.IgnoreCase) ? named.Trim() : null);
+    // A gesture's line of the shared journal, noted on the call.
+    static void JournalAction(SessionState state, string? app, string? kind, string? status, string? technique, long milliseconds, bool foreground, string? error)
+    {
+        state.CallJournaled = true;
+        Journal.WriteEntry(state.Agent, Version, state.SessionId, app, kind, status, technique, milliseconds, foreground, error);
+    }
+    // The one line of an act, a launch or a window gesture that failed before writing any (shared FORMAT.md: one line per
+    // refusal): `refus` or `différé` when nothing left, `✗` only when something may have.
+    internal static void JournalFailure(SessionState state, string name, JsonObject args, long milliseconds, Exception error)
+    {
+        try
+        {
+            var tool = state.Agent == "antigravity" ? CanonicalNormalizeToolName(name) : name;
+            if (state.CallJournaled || tool is not ("act" or "launch" or "window")) return;
+            var status = error switch
+            {
+                EmergencyStopException => "stopped",
+                GuardRailException => "refused", // thrown before the gesture it judges, whatever prepared it
+                // A launch already under way (Steam closed for its restart) is a failure, not a launch put off.
+                JulienActiveException when tool != "launch" || !Program.InputLeft => "deferred",
+                UserApplicationUnavailableException => "refused", // nothing was launched, by its very meaning
+                _ when Program.InputLeft => "failed",
+                TimeoutException when error.Message.StartsWith("Foreground token unavailable", StringComparison.Ordinal) => "deferred",
+                _ => "refused",
+            };
+            var cause = DebugDiagnostic(error.Message, DiagnosticMode.Fresh, CallerValues(args));
+            JournalAction(state, CallApplication(state, args), RequestedAction(state.Agent, name, tool, args), status, null, milliseconds, false,
+                cause == null || cause == DiagnosticOmitted ? error.GetType().Name : cause);
+        }
+        catch { /* The journal never changes an answer. */ }
+    }
+    // The first action a call asked for, as the journal names it: "routine" for a replay or its management, "invalid" when
+    // the call names none.
+    internal static string RequestedAction(string agent, string name, string tool, JsonObject args)
+    {
+        if (tool == "launch") return "launch";
+        if (tool == "window") return name == "computer_close_window" || Str(args, "action") == "close" ? "close" : "window";
+        if (agent == "antigravity")
+        {
+            args = args.DeepClone().AsObject(); args.Remove("submit"); // refused by the translation, which names the gesture
+            args = TranslateNativeAlias(name, args);
+        }
+        if ((args["steps"] as JsonArray)?.FirstOrDefault() is not JsonObject step)
+            return new[] { "routine", "remember", "continuation", "operation" }.Any(key => args[key] != null) ? "routine" : "invalid";
+        try { return StepKind(Str(step, "kind", Str(step, "do", Str(step, "action", "")))); }
+        catch (InvalidOperationException) { return "invalid"; }
     }
     // An exception's type and its message's safe head (a fixed category, else the journal's cleaning), never a value of
     // the call itself.
@@ -340,12 +399,19 @@ static partial class McpServer
     static JsonObject CallToolLogged(SessionState state, string name, JsonObject args, bool modern)
     {
         if (name == "logs") return CallTool(state, name, args, modern);
-        state.CallApp = null; state.ReadAfterInput = null; // a read is reused only within the call that made it
+        state.CallApp = null; state.CallJournaled = false; Program.InputLeft = false; state.ReadAfterInput = null; // a read is reused only within the call that made it
         var timer = Stopwatch.StartNew();
-        try { var result = CallTool(state, name, args, modern); WriteDebugRecord(state, name, args, result, timer.ElapsedMilliseconds); return result; }
+        try
+        {
+            var result = CallTool(state, name, args, modern); WriteDebugRecord(state, name, args, result, timer.ElapsedMilliseconds);
+            // A refusal answered with the window as it is now (a stale observation) is a refusal like the others.
+            if (Bool(result, "isError")) JournalFailure(state, name, args, timer.ElapsedMilliseconds, new ActionRefusedException(Str(result["structuredContent"], "message")));
+            return result;
+        }
         catch (Exception error)
         {
             WriteDebugRecord(state, name, args, null, timer.ElapsedMilliseconds, error);
+            JournalFailure(state, name, args, timer.ElapsedMilliseconds, error);
             if (Environment.GetEnvironmentVariable("NEXUS_WINDOWS_DEBUG_STACK") == "1") Console.Error.WriteLine(error.StackTrace);
             throw;
         }

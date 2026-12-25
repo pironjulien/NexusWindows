@@ -28,10 +28,11 @@ static partial class McpServer
     // A window the app hid in the notification area (closed to the tray, process still running) is brought back behind the
     // user's windows, without activation, at its own place (window placement): the three agents can then see it and act
     // in it while the user keeps working. Same boundary as the window tool (token, pause, identity).
-    static string BringBackHidden(SessionState state, (long Id, string App, string Title, long Pid) target)
+    internal static string BringBackHidden(SessionState state, (long Id, string App, string Title, long Pid) target)
     {
-        var outcome = ObjectOf(ExecuteWindowTool(state, target, "restore", new JsonObject()));
-        return Str(outcome, "status");
+        var left = Program.InputLeft; // showing the window is not the gesture asked for: the journal does not count it
+        try { return Str(ObjectOf(ExecuteWindowTool(state, target, "restore", new JsonObject())), "status"); }
+        finally { Program.InputLeft = left; }
     }
     internal static string ShellClass(string name) => name == "taskbar" ? "Shell_TrayWnd" : name == "desktop" ? "Progman" : "";
     // Explorer's taskbar or desktop, null when this desktop has none: a desktop without an Explorer shell (kiosk, custom
