@@ -37,6 +37,9 @@ Ours:
 - No task-specific code, prompt or rule: the system prompt and tools are the same for all tasks.
 - The agent was developed on 12 rehearsal tasks only (`rehearsal.json`: one per domain, drawn with a fixed seed).
   `summarize.py` reports the full score with and without them.
+- That holds for the agent (its loop and prompt), not for the product: general defects of NexusWindows were also fixed after
+  the full runs of December 2026 on the same 154 tasks (`results/full-*`), so the full score of a later release is not a
+  held-out score. A gain over December cannot be credited to the product alone either: the model changed as well.
 - One pass, every task, no retries chosen by result, no best-of-n.
 
 ## Cost
@@ -97,6 +100,8 @@ in front as it starts).
 | r6 | 3.20.12 (A1–A7) | 6.1/12 | 1 task, 4 events | 0 | 3 tasks, 7 times | 0 | 3.90 $ |
 | r7 | + stale-look answer, Enter in front when idle | 7.1/12 | 1 task, 4 events | 0 | 3 tasks, 8 times | 0 | 3.64 $ |
 | r8 | + batch ending with a wait (final 3.20.12) | 5.1/12 | 0 | 0 | 4 tasks, 10 times | 0 | 4.07 $ |
+| r20 (Opus 5.6) | 3.23.8 | 8.9/12 | 1 task, 125 events | 0 | 2 tasks, 6 times | 1 | 3.60 $ |
+| r21 (Opus 5.6) | 3.24.0 before its release: search suggestions, Paint's arrow keys | 10.9/12 | 1 task, 2 events | 0 | 2 tasks, 6 times | 1 | 3.84 $ |
 
 No window was brought in front by real input or by NexusWindows activating it: after a background gesture, the
 applications activated their own windows (Chrome's new window once its intro page closed, LibreOffice's « Confirm

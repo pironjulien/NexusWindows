@@ -24,6 +24,7 @@ class RunStopTests(unittest.TestCase):
         for status in (401, 402, 403):
             self.assertIsNotNone(run_stop.api_refusal(StatusError(status, "invalid x-api-key")))
         self.assertIsNotNone(run_stop.api_refusal(StatusError(400, "Your credit balance is too low to access the Anthropic API.")))
+        self.assertIsNotNone(run_stop.api_refusal(StatusError(400, "You have reached your specified API usage limits. You will regain access on 2027-02-01 at 00:00 UTC.")))
         # A bad request of one call, an overload or a rate limit is that call's failure, not the run's end.
         for status, text in ((400, "messages: text content blocks must be non-empty"), (429, "rate limited"), (529, "overloaded"), (None, "connection reset")):
             self.assertIsNone(run_stop.api_refusal(StatusError(status, text)))

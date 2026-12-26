@@ -559,11 +559,21 @@ static partial class McpServer
                     "click" when action == "check" => JsonValue.Create(true), "click" when action == "uncheck" => JsonValue.Create(false),
                     "click" when field == "checked" => JsonValue.Create(!Bool(target, "checked")), _ => JsonValue.Create(true),
                 };
-                step["expect"] = new JsonObject { ["selector"] = selector!.DeepClone(), ["field"] = field, ["equals"] = wanted };
+                step["expect"] = SuggestionsClosed(snapshot, step, target) is { } closed ? closed
+                    : new JsonObject { ["selector"] = selector!.DeepClone(), ["field"] = field, ["equals"] = wanted };
             }
         }
         if (action is "check" or "uncheck" && target != null && target["checked"] == null) throw new ActionRefusedException("Target exposes no checked state");
         return step;
+    }
+    // What proves that a click on a suggestion of a search box, or a select on their list, chose it: its popup has closed.
+    // The item reads selected while nothing is chosen yet (Program.SuggestionsPopup). Null for any other step or target.
+    internal static JsonObject? SuggestionsClosed(JsonObject snapshot, JsonObject step, JsonObject? target)
+    {
+        if (target == null || !(Str(step, "kind") == "select" || Str(step, "kind") == "click" && PlainClick(step) && Str(target, "role") == "listitem") || InWebPage(snapshot, target)) return null;
+        var above = (target["ancestors"] as JsonArray ?? []).Select(i => i!.GetValue<int>()).ToHashSet();
+        var popup = Elements(snapshot).OfType<JsonObject>().FirstOrDefault(e => Str(e, "automationId") == Program.SuggestionsPopup && above.Contains((int)Number(e, "index", -1)));
+        return popup == null ? null : new JsonObject { ["selector"] = new JsonObject { ["role"] = Str(popup, "role"), ["automationId"] = Program.SuggestionsPopup }, ["exists"] = false };
     }
     internal static JsonObject NormalizeExpectation(JsonObject snapshot, JsonObject original)
     {
@@ -938,6 +948,8 @@ static partial class McpServer
             for (var i = 1; i < segments.Length; i++)
                 if (GardeFous.Plain(segments[i - 1]) is not ("send to" or "envoyer vers")) triggers.Add(new JsonObject { ["name"] = segments[i - 1] + " " + segments[i], ["role"] = "menuitem" });
         }
+        // A suggestion picked by a select is invoked like a clicked one (Program.SuggestionsPopup): the same guard.
+        if (kind == "select" && SuggestionsClosed(observation, step, target) != null) triggers.Add(new JsonObject { ["name"] = Str(step, "option"), ["role"] = "listitem" });
         // ValuePattern/WM_SETTEXT replace field contents, including newlines, without pressing Enter.
         // A transport that really types Enter rechecks the current submission context at that boundary.
         var keyKinds = kind == "key" ? GardeFous.KeyKinds(Str(step, "key")) :
@@ -1176,6 +1188,10 @@ static partial class McpServer
             }
         }
         if (kind == "key" && target != null && !Bool(target, "focused")) throw new ActionRefusedException("The named key target is not focused; first click it with a focused:true postcondition, then send the key");
+        // Whatever the step expects, a suggestion is chosen only once its popup has closed. The automatic expect of a select
+        // prepared before the suggestions showed (the list's value) gives way: the list leaves with the popup.
+        if (SuggestionsClosed(snapshot, step, semanticTarget) is { } suggestionsClosed && !JsonNode.DeepEquals(step["expect"], suggestionsClosed))
+            step["expect"] = step["expect"] is JsonObject own && !(kind == "select" && Str(own, "field") == "value" && JsonNode.DeepEquals(own["selector"], selector) && JsonNode.DeepEquals(own["equals"], step["option"])) ? new JsonObject { ["all"] = new JsonArray(own.DeepClone(), suggestionsClosed) } : suggestionsClosed;
         CheckGesture(state, step, snapshot, target, textSubmit);
         if (!Bool(step, "confirm")) foreach (var button in underPoint) CheckPermanentDeletion(step, snapshot, button, [button]);
         if (step["expect"] is JsonObject expect && ExpectationHolds(state, snapshot, expect, ocr: true))

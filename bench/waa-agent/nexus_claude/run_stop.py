@@ -4,7 +4,8 @@ Three reasons, each a SystemExit (run.py's per-task `except Exception` does not 
 with its summary written instead of going on task after task:
 - "budget": the run's spending cap is reached (BudgetExhausted): a normal end, the chain goes on to the next run;
 - "stop": the chain's stop file was touched after this run started (waa-chain.ps1 -Stop), checked between tasks;
-- "api": the API refused the key or the account (401, 402, 403, or a 400 that says the credit balance is too low):
+- "api": the API refused the key or the account (401, 402, 403, or a 400 that says the credit balance is too low or the
+  account's usage limit is reached):
   every later task would fail the same way, for hours, and no score could come of it (audit of 18/12/2026: before,
   each task logged the 401 and the next one started).
 
@@ -62,6 +63,6 @@ def api_refusal(error):
     text = str(error)
     if status in (401, 402, 403):
         return "the API refused the key or the account (HTTP %d): %s" % (status, text[:300])
-    if status == 400 and "credit balance" in text.lower():
-        return "the API account has no credit left (HTTP 400): %s" % text[:300]
+    if status == 400 and ("credit balance" in text.lower() or "usage limits" in text.lower()):
+        return "the API account has no credit left or reached its spending limit (HTTP 400): %s" % text[:300]
     return None

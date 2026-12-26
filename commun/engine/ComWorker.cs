@@ -97,7 +97,7 @@ static partial class ComWorker
                 "appendValue" => AppendValue(window, element, request, Text("text")),
                 "expandCollapse" => ExpandCollapse(element, Text("action"), request.TryGetProperty("invokeFallback", out var fb) && fb.ValueKind == JsonValueKind.True),
                 "selectItem" => SelectItem(window, element, request.GetProperty("containerRuntimeId").EnumerateArray().Select(e => e.GetInt32()).ToArray()),
-                "selectOption" => SelectOption(element, Text("option"), request.TryGetProperty("combo", out var c) && c.GetBoolean()),
+                "selectOption" => SelectOption(window, element, Text("option"), request.TryGetProperty("combo", out var c) && c.GetBoolean(), request.TryGetProperty("suggestion", out var s) && s.GetBoolean()),
                 _ => throw new InvalidOperationException("Unknown COM worker operation"),
             };
             return new ProgramKeyActionJson(ok: true, technique: outcome.Technique, mechanism: outcome.Mechanism, effect: outcome.Effect);
@@ -445,8 +445,9 @@ static partial class ComWorker
     }
     // UIA list or combo box (WPF, XAML, Chromium): an option already published under the container, otherwise expanding
     // without focus, choice through SelectionItem, then collapsing (always for a combo box, otherwise if it was collapsed).
-    // Option matching: a unique exact match, then a unique case-insensitive one; never partial.
-    static Outcome SelectOption(nint container, string option, bool combo)
+    // Option matching: a unique exact match, then a unique case-insensitive one; never partial. A suggestion of a search box
+    // is invoked, as a click on it does: selecting it only previews it (Program.SuggestionsPopup).
+    static Outcome SelectOption(nint window, nint container, string option, bool combo, bool suggestion)
     {
         var expand = ComUia.Pattern(container, ComUia.ExpandCollapsePatternId);
         try
@@ -487,9 +488,9 @@ static partial class ComWorker
             try
             {
                 Outcome selected;
-                try { selected = WithPattern(item, ComUia.SelectionItemPatternId, Select, () => throw Before("Option is not selectable")); }
+                try { selected = suggestion ? Click(window, item, [], ["invoke", "select"]) : WithPattern(item, ComUia.SelectionItemPatternId, Select, () => throw Before("Option is not selectable")); }
                 catch (BackgroundNotApplicableException error) when (opened) { throw new InvalidOperationException(error.Message + " (list was expanded; outcome unknown)"); }
-                selected = selected with { Mechanism = (opened ? "ExpandCollapse+" : realized ? "ItemContainer+VirtualizedItem.Realize+" : "") + "SelectionItem.Select" };
+                selected = selected with { Mechanism = (opened ? "ExpandCollapse+" : realized ? "ItemContainer+VirtualizedItem.Realize+" : "") + selected.Mechanism };
                 return combo || opened ? Close(container, selected) : selected;
             }
             finally { ComUia.Release(item); }

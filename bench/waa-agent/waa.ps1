@@ -60,8 +60,8 @@ if ($Mode -ne 'prepare' -and -not $Replay -and -not $KeyFile) { throw '-KeyFile:
 $Distro = 'Ubuntu-24.04'
 $WaaRepo = 'https://github.com/microsoft/WindowsAgentArena'
 $WaaCommit = 'eb220c4dcf64babefc1bfc287edda91ab04132ed'
-$NexusVersion = '3.23.6'
-$NexusSha256 = 'c4e67e4cc00db979302bd3d6a14176e58eb0f2003d7d919db97a0f03d4d82ba9'
+$NexusVersion = '3.23.8'
+$NexusSha256 = '99475ca9c8720fbecf84898a35b567b3d8ef9aaff20ee47f76a4c55164b264da'
 $IsoUrl = 'https://go.microsoft.com/fwlink/?LinkId=2382600&clcid=0x409&culture=en-us&country=us'
 $Root = '/root/waa'                      # in the WSL distro (ext4: fast bind mounts for the 30 GB disk)
 $Here = $PSScriptRoot
@@ -259,16 +259,16 @@ mkdir -p `$run/results
 # A resumed run starts with no stop reason and no summary of its earlier part: a part that fails before its summary
 # must not be read as the earlier part's end (a stale « budget » would let the chain go on).
 rm -f `$run/results/run-stop.json `$run/results/summary.json `$run/results/summary.md
-if [ ! -f `$run/storage/windows.boot ]; then
-  echo "Copying the golden image for this run"
-  rm -rf `$run/storage && cp -a --sparse=always `$golden `$run/storage
-fi
 name=winarena-nexus
 # One VM at a time: a run (or a dry run, or the lab) already up is never removed by another one.
 for other in `$name winarena-lab winarena-nexus-prepare; do
   if docker ps --format '{{.Names}}' | grep -qx `$other; then echo "A VM is already up (`$other): one run at a time, nothing started"; exit 6; fi
 done
 docker rm -f `$name >/dev/null 2>&1 || true
+# Always a fresh copy: a run cut short (power, reboot, WSL stopped) leaves a dirty or half-copied disk behind, on which
+# Windows would start in Automatic Repair, or with an earlier task's state.
+echo "Copying the golden image for this run"
+rm -rf `$run/storage && cp -a --sparse=always `$golden `$run/storage
 docker run -d --name `$name --platform linux/amd64 --device=/dev/kvm \
   -e RAM_SIZE=8G -e CPU_CORES=8 --cpus $cpus -p 127.0.0.1:8006:8006 \
   -e ANTHROPIC_API_KEY -e NEXUS_WAA_BUDGET_USD -e NEXUS_WAA_EFFORT -e NEXUS_WAA_STRICT -e NEXUS_WAA_AGENT -e NEXUS_WAA_REPLAY \

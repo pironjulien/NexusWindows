@@ -9,7 +9,7 @@ sealed record ProgramRunActionJson(bool ok, string technique, string mechanism, 
 sealed record ProgramRunActionJson2(long before, long after, [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] long? watchFrom = null);
 sealed record ProgramForegroundActionJson(string op, long windowId, int[] runtimeId, long nativeWindow);
 sealed record ProgramBackgroundActionJson(string op, long windowId, int[] runtimeId, int[] containerRuntimeId);
-sealed record ProgramBackgroundActionJson2(string op, long windowId, int[] runtimeId, long nativeWindow, string option, bool combo);
+sealed record ProgramBackgroundActionJson2(string op, long windowId, int[] runtimeId, long nativeWindow, string option, bool combo, bool suggestion);
 sealed record ProgramMenuByNamesJson(string name, string? automationId);
 sealed record ProgramMenuByNamesJson2(string name);
 sealed record ProgramMenuByNamesJson3(string op, long windowId, int[] runtimeId, object[] path);

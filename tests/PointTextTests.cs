@@ -284,6 +284,7 @@ public class PointTextTests
     [Fact]
     public void A_drawn_send_button_clicked_by_its_coordinates_waits_for_the_user()
     {
+        Assert.SkipWhen(DisplayState.IsOff(), "Screens asleep: the lab's drawing has no pixels to read back by OCR; run while the screens are on.");
         using var lab = new Lab();
         JsonObject Act(string at, string kind = "click")
         {
@@ -343,6 +344,7 @@ public class PointTextTests
     [Fact]
     public void A_wpf_button_without_a_name_is_judged_on_its_own_label_in_a_named_tab_or_row()
     {
+        Assert.SkipWhen(DisplayState.IsOff(), "Screens asleep: the lab's drawing has no pixels to read back by OCR; run while the screens are on.");
         using var lab = new Lab();
         JsonObject Act(long window, string id, bool byPoint, double across = 0.08)
         {

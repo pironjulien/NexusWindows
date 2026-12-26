@@ -232,6 +232,7 @@ static partial class McpServer
             var preparationInputAttempted = false;
             var alreadyTrue = false; // refused before any input because its postcondition already holds: the routine is intact
             JsonObject? stepBefore = null; // the step's last observation, reused by the brief foreground key below
+            var pointer = PointerWatch.Reader();
             Program.InputStarted = false;
             try
             {
@@ -299,6 +300,7 @@ static partial class McpServer
                 catch (Exception e) { stepResult = RoutineFailure(e, Program.InputStarted); }
                 finally { state.BriefKey = false; }
             }
+            PointerWatch.Report(step, stepResult, pointer, PointerWatch.Reader, Thread.Sleep);
             stepResult["index"] = i; stepResult["action"] = Str(step, "kind"); results.Add(EngineJson.Node(stepResult));
             JournalAction(state, named.App, Str(step, "kind"), Str(stepResult, "status"), Str(stepResult, "technique"), actionTimer.ElapsedMilliseconds, Bool(stepResult, "foregroundTaken"), Str(stepResult, "message"));
             JournalDialogWatch(state, named.App, Bool(stepResult, "foregroundTaken"));

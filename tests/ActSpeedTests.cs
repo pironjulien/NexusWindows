@@ -87,15 +87,15 @@ public class ActSpeedTests
         readonly Process process;
         public readonly long Window;
         readonly List<string> events = [];
-        public SpeedLab()
+        public SpeedLab(string script = "wpf_speed_lab.ps1")
         {
             var start = new ProcessStartInfo("powershell.exe") { RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true, StandardOutputEncoding = new System.Text.UTF8Encoding(false) };
             foreach (var argument in new[] { "-NoProfile", "-STA", "-ExecutionPolicy", "Bypass", "-File",
-                Path.Combine(TestEnvironment.RepositoryRoot, "tests", "fixtures", "wpf_speed_lab.ps1") })
+                Path.Combine(TestEnvironment.RepositoryRoot, "tests", "fixtures", script) })
                 start.ArgumentList.Add(argument);
             process = Process.Start(start)!;
             var ready = process.StandardOutput.ReadLineAsync();
-            Assert.True(ready.Wait(TimeSpan.FromSeconds(60)) && ready.Result is not null, "WPF speed lab did not start");
+            Assert.True(ready.Wait(TimeSpan.FromSeconds(60)) && ready.Result is not null, script + " did not start");
             Window = JsonNode.Parse(ready.Result!)!["top"]!.GetValue<long>();
             new Thread(() => { while (process.StandardOutput.ReadLine() is { } line) lock (events) events.Add(line); }) { IsBackground = true }.Start();
         }

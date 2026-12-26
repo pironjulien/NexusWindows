@@ -8,7 +8,7 @@ using System.Text.RegularExpressions;
 
 static partial class McpServer
 {
-    internal static readonly string[] DebugStepFields = ["n", "index", "do", "action", "method", "technique", "status", "success", "verified", "ok", "already", "preuve", "error_type", "ms", "foregroundTaken", "foregroundReturned", "error", "message", "attempts"];
+    internal static readonly string[] DebugStepFields = ["n", "index", "do", "action", "method", "technique", "status", "success", "verified", "ok", "already", "preuve", "error_type", "ms", "foregroundTaken", "foregroundReturned", "cursorMoved", "error", "message", "attempts"];
     internal const string DiagnosticOmitted = "Diagnostic detail omitted; inspect status and technique";
     // Legacy: a record written before 3.18.6 (fixed categories only, its text was never cleaned). Fresh: a message of
     // this call, cleaned now against the call's own arguments. Stored: a cause already cleaned when it was written.

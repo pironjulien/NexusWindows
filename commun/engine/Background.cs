@@ -280,6 +280,10 @@ static partial class Program
                     if (target.Role == "treeitem") return UiaClick(window, target, invoke: false, select: true);
                     throw NothingSent("Win32 control without a silent background technique (UIA Invoke would take the foreground)");
                 }
+                // A suggestion of a search box: selecting it only previews it (the text shows, the suggestions stay open, nothing
+                // is chosen: Clock's « Add new location », WindowsAgentArena rehearsal of 26/12/2026); invoking it chooses it.
+                if (target.Role == "listitem" && target.HasInvoke && IsSuggestion(target, nodes))
+                    return InvokeItem(window, target) with { Mechanism = "Invoke (suggestion)" };
                 if (target.Role == "listitem" && AncestorNode(target, nodes, "combobox") is { } container)
                 {
                     // Option of an open UIA combo box: picked, then the list closed again.
@@ -316,7 +320,7 @@ static partial class Program
                 if (classic && cls == "combobox") return ComboSelect(own, option);
                 if (classic && cls == "listbox") return ListBoxSelect(own, option);
                 if (classic) throw NothingSent("Classic list without a message technique: UIA Select would be silent");
-                return FirstCall(() => ComBridge.Call(new ProgramBackgroundActionJson2(op: "selectOption", windowId: (long)window, runtimeId: target.RuntimeId, nativeWindow: (long)target.NativeWindow, option: option, combo: target.Role == "combobox")));
+                return FirstCall(() => ComBridge.Call(new ProgramBackgroundActionJson2(op: "selectOption", windowId: (long)window, runtimeId: target.RuntimeId, nativeWindow: (long)target.NativeWindow, option: option, combo: target.Role == "combobox", suggestion: IsSuggestion(target, nodes))));
             }
             default: throw new InvalidOperationException("Unknown native operation");
         }
@@ -918,7 +922,12 @@ static partial class Program
         if (target.FrameworkId is "Win32" or "WinForm" || ComUia.IsSynthetic(target.RuntimeId) || ChromiumInput.HasChromiumContent(window) ||
             target.Role is not ("listitem" or "treeitem" or "dataitem") || !target.HasInvoke)
             throw NothingSent("Double click: no background technique for this control (only a list or tree item with UI Automation Invoke)");
-        return FirstCall(() => ComBridge.Call(new ProgramUiaClickJson(op: "click", windowId: (long)window, runtimeId: target.RuntimeId, nativeWindow: (long)target.NativeWindow, order: new[] { "invoke" })))
-            with { Mechanism = "Invoke (double click: open)" };
+        return InvokeItem(window, target) with { Mechanism = "Invoke (double click: open)" };
     }
+    static Outcome InvokeItem(nint window, Node target) =>
+        FirstCall(() => ComBridge.Call(new ProgramUiaClickJson(op: "click", windowId: (long)window, runtimeId: target.RuntimeId, nativeWindow: (long)target.NativeWindow, order: new[] { "invoke" })));
+    // The popup of a XAML search box (AutoSuggestBox, UWP and WinUI): the name of this part in the control's own template.
+    internal const string SuggestionsPopup = "SuggestionsPopup";
+    // A suggestion, or the list that holds them; never in a web page, whose own list may bear any id.
+    static bool IsSuggestion(Node target, List<Node> nodes) => target.FrameworkId != "Chrome" && target.Ancestors.Any(i => nodes[i].AutomationId == SuggestionsPopup);
 }

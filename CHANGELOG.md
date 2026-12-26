@@ -11,6 +11,24 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.24.0] - 2026-12-26
+
+### Added
+- An `act` step says when the user's real mouse pointer moved while nobody touched the mouse or the keyboard:
+  `cursorMoved`, with a sentence saying that the application very likely moved it itself. At the slightest doubt (any input
+  around the step, a pointer that cannot be read) nothing is said, and the pointer is never put back. The logs keep it and
+  the guides describe it.
+
+### Fixed
+- Arrow keys sent in the background to Paint could move the user's real mouse pointer without a word in the answer: its
+  canvas answers them that way. They are now refused before anything is sent, in Paint's whole main window except its
+  classic text fields, and never take the automatic brief foreground: only `foreground: true` allows them. Paint's other
+  keys and its dialog boxes are unchanged.
+- A click on a suggestion of a Windows search box (Clock's « Add new location ») answered ✓ while the suggestion was only
+  previewed and nothing was chosen. The suggestion is now really chosen, and the step is ✓ only once the suggestions have
+  closed, otherwise `~`. The same goes for a `select` aimed at the list of suggestions, whose option is now guarded like a
+  clicked one: a label that sends, pays or deletes needs the user's yes.
+
 ## [3.23.8] - 2026-12-25
 
 ### Changed
@@ -1893,7 +1911,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.23.8...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.24.0...HEAD
+[3.24.0]: https://github.com/pironjulien/NexusWindows/compare/v3.23.8...v3.24.0
 [3.23.8]: https://github.com/pironjulien/NexusWindows/compare/v3.23.7...v3.23.8
 [3.23.7]: https://github.com/pironjulien/NexusWindows/compare/v3.23.6...v3.23.7
 [3.23.6]: https://github.com/pironjulien/NexusWindows/compare/v3.23.5...v3.23.6

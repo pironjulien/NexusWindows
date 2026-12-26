@@ -69,6 +69,8 @@ code or create a second client for an ordinary task. A step is `kind` + its fiel
    - `status`, `technique`, `foregroundTaken` and `progress` report what happened. Use the returned observation
      for the next action; the changes listed after a `~` are that fresh look. Changes that do not show the effect, or a
      failed/refused step, need another one before deciding what remains.
+   - `cursorMoved` on a step: the user's real mouse pointer moved although nobody touched the mouse or keyboard, so the
+     application very likely moved it itself. Do not repeat that gesture in the background.
    - "no visible effect" without a check: do not replay blindly, `look` first.
    - A click that closes its own window (a dialog's OK) is ✓ by the closure (window handle destroyed); an `expect` on
      that window can no longer be read and stays `~`: check the effect in the window that remains.

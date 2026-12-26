@@ -151,6 +151,25 @@ public class WaaChainTests
         Assert.True(File.GetLastWriteTime(stop) > DateTime.Now.AddMinutes(-1));
     }
 
+    // A power cut or a reboot leaves the lock behind, and its process number may belong to any later program: the chain
+    // resumes. A lock written by a process still running keeps a second chain out.
+    [Fact]
+    public void A_lock_left_by_a_cut_does_not_block_the_resume()
+    {
+        using var chain = new Chain(new { a = Ok() });
+        Directory.CreateDirectory(chain.State);
+        var held = Path.Combine(chain.State, "chain.lock");
+        File.WriteAllText(held, $"{Environment.ProcessId}");
+        var (exit, output, calls) = chain.Run("-Runs", "a|-Mode full -BudgetUsd 5");
+        Assert.NotEqual(0, exit);
+        Assert.Contains("already running", output);
+        Assert.Empty(calls);
+        File.SetLastWriteTime(held, Process.GetCurrentProcess().StartTime.AddHours(-1));   // written before that program started
+        (exit, output, calls) = chain.Run("-Runs", "a|-Mode full -BudgetUsd 5");
+        Assert.True(exit == 0, output);
+        Assert.Equal(["a 5"], calls);
+    }
+
     // The API key's file is private to the PC: the caller names it, the chain hands it to every run (a path with a space
     // stays one argument), and no public script holds a default path.
     [Fact]

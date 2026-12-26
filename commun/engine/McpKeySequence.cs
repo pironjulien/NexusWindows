@@ -314,7 +314,7 @@ static partial class McpServer
             else try { outcome = ObjectOf(ExecuteInternal(request)); }
             catch (BackgroundNotApplicableException) when (!devtools && !Program.InputStarted && physicalAllowed)
             { request["operation"] = "physical"; request["action"] = "key"; outcome = NativeFallbackAttempt(() => PhysicalNative(state, request), () => Program.InputStarted); }
-            catch (BackgroundNotApplicableException e) when (!devtools && !Program.InputStarted && !physicalAllowed) { throw new ForegroundNeededException(e.Message); }
+            catch (BackgroundNotApplicableException e) when (!devtools && !Program.InputStarted && !physicalAllowed) { throw Keys.NeedsForeground(e); }
             if (!entry.Checked && KeyDeliveryConfirmed(outcome)) throw new AfterInputException("Keyboard transport returned without its entry guard; inspect before deciding anything else", new InvalidOperationException("Missing key entry guard"));
             last = outcome; return outcome;
         }, () => Program.InputStarted, () => ProveNative(state, step, snapshot, last, inputEverSent: true));

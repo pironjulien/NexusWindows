@@ -37,12 +37,18 @@ New-Item -ItemType Directory -Force $StateDir | Out-Null
 $log = Join-Path $StateDir 'chain.log'
 $lock = Join-Path $StateDir 'chain.lock'
 $stopFile = Join-Path $StateDir 'chain.stop'
+# The process named by the lock, only if it is the one that wrote it: after a power cut or a reboot, that number may
+# belong to any program started since, and the chain would never resume.
+function Get-ChainProcess {
+    if (-not (Test-Path -LiteralPath $lock)) { return $null }
+    $p = Get-Process -Id ([int](Get-Content -Raw -LiteralPath $lock)) -ErrorAction SilentlyContinue
+    if ($p -and $p.StartTime -and $p.StartTime -le (Get-Item -LiteralPath $lock).LastWriteTime) { $p } else { $null }
+}
 
 if ($Stop) {
     # Touched, never deleted: its time says which chain it stops.
     Set-Content -LiteralPath $stopFile -Value (Get-Date -Format s) -NoNewline
-    $running = (Test-Path $lock) -and (Get-Process -Id ([int](Get-Content -Raw $lock)) -ErrorAction SilentlyContinue)
-    if ($running) { "Stop requested: the running run ends before its next task, then the chain stops (log: $log)." }
+    if (Get-ChainProcess) { "Stop requested: the running run ends before its next task, then the chain stops (log: $log)." }
     else { 'Stop file written; no chain is running.' }
     return
 }
@@ -64,10 +70,7 @@ if ($Start) {
     return
 }
 
-if (Test-Path $lock) {
-    $other = [int](Get-Content -Raw $lock)
-    if (Get-Process -Id $other -ErrorAction SilentlyContinue) { throw "A chain is already running (process $other)." }
-}
+if ($other = Get-ChainProcess) { throw "A chain is already running (process $($other.Id))." }
 $chainStarted = Get-Date
 function Test-StopRequested { (Test-Path -LiteralPath $stopFile) -and (Get-Item -LiteralPath $stopFile).LastWriteTime -ge $chainStarted }
 function Read-Summary([string]$name) {
@@ -80,6 +83,10 @@ function Get-Cap([string]$arguments) {
 $gates = @{}
 foreach ($g in $Gate) { $n, $m = $g -split '=', 2; $gates[$n.Trim()] = [double]$m }
 Set-Content -LiteralPath $lock -Value $PID -NoNewline
+# The PC does not go to sleep while the chain runs (it sleeps after 3 minutes without a user, and a run lasts 4 hours):
+# this process's own power request, gone with it; no setting changed, the screen may switch off.
+$power = Add-Type -Name ChainPower -Namespace NexusWaa -PassThru -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint flags);'
+if ($power::SetThreadExecutionState([uint32]2147483649) -eq 0) { "$(Get-Date -f s) warning: the PC could not be kept awake (SetThreadExecutionState failed)" }
 $exit = 0
 try {
     $unspent = 0.0
@@ -131,6 +138,7 @@ try {
         }
     }
 } finally {
+    [void]$power::SetThreadExecutionState([uint32]2147483648)
     Remove-Item -LiteralPath $lock -ErrorAction SilentlyContinue
 }
 exit $exit

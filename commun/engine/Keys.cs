@@ -239,6 +239,20 @@ static partial class Keys
         return (mods, vk, layout);
     }
 
+    // Paint answers an arrow key on its canvas, with or without Shift, by moving the real mouse pointer, a posted key
+    // included (WindowsAgentArena rehearsal of 26/12/2026: 125 mouse events, up to 869 pixels, while the answers said
+    // nothing). The canvas has no class name of its own (an MFC « Afx:... » made at run time) and the focus may be read on
+    // another window than it, so the arrows are refused in Paint's whole main window, its modern controls included (zoom
+    // slider, font size box). Two places keep them: a classic text field (Edit, RichEdit: the Text tool) and Paint's dialog
+    // boxes (Open, Save as).
+    internal static bool MovesRealPointer(string process, string windowClass, string focusClass, int vk) =>
+        vk is >= 0x25 and <= 0x28 && process.Equals("mspaint", StringComparison.OrdinalIgnoreCase) && windowClass != "#32770" &&
+        !focusClass.StartsWith("Edit", StringComparison.OrdinalIgnoreCase) && !focusClass.StartsWith("RichEdit", StringComparison.OrdinalIgnoreCase);
+    internal const string PaintArrows = "In Paint's main window the arrow keys can move the user's real mouse pointer (its canvas answers them that way), even when they are sent in the background";
+    // The refusal of a key without a background technique. The arrow keys refused in Paint never take the automatic brief
+    // foreground lease: the real keyboard moves the pointer just the same, so the user must agree first.
+    internal static ForegroundNeededException NeedsForeground(Exception refusal) => new(refusal.Message, briefLease: !refusal.Message.Contains(PaintArrows, StringComparison.Ordinal));
+
     public static Outcome Send(nint window, string spec, Action started)
     {
         var cls = ClassOf(window);
@@ -249,6 +263,12 @@ static partial class Keys
         var (mods, vk, layout) = ParseForWindow(window, spec);
         var thread = Win32.GetWindowThreadProcessId(window, out _);
         if (thread == 0) throw new BackgroundNotApplicableException("Window thread unknown");
+        nint Focused()
+        {
+            var info = new GuiThreadInfo { Size = Marshal.SizeOf<GuiThreadInfo>() };
+            return GetGUIThreadInfo(thread, ref info) && info.Focus != 0 && (info.Focus == window || IsChild(window, info.Focus)) ? info.Focus : window;
+        }
+        if (MovesRealPointer(Program.ProcessName(Win32.ProcessOf(window)), cls, ClassOf(Focused()), vk)) throw new BackgroundNotApplicableException(PaintArrows);
         // In front, the window's thread also gets what the user types: posted keys could interleave with theirs. A key
         // still goes, posted, when the user has not touched the mouse or keyboard for 2 s, read again right before sending
         // (WindowsAgentArena rehearsals, 16/12/2026: Enter in File Explorer's address bar and rename box, refused because
@@ -259,11 +279,6 @@ static partial class Keys
         if (InFront(thread) && !UserIdleFor(ForegroundKeyIdleMs))
             throw new BackgroundNotApplicableException("The target shares the foreground thread and the user is active: posted keys refused");
         EmergencyStop.ThrowIfStopped();
-        nint Focused()
-        {
-            var info = new GuiThreadInfo { Size = Marshal.SizeOf<GuiThreadInfo>() };
-            return GetGUIThreadInfo(thread, ref info) && info.Focus != 0 && (info.Focus == window || IsChild(window, info.Focus)) ? info.Focus : window;
-        }
         if (!tk) return new("background:messages", PostCombo(window, Focused(), mods, vk, layout, started), "sent");
         // Tk routes the keyboard only to its focused window, kept from WM_SETFOCUS (FocusIn): simulated focus SENT to its
         // window alone (never WM_ACTIVATE), keys posted, then WM_KILLFOCUS POSTED (handled after them). NexusClaude's
