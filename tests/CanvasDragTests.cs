@@ -1,4 +1,4 @@
-// A drag in the background on Paint's drawing canvas (WindowsAgentArena's VM, Paint 11.2302, 27/12/2026: refused until then
+// A drag in the background on Paint's drawing canvas (WindowsAgentArena's VM, Paint 11.2302, 26/12/2026: refused until then
 // although the canvas follows posted moves), and what else kept a Paint task from ending: a split button published as a
 // radio button, lit but not chosen; the keypad's keys; a slider that no step could set. The drag and the slider run on real
 // windows of this test host, started under Paint's name on a desktop of its own: nothing shows on the user's.
@@ -25,6 +25,9 @@ public unsafe partial class CanvasDragTests
         Assert.True((int)drawn["heldMoves"]! >= 8, log);
         Assert.Equal("none", (string?)answer["deaf"]!["effect"]); // a canvas that draws nothing is never announced as drawn
         Assert.Equal(1, (int)answer["deaf"]!["ups"]!); // the button is released all the same
+        // What blinks by itself, a caret or a selection's outline, is no drawing; a stroke among it still is.
+        foreach (var blinking in answer["blinking"]!.AsArray()) Assert.True((string?)blinking!["effect"] == "none", log);
+        Assert.True((string?)answer["drawnWhileBlinking"]!["effect"] == "applied", log);
         Assert.Contains("Paint's drawing canvas is not under both points", (string)answer["outside"]!["error"]!);
         Assert.Equal(0, (int)answer["outside"]!["downs"]!);
         Assert.Equal("applied", (string?)answer["slider"]!["effect"]);
@@ -32,6 +35,14 @@ public unsafe partial class CanvasDragTests
         Assert.Equal([4, 8], answer["slider"]!["told"]!.AsArray().Select(n => (int)n!)); // TB_THUMBPOSITION, TB_ENDTRACK
         Assert.Contains("from 10 to 60", (string)answer["sliderOutside"]!["error"]!);
         Assert.Equal(37, (int)answer["sliderOutside"]!["position"]!);
+        // Paint's ribbon: refused before anything is sent, with the advice that fits the click.
+        Assert.Contains("aim at the element itself", (string)answer["ribbon"]!["error"]!);
+        Assert.Contains("right or double click", (string)answer["ribbonRight"]!["error"]!);
+        Assert.Contains("right or double click", (string)answer["ribbonDouble"]!["error"]!);
+        foreach (var click in new[] { "ribbon", "ribbonRight", "ribbonDouble" }) Assert.Equal(0, (int)answer[click]!["downs"]!);
+        // The same surface in another application was not measured: posted, as before.
+        Assert.Equal("sent", (string?)answer["elsewhere"]!["effect"]);
+        Assert.Equal(1, (int)answer["elsewhere"]!["downs"]!);
     }
 
     [Theory]
@@ -61,15 +72,21 @@ public unsafe partial class CanvasDragTests
             return (pixels, new Win32.Rect { Left = 500, Top = 300, Right = 500 + width, Bottom = 300 + height });
         }
         var blank = Picture();
+        (bool, bool) Along((byte[] Pixels, Win32.Rect Area) still, (byte[] Pixels, Win32.Rect Area) before, (byte[] Pixels, Win32.Rect Area) after, int x, int y, int toX, int toY)
+        {
+            var moving = new bool[width * height];
+            Pointer.MarkMoving(moving, still.Pixels, before.Pixels);
+            return Pointer.DrawnAlong(moving, before, after, x, y, toX, toY);
+        }
         var line = Picture([.. Enumerable.Range(0, 41).Select(i => (10 + i, 10 + i))]);
-        Assert.Equal((true, true), Pointer.DrawnAlong(blank, blank, line, 510, 310, 550, 350));
-        Assert.Equal((true, true), Pointer.DrawnAlong(blank, blank, line, 550, 350, 510, 310)); // the other way
-        Assert.Equal((false, false), Pointer.DrawnAlong(blank, blank, blank, 510, 310, 550, 350));
-        Assert.Equal((true, false), Pointer.DrawnAlong(blank, blank, Picture((10, 10), (11, 11)), 510, 310, 550, 350)); // a dot
-        Assert.Equal((false, false), Pointer.DrawnAlong(blank, blank, Picture((90, 70)), 510, 310, 550, 350)); // elsewhere
-        Assert.Equal((false, false), Pointer.DrawnAlong(line, blank, line, 510, 310, 550, 350)); // blinking before the drag
+        Assert.Equal((true, true), Along(blank, blank, line, 510, 310, 550, 350));
+        Assert.Equal((true, true), Along(blank, blank, line, 550, 350, 510, 310)); // the other way
+        Assert.Equal((false, false), Along(blank, blank, blank, 510, 310, 550, 350));
+        Assert.Equal((true, false), Along(blank, blank, Picture((10, 10), (11, 11)), 510, 310, 550, 350)); // a dot
+        Assert.Equal((false, false), Along(blank, blank, Picture((90, 70)), 510, 310, 550, 350)); // elsewhere
+        Assert.Equal((false, false), Along(line, blank, line, 510, 310, 550, 350)); // blinking before the drag
         var moved = blank; moved.Area.Left++;
-        Assert.Equal((false, false), Pointer.DrawnAlong(blank, blank, moved, 510, 310, 550, 350));
+        Assert.Equal((false, false), Along(blank, blank, moved, 510, 310, 550, 350));
     }
 
     [Fact]
@@ -134,14 +151,14 @@ public unsafe partial class CanvasDragTests
     public void Child_on_the_other_desktop()
     {
         if (Environment.GetEnvironmentVariable(ChildVariable) is not { Length: > 0 } report) return;
-        nint root = 0, canvas = 0, slider = 0;
+        nint root = 0, canvas = 0, slider = 0, other = 0;
         uint thread = 0;
         using var ready = new ManualResetEventSlim();
         var owner = new Thread(() =>
         {
             thread = GetCurrentThreadId();
             InitCommonControls();
-            foreach (var name in new[] { "MSPaintApp", "MSPaintView", "Afx:Nexus:8" })
+            foreach (var name in new[] { "MSPaintApp", "MSPaintView", "Afx:Nexus:8", "NexusOtherApp", "Microsoft.UI.Content.DesktopChildSiteBridge" })
                 fixed (char* text = name)
                 {
                     var cls = new WindowClass { Procedure = (nint)(delegate* unmanaged[Stdcall]<nint, uint, nint, nint, nint>)&Procedure, Instance = GetModuleHandleW(0), Name = (nint)text, Background = 6 };
@@ -153,10 +170,16 @@ public unsafe partial class CanvasDragTests
             canvas = CreateWindowExW(0, "Afx:Nexus:8", "", 0x50000000u, 0, 0, 480, 300, view, 2, instance, 0);
             slider = CreateWindowExW(0, "msctls_trackbar32", "", 0x50000000u, 0, 0, 200, 40, root, 3, instance, 0);
             _ = SendMessageW(slider, 0x0406 /* TBM_SETRANGE */, 1, 60 << 16 | 10);
+            _ = CreateWindowExW(0, "Microsoft.UI.Content.DesktopChildSiteBridge", "", 0x50000000u, 240, 0, 240, 50, root, 4, instance, 0);
+            other = CreateWindowExW(0, "NexusOtherApp", "Other", 0x00CF0000u, 700, 100, 500, 400, 0, 0, instance, 0);
+            _ = CreateWindowExW(0, "Microsoft.UI.Content.DesktopChildSiteBridge", "", 0x50000000u, 0, 0, 480, 360, other, 1, instance, 0);
+            _ = SetTimer(canvas, 1, 500, 0);
             _ = ShowWindow(root, 4 /* SW_SHOWNOACTIVATE */);
+            _ = ShowWindow(other, 4);
             ready.Set();
             while (GetMessageW(out var message, 0, 0, 0) > 0) _ = DispatchMessageW(ref message);
             _ = DestroyWindow(root);
+            _ = DestroyWindow(other);
         });
         owner.Start();
         ready.Wait(TestContext.Current.CancellationToken);
@@ -181,7 +204,20 @@ public unsafe partial class CanvasDragTests
         var answer = new JsonObject { ["drag"] = Drag(0.2, 0.45, 0.6, 0.75) };
         deaf = true;
         answer["deaf"] = Drag(0.6, 0.45, 0.8, 0.6);
+        blinks = true;
+        answer["blinking"] = new JsonArray([.. Enumerable.Range(0, 3).Select(_ => (JsonNode)Drag(0.2, 0.45, 0.6, 0.75))]);
         deaf = false;
+        answer["drawnWhileBlinking"] = Drag(0.6, 0.45, 0.2, 0.75);
+        blinks = false;
+        JsonObject Click(nint window, double x, double y, string button, int count)
+        {
+            var area = Capture.Area(window)!.Value;
+            return Attempt(() => Pointer.Act(window, "click", area.Left + (int)(area.Width * x), area.Top + (int)(area.Height * y), [area.Left, area.Top, area.Width, area.Height], button, count, 0, 0, () => { }));
+        }
+        answer["ribbon"] = Click(root, 0.7, 0.13, "left", 1);
+        answer["ribbonRight"] = Click(root, 0.7, 0.13, "right", 1);
+        answer["ribbonDouble"] = Click(root, 0.7, 0.13, "left", 2);
+        answer["elsewhere"] = Click(other, 0.5, 0.5, "left", 1);
         answer["outside"] = Drag(0.6, 0.2, 0.8, 0.6); // starts above the canvas
         JsonObject Slide(string value)
         {
@@ -199,7 +235,7 @@ public unsafe partial class CanvasDragTests
     }
 
     // The canvas of the child process: draws the line of its held moves, kept and painted again like a real one.
-    static volatile bool deaf;
+    static volatile bool deaf, blinks, lit;
     static volatile int downs, ups, heldMoves;
     static readonly List<(int X, int Y)> Stroke = [];
     static readonly List<int> told = [];
@@ -214,10 +250,12 @@ public unsafe partial class CanvasDragTests
             case 0x0200 when wParam == 1: heldMoves++; if (!deaf) { Stroke.Add((x, y)); _ = InvalidateRect(window, 0, false); } return 0;
             case 0x0202: ups++; return 0;
             case 0x0114: told.Add((int)(wParam & 0xFFFF)); return 0;
-            case 0x000F when Stroke.Count > 1:
+            case 0x0113 when blinks || lit: lit = blinks && !lit; _ = InvalidateRect(window, 0, true); return 0;
+            case 0x000F when Stroke.Count > 1 || lit:
                 Paint paint;
                 var dc = BeginPaint(window, &paint);
-                _ = MoveToEx(dc, Stroke[0].X, Stroke[0].Y, 0);
+                for (var column = 0; lit && column < 1000; column += 10) { _ = MoveToEx(dc, column, 0, 0); _ = LineTo(dc, column, 1000); }
+                if (Stroke.Count > 0) _ = MoveToEx(dc, Stroke[0].X, Stroke[0].Y, 0);
                 foreach (var (toX, toY) in Stroke) _ = LineTo(dc, toX, toY);
                 _ = EndPaint(window, &paint);
                 return 0;
@@ -242,6 +280,7 @@ public unsafe partial class CanvasDragTests
     [LibraryImport("user32.dll")] private static partial nint DispatchMessageW(ref Msg message);
     [LibraryImport("user32.dll")] private static partial int PostThreadMessageW(uint thread, uint message, nint wParam, nint lParam);
     [LibraryImport("user32.dll")] private static partial int InvalidateRect(nint window, nint rect, [MarshalAs(UnmanagedType.Bool)] bool erase);
+    [LibraryImport("user32.dll")] private static partial nint SetTimer(nint window, nint id, uint milliseconds, nint procedure);
     [LibraryImport("user32.dll")] private static partial nint BeginPaint(nint window, Paint* paint);
     [LibraryImport("user32.dll")] private static partial int EndPaint(nint window, Paint* paint);
     [LibraryImport("gdi32.dll")] private static partial int MoveToEx(nint dc, int x, int y, nint previous);

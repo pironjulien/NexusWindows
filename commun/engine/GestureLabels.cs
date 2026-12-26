@@ -9,6 +9,7 @@ static class GestureLabels
     const RegexOptions Options = RegexOptions.CultureInvariant;
     // Command: a button or a menu item, a word anywhere in its label counts. Link: a link, a text, a group; its label must be a
     // command. Title: a row, a file, a tab; the command and nothing else. Choice: a box or a radio button. Field: never.
+    // A slider is a command too: « Slide to pay » pays once moved (26/12/2026), and « Volume » says nothing outward.
     // Line: a line of text read by OCR, a command whose neighbour may be on the same line. Drawn: the text drawn where a
     // gesture lands (PointText.cs), a button unless it reads as a sentence.
     internal enum Kind { Command, Line, Drawn, Link, Title, Choice, Field }
@@ -18,12 +19,16 @@ static class GestureLabels
         if (element["ocr"] is JsonValue ocr && ocr.TryGetValue<bool>(out var read) && read) return Kind.Line;
         return (element["role"]?.ToString() ?? "") switch
         {
-            "" or "button" or "splitbutton" or "menuitem" => Kind.Command,
+            "" or "button" or "splitbutton" or "menuitem" or "slider" => Kind.Command,
             "checkbox" or "radio" => Kind.Choice,
-            "window" or "titlebar" or "edit" or "document" or "combobox" or "slider" or "spinner" or "scrollbar" => Kind.Field,
+            "window" or "titlebar" or "edit" or "document" or "combobox" or "spinner" or "scrollbar" => Kind.Field,
             var role => GardeFous.IsTitleRole(role) ? Kind.Title : Kind.Link,
         };
     }
+
+    // What a slider « Slide to confirm » does at its end, judged like the button « confirm »; empty for any other label.
+    static readonly Regex SlideTo = new("^(slide|swipe|drag|(faites )?(glisser|glissez|balayer|balayez)) (right |left |the slider |it |a droite |vers la droite |le curseur )?(to|pour) ", Options);
+    internal static string SlidesTo(string label) => GardeFous.Plain(label) is var flat && SlideTo.Match(flat) is { Success: true } start ? flat[start.Length..] : "";
 
     internal static string Outward(string label, Kind kind, string title) => Judge(label, kind, title, confirm: false);
     internal static string Confirm(string label, Kind kind, string title) => Judge(label, kind, title, confirm: true);

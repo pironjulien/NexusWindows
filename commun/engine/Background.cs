@@ -290,7 +290,7 @@ static partial class Program
                     return FirstCall(() => ComBridge.Call(new ProgramBackgroundActionJson(op: "selectItem", windowId: (long)window, runtimeId: target.RuntimeId, containerRuntimeId: container.RuntimeId)));
                 }
                 // A split button published as a radio button (Paint's Brushes and Select): choosing it only lights it, its Invoke
-                // chooses the tool (27/12/2026: ✓ while the previous tool stayed, and the next strokes drew nothing).
+                // chooses the tool (26/12/2026: ✓ while the previous tool stayed, and the next strokes drew nothing).
                 if (SplitRadio(target)) return InvokeItem(window, target) with { Mechanism = "Invoke (split button)" };
                 return UiaClick(window, target, invoke: true, select: framework != "WinForm", browserView: BrowserView(target, nodes));
             case "setValue":
@@ -553,7 +553,21 @@ static partial class Program
     // thumb (WM_HSCROLL or WM_VSCROLL), or the thumb would move without the application knowing.
     internal const string Trackbar = "msctls_trackbar32";
     const uint TBM_GETPOS = 0x0400, TBM_GETRANGEMIN = 0x0401, TBM_GETRANGEMAX = 0x0402, TBM_SETPOS = 0x0405;
-    internal static int? TrackbarPosition(nint slider) => Win32.Send(slider, TBM_GETPOS) is { } position ? (int)position : null;
+    // Windows Forms keeps a vertical slider's position upside down in the native control (minimum + maximum - Value, so that up
+    // is more), and a right-to-left one's unless its layout is mirrored: here always the application's own Value.
+    static bool TrackbarReversed(nint slider)
+    {
+        if (!Win32.ClassName(slider).StartsWith("WindowsForms", StringComparison.OrdinalIgnoreCase)) return false;
+        const int rightToLeft = 0x2000 /* WS_EX_RTLREADING */, mirrored = 0x400000 /* WS_EX_LAYOUTRTL */;
+        return (Win32.Style(slider) & TBS_VERT) != 0 || (Win32.ExStyle(slider) & (rightToLeft | mirrored)) == rightToLeft;
+    }
+    const int TBS_VERT = 0x2;
+    internal static int? TrackbarPosition(nint slider)
+    {
+        if (Win32.Send(slider, TBM_GETPOS) is not { } position) return null;
+        if (!TrackbarReversed(slider)) return (int)position;
+        return Win32.Send(slider, TBM_GETRANGEMIN) is { } low && Win32.Send(slider, TBM_GETRANGEMAX) is { } high ? (int)low + (int)high - (int)position : null;
+    }
     internal static Outcome TrackbarSet(nint slider, string value)
     {
         InputStarted = false; // reads and refusals come before any input
@@ -564,9 +578,10 @@ static partial class Program
             throw new ActionRefusedException($"This slider takes a whole number from {(int)low} to {(int)high}; nothing was sent");
         var parent = Win32.GetParent(slider);
         if (parent == 0) throw NothingSent("Slider without a parent window to tell");
+        var native = TrackbarReversed(slider) ? (int)low + (int)high - wanted : wanted;
         InputStarted = true;
-        var scroll = (Win32.Style(slider) & 0x2 /* TBS_VERT */) != 0 ? 0x0115u /* WM_VSCROLL */ : 0x0114u /* WM_HSCROLL */;
-        if (Win32.Send(slider, TBM_SETPOS, 1, wanted) is null || Win32.Send(parent, scroll, ((wanted & 0xFFFF) << 16) | 4 /* TB_THUMBPOSITION */, slider) is null ||
+        var scroll = (Win32.Style(slider) & TBS_VERT) != 0 ? 0x0115u /* WM_VSCROLL */ : 0x0114u /* WM_HSCROLL */;
+        if (Win32.Send(slider, TBM_SETPOS, 1, native) is null || Win32.Send(parent, scroll, ((native & 0xFFFF) << 16) | 4 /* TB_THUMBPOSITION */, slider) is null ||
             Win32.Send(parent, scroll, 8 /* TB_ENDTRACK */, slider) is null) throw new InvalidOperationException("Slider stopped answering during input; outcome unknown");
         var after = TrackbarPosition(slider);
         return new(Messages, "TBM_SETPOS+WM_HSCROLL/WM_VSCROLL", after == wanted ? "applied" : after == before ? "none" : "sent");

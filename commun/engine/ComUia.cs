@@ -552,9 +552,15 @@ unsafe sealed partial class ComUia
         if (!password && CachedBool(element, IsValueAvailable) == true) value = CachedString(element, ValueValueProperty);
         if (readDocumentText && !password && value == null && hasText && (role == "document" || role == "edit" && framework == "Chrome")) value = DocumentText(element);
         var nativeWindow = (nint)(CachedInt(element, NativeWindowHandleProperty) ?? 0);
-        // A slider's position, the number setValue takes: a classic one publishes a percentage, others often nothing.
+        // A slider's value is its position, the number setValue takes: a classic one publishes a percentage, others nothing or a
+        // text (« 200 percent », « Low »), which stays readable in the description.
+        string? sliderText = null;
         if (role == "slider" && nativeWindow != 0 && Win32.BaseClass(nativeWindow) == Program.Trackbar) value = Program.TrackbarPosition(nativeWindow)?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? value;
-        else if (role == "slider" && string.IsNullOrEmpty(value)) value = SliderValue(element);
+        else if (role == "slider" && SliderValue(element) is { } position)
+        {
+            if (value != position && !string.IsNullOrWhiteSpace(value)) sliderText = value.Length > MaxText ? value[..MaxText] : value;
+            value = position;
+        }
         var classicCombo = role == "combobox" && nativeWindow != 0 && framework is "Win32" or "WinForm" && Win32.BaseClass(nativeWindow) == "combobox";
         // A combo box without a value (non-editable WPF, a list without the Value pattern): the value is the chosen option,
         // read on the container and not from the presence of a list item in the tree. Classic list: through messages
@@ -572,7 +578,7 @@ unsafe sealed partial class ComUia
         {
             Element = element, Depth = depth, Ancestors = ancestors, Role = role,
             Name = CachedString(element, NameProperty) ?? "", AutomationId = CachedString(element, AutomationIdProperty) ?? "",
-            Description = CachedString(element, HelpTextProperty) ?? "", Value = value, ValueTruncated = truncated,
+            Description = string.Join(" · ", new[] { sliderText, CachedString(element, HelpTextProperty) }.Where(t => !string.IsNullOrEmpty(t))), Value = value, ValueTruncated = truncated,
             Disabled = CachedBool(element, IsEnabledProperty) == false, Focused = CachedBool(element, HasKeyboardFocusProperty) == true,
             Password = password, RuntimeId = CachedIntArray(element, RuntimeIdProperty) ?? [],
             Selected = CachedBool(element, IsSelectionItemAvailable) == true ? CachedBool(element, SelectionItemIsSelectedProperty) : null,

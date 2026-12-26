@@ -138,15 +138,16 @@ static partial class Pointer
         return cls.StartsWith("HwndWrapper", StringComparison.Ordinal) || cls == "ApplicationFrameWindow" || cls.StartsWith("Windows.UI.", StringComparison.Ordinal) || cls.StartsWith("Mozilla", StringComparison.Ordinal);
     }
 
-    // Windows 11's XAML surfaces inside a classic window (Paint's ribbon and canvas, Explorer's and Notepad's command bars):
-    // the host window at the point drops posted mouse messages as well (Paint 11.2302 and 11.2609, 27/12/2026: tools,
-    // colours, menus and canvas, no effect). Same routes as a whole WinUI window: the element's own gesture, or a refusal.
+    // Windows 11's XAML surfaces inside a classic window (Paint's ribbon and canvas): the host window at the point drops
+    // posted mouse messages as well (Paint 11.2302 and 11.2609, 26/12/2026: tools, colours, menus and canvas, no effect).
+    // Same routes as a whole WinUI window: the element's own gesture, or a refusal. In Paint only: other applications with
+    // the same hosts (Explorer, Notepad, Terminal) were not measured and keep the posted click.
     internal static bool XamlSurface(string windowClass) => windowClass is "Windows.UI.Composition.DesktopWindowContentBridge" or "Microsoft.UI.Content.DesktopChildSiteBridge";
     internal static bool IgnoresPostedClickAt(nint window, int x, int y)
     {
         if (IgnoresPostedClick(window)) return true;
         var previous = Win32.SetThreadDpiAwarenessContext(-4); // PER_MONITOR_AWARE_V2, like the point
-        try { return OwnedPopupAt(window, x, y) == 0 && XamlSurface(ClassOf(DeepestChild(window, x, y))); }
+        try { return IsPaint(window) && OwnedPopupAt(window, x, y) == 0 && XamlSurface(ClassOf(DeepestChild(window, x, y))); }
         finally { if (previous != 0) Win32.SetThreadDpiAwarenessContext(previous); }
     }
 
@@ -168,7 +169,7 @@ static partial class Pointer
             cls != "TkTopLevel" && !cls.StartsWith("Mozilla", StringComparison.Ordinal);
         if (action is not ("click" or "wheel" or "hover" or "drag")) throw new InvalidOperationException("Unknown pointer action");
         // Drag and drop (01/11): a Chromium or CEF page with a proven DevTools port receives it in the background, and Paint's
-        // own drawing canvas takes the posted button, moves and release (CanvasDrag, 27/12/2026). Elsewhere Windows' drag loop
+        // own drawing canvas takes the posted button, moves and release (CanvasDrag, 26/12/2026). Elsewhere Windows' drag loop
         // (OLE DoDragDrop) reads the real mouse: posted messages would make it drop what it carries under the user's real
         // cursor. Never posted: real mouse only, with foreground:true.
         var canvasDrag = action == "drag" && classic && IsPaint(window);
@@ -208,8 +209,9 @@ static partial class Pointer
         var popup = action is "click" or "hover" ? OwnedPopupAt(window, x, y) : 0;
         if (popup != 0 && !Win32.IsWindowEnabled(popup)) throw new ActionRefusedException("The pop-up under the point is disabled");
         var target = DeepestChild(popup != 0 ? popup : window, x, y);
-        if (action == "click" && popup == 0 && XamlSurface(ClassOf(target)))
-            throw new BackgroundNotApplicableException("This part of the window ignores posted mouse input (measured): aim at the element itself (its number or name)");
+        if (action == "click" && popup == 0 && XamlSurface(ClassOf(target)) && IsPaint(window))
+            throw new BackgroundNotApplicableException("This part of Paint ignores posted mouse input (measured): " +
+                (button == "left" && count <= 1 ? "aim at the element itself (its number or name)" : "a right or double click there has no background technique"));
         // Tk: native bar attached to the widget first; without it, a FULLY covered window moved off screen for the time
         // of the wheel (TkWheel.cs, recipe of NexusWindows Claude 3.7.0 of 27/10).
         if (tk && action == "wheel")
@@ -322,7 +324,7 @@ static partial class Pointer
     static bool IsPaint(nint window) => ClassOf(window) == "MSPaintApp" && Program.ProcessName(Win32.ProcessOf(window)).Equals("mspaint", StringComparison.OrdinalIgnoreCase);
     // Paint's canvas up to its WinUI versions: an MFC window made at run time (« Afx:... ») in the « MSPaintView » frame. It
     // follows the points of the messages it receives, never the real pointer, and starts no Windows drag loop
-    // (WindowsAgentArena's VM, Paint 11.2302, Notepad in front, 27/12/2026: brush, pencil, shapes, selection, eraser).
+    // (WindowsAgentArena's VM, Paint 11.2302, Notepad in front, 26/12/2026: brush, pencil, shapes, selection, eraser).
     internal static bool IsDrawingCanvas(string windowClass, string parentClass) =>
         windowClass.StartsWith("Afx:", StringComparison.Ordinal) && parentClass == "MSPaintView";
 
@@ -335,6 +337,11 @@ static partial class Pointer
         var canvas = DeepestChild(window, x, y);
         if (canvas != DeepestChild(window, toX, toY) || !IsDrawingCanvas(ClassOf(canvas), ClassOf(Win32.GetParent(canvas))))
             throw new BackgroundNotApplicableException(PaintCanvasIgnoresMessages);
+        // Read before the gesture, for longer than a blink; then the window must still be where the points were taken.
+        var area = Capture.Area(window);
+        var still = ReadStill(window);
+        if (Capture.Area(window) is not { } here || area is not { } there || here.Left != there.Left || here.Top != there.Top || here.Width != there.Width || here.Height != there.Height || DeepestChild(window, x, y) != canvas)
+            throw new ActionRefusedException("Window moved or changed while its canvas was read: observe again; nothing was sent");
         // In front, the user's own moves over the canvas would mix with the stroke (same rule as the posted keys, Keys.cs).
         var front = Win32.GetForegroundWindow();
         if (front != 0 && Win32.ProcessOf(front) == Win32.ProcessOf(window) && !Keys.UserIdleFor(Keys.ForegroundKeyIdleMs))
@@ -352,10 +359,6 @@ static partial class Pointer
         var path = Enumerable.Range(0, steps + 1).Select(i => At(x + (toX - x) * (double)i / steps, y + (toY - y) * (double)i / steps)).ToArray();
         var recipientContext = Win32.GetWindowDpiAwarenessContext(canvas);
         if (recipientContext == 0) throw new ActionRefusedException("Recipient DPI identity unavailable; no pointer message sent");
-        // Two reads before the gesture: pixels that move by themselves (a blinking caret, the marching outline of a
-        // selection) prove nothing.
-        var still = Capture.Pixels(window);
-        var before = still == null ? null : Capture.Pixels(window);
         EmergencyStop.ThrowIfStopped();
         InRecipientContext(() => Win32.SetThreadDpiAwarenessContext(recipientContext), () =>
         {
@@ -379,7 +382,7 @@ static partial class Pointer
             if (Win32.SetThreadDpiAwarenessContext(previous) == 0) throw new InvalidOperationException("Pointer DPI context could not be restored");
         });
         const string posted = "posted left button drag";
-        if (still is not { } a || before is not { } b) return new("background:messages", posted + ", the canvas could not be read", "sent");
+        if (still is not { } reference) return new("background:messages", posted + ", the canvas could not be read", "sent");
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var seen = false;
         while (true)
@@ -387,7 +390,7 @@ static partial class Pointer
             Thread.Sleep(80);
             if (Capture.Pixels(window) is { } now)
             {
-                var (any, along) = DrawnAlong(a, b, now, x, y, toX, toY);
+                var (any, along) = DrawnAlong(reference.Moving, reference.Before, now, x, y, toX, toY);
                 if (along) return new("background:messages", $"{posted}, {DragReadBack}", "applied");
                 seen = any;
             }
@@ -398,12 +401,39 @@ static partial class Pointer
     internal const string DragReadBack = "canvas read back changed along the drag";
     internal const string DragUnchanged = "canvas read back unchanged";
 
+    // The window before the gesture, and its pixels that move by themselves (a blinking caret, the marching outline of a
+    // selection), which prove nothing: read over more than half a blink, the time a caret stays shown or hidden (530 ms
+    // unless the user changed it, 1200 at most). Two reads in a row missed it (26/12/2026: ✓ on a canvas that drew nothing).
+    static ((byte[] Pixels, Win32.Rect Area) Before, bool[] Moving)? ReadStill(nint window)
+    {
+        if (Capture.Pixels(window) is not { } last) return null;
+        var moving = new bool[last.Pixels.Length / 4];
+        var watch = GetCaretBlinkTime() is > 0 and <= 1200 and var half ? Math.Max(700, half + 200) : 700;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        while (clock.ElapsedMilliseconds < watch)
+        {
+            EmergencyStop.ThrowIfStopped();
+            Thread.Sleep(60);
+            if (Capture.Pixels(window) is not { } now || now.Pixels.Length != last.Pixels.Length) return null;
+            MarkMoving(moving, last.Pixels, now.Pixels);
+            last = now;
+        }
+        return (last, moving);
+    }
+    [LibraryImport("user32.dll")] private static partial uint GetCaretBlinkTime();
+    // Marks the pixels that differ between two reads.
+    internal static void MarkMoving(bool[] moving, byte[] one, byte[] other)
+    {
+        for (var pixel = 0; pixel < moving.Length; pixel++) if (!SamePixel(one, other, pixel * 4)) moving[pixel] = true;
+    }
+    static bool SamePixel(byte[] one, byte[] other, int i) => one[i] == other[i] && one[i + 1] == other[i + 1] && one[i + 2] == other[i + 2];
+
     // Whether pixels that were still before the gesture changed in the drag's rectangle (a stroke's thickness around it), and
     // whether they reach over at least 80 % of its width and of its height: a mark under the first point is no drag.
-    internal static (bool Any, bool Along) DrawnAlong((byte[] Pixels, Win32.Rect Area) still, (byte[] Pixels, Win32.Rect Area) before, (byte[] Pixels, Win32.Rect Area) after, int x, int y, int toX, int toY)
+    internal static (bool Any, bool Along) DrawnAlong(bool[] moving, (byte[] Pixels, Win32.Rect Area) before, (byte[] Pixels, Win32.Rect Area) after, int x, int y, int toX, int toY)
     {
         var frame = before.Area;
-        if (still.Pixels.Length != before.Pixels.Length || after.Pixels.Length != before.Pixels.Length ||
+        if (moving.Length * 4 != before.Pixels.Length || after.Pixels.Length != before.Pixels.Length ||
             after.Area.Left != frame.Left || after.Area.Top != frame.Top || after.Area.Width != frame.Width) return (false, false);
         const int around = 6;
         int left = Math.Max(0, Math.Min(x, toX) - around - frame.Left), right = Math.Min(frame.Width - 1, Math.Max(x, toX) + around - frame.Left);
@@ -412,9 +442,8 @@ static partial class Pointer
         for (var row = top; row <= bottom; row++)
             for (var column = left; column <= right; column++)
             {
-                var i = (row * frame.Width + column) * 4;
-                bool Same(byte[] p, byte[] q) => p[i] == q[i] && p[i + 1] == q[i + 1] && p[i + 2] == q[i + 2];
-                if (Same(after.Pixels, before.Pixels) || !Same(still.Pixels, before.Pixels)) continue;
+                var pixel = row * frame.Width + column;
+                if (moving[pixel] || SamePixel(after.Pixels, before.Pixels, pixel * 4)) continue;
                 minX = Math.Min(minX, column); maxX = Math.Max(maxX, column); minY = Math.Min(minY, row); maxY = Math.Max(maxY, row);
             }
         if (maxX < 0) return (false, false);

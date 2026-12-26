@@ -161,9 +161,20 @@ public class CdpTests
             var environment = new Dictionary<string, string?> { ["NEXUS_SHARED_HOME"] = home };
             JsonNode Trace(string scenario) => SelfTest.Json(CdpSelfTests.WheelTraceSelfTest, new { scenario }, environment);
             SelfTest.Same("""{"outcome":"unknown","started":1,"dispatched":1,"evaluated":1}""", Trace("ack-lost"));
-            SelfTest.Same("""{"outcome":"stopped","started":0,"dispatched":0,"evaluated":1}""", Trace("stop-during-prepare"));
         }
         finally { Directory.Delete(home, true); }
+        // An emergency stop stays latched in its process for two minutes: this one is read in a child, or every test that
+        // runs after it here would be refused (26/12/2026: 11 failures or none, by the order of the tests).
+        SelfTest.Same("""{"outcome":"stopped","started":0,"dispatched":0,"evaluated":1}""", OtherDesktop.Run(typeof(CdpTests), nameof(Child_stopped_during_preparation), StoppedVariable));
+        Assert.Equal(0, EmergencyStop.RemainingSeconds());
+    }
+    const string StoppedVariable = "NEXUS_TEST_WHEEL_STOPPED";
+    // Does nothing in a normal run: only the test above starts it, in its own process.
+    [Fact]
+    public void Child_stopped_during_preparation()
+    {
+        if (Environment.GetEnvironmentVariable(StoppedVariable) is { Length: > 0 } report)
+            OtherDesktop.WriteReport(report, SelfTest.Json(CdpSelfTests.WheelTraceSelfTest, new { scenario = "stop-during-prepare" }));
     }
 
     [Fact]

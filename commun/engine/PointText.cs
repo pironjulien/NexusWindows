@@ -20,6 +20,7 @@ static partial class McpServer
     // page, image...) says nothing of what is drawn on it, whatever its name.
     internal static bool TellsWhatItIs(JsonObject element) => Bool(element, "visible", true) && Str(element, "role") switch
     {
+        // An unnamed slider aimed at or moved is read all the same (Settled): « Slide to pay » may be drawn on it.
         "edit" or "combobox" or "spinner" or "slider" or "scrollbar" or "thumb" or "titlebar" or "separator" => true,
         // A text editor. A web page (Firefox's root has no id of its own), a PDF or any other document is a surface.
         "document" => Bool(element, "editable") && !Str(element, "automationId").Equals("RootWebArea", StringComparison.OrdinalIgnoreCase),
@@ -41,8 +42,10 @@ static partial class McpServer
         "document" => TellsWhatItIs(element),
         _ => false,
     };
+    // setValue on a slider moves it, as a drag of its thumb does.
+    static bool MovesSlider(JsonObject step, JsonObject? target) => Str(step, "kind") == "setValue" && Str(target, "role") == "slider";
     static bool Inside(JsonObject element, JsonObject container) => Under(element, (int)Number(container, "index", -1));
-    static bool Settled(JsonObject control, List<JsonObject> all) => TellsWhatItIs(control) || all.Any(e => Str(e, "role") is "scrollbar" or "slider" or "spinner" && Inside(control, e));
+    static bool Settled(JsonObject control, List<JsonObject> all) => Str(control, "role") == "slider" ? Named(control) : TellsWhatItIs(control) || all.Any(e => Str(e, "role") is "scrollbar" or "spinner" && Inside(control, e));
     // The deepest control among the elements under the point, a group shaped like a button included (it is pressed, not the row
     // that holds it). Two of them when a surface lies over another (a dialog over a
     // page), and the tree does not say which is on top: the one that has no label yet comes first.
@@ -50,7 +53,9 @@ static partial class McpServer
     {
         var controls = hits.Where(e => IsControl(e) || ShapedLikeAButton(e, all)).ToList();
         var deepest = controls.Where(c => !controls.Any(other => Inside(other, c))).OrderByDescending(c => Number(c, "depth")).ToList();
-        return deepest.FirstOrDefault(c => !Settled(c, all)) ?? deepest.FirstOrDefault();
+        var pressed = deepest.FirstOrDefault(c => !Settled(c, all)) ?? deepest.FirstOrDefault();
+        // The part of a slider's track under the point moves that slider: its label counts.
+        return pressed == null ? null : all.FirstOrDefault(e => Str(e, "role") == "slider" && Inside(pressed, e)) ?? pressed;
     }
     // What an element says by itself: everything it contains, but the other controls and what they contain.
     static List<JsonObject> Content(JsonObject element, List<JsonObject> all)
@@ -81,7 +86,7 @@ static partial class McpServer
     // the window draws, asked for only when nothing published tells.
     internal static void JudgePressed(JsonObject step, JsonObject snapshot, JsonObject? target, double x, double y, Func<JsonArray> read)
     {
-        if (Str(step, "kind") is not ("click" or "drag") || step["ocrTarget"] != null) return;
+        if (Str(step, "kind") is not ("click" or "drag") && !MovesSlider(step, target) || step["ocrTarget"] != null) return;
         var all = Elements(snapshot).OfType<JsonObject>().ToList(); var center = target != null ? VisibleCenterOf(snapshot, target) : null;
         if (center is { } middle) (x, y) = (middle.X + Number(snapshot["frame"], "left"), middle.Y + Number(snapshot["frame"], "top"));
         // An element that is no control (a group, an image, a text) is clicked at its center: what is there gets the click.

@@ -85,7 +85,7 @@ harness, every act step sent with `fallback:false`). What still blocks, by cause
   over before a process's first simulated activation, because Edge then uses its launch right to come in front once
   (Julien's rule of 14/12/2026). Editing keys in VS Code's editor are not applied while its window is inactive. In
   strict mode these steps are refused: VS Code 0/3, Edge 0/3 in r6–r8.
-- **Drag** (Paint's shapes): refused until 3.24.0. Paint's canvas follows posted moves (lab VM, 27/12/2026): drawn in the
+- **Drag** (Paint's shapes): refused until 3.24.0. Paint's canvas follows posted moves (lab VM, 26/12/2026): drawn in the
   background and read back since. A drag in a Windows drag loop (files, list items) still needs the real mouse; refused.
 - **Alt and system keys** (LibreOffice's menus by keyboard): no safe background technique; menus by image clicks work.
 - **Qt controls whose identity changes** (VLC): refused by index; image points work, one gesture at a time.

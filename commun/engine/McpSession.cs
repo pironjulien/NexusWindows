@@ -684,6 +684,8 @@ static partial class McpServer
         if (actual == null && (expect["equals"] != null || expect["includes"] != null)) return false;
         if (listValue && expect["equals"] is JsonValue option && option.TryGetValue<string>(out var optionText))
             return string.Equals(Program.Label(actual!.ToString()), Program.Label(optionText), StringComparison.OrdinalIgnoreCase);
+        // A slider's position is a number, however it is written (« 40.0 »).
+        if (field == "value" && Str(matches[0], "role") == "slider" && SliderNumber(expect["equals"]) is { } wantedPosition && SliderNumber(actual) is { } position) return Math.Abs(wantedPosition - position) < 1e-6;
         // Text is compared with its spaces normalized (line breaks, non-breaking spaces), and includes ignores case.
         // A field showing its placeholder as its value is empty (Codex, 05/11: a cleared field read « Que voulez-vous faire ? »).
         if (expect["equals"] is JsonValue eq && field == "value" && eq.TryGetValue<string>(out var expectedText)) return NormalizeLegacyText(Str(matches[0], "role") is "edit" or "document" or "combobox" ? ChromiumInput.WithoutPlaceholder(actual?.ToString() ?? "", Str(matches[0], "name")) : actual?.ToString()) == NormalizeLegacyText(expectedText);
@@ -691,6 +693,7 @@ static partial class McpServer
         if (expect["includes"] != null) return NormalizeLegacyText(actual?.ToString()).Contains(NormalizeLegacyText(Str(expect, "includes")), StringComparison.OrdinalIgnoreCase);
         return expect.ContainsKey("exists") && Bool(expect, "exists");
     }
+    static double? SliderNumber(JsonNode? value) => double.TryParse(value?.ToString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var number) && double.IsFinite(number) ? number : null;
     // Name of the single item selected under a list in an observation; null when none or several are selected.
     internal static JsonValue? SelectedItemName(JsonObject snapshot, JsonObject list)
     {
@@ -919,7 +922,8 @@ static partial class McpServer
         var kind = Str(step, "kind");
         var triggers = new List<JsonObject>();
         if (step["ocrTarget"] is JsonObject ocrTrigger && kind is "click" or "drag" or "secondary") triggers.Add(ocrTrigger);
-        if (step["pointText"] is JsonObject pointText && kind is "click" or "drag") triggers.Add(pointText); // PointText.cs
+        var slides = MovesSlider(step, target);
+        if (step["pointText"] is JsonObject pointText && (kind is "click" or "drag" || slides)) triggers.Add(pointText); // PointText.cs
         if (kind is "click" or "drag") triggers.AddRange((step["pointOver"] as JsonArray ?? []).OfType<JsonObject>());
         var context = currentTitle ?? Win32.Title((nint)state.BoundWindow!.Value.Id);
         var outward = new List<string>();
@@ -927,7 +931,7 @@ static partial class McpServer
         // Edge's « Envoyer des demandes « Ne pas me suivre » » switch was refused as a send (WindowsAgentArena suite of
         // 14/12/2026). Flipped back as easily, it is no irreversible action either. A box named « Publish » acts at once.
         var settingSwitch = target != null && kind == "click" && target["checked"] is JsonValue && Str(step["expect"], "field") == "checked";
-        if (target != null && kind is "click" or "secondary" or "drag")
+        if (target != null && (kind is "click" or "secondary" or "drag" || slides))
         {
             // A window or its title bar is the surface of a dialog, not a control: its title names the question, not the
             // answer clicked (WindowsAgentArena rehearsals, 16/12/2026: a click in LibreOffice's « Confirm File Format »
@@ -938,7 +942,7 @@ static partial class McpServer
             // under the point: the icon or text inside « Envoyer » carries no word of its own and went out without accord.
             foreach (var i in target["ancestors"] as JsonArray ?? [])
                 if (Elements(observation).OfType<JsonObject>().FirstOrDefault(e => Number(e, "index", -1) == i!.GetValue<int>()) is { } ancestor &&
-                    Str(ancestor, "role") is "button" or "splitbutton" or "link" or "menuitem") triggers.Add(ancestor);
+                    Str(ancestor, "role") is "button" or "splitbutton" or "link" or "menuitem" or "slider") triggers.Add(ancestor);
             // An unnamed control whose label was found inside it is judged on that label, not as a button nothing is known of.
             if (Str(step["pointText"], "name").Length > 0) triggers.RemoveAll(t => IsControl(t) && !Named(t));
         }
@@ -990,6 +994,16 @@ static partial class McpServer
             foreach (var alt in keyKinds.Where(k => k.StartsWith("alt+", StringComparison.Ordinal))) triggers.AddRange(elements.Where(e => Str(e, "accessKey").Replace(" ", "").Equals(alt, StringComparison.OrdinalIgnoreCase)));
             triggers = [.. triggers.Select(t => WithLabel(t, elements))]; // PointText.cs
         }
+        // A key that moves the focused slider to another position, or to its end.
+        if (kind == "key" && KeyLeaf(step, observation, [.. Elements(observation).OfType<JsonObject>()]).Leaf is { } bar && Str(bar, "role") == "slider" && !triggers.Contains(bar) &&
+            Regex.IsMatch(Str(step, "key"), @"(^|[\s+])(end|home|left|right|up|down|page_?up|page_?down|prior|next|arrow\w+)(\s|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)) triggers.Add(bar);
+        // A slider also says what it does in its description, and « Slide to confirm » is a confirm button.
+        foreach (var slider in triggers.Where(t => Str(t, "role") == "slider").ToList())
+        {
+            if (Str(slider, "description") is { Length: > 0 } description) triggers.Add(new JsonObject { ["role"] = "text", ["name"] = description });
+            foreach (var said in new[] { Str(slider, "name"), Str(slider, "description") })
+                if (GestureLabels.SlidesTo(said) is { Length: > 0 } command) triggers.Add(new JsonObject { ["role"] = "button", ["name"] = command });
+        }
         // Deleting for good (audit of 21/12/2026: Shift+Delete, then « Oui » on « Voulez-vous vraiment supprimer ce fichier de
         // façon permanente ? », went out without confirm; neither carries a word of the policy).
         if (!Bool(step, "confirm")) CheckPermanentDeletion(step, observation, target, triggers);
@@ -1013,6 +1027,9 @@ static partial class McpServer
         var refusal = textSubmit != null ? textSubmit.Authorize(action) : state.Accords.Check(action, Bool(step, "confirm"), Str(step, "accord"));
         if (refusal.Length > 0) throw new NativeConfirmationException(refusal);
     }
+    // A gesture that presses what it aims at: a click, or the move of a slider (« Slide to confirm »).
+    static bool Presses(JsonObject step, JsonObject? target, List<JsonObject> triggers) =>
+        Str(step, "kind") is "click" or "secondary" || MovesSlider(step, target) || Str(step, "kind") == "drag" && triggers.Any(t => Str(t, "role") == "slider");
     static void CheckPermanentDeletion(JsonObject step, JsonObject observation, JsonObject? target, List<JsonObject> triggers)
     {
         var kind = Str(step, "kind");
@@ -1023,13 +1040,13 @@ static partial class McpServer
             throw new NativeConfirmationException("Irreversible action \"Shift+Delete\" (deletes for good, not to the Recycle Bin): nothing sent; confirm:true requires the user's explicit order");
         var text = kind == "typeText" ? Str(step, "text", Str(step, "value")) : "";
         bool held;
-        if (kind is "click" or "secondary")
+        if (Presses(step, target, triggers))
             held = triggers.Any(t => (Bool(t, "ocr") || Str(t, "role") is "button" or "splitbutton" or "menuitem" or "custom" || Str(t, "role") == "link" && GardeFous.DeletionWords(Str(t, "name")).Verb) && !GardeFous.Refuses(Str(t, "name")) && !GardeFous.MovesToBin(Str(t, "name")) && !GestureLabels.KeepsWork(Str(t, "name"), answers));
         else if (kind == "key") held = Str(step, "key").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Any(k => KeyMayAnswerYes(k, elements, leaf, inField));
         else held = kind == "typeText" && (text.IndexOfAny(['\r', '\n']) >= 0 ? KeyMayAnswerYes("enter", elements, leaf, inField) : !inField && Bool(step, "focusedText") && text.Length > 0);
         // A dialog its toolkit draws itself: its question and its buttons are only the lines the look read by OCR.
         var drawn = (step["ocrAround"] as JsonArray ?? []).Select(line => line!.ToString()).ToList();
-        if (held && (drawn.Count is > 1 and <= DialogTexts && Says(drawn, []) || AsksPermanentDeletion(elements, kind is "click" or "secondary" ? target : leaf ?? elements.FirstOrDefault(e => Bool(e, "isDefault")))))
+        if (held && (drawn.Count is > 1 and <= DialogTexts && Says(drawn, []) || AsksPermanentDeletion(elements, Presses(step, target, triggers) ? target : leaf ?? elements.FirstOrDefault(e => Bool(e, "isDefault")))))
             throw new NativeConfirmationException("Irreversible action: this dialog deletes for good; nothing sent; confirm:true requires the user's explicit order");
     }
     // The element a key or a text goes to: the one the step names, else the focused leaf (its containers may report the focus
@@ -1046,12 +1063,12 @@ static partial class McpServer
         var kind = Str(step, "kind"); var elements = Elements(observation).OfType<JsonObject>().ToList();
         var (leaf, inField) = KeyLeaf(step, observation, elements);
         var pressed = new List<string?>();
-        if (kind is "click" or "secondary") pressed.AddRange(triggers.Where(t => Bool(t, "ocr") || Str(t, "role") is "button" or "splitbutton" or "menuitem" or "custom" or "link").Select(t => Bool(t, "ocr") && Str(t, "name").Length == 0 ? null : Str(t, "name")));
+        if (Presses(step, target, triggers)) pressed.AddRange(triggers.Where(t => Bool(t, "ocr") || Str(t, "role") is "button" or "splitbutton" or "menuitem" or "custom" or "link").Select(t => Bool(t, "ocr") && Str(t, "name").Length == 0 ? null : Str(t, "name")));
         else if (kind == "key") foreach (var chord in Str(step, "key").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)) { if (KeyPresses(chord, elements, leaf, inField, out var button)) pressed.Add(button == null ? null : Str(button, "name")); }
         else if (kind == "typeText" && Str(step, "text", Str(step, "value")).IndexOfAny(['\r', '\n']) >= 0 && KeyPresses("enter", elements, leaf, inField, out var button) && button != null) pressed.Add(Str(button, "name"));
         if (pressed.Count == 0) return "";
         var drawn = (step["ocrAround"] as JsonArray ?? []).Select(line => line!.ToString()).ToList();
-        var asked = DialogScopes(elements, kind is "click" or "secondary" ? target : leaf ?? elements.FirstOrDefault(e => Bool(e, "isDefault"))).Where(d => d.Buttons.Count >= 2).Select(d => d.Texts).ToList();
+        var asked = DialogScopes(elements, Presses(step, target, triggers) ? target : leaf ?? elements.FirstOrDefault(e => Bool(e, "isDefault"))).Where(d => d.Buttons.Count >= 2).Select(d => d.Texts).ToList();
         if (drawn.Count is > 1 and <= DialogTexts) asked.Add(drawn);
         foreach (var name in pressed)
             foreach (var texts in asked)
@@ -1265,6 +1282,11 @@ static partial class McpServer
         uint? qtMenuPid = Bool(step, "qtMenuBar") && state.BoundWindow is { } menuOwner ? Win32.ProcessOf((nint)menuOwner.Id) : null;
         var qtMenusBefore = qtMenuPid is { } beforePid ? DrawnMenu.Popups(beforePid) : null;
         try { outcome = ObjectOf(ExecuteInternal(request)); }
+        // A slider takes no typed text: the real mouse would click its middle, then type. Never a fallback, nor asked for.
+        catch (BackgroundNotApplicableException e) when (!Program.InputStarted && MovesSlider(step, target))
+        {
+            throw new ActionRefusedException(e.Message + ": this slider cannot be set; nothing was sent");
+        }
         catch (BackgroundNotApplicableException e) when (!Program.InputStarted && physicalAllowed && !HasClaudeDevtools(state))
         {
             // Only a proven refusal before input permits this fallback. An unchanged result never does.
