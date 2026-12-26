@@ -40,7 +40,7 @@ static partial class ComWorker
         {
             EmergencyStop.ThrowIfStopped(); RequireBoundChromiumWindow(window, request);
             var pid = request.GetProperty("expectedControlPid").GetInt32();
-            if (ComUia.ProcessIdOf(element) != pid || Program.ProcessStartedUtc((uint)pid) != request.GetProperty("expectedControlBirth").GetString())
+            if (ComUia.ProcessIdOf(element) != pid || Program.ChromiumControlStartedUtc(pid, window) != request.GetProperty("expectedControlBirth").GetString())
                 throw new ActionRefusedException("Chromium focus control process changed; no text sent");
             // Ancestor identities require their current names/roles/runtime IDs, not a copy of the whole page.
             // The exact target keeps its complete text and truncation checks.

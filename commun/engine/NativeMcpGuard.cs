@@ -6,6 +6,7 @@ using System.Text.Json;
 static class NativeMcpGuard
 {
     static readonly Stopwatch Clock = Stopwatch.StartNew();
+    static long lastPressUtc;
     static long lastInput; static bool ready; static string source = "unknown";
     [ThreadStatic] static bool active;
     [ThreadStatic] static long inputAtStart;
@@ -25,6 +26,7 @@ static class NativeMcpGuard
                 var kind = value.TryGetProperty("event", out var k) ? k.GetString() : "";
                 if (kind == "presence") { source = value.GetProperty("source").GetString() ?? "unknown"; Interlocked.Exchange(ref lastInput, Clock.ElapsedMilliseconds); ready = true; }
                 else if (kind == "input") Interlocked.Exchange(ref lastInput, Clock.ElapsedMilliseconds);
+                else if (kind == "press") Interlocked.Exchange(ref lastPressUtc, DateTime.UtcNow.Ticks);
             }
             catch (JsonException) { ready = false; }
         };
@@ -69,6 +71,8 @@ static class NativeMcpGuard
     public static long? PhysicalIdleMs => ready && source == "raw-input" ? Clock.ElapsedMilliseconds - Interlocked.Read(ref lastInput) : null;
     // Moment of the user's last PHYSICAL input, compared before and after a step; null when not known reliably.
     public static long? PhysicalInputStamp => ready && source == "raw-input" ? Interlocked.Read(ref lastInput) : null;
+    // Last key or mouse button pressed since this engine started, injected input included; null when none was seen.
+    public static DateTime? LastPressUtc => Interlocked.Read(ref lastPressUtc) is > 0 and var ticks ? new DateTime(ticks, DateTimeKind.Utc) : null;
     public static bool UserResumed => active && (!ready || Interlocked.Read(ref lastInput) != inputAtStart);
     sealed class Scope : IDisposable { public void Dispose() => active = false; }
     sealed class OwnedGuard(Process process) : IDisposable

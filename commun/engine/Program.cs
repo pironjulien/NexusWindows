@@ -560,7 +560,7 @@ static partial class Program
                 value: n.Value, valueTruncated: n.ValueTruncated, description: n.Description, disabled: n.Disabled, selected: n.Selected, @checked: n.Checked,
                 expanded: n.Expanded, focused: n.Focused, visible: !n.Offscreen && n.Bounds.Length == 4 && n.Bounds[2] > 0 && n.Bounds[3] > 0, password: n.Password, actions: n.Actions, ancestors: n.Ancestors, runtimeId: n.RuntimeId,
                 nativeWindow: (long)n.NativeWindow, bounds: n.Bounds,
-                accessKey: n.AccessKey, isDefault: n.IsDefault, invoke: n.HasInvoke, editable: n.Editable, flags: Flags(n))).ToList()); // before the tree is released
+                accessKey: n.AccessKey, isDefault: n.IsDefault, invoke: n.HasInvoke, editable: n.Editable, multiSelect: n.MultiSelect, flags: Flags(n))).ToList()); // before the tree is released
     }
 
     internal static string[] Flags(Node n) => (n.Offscreen, n.Unreadable) switch
@@ -576,6 +576,12 @@ static partial class Program
         try { using var process = Process.GetProcessById((int)pid); return process.StartTime.ToUniversalTime().ToString("O", System.Globalization.CultureInfo.InvariantCulture); }
         catch (Exception e) when (e is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException) { return null; }
     }
+
+    // The process a Chromium page's control lives in. Electron 44 (Chromium 152) publishes process 0 for the elements of a
+    // page (26/12/2026: every typed text was refused, « Chromium field process birth unavailable »): the window's own
+    // process stands for it, the one that serves the page's UI Automation tree.
+    internal static string? ChromiumControlStartedUtc(int controlPid, nint window) => ProcessStartedUtc(ChromiumControlProcess(controlPid, ChromiumInput.IsChromium(window), Win32.ProcessOf(window)));
+    internal static uint ChromiumControlProcess(int controlPid, bool chromium, uint windowPid) => controlPid != 0 ? (uint)controlPid : chromium ? windowPid : 0;
 
     // Win32/WinForms combo box (COMBOBOX class, except CBS_SIMPLE): the open state is read through CB_GETDROPPEDSTATE,
     // and opening or closing goes through CB_SHOWDROPDOWN (Background.cs), whether or not the UIA provider exposes the

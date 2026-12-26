@@ -18,7 +18,7 @@ param(
     # compare (the three tools on the tasks), elevated (NexusWindows at medium integrity against the apps, elevated in
     # the guest, with NexusFree installed there), pages (the Windows pages campaign of pages.json), pen (the pen probe),
     # waa (the WindowsAgentArena tasks of waa.json and Compare/WaaTasks.cs, the three tools).
-    [ValidateSet('compare', 'elevated', 'pages', 'pen', 'vdesk', 'chromium', 'waa', 'edgea11y', 'fgprobe', 'omnibox')][string]$Suite = 'compare',
+    [ValidateSet('compare', 'elevated', 'pages', 'pen', 'vdesk', 'chromium', 'waa', 'edgea11y', 'fgprobe', 'omnibox', 'firstinput')][string]$Suite = 'compare',
     # pages: only these page ids (prefixes) or categories, comma-separated.
     [string]$Only = '',
     # pages: NexusWindows at medium integrity too (the elevated route on administrator tools).
@@ -35,7 +35,7 @@ param(
     [switch]$Together
 )
 if ($Suite -eq 'elevated') { $Tools = 'nexuswindows-medium' }
-if ($Suite -in 'pages', 'pen', 'vdesk', 'chromium', 'edgea11y', 'fgprobe', 'omnibox') { $Tools = if ($Medium) { 'nexuswindows-medium' } else { 'nexuswindows' } }
+if ($Suite -in 'pages', 'pen', 'vdesk', 'chromium', 'edgea11y', 'fgprobe', 'omnibox', 'firstinput') { $Tools = if ($Medium) { 'nexuswindows-medium' } else { 'nexuswindows' } }
 if ($NormalUser) { $Tools = 'nexuswindows-user' }
 $ErrorActionPreference = 'Stop'
 if (-not $Results) { $Results = Join-Path $PSScriptRoot ('results\' + (Get-Date -Format 'yyyy-MM-dd') + $(if ($Suite -ne 'compare') { "-$Suite" })) }
@@ -147,10 +147,10 @@ if ($Tools -like '*medium*') {
 $out = Join-Path $Stage ('out-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
 New-Item -ItemType Directory $out | Out-Null
 $x = [Security.SecurityElement]
-# The omnibox suite's launch scenarios also start Chrome and an Electron app: this PC's installed Chrome and
+# The omnibox and firstinput suites also start Chrome and an Electron app: this PC's installed Chrome and
 # Antigravity folders are lent read-only to the guest (each runs there on a fresh profile of its own, with no network).
 $lent = ''
-if ($Suite -eq 'omnibox') {
+if ($Suite -in 'omnibox', 'firstinput') {
     foreach ($app in @(@{ Host = Join-Path $env:ProgramFiles 'Google\Chrome\Application'; Guest = 'C:\Bench\chrome' }, @{ Host = Join-Path $env:LOCALAPPDATA 'Programs\antigravity'; Guest = 'C:\Bench\electron' })) {
         if (Test-Path $app.Host) { $lent += "`n    <MappedFolder><HostFolder>$($x::Escape($app.Host))</HostFolder><SandboxFolder>$($app.Guest)</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>" }
     }

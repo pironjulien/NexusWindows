@@ -21,7 +21,9 @@ sealed class AfterInputException(string message, Exception inner) : InvalidOpera
 static partial class ChromiumInput
 {
     const uint WM_ACTIVATE = 0x0006, WM_NCACTIVATE = 0x0086, WM_CHAR = 0x0102;
-    public const int Budget = 9000, Unit = 8, FirstSettleMs = 150, PrimeWaitMs = 1000;
+    // LockedSettleMs: how long Windows' foreground lock is held on a first activation. Released after 150 ms, an Electron
+    // window once came in front for 21 ms at that moment (26/12/2026); after 600 ms, never (40 of 40).
+    public const int Budget = 9000, Unit = 8, FirstSettleMs = 150, LockedSettleMs = 600, PrimeWaitMs = 1000;
     // Message text (typeText, WriteClaude): packets of 64 characters, each still read back before the next one. Eight per
     // packet made a short message take one read-back every 8 characters (05/11: about 2 s for a 58-character line).
     public const int TextUnit = 64;
@@ -31,6 +33,9 @@ static partial class ChromiumInput
     public const int McpTextBudget = 170_000;
     public static int TextBudget { get; set; } = McpTextBudget;
     static readonly HashSet<uint> Primed = new();
+    // The processes the user agreed to let in front (foreground:true), apart from Primed: a first input that went without
+    // asking, because it could not take the foreground, is no yes for a browser's own menu item.
+    static readonly HashSet<uint> Agreed = new();
     [ThreadStatic] static bool firstActivationAgreed;
     /// <summary>The user's yes (foreground:true) for the calls inside the scope: a first simulated activation may go.</summary>
     internal static IDisposable AgreeFirstActivation(bool agreed) { var was = firstActivationAgreed; firstActivationAgreed = agreed; return new Restore(() => firstActivationAgreed = was); }
@@ -43,8 +48,10 @@ static partial class ChromiumInput
     {
         var top = Top(window);
         if (!SupportsSimulatedActivation(Win32.ClassName(top))) return "not chromium";
-        if (Primed.Contains(Win32.ProcessOf(top))) return "already";
         if (Top(Win32.GetForegroundWindow()) == top) return "in front";
+        if (!Agreed.Add(Win32.ProcessOf(top)) && Primed.Contains(Win32.ProcessOf(top))) return "already";
+        // Nothing left to use up: no activation for its own sake.
+        if (Primed.Contains(Win32.ProcessOf(top)) || LaunchRight.None(Win32.ProcessOf(top))) { Primed.Add(Win32.ProcessOf(top)); return "done"; }
         using var agreed = AgreeFirstActivation(true);
         // The process coming in front during it is what the user agreed to: Run gives their window back; a refusal here
         // (the window came in front before the end) leaves nothing to undo, the step itself goes on.
@@ -63,13 +70,46 @@ static partial class ChromiumInput
         catch (JulienActiveException error) { return "deferred: " + error.Message; }
         return Primed.Contains(Win32.ProcessOf(top)) ? "done" : "not done";
     }
-    /// <summary>The hand-off before a gesture that would let a process with no simulated activation yet use its launch
-    /// right (a menu item that opens a page); after the user's yes the act's PrimeAgreed has primed it.</summary>
-    internal static void RequireFirstActivationAgreement(nint window)
+    /// <summary>The hand-off before an item of a browser's own menu that opens a page (Edge's « Paramètres »): the browser
+    /// brings itself in front then, even without its launch right (55 ms, 15/12/2026).</summary>
+    internal static void RequireFirstActivationAgreement(nint window) => RequireFirstActivationAgreement(Win32.ProcessOf(Top(window)));
+    internal static void RequireFirstActivationAgreement(uint pid)
     {
-        if (!Primed.Contains(Win32.ProcessOf(Top(window))) && !firstActivationAgreed)
-            throw new ForegroundNeededException("the first gesture of this kind in this Chromium or Electron process lets it come in front once (Windows' launch right to the foreground); its next gestures stay in the background", briefLease: false);
+        if (!Agreed.Contains(pid) && !firstActivationAgreed)
+            throw OwnMenuRefused(ChromiumReveal.Browsers.Contains(Program.ProcessName(pid)), keyGoes: Primed.Contains(pid) || LaunchRight.None(pid));
     }
+    // Both routes end with a key: before a key can go, they are what will work, never what works now (the reviewer's lab of
+    // 26/12/2026: the first key refused, then this refusal advised sending one).
+    internal static ForegroundNeededException OwnMenuRefused(bool browser, bool keyGoes)
+    {
+        var route = browser ? "open that page from the address bar: setValue its address (edge://settings, chrome://settings, or the site), then key enter on it; for another command, send its shortcut with key"
+            : "send the command's own shortcut with key, when it has one";
+        return new(browser ? "an item of the browser's own menu brings the browser in front when it opens a page"
+            : "this item belongs to a menu of the application's window, not of its page, and choosing it may bring the application in front", briefLease: false,
+            instead: keyGoes ? route : null, later: keyGoes ? null : "once the user has pressed a key or clicked anywhere, in their own window too, " + route);
+    }
+    // The first input refused because Windows would let the application come in front: what to do instead of looping (an
+    // agent of the WindowsAgentArena rehearsal of 26/12/2026 went round VS Code's palette, menus and a relaunch). A select
+    // names no other route: on a native list, expand then a click on the option, and setValue, changed nothing (lab of
+    // 26/12/2026, 3 of 3 and 2 of 2).
+    internal static ForegroundNeededException FirstInputRefused(string purpose) => new(
+        "nobody has pressed a key or clicked since this application started, so Windows would let its first background input bring it in front", briefLease: false,
+        instead: purpose switch
+        {
+            "keys" => "instead of a key, click what it would trigger (the button, link, menu item, or the highlighted item of a list or palette instead of Enter), or run it with menu when the window has a menu bar",
+            "select" => null,
+            "focus" => "no click is needed to write in a field: setValue writes it directly",
+            _ => "setValue writes the field directly (the whole value)",
+        },
+        later: "this very step goes in the background by itself once the user has pressed a key or clicked anywhere, in their own window too");
+    /// <summary>How a simulated activation goes: sent as it is, under Windows' foreground lock, or refused before anything is
+    /// sent. A process's first one could use its launch right and come in front: it is sent only after the user's yes or when
+    /// that right is known to be gone, otherwise under the lock, which is asked for in that case alone.</summary>
+    internal enum FirstInput { Send, Locked, Refused }
+    internal static FirstInput DecideFirstInput(bool primed, bool agreed, Func<bool> noLaunchRight, Func<bool> takeLock) =>
+        primed || agreed || noLaunchRight() ? FirstInput.Send : takeLock() ? FirstInput.Locked : FirstInput.Refused;
+    /// <summary>This process had its first simulated activation. Never the user's yes (Agreed).</summary>
+    internal static void Prime(uint pid) => Primed.Add(pid);
     /// <summary>Whether this process already had its first simulated activation in this engine session.</summary>
     internal static bool PrimedProcess(uint pid) => Primed.Contains(pid);
 
@@ -248,14 +288,12 @@ static partial class ChromiumInput
         var deadline = Environment.TickCount64 + (budget ?? Budget);
         var pid = Win32.ProcessOf(top);
         var first = !Primed.Contains(pid);
-        // A process's first simulated activation lets it use its launch right to the foreground: Edge came in front
-        // about 220 ms later, whatever the key, and never at the next activations (omnibox probe of 14/12/2026). The
-        // user's rule of 14/12/2026: in a Chromium or Electron process, the standard hand-off BEFORE that first
-        // activation (nothing sent, no brief lease), once per process and engine session; after their yes
-        // (foreground:true) it is done under the shared token and their window is given back, then the next ones stay
-        // in the background without asking.
-        if (first && !firstActivationAgreed)
-            throw new ForegroundNeededException("the first background input in this Chromium or Electron process lets it come in front once (Windows' launch right to the foreground); its next inputs stay in the background", briefLease: false);
+        // A process that still holds Windows' launch right uses it at its first simulated activation and comes in front
+        // (LaunchRight.cs, measured). The user's rule of 14/12/2026: never without asking. So the first activation goes
+        // only when that cannot happen: the right was taken back (a key or click since the process started) or never given
+        // (NexusWindows' launch), or Windows' own foreground lock is held during it; otherwise the standard hand-off,
+        // nothing sent, no brief lease. After the user's yes (foreground:true) it is done under the shared token and their
+        // window is given back.
         // Julien keeps working while the agent works (05/11): posted messages to a window that is not in front never meet
         // his keyboard or mouse, so they do not wait for him to stop. Only a process's first simulated activation can use
         // its launch right to the foreground (handled below): that one still waits for a quiet moment.
@@ -263,6 +301,10 @@ static partial class ChromiumInput
         // every first activation waits for a quiet moment, whatever the age of the process.
         if (first) JulienPause.ThrowIfActive(quietMs);
         EmergencyStop.ThrowIfStopped();
+        IDisposable? taking = null;
+        var route = DecideFirstInput(!first, firstActivationAgreed, () => LaunchRight.None(pid), () => (taking = LaunchRight.Hold()) != null);
+        using var hold = taking;
+        if (route == FirstInput.Refused) throw FirstInputRefused(purpose);
         var noted = Win32.GetForegroundWindow();
         var input = Win32.Probe().LastInput;
         var taken = false;
@@ -283,7 +325,7 @@ static partial class ChromiumInput
             {
                 // First simulated activation of this process: its launch foreground right may have been used during the
                 // focus. Foreground given back to the user, then activation sent again and focus taken back; nothing typed yet.
-                Thread.Sleep(FirstSettleMs);
+                Thread.Sleep(hold != null ? LockedSettleMs : FirstSettleMs);
                 if (Top(Win32.GetForegroundWindow()) == top)
                 {
                     taken = true;
@@ -292,7 +334,8 @@ static partial class ChromiumInput
                     Activate(top);
                     TakeTargetFocus();
                 }
-                Primed.Add(pid);
+                Prime(pid);
+                hold?.Dispose(); // the right is used up without the foreground: the input itself needs no lock
             }
             if (Top(Win32.GetForegroundWindow()) == top)
                 throw new BackgroundNotApplicableException("The user switched to the window: nothing was typed");

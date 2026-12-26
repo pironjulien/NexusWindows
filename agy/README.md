@@ -206,11 +206,16 @@ look again with `foreground=true`: the engine waits for their hands to be off, b
 read (600 ms at most) and gives their window back; the page then stays readable in the background.
 
 In a Chromium or Electron app (Edge, Chrome, Electron apps), typing and keys go through a simulated activation (window
-messages; the user's window stays in front), and a process's first one would let it use the right to the foreground
-Windows gives it at launch. So that first activation is refused before anything is sent, with the same `handOff.ask`,
-once per process and engine session; after the user's yes, the act with `foreground=true` does that first activation
-alone, gives their window back, and runs its steps in the background; the process's next inputs need no yes. What UI
-Automation does directly (a field's value, invoke, toggle, selection, expand) needs no activation and never asks.
+messages; the user's window stays in front). Windows gives some applications the right to come in front once when they
+start, and a process that still has it would use it at its first activation. Windows takes that right back as soon as
+the user presses a key or clicks, anywhere: from then on, and in an application NexusWindows' own `launch` started while
+the user worked elsewhere, the first input goes like the next ones, without asking. Otherwise it is refused before
+anything is sent: the answer says which background route works now (`instead`: set the value, click the button, menu
+item or highlighted palette entry instead of Enter; none for a choice in a drop-down list), that the same step will go
+once the user has pressed a key or clicked (`later`), and gives the same `handOff.ask` as a last resort. What UI
+Automation does directly (a field's value, invoke, toggle, selection, expand, a menu the page draws) needs no activation
+and never asks. An item of a browser's own menu (Edge's Settings) does bring the browser in front, so it waits for the
+user's yes: open the page by its address, as soon as a key can go.
 
 ## Measurements
 

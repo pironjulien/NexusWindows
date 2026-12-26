@@ -550,7 +550,7 @@ static partial class McpServer
         }
         else if (selector != null)
         {
-            var field = kind switch { "setValue" or "typeText" or "select" => "value", "secondary" when Str(step, "action") is "Expand" or "Collapse" => "expanded", "click" when SelectsItem(snapshot, step, target, action) => "selected", "click" when action is "check" or "uncheck" || target?["checked"] != null => "checked", "click" when PlainClick(step) && Str(target, "role") is "listitem" or "radio" or "tab" or "treeitem" => "selected", "focus" => "focused", _ => "" };
+            var field = kind switch { "setValue" or "typeText" or "select" => "value", "secondary" when Str(step, "action") is "Expand" or "Collapse" => "expanded", "click" when SelectsItem(snapshot, step, target, action) => "selected", "click" when action is "check" or "uncheck" || target?["checked"] != null => "checked", "click" when PlainClick(step) && Str(target, "role") is "listitem" or "radio" or "tab" or "treeitem" && !HighlightedOption(snapshot, target!) => "selected", "focus" => "focused", _ => "" };
             if (field.Length > 0)
             {
                 JsonNode? wanted = kind switch
@@ -573,6 +573,16 @@ static partial class McpServer
         target != null && action is not ("check" or "uncheck") && PlainClick(step) && target["selected"] is JsonValue && !InWebPage(snapshot, target) &&
         (Str(target, "role") == "treeitem" || Str(target, "role") == "button" && !Bool(target, "selected") && (target["ancestors"] as JsonArray ?? []).Select(i => i!.GetValue<int>()).ToHashSet() is var above &&
             Elements(snapshot).OfType<JsonObject>().Any(e => Str(e, "role") == "calendar" && above.Contains((int)Number(e, "index", -1))));
+    // The highlighted option of a page's list (VS Code's command palette) reads selected before it is chosen: « selected »
+    // proves nothing of a click on it (« = already satisfied », nothing sent, 26/12/2026). See PageMenu.HighlightedOption,
+    // whose rule this is, the lists that accept several selections left out.
+    internal static bool HighlightedOption(JsonObject snapshot, JsonObject target) =>
+        Str(target, "role") == "listitem" && Bool(target, "selected") && Bool(target, "focused") && InWebPage(snapshot, target) && !InMultiSelectList(snapshot, target);
+    static bool InMultiSelectList(JsonObject snapshot, JsonObject target)
+    {
+        var above = (target["ancestors"] as JsonArray ?? []).Select(i => i!.GetValue<int>()).ToHashSet();
+        return Elements(snapshot).OfType<JsonObject>().Any(e => Bool(e, "multiSelect") && above.Contains((int)Number(e, "index", -1)));
+    }
     // What proves that a click on a suggestion of a search box, or a select on their list, chose it: its popup has closed.
     // The item reads selected while nothing is chosen yet (Program.SuggestionsPopup). Null for any other step or target.
     internal static JsonObject? SuggestionsClosed(JsonObject snapshot, JsonObject step, JsonObject? target)

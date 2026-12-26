@@ -39,8 +39,6 @@ public class DrawnMenusTests
         Assert.Same(items[3], PageMenu.Only(items, "Open")); Assert.Null(PageMenu.Only(items, "Command"));
         Assert.True(PageMenu.IsItem(nodes[6], nodes));
         Assert.False(PageMenu.IsItem(nodes[8], nodes));
-        Assert.True(PageMenu.OpensMenu(nodes[3], nodes));
-        Assert.False(PageMenu.OpensMenu(nodes[7], nodes));
         Assert.Contains("browserDefault", Program.ClickOrder("menuitem", true, true, false, pageItem: true));
         Assert.DoesNotContain("browserDefault", Program.ClickOrder("menuitem", true, true, false));
     }

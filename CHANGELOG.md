@@ -34,14 +34,15 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
   agreement, by `setValue`, `drag`, a click, the wheel, any key that moves it (arrows, Home, End, Page Up and Down, « + »,
   « = », « - », digits) or these characters typed without a field. « Volume » stays free. A text drawn on a slider that has a
   name of its own is not read.
-- A key, a typed text without a field and the wheel are judged on the control that really receives them, not on the window,
-  pane, group or document the step names. In a background window that does not say where its focus is, it is the control that
-  holds the native focus, with what it draws itself. When that cannot tell, or when a group reports the focus for a control
-  inside it (web pages excepted), each slider or button that may receive it counts. A classic window that draws its own
-  sliders may give the wheel to its focused one wherever the pointer is: that one is judged too, even when the step names
-  another slider. Lists, combo boxes, fields of several lines and tables with a vertical scroll bar that have a window of
-  their own keep the wheel; a field of one line, a calendar and a table without that bar pass it on. Space on « Pay now » in such a window went out without the user's agreement. The text drawn on an
-  unnamed button is read for Enter and Space as for a click, and the answer says when no text could be read.
+- A key, a typed text without a field and the wheel are judged on the control that really receives them, not on the
+  window, pane, group or document the step names. In a background window that does not say where its focus is, it is the
+  control that holds the native focus, with what it draws itself. When that cannot tell, or when a group reports the
+  focus for a control inside it (web pages excepted), each slider or button that may receive it counts. A classic window
+  that draws its own sliders may give the wheel to its focused one wherever the pointer is: that one is judged too, even
+  when the step names another slider. Lists, combo boxes, fields of several lines and tables with a vertical scroll bar
+  that have a window of their own keep the wheel; a field of one line, a calendar and a table without that bar pass it
+  on. Space on « Pay now » in such a window went out without the user's agreement. The text drawn on an unnamed button
+  is read for Enter and Space as for a click, and the answer says when no text could be read.
 - Enter typed from a field, a box, a list or a custom control is judged on the button the window gives it to: the default one,
   WPF's included, and each button of the dialog when none says it is (Windows Forms does not always tell). « Delete
   permanently », or « Pay now » only painted on an unnamed button, was pressed without the user's agreement. A line break
@@ -50,12 +51,28 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 - Shift+Enter is judged like Enter on a focused button, and in Windows Forms, Win32 and WPF windows on the default button too;
   it stays a line break in web pages and message fields. Space with Shift or Ctrl is judged like Space, and Shift with a letter
   like the letter, in a box that asks to delete or to send as well: these keys went out without the user's agreement.
-- A letter alone, as a key or in a text typed without a field, is judged like Alt with that letter: in Windows Forms, Win32
-  and WPF windows it presses the button with this access key (« &Send ») when what has the focus does not use the letter. A
-  field and a list keep it, and so do the trees and tables of Windows Forms and Win32; those of WPF, and calendars, pass it on.
+- A letter alone, as a key or in a text typed without a field, is judged like Alt with that letter: in Windows Forms,
+  Win32 and WPF windows it presses the button with this access key (« &Send ») when what has the focus does not use the
+  letter. A field and a list keep it, and so do the trees and tables of Windows Forms and Win32; those of WPF, and
+  calendars, pass it on (a WPF list with columns counts as a table).
 - Known limits of these safeguards, the same in 3.24.0: a letter typed without a field while a read-only field of a WPF window
   has the focus still presses the button with this access key without the user's agreement; a Windows Forms table with a scroll
   bar passes the wheel on while Shift, Ctrl, Alt or a mouse button is held down, and the slider it then moves is not judged.
+- The first typing or key in a Chromium or Electron app (Edge, Chrome, VS Code, Slack...) goes in the background without
+  asking as soon as it cannot bring the app in front: the user has pressed a key or clicked, anywhere, since the app
+  started, or NexusWindows' `launch` started it while the user worked in another application. It was always refused once
+  per process. Measured on Edge, Chrome and an Electron app: only an app started without any key or click since comes in
+  front at its first input, and there it is still refused.
+- That refusal, now rare, says what works in the background right away (`instead`: set the value, click the button, the
+  menu item or the highlighted entry of a palette instead of Enter; nothing for a choice in a drop-down list, where no
+  other route worked) and that the same step will go once the user has pressed a key or clicked (`later`); asking the user
+  comes last.
+- An item of a menu a page draws (VS Code's « Command Palette... ») is clicked in the background at once, as the `menu`
+  step already did. An item of a browser's own menu (Edge's « Settings »), which does bring the browser in front, still
+  needs the user's yes, even after other background inputs; the refusal says to open the page by its address, now or, when
+  no key can go yet, once the user has pressed a key or clicked.
+- Known limit, the same in 3.24.0: a key that a safeguard holds back in a Chromium or Electron app is not sent, but the answer
+  still says `~`, that it may have been, before the reason.
 
 ### Fixed
 - A click on a split button published as a radio button (Paint's « Brushes » and « Select ») answered ✓ while it was only
@@ -63,6 +80,12 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 - A click by its coordinates on Paint's ribbon was posted, which this XAML surface ignores, and answered `~`. The element
   under the point now gets its own background gesture; without one, and for a right or double click, the click is refused
   before anything is sent.
+- A click on the highlighted entry of a page's list (VS Code's command palette, a site's suggestions) answered « already
+  satisfied » and sent nothing, since that entry reads as selected. It is now really clicked, except in a list
+  that declares it accepts several selections, where a second click would take the selection off. A list that lets several
+  be chosen without declaring it still loses the selection at a second click.
+- Typing in an app on a recent Electron (44) was always refused (« Chromium field process birth unavailable »): its page
+  gives no process for its fields. The window's own process is used.
 
 Found by driving forty everyday controls (Win32, WinForms, WPF) and comparing each answer with what the application itself
 was told:
