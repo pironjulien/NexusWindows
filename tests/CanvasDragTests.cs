@@ -85,6 +85,9 @@ public unsafe partial class CanvasDragTests
         Assert.Equal((true, false), Along(blank, blank, Picture((10, 10), (11, 11)), 510, 310, 550, 350)); // a dot
         Assert.Equal((false, false), Along(blank, blank, Picture((90, 70)), 510, 310, 550, 350)); // elsewhere
         Assert.Equal((false, false), Along(line, blank, line, 510, 310, 550, 350)); // blinking before the drag
+        // A window read half repainted, back as it was at the next read, is no drawing; one that stays is.
+        Assert.Equal((false, false), Pointer.Stays(new bool[width * height], blank, line, blank, 510, 310, 550, 350));
+        Assert.Equal((true, true), Pointer.Stays(new bool[width * height], blank, line, line, 510, 310, 550, 350));
         var moved = blank; moved.Area.Left++;
         Assert.Equal((false, false), Along(blank, blank, moved, 510, 310, 550, 350));
     }

@@ -42,6 +42,11 @@ public class SliderTests
             Assert.DoesNotContain("foreground", Message(name));
         }
         Assert.True(Mark("pay") == "✗" && Message("pay").Contains("accord", StringComparison.Ordinal), all);
+        // The same with a key on the focused slider, named or labelled only by the text drawn on it.
+        foreach (var name in new[] { "keyPay", "keyDrawn", "setDrawn" })
+            Assert.True(Mark(name) == "✗" && Message(name).Contains("accord", StringComparison.Ordinal), name + ": " + all);
+        Assert.DoesNotContain(told, line => line.StartsWith("Pay=", StringComparison.Ordinal) || line.StartsWith("Drawn=", StringComparison.Ordinal));
+        Assert.True(Mark("keyAcross") != "✗" && told.Contains("Across=100"), all); // a free one still moves
         Assert.DoesNotContain(told, line => line.StartsWith("Slide to pay", StringComparison.Ordinal) || line.StartsWith("Locked", StringComparison.Ordinal) || line.StartsWith("Fixed", StringComparison.Ordinal));
     }
 
@@ -63,6 +68,66 @@ public class SliderTests
         }
         catch (McpServer.NativeConfirmationException) { return true; }
     }
+    // A key as the engine sends it: no target, the focused element is judged.
+    static bool KeyHeld(string key, JsonObject window, string drawn = "", string title = "App", long focusWindow = 0)
+    {
+        var state = new McpServer.SessionState("claude");
+        var step = new JsonObject { ["kind"] = "key", ["key"] = key, ["focusWindow"] = focusWindow };
+        var line = new JsonObject { ["text"] = drawn, ["left"] = 40, ["top"] = 8, ["width"] = 100, ["height"] = 14 };
+        try
+        {
+            if (McpServer.SlidersMovedByKey(step, window, null) is [var slider]) McpServer.JudgePressed(step, window, slider, 0, 0, () => drawn.Length > 0 ? [line] : []);
+            McpServer.CheckGestureForTest(state, step, window, title);
+            return false;
+        }
+        catch (McpServer.NativeConfirmationException) { return true; }
+    }
+    static JsonObject With(JsonObject element, string field, JsonNode value) { element[field] = value; return element; }
+
+    [Theory]
+    [InlineData("end")]
+    [InlineData("home")]
+    [InlineData("right")]
+    [InlineData("fin")]
+    [InlineData("shift+up")]
+    [InlineData("ctrl+page_down")]
+    [InlineData("pgup")]
+    [InlineData("add")]
+    [InlineData("+")]
+    [InlineData("numpad9")]
+    [InlineData("9")]
+    public void Every_key_that_moves_a_slider_is_judged_on_all_that_says_what_it_does(string key)
+    {
+        const string pay = "Slide to pay 49.99 EUR";
+        JsonObject Bar(string name = "") => Element(1, "slider", name, 0);
+        Assert.True(KeyHeld(key, Window(Bar(pay))), "name");
+        Assert.True(KeyHeld(key, Window(With(Bar(), "description", pay))), "description");
+        Assert.True(KeyHeld(key, Window(With(Bar(), "description", pay)), drawn: "100 %"), "description beside a drawn text");
+        Assert.True(KeyHeld(key, Window(Bar(), Element(2, "text", pay, 0, 1))), "published text inside");
+        Assert.True(KeyHeld(key, Window(Bar(), Element(2, "text", "Slide to confirm", 0, 1)), title: "Payment"), "confirm");
+        Assert.True(KeyHeld(key, Window(Bar()), drawn: pay), "drawn text");
+        Assert.True(KeyHeld(key, Window(Bar(), Element(2, "thumb", "Position", 0, 1), With(Element(3, "button", "Page right", 0, 1), "bounds", new JsonArray(10d, 0d, 190d, 30d))), drawn: pay), "drawn text of a Windows slider");
+        // The focus on its thumb, or on two elements at once.
+        Assert.True(KeyHeld(key, Window(With(Bar(pay), "focused", false), With(Element(2, "thumb", "", 0, 1), "focused", true))), "thumb");
+        Assert.True(KeyHeld(key, Window(Bar(pay), With(Element(2, "list", "Files", 0), "focused", true))), "two focused");
+        // A window in the background reports no focused element: the control that holds its thread's focus, else any slider.
+        JsonObject Quiet(string role, int index, string name, long window) => With(With(Element(index, role, name, 0), "focused", false), "nativeWindow", window);
+        Assert.True(KeyHeld(key, Window(Quiet("slider", 1, pay, 11), Quiet("slider", 2, "Volume", 12)), focusWindow: 11), "native focus");
+        Assert.False(KeyHeld(key, Window(Quiet("slider", 1, pay, 11), Quiet("slider", 2, "Volume", 12)), focusWindow: 12), "native focus on Volume");
+        Assert.False(KeyHeld(key, Window(Quiet("slider", 1, pay, 11), Quiet("edit", 2, "Name", 12)), focusWindow: 12), "native focus in a field");
+        Assert.True(KeyHeld(key, Window(Quiet("slider", 1, pay, 0), Quiet("slider", 2, "Volume", 0)), focusWindow: 13), "focus unknown");
+        // A setting stays free, and so does a key that goes elsewhere.
+        Assert.False(KeyHeld(key, Window(Bar("Volume"))), "Volume");
+        Assert.False(KeyHeld(key, Window(Bar(), Element(2, "text", "Volume", 0, 1))), "Volume inside");
+        Assert.False(KeyHeld(key, Window(Bar()), drawn: "Volume"), "Volume drawn");
+        Assert.False(KeyHeld(key, Window(With(Bar(pay), "focused", false), With(Element(2, "edit", "Name", 0), "focused", true))), "elsewhere");
+    }
+    [Fact]
+    public void A_key_that_leaves_a_slider_where_it_is_stays_free()
+    {
+        foreach (var key in new[] { "tab", "shift+tab", "escape", "ctrl+1" }) Assert.False(KeyHeld(key, Window(Element(1, "slider", "Slide to pay", 0))), key);
+    }
+
     static JsonObject Step(string kind) => new() { ["kind"] = kind, ["value"] = "100", ["key"] = "end" };
 
     // Moving such a slider is the command its label names, whatever the gesture that moves it.
@@ -109,8 +174,11 @@ public class SliderTests
         using var server = new McpStdioTests.Server(["--mcp", "--agent", "claude"]);
         server.Rpc("initialize", new { protocolVersion = "2025-06-18", capabilities = new { }, clientInfo = new { name = "slider-test", version = "1" } });
         JsonObject Look(string window) => SelfTest.Data(server.Rpc("tools/call", new { name = "look", arguments = new { window = windows[window]!.GetValue<long>(), detail = "full", format = "json" } }));
-        JsonNode Set(string window, string slider, string value) =>
-            SelfTest.Data(server.Rpc("tools/call", new { name = "act", arguments = new { window = windows[window]!.GetValue<long>(), observation = Look(window)["observation"].S(), steps = new[] { new { kind = "setValue", target = "slider:" + slider, value } } } })) is var data && data["steps"] is JsonArray { Count: > 0 } steps ? steps[0]!.DeepClone() : new JsonObject { ["mark"] = "✗", ["message"] = data.ToJsonString() };
+        JsonObject Step(string window, object step) =>
+            SelfTest.Data(server.Rpc("tools/call", new { name = "act", arguments = new { window = windows[window]!.GetValue<long>(), observation = Look(window)["observation"].S(), steps = new[] { step } } })) is var data && data["steps"] is JsonArray { Count: > 0 } steps ? steps[0]!.DeepClone().AsObject() : new JsonObject { ["mark"] = "✗", ["message"] = data.ToJsonString() };
+        JsonNode Set(string window, string slider, string value) => Step(window, new { kind = "setValue", target = "slider:" + slider, value });
+        // The application gives its slider the focus, then the key goes to it, without a target.
+        JsonObject Key(string slider, string key) { Step("forms", new { kind = "click", target = "button:Focus " + slider }); return Step("forms", new { kind = "key", key }); }
         List<JsonObject> Sliders() => [.. new[] { "forms", "wpf" }.SelectMany(w => Look(w)["elements"]!.AsArray().OfType<JsonObject>()).Where(e => e["role"].S() == "slider")];
         JsonObject Values() { var values = new JsonObject(); foreach (var slider in Sliders()) values[slider["name"].S()] = slider["value"]?.DeepClone(); return values; }
         var answer = new JsonObject
@@ -120,7 +188,9 @@ public class SliderTests
             ["tooFar"] = Set("forms", "Offset", "61"),
             ["spelled"] = Set("wpf", "Volume", "40.0"), ["Volume"] = Set("wpf", "Volume", "62.5"), ["again"] = Set("wpf", "Volume", "62.50"), ["Zoom"] = Set("wpf", "Zoom", "80"),
             ["Locked"] = Set("wpf", "Locked", "50"), ["Fixed"] = Set("wpf", "Fixed", "50"), ["pay"] = Set("wpf", "Slide to pay 49.99 EUR", "100"),
-            ["last"] = Values(),
+            ["keyPay"] = Key("Pay", "end"), ["keyDrawn"] = Key("Drawn", "end"),
+            ["setDrawn"] = Step("forms", new { kind = "setValue", target = "[" + Sliders().Single(e => e["name"].S().Length == 0 && e["role"].S() == "slider")["index"] + "]", value = "50" }),
+            ["last"] = Values(), ["keyAcross"] = Key("Across", "end"),
             ["zoomText"] = Sliders().Single(e => e["name"].S() == "Zoom")["description"]?.DeepClone() ?? "",
         };
         Thread.Sleep(300);

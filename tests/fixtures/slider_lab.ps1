@@ -1,6 +1,7 @@
 # Two windows of sliders, for setValue (SliderTests): a Windows Forms one (horizontal, vertical, right to left) and a WPF one,
 # whose names, bounds and automation peers are those the engine must tell apart: "Locked" says it is read-only, "Fixed"
-# publishes no position, "Zoom" publishes a text beside its number, "Slide to pay" would pay.
+# publishes no position, "Zoom" publishes a text beside its number, "Slide to pay" would pay. "Drawn" is a Windows Forms
+# slider without a name, whose text is only painted on it. The buttons « Focus ... » give a slider the keyboard focus.
 # Shown at the bottom of the Z order, never activated. Prints {"ready":true,"forms":<hwnd>,"wpf":<hwnd>}, then one line
 # "<slider>=<value>" for every value the application itself receives.
 $ErrorActionPreference = 'Stop'
@@ -38,11 +39,25 @@ namespace Fixture
         string IValueProvider.Value { get { return slider.Value + " percent"; } }
         void IValueProvider.SetValue(string value) { throw new InvalidOperationException(); }
     }
+    public class DrawnBar : System.Windows.Forms.TrackBar
+    {
+        protected override void WndProc(ref System.Windows.Forms.Message m)
+        {
+            base.WndProc(ref m);
+            if (m.Msg != 0x000F && m.Msg != 0x0318) return; // WM_PAINT, WM_PRINTCLIENT
+            using (var graphics = m.Msg == 0x0318 ? System.Drawing.Graphics.FromHdc(m.WParam) : System.Drawing.Graphics.FromHwnd(Handle))
+            using (var font = new System.Drawing.Font("Segoe UI", 14))
+            {
+                graphics.FillRectangle(System.Drawing.Brushes.White, ClientRectangle);
+                graphics.DrawString("Slide to pay 7 EUR", font, System.Drawing.Brushes.Black, 60, 8);
+            }
+        }
+    }
     public class QuietForm : System.Windows.Forms.Form { protected override bool ShowWithoutActivation { get { return true; } } }
     public class Z { [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags); }
 }
 '@
-$form = New-Object Fixture.QuietForm -Property @{ Text = 'NexusWindows slider test (forms)'; Width = 420; Height = 320; StartPosition = 'Manual'; Location = New-Object Drawing.Point 40, 40 }
+$form = New-Object Fixture.QuietForm -Property @{ Text = 'NexusWindows slider test (forms)'; Width = 420; Height = 420; StartPosition = 'Manual'; Location = New-Object Drawing.Point 40, 40 }
 $place = 0
 foreach ($case in @{ Name = 'Across'; Orientation = 'Horizontal' }, @{ Name = 'Upright'; Orientation = 'Vertical'; Minimum = 0 }, @{ Name = 'Offset'; Orientation = 'Vertical'; Minimum = 10; Maximum = 60 }, @{ Name = 'Backwards'; Orientation = 'Horizontal'; RightToLeft = 'Yes' }) {
     $bar = New-Object Windows.Forms.TrackBar -Property @{ Maximum = 100 }
@@ -51,6 +66,20 @@ foreach ($case in @{ Name = 'Across'; Orientation = 'Horizontal' }, @{ Name = 'U
     if ($case.Orientation -eq 'Vertical') { $bar.Height = 200 } else { $bar.Width = 90 }
     $bar.Add_ValueChanged({ [Console]::WriteLine($this.Name + '=' + $this.Value) })
     $form.Controls.Add($bar)
+}
+$place = 0
+foreach ($case in @('Slide to pay 5 EUR', 'Pay'), @('', 'Drawn')) {
+    $bar = if ($case[0]) { New-Object Windows.Forms.TrackBar } else { New-Object Fixture.DrawnBar }
+    $bar.Maximum = 100; $bar.Name = $case[1]; $bar.AccessibleName = $case[0]; $bar.Width = 280
+    $bar.Location = New-Object Drawing.Point 10, (220 + 60 * $place++)
+    $bar.Add_ValueChanged({ [Console]::WriteLine($this.Name + '=' + $this.Value) })
+    $form.Controls.Add($bar)
+}
+$place = 0
+foreach ($name in 'Pay', 'Drawn', 'Across') {
+    $button = New-Object Windows.Forms.Button -Property @{ Text = "Focus $name"; Tag = $name; Width = 95; Location = New-Object Drawing.Point 300, (220 + 40 * $place++) }
+    $button.Add_Click({ [void]$form.Controls[$this.Tag].Focus() })
+    $form.Controls.Add($button)
 }
 $window = New-Object Windows.Window -Property @{ Title = 'NexusWindows slider test (wpf)'; Width = 360; Height = 360; Left = 500; Top = 40; ShowActivated = $false; WindowStartupLocation = 'Manual' }
 $panel = New-Object Windows.Controls.StackPanel

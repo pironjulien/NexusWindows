@@ -297,7 +297,18 @@ static partial class McpServer
                 var current = InspectNative(state); ValidateKeyContext(snapshot, current);
                 var currentFocus = ReadKeyFocus(state, current, single, requireReady: true, devtools); if (focus != null) ValidateKeyFocus(focus, currentFocus);
                 var title = Win32.Title(window); var stamp = KeyPermissionStamp(current, currentFocus, title);
-                grant.Check(stamp, () => CheckGesture(state, single, current, null));
+                grant.Check(stamp, () =>
+                {
+                    // A slider without a name says what it does in the text inside it, published or drawn (PointText.cs).
+                    foreach (var field in new[] { "focusWindow", "pointText", "ocrAround" }) single.Remove(field);
+                    if (currentFocus["nativeWindow"] is { } holder) single["focusWindow"] = holder.DeepClone();
+                    if (SlidersMovedByKey(single, current, state.RetainedFocus) is [var slider])
+                    {
+                        JudgePressed(single, current, slider, 0, 0, () => ReadDrawnText(state, single, current, slider));
+                        if (single["pointText"] is { } said) step["pointText"] = said.DeepClone(); // for the step's answer (NoteUnjudgedPoint)
+                    }
+                    CheckGesture(state, single, current, null);
+                });
                 if (title != Win32.Title(window)) throw new ActionRefusedException("Keyboard context changed while authorizing; current combination not sent");
             });
             var request = NativeRequest(state, "key"); request["key"] = key;

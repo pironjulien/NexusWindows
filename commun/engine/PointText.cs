@@ -42,8 +42,31 @@ static partial class McpServer
         "document" => TellsWhatItIs(element),
         _ => false,
     };
-    // setValue on a slider moves it, as a drag of its thumb does.
-    static bool MovesSlider(JsonObject step, JsonObject? target) => Str(step, "kind") == "setValue" && Str(target, "role") == "slider";
+    // setValue on a slider moves it, as a drag of its thumb does, and so does a key it takes (SliderKey).
+    static bool MovesSlider(JsonObject step, JsonObject? target) => Str(target, "role") == "slider" && (Str(step, "kind") == "setValue" || Str(step, "kind") == "key" && SliderKey(Str(step, "key")));
+    // A key that moves a focused slider to another position or to its end: arrows, Home, End and Page keys with any modifier,
+    // and what some applications' own sliders take too, « + », « - » and the digits, the keypad's included.
+    static bool SliderKey(string keys) => keys.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Any(key => SliderKeys.IsMatch(NormalizeKeyChord(key)));
+    static readonly System.Text.RegularExpressions.Regex SliderKeys = new(@"^(.*\+)?(end|home|left|right|up|down|page_?up|page_?down|prior|next|arrow\w+)$|^(shift\+)?([0-9+-]|plus|minus|add|subtract|numpad[0-9])$",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+    // The sliders a key may move: the focused one or the one the step names, or the slider around its focused thumb; none when
+    // the key goes elsewhere. A window in the background often reports no focused element: the control that holds the focus
+    // of its thread (step.focusWindow, set at the key's entry guard) is the one. When it cannot be told, every slider counts.
+    internal static List<JsonObject> SlidersMovedByKey(JsonObject step, JsonObject observation, JsonObject? retained)
+    {
+        if (Str(step, "kind") != "key" || !SliderKey(Str(step, "key"))) return [];
+        var elements = Elements(observation).OfType<JsonObject>().ToList();
+        List<JsonObject> Every(bool focused) => [.. elements.Where(e => Str(e, "role") == "slider" && !Bool(e, "ocr") && Bool(e, "visible", true) && (!focused || Bool(e, "focused")))];
+        var (leaf, _) = KeyLeaf(step, observation, elements);
+        if ((step["selector"] as JsonObject ?? step["focus"] as JsonObject) is null)
+        {
+            if (elements.Count(e => Bool(e, "focused")) > 1) try { leaf = FocusedKeyLeaf(observation, retained) ?? leaf; } catch (ActionRefusedException) { return Every(focused: true); }
+            if (leaf == null && Number(step, "focusWindow") is var focus and not 0) leaf = elements.Where(e => Number(e, "nativeWindow") == focus).MaxBy(e => Number(e, "depth"));
+            if (leaf == null || !Bool(leaf, "focused") && Str(leaf, "role") is "window" or "pane" or "document" or "custom" or "group") return Every(focused: false);
+        }
+        if (leaf == null || Str(leaf, "role") is "edit" or "combobox") return [];
+        return Str(leaf, "role") == "slider" ? [leaf] : elements.LastOrDefault(e => Str(e, "role") == "slider" && Inside(leaf, e)) is { } around ? [around] : [];
+    }
     static bool Inside(JsonObject element, JsonObject container) => Under(element, (int)Number(container, "index", -1));
     static bool Settled(JsonObject control, List<JsonObject> all) => Str(control, "role") == "slider" ? Named(control) : TellsWhatItIs(control) || all.Any(e => Str(e, "role") is "scrollbar" or "spinner" && Inside(control, e));
     // The deepest control among the elements under the point, a group shaped like a button included (it is pressed, not the row
@@ -64,7 +87,8 @@ static partial class McpServer
         var controls = inside.Where(IsControl).ToList();
         return [.. inside.Where(e => !controls.Contains(e) && !controls.Any(c => Inside(e, c)))];
     }
-    static string LabelInside(JsonObject element, List<JsonObject> all) => string.Join(" ", Content(element, all).Where(Named).Select(e => Str(e, "name").Trim()).Distinct());
+    // A thumb is a part of its slider, never its label (Windows names it « Position », which hid the text drawn on the slider).
+    static string LabelInside(JsonObject element, List<JsonObject> all) => string.Join(" ", Content(element, all).Where(e => Named(e) && Str(e, "role") != "thumb").Select(e => Str(e, "name").Trim()).Distinct());
     // The control with its published label for name, when it has none of its own.
     static JsonObject WithLabel(JsonObject element, List<JsonObject> all)
     {
@@ -128,7 +152,7 @@ static partial class McpServer
     // within: the control pressed, or the element aimed at when there is none; only the text inside it counts.
     static void JudgePoint(JsonObject step, JsonObject snapshot, JsonArray lines, int x, int y, JsonObject? within, bool control)
     {
-        var all = Elements(snapshot).OfType<JsonObject>().ToList(); var own = within != null ? Content(within, all) : [];
+        var all = Elements(snapshot).OfType<JsonObject>().ToList(); var own = within == null ? [] : Str(within, "role") == "slider" ? [.. all.Where(e => Inside(e, within))] : Content(within, all); // the two sides of a slider's track are buttons (« Page right »)
         // The text of another published element is that element's, but for what holds the point (it contains what is pressed) and
         // for a text laid over the control pressed (its neighbour in the tree).
         bool Over(JsonObject e) => control && Str(e, "role") == "text" && e["bounds"] is JsonArray { Count: 4 } b && Holds(within!, b[0]!.GetValue<double>() + b[2]!.GetValue<double>() / 2, b[1]!.GetValue<double>() + b[3]!.GetValue<double>() / 2);

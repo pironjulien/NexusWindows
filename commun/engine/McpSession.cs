@@ -922,6 +922,12 @@ static partial class McpServer
         var kind = Str(step, "kind");
         var triggers = new List<JsonObject>();
         if (step["ocrTarget"] is JsonObject ocrTrigger && kind is "click" or "drag" or "secondary") triggers.Add(ocrTrigger);
+        if (kind == "key") // a slider moved by a key is judged like the same slider set or dragged
+        {
+            var sliders = SlidersMovedByKey(step, observation, state.RetainedFocus);
+            target = sliders.Count == 1 ? sliders[0] : null;
+            if (target == null) triggers.AddRange(sliders.Select(s => WithLabel(s, [.. Elements(observation).OfType<JsonObject>()])));
+        }
         var slides = MovesSlider(step, target);
         if (step["pointText"] is JsonObject pointText && (kind is "click" or "drag" || slides)) triggers.Add(pointText); // PointText.cs
         if (kind is "click" or "drag") triggers.AddRange((step["pointOver"] as JsonArray ?? []).OfType<JsonObject>());
@@ -937,14 +943,14 @@ static partial class McpServer
             // answer clicked (WindowsAgentArena rehearsals, 16/12/2026: a click in LibreOffice's « Confirm File Format »
             // box, whose tree holds only the window, was refused as an irreversible action whatever the button under it).
             // The buttons, links and menu items under the point are still guarded below and by their own labels.
-            if (Str(target, "role") is not ("window" or "titlebar")) triggers.Add(target);
+            if (Str(target, "role") is not ("window" or "titlebar")) triggers.Add(slides ? WithLabel(target, [.. Elements(observation).OfType<JsonObject>()]) : target);
             // The control that receives the click is also the button, link or menu item around the element named or found
             // under the point: the icon or text inside « Envoyer » carries no word of its own and went out without accord.
             foreach (var i in target["ancestors"] as JsonArray ?? [])
                 if (Elements(observation).OfType<JsonObject>().FirstOrDefault(e => Number(e, "index", -1) == i!.GetValue<int>()) is { } ancestor &&
                     Str(ancestor, "role") is "button" or "splitbutton" or "link" or "menuitem" or "slider") triggers.Add(ancestor);
             // An unnamed control whose label was found inside it is judged on that label, not as a button nothing is known of.
-            if (Str(step["pointText"], "name").Length > 0) triggers.RemoveAll(t => IsControl(t) && !Named(t));
+            if (Str(step["pointText"], "name").Length > 0) triggers.RemoveAll(t => IsControl(t) && !Named(t) && Str(t, "role") != "slider"); // a slider's description counts too
         }
         if (kind == "menu")
         {
@@ -994,9 +1000,6 @@ static partial class McpServer
             foreach (var alt in keyKinds.Where(k => k.StartsWith("alt+", StringComparison.Ordinal))) triggers.AddRange(elements.Where(e => Str(e, "accessKey").Replace(" ", "").Equals(alt, StringComparison.OrdinalIgnoreCase)));
             triggers = [.. triggers.Select(t => WithLabel(t, elements))]; // PointText.cs
         }
-        // A key that moves the focused slider to another position, or to its end.
-        if (kind == "key" && KeyLeaf(step, observation, [.. Elements(observation).OfType<JsonObject>()]).Leaf is { } bar && Str(bar, "role") == "slider" && !triggers.Contains(bar) &&
-            Regex.IsMatch(Str(step, "key"), @"(^|[\s+])(end|home|left|right|up|down|page_?up|page_?down|prior|next|arrow\w+)(\s|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)) triggers.Add(bar);
         // A slider also says what it does in its description, and « Slide to confirm » is a confirm button.
         foreach (var slider in triggers.Where(t => Str(t, "role") == "slider").ToList())
         {
@@ -1029,7 +1032,7 @@ static partial class McpServer
     }
     // A gesture that presses what it aims at: a click, or the move of a slider (« Slide to confirm »).
     static bool Presses(JsonObject step, JsonObject? target, List<JsonObject> triggers) =>
-        Str(step, "kind") is "click" or "secondary" || MovesSlider(step, target) || Str(step, "kind") == "drag" && triggers.Any(t => Str(t, "role") == "slider");
+        Str(step, "kind") is "click" or "secondary" || MovesSlider(step, target) || (Str(step, "kind") == "drag" || Str(step, "kind") == "key" && SliderKey(Str(step, "key"))) && triggers.Any(t => Str(t, "role") == "slider");
     static void CheckPermanentDeletion(JsonObject step, JsonObject observation, JsonObject? target, List<JsonObject> triggers)
     {
         var kind = Str(step, "kind");
@@ -1042,8 +1045,8 @@ static partial class McpServer
         bool held;
         if (Presses(step, target, triggers))
             held = triggers.Any(t => (Bool(t, "ocr") || Str(t, "role") is "button" or "splitbutton" or "menuitem" or "custom" || Str(t, "role") == "link" && GardeFous.DeletionWords(Str(t, "name")).Verb) && !GardeFous.Refuses(Str(t, "name")) && !GardeFous.MovesToBin(Str(t, "name")) && !GestureLabels.KeepsWork(Str(t, "name"), answers));
-        else if (kind == "key") held = Str(step, "key").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Any(k => KeyMayAnswerYes(k, elements, leaf, inField));
         else held = kind == "typeText" && (text.IndexOfAny(['\r', '\n']) >= 0 ? KeyMayAnswerYes("enter", elements, leaf, inField) : !inField && Bool(step, "focusedText") && text.Length > 0);
+        if (kind == "key") held |= Str(step, "key").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Any(k => KeyMayAnswerYes(k, elements, leaf, inField));
         // A dialog its toolkit draws itself: its question and its buttons are only the lines the look read by OCR.
         var drawn = (step["ocrAround"] as JsonArray ?? []).Select(line => line!.ToString()).ToList();
         if (held && (drawn.Count is > 1 and <= DialogTexts && Says(drawn, []) || AsksPermanentDeletion(elements, Presses(step, target, triggers) ? target : leaf ?? elements.FirstOrDefault(e => Bool(e, "isDefault")))))
@@ -1064,7 +1067,7 @@ static partial class McpServer
         var (leaf, inField) = KeyLeaf(step, observation, elements);
         var pressed = new List<string?>();
         if (Presses(step, target, triggers)) pressed.AddRange(triggers.Where(t => Bool(t, "ocr") || Str(t, "role") is "button" or "splitbutton" or "menuitem" or "custom" or "link").Select(t => Bool(t, "ocr") && Str(t, "name").Length == 0 ? null : Str(t, "name")));
-        else if (kind == "key") foreach (var chord in Str(step, "key").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)) { if (KeyPresses(chord, elements, leaf, inField, out var button)) pressed.Add(button == null ? null : Str(button, "name")); }
+        if (kind == "key") foreach (var chord in Str(step, "key").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)) { if (KeyPresses(chord, elements, leaf, inField, out var button)) pressed.Add(button == null ? null : Str(button, "name")); }
         else if (kind == "typeText" && Str(step, "text", Str(step, "value")).IndexOfAny(['\r', '\n']) >= 0 && KeyPresses("enter", elements, leaf, inField, out var button) && button != null) pressed.Add(Str(button, "name"));
         if (pressed.Count == 0) return "";
         var drawn = (step["ocrAround"] as JsonArray ?? []).Select(line => line!.ToString()).ToList();

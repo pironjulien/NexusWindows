@@ -391,6 +391,13 @@ static partial class Pointer
             if (Capture.Pixels(window) is { } now)
             {
                 var (any, along) = DrawnAlong(reference.Moving, reference.Before, now, x, y, toX, toY);
+                if (any)
+                {
+                    // A drawing stays: a window captured half repainted (background erased, an older stroke not drawn again yet)
+                    // passed for one, a ✓ on a canvas that drew nothing (26/12/2026, 1 in 22 under load).
+                    Thread.Sleep(80);
+                    (any, along) = Capture.Pixels(window) is { } again && again.Pixels.Length == now.Pixels.Length ? Stays(reference.Moving, reference.Before, now, again, x, y, toX, toY) : (false, false);
+                }
                 if (along) return new("background:messages", $"{posted}, {DragReadBack}", "applied");
                 seen = any;
             }
@@ -427,6 +434,14 @@ static partial class Pointer
         for (var pixel = 0; pixel < moving.Length; pixel++) if (!SamePixel(one, other, pixel * 4)) moving[pixel] = true;
     }
     static bool SamePixel(byte[] one, byte[] other, int i) => one[i] == other[i] && one[i + 1] == other[i + 1] && one[i + 2] == other[i + 2];
+
+    // What changed (DrawnAlong) in both of two reads made one after the other, and the same way.
+    internal static (bool Any, bool Along) Stays(bool[] moving, (byte[] Pixels, Win32.Rect Area) before, (byte[] Pixels, Win32.Rect Area) one, (byte[] Pixels, Win32.Rect Area) other, int x, int y, int toX, int toY)
+    {
+        var unsteady = (bool[])moving.Clone(); // for these two reads only: a stroke still being drawn is steady at the next ones
+        MarkMoving(unsteady, one.Pixels, other.Pixels);
+        return DrawnAlong(unsteady, before, other, x, y, toX, toY);
+    }
 
     // Whether pixels that were still before the gesture changed in the drag's rectangle (a stroke's thickness around it), and
     // whether they reach over at least 80 % of its width and of its height: a mark under the first point is no drag.
