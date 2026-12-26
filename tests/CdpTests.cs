@@ -163,7 +163,14 @@ public class CdpTests
             SelfTest.Same("""{"outcome":"unknown","started":1,"dispatched":1,"evaluated":1}""", Trace("ack-lost"));
             SelfTest.Same("""{"outcome":"stopped","started":0,"dispatched":0,"evaluated":1}""", Trace("stop-during-prepare"));
         }
-        finally { Directory.Delete(home, true); }
+        finally
+        {
+            Directory.Delete(home, true);
+            // This test's own stop stays latched in the process for 120 s, on purpose (EmergencyStop): the tests that run
+            // after it in that time were refused, whichever they were (16 of them on 26/12/2026, the order of the classes
+            // having changed). Lifted here only, by reflection: the engine offers no way to lift a stop.
+            typeof(EmergencyStop).GetField("latchedUntil", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.SetValue(null, 0d);
+        }
     }
 
     [Fact]
