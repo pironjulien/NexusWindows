@@ -207,7 +207,9 @@ static partial class McpServer
         if (requireReady && !nativeReady && !Bool(focused, "focused"))
             throw new ActionRefusedException("The keyboard focus cannot be verified in the named window; no key sent");
         if (Bool(focused, "password")) throw new GuardRailException("Password controls are refused; no key sent");
-        return new JsonObject { ["nativeWindow"] = nativeReady ? JsonValue.Create((long)info.Focus) : null, ["element"] = focused != null ? ElementIdentity(snapshot, focused) : null };
+        var read = new JsonObject { ["nativeWindow"] = nativeReady ? JsonValue.Create((long)info.Focus) : null, ["element"] = focused != null ? ElementIdentity(snapshot, focused) : null };
+        if (windowItself) read["assumed"] = true; // nothing says that the window holds the focus: Receivers.cs judges every candidate
+        return read;
     }
     // The focused element a key without target goes to. Several focused leaves (Chrome: the address bar and the page
     // both report keyboard focus) are resolved by the field the batch just aimed at (click, set or type), when it is one
@@ -301,7 +303,7 @@ static partial class McpServer
                 {
                     // What receives the key is judged on the text drawn on it, when it publishes none (Receivers.cs).
                     foreach (var field in new[] { "focusWindow", "drawnOn", "ocrAround" }) single.Remove(field);
-                    if (currentFocus["nativeWindow"] is { } holder) single["focusWindow"] = holder.DeepClone();
+                    if (currentFocus["nativeWindow"] is { } holder && !Bool(currentFocus, "assumed")) single["focusWindow"] = holder.DeepClone();
                     JudgeReceivers(single, current, null, state.RetainedFocus, () => ReadDrawnText(state, single, current, null));
                     // For the step's answer (NoteUnjudgedPoint), whichever key of the sequence it was.
                     if (single["drawnOn"] is JsonArray said) step["drawnOn"] = new JsonArray([.. (step["drawnOn"] as JsonArray ?? []).Concat(said).Select(label => label!.DeepClone())]);

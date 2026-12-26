@@ -1248,7 +1248,7 @@ static partial class McpServer
             try
             {
                 var at = NativePoint(state, step, snapshot, target); // out of the window: refused below, once the expectation is checked
-                step["wheelAt"] = new JsonObject { ["x"] = at.X, ["y"] = at.Y, ["byPoint"] = WheelByPoint((nint)state.BoundWindow!.Value.Id) };
+                step["wheelAt"] = new JsonObject { ["x"] = at.X, ["y"] = at.Y, ["byPoint"] = WheelByPoint((nint)state.BoundWindow!.Value.Id, at.X, at.Y) };
             }
             catch (ActionRefusedException) { }
         if (target != null || kind == "scroll") JudgePressed(step, snapshot, target, 0, 0, () => ReadDrawnText(state, step, snapshot, target)); // PointText.cs

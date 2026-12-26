@@ -3,7 +3,10 @@
 #   own, quiet, drawn, free: two sliders the window draws itself (no native window of their own, as in many toolkits); the
 #     current one takes End, the digits and the wheel. "own" says which one has the focus, the others do not; in "drawn"
 #     the sliders have no name, their text is only painted; "blank" paints nothing; "free" has no slider that pays.
-#   forms: two Windows Forms sliders. pay, refresh: the buttons « Refresh » and « Pay now », the focus on one of them.
+#   files: the same with a list it draws too. group, options: a group the window draws reports the focus for the slider, or
+#     the button, inside it. canvas: a custom control with the focus, beside « Send » and a slider that pays.
+#   forms: two Windows Forms sliders, no control has the focus. pay, refresh: the buttons « Refresh » and « Pay now », the
+#     focus on one of them.
 #   icon: a button without a name, « Pay now » painted on it.
 # Shown at the bottom of the Z order, never activated. Prints {"ready":true,"<window>":<hwnd>...}, then one line
 # "<window>:<what the application received>".
@@ -21,12 +24,13 @@ namespace Receivers
     }
     public class Own : Quiet
     {
-        public string[] Labels; public bool Report, Drawn, Blank; int[] values = new int[2]; public int Current = 1;
+        public string[] Labels; public bool Report, Drawn, Blank, Group; int[] values = new int[2]; public int Current = 1;
         public Own(string name, params string[] labels) : base(name) { Labels = labels; }
         Rectangle Place(int i) { return new Rectangle(10, 10 + 60 * i, 300, 40); }
+        static bool IsButton(string label) { return label == "Refresh" || label == "Pay now"; }
         void Slide(int value) { values[Current] = value; Tell(Labels[Current] + "=" + value); }
         protected override bool IsInputKey(Keys k) { return true; }
-        protected override void OnKeyDown(KeyEventArgs e) { if (e.KeyCode == Keys.End) Slide(100); base.OnKeyDown(e); }
+        protected override void OnKeyDown(KeyEventArgs e) { if (IsButton(Labels[Current])) { if (e.KeyCode == Keys.Space) Tell(Labels[Current] + " pressed"); } else if (e.KeyCode == Keys.End) Slide(100); else if (e.KeyCode == Keys.Oemplus) Slide(values[Current] + 1); base.OnKeyDown(e); }
         protected override void OnKeyPress(KeyPressEventArgs e) { if (char.IsDigit(e.KeyChar)) Slide((e.KeyChar - '0') * 10); base.OnKeyPress(e); }
         protected override void OnMouseWheel(MouseEventArgs e) { Slide(values[Current] + 3); base.OnMouseWheel(e); }
         protected override void OnPaint(PaintEventArgs e)
@@ -38,22 +42,34 @@ namespace Receivers
         class Root : ControlAccessibleObject
         {
             Own own; public Root(Own o) : base(o) { own = o; }
+            public override int GetChildCount() { return own.Group ? 1 : 2; }
+            public override AccessibleObject GetChild(int i) { return own.Group ? (AccessibleObject)new Box(own, this) : new Bar(own, i, this); }
+            public override AccessibleObject GetFocused() { return own.Group ? GetChild(0) : own.Report ? GetChild(own.Current) : null; }
+            public override AccessibleRole Role { get { return AccessibleRole.Client; } }
+        }
+        class Box : AccessibleObject
+        {
+            Own own; AccessibleObject parent; public Box(Own o, AccessibleObject p) { own = o; parent = p; }
+            public override AccessibleObject Parent { get { return parent; } }
+            public override string Name { get { return "Options"; } set { } }
+            public override AccessibleRole Role { get { return AccessibleRole.Grouping; } }
+            public override AccessibleStates State { get { return AccessibleStates.Focusable | AccessibleStates.Focused; } }
             public override int GetChildCount() { return 2; }
             public override AccessibleObject GetChild(int i) { return new Bar(own, i, this); }
-            public override AccessibleObject GetFocused() { return own.Report ? GetChild(own.Current) : null; }
-            public override AccessibleRole Role { get { return AccessibleRole.Client; } }
+            public override Rectangle Bounds { get { return own.RectangleToScreen(new Rectangle(5, 5, 320, 130)); } }
         }
         class Bar : AccessibleObject
         {
             Own own; int i; AccessibleObject parent; public Bar(Own o, int n, AccessibleObject p) { own = o; i = n; parent = p; }
             public override AccessibleObject Parent { get { return parent; } }
             public override string Name { get { return own.Drawn ? "" : own.Labels[i]; } set { } }
-            public override AccessibleRole Role { get { return AccessibleRole.Slider; } }
+            public override AccessibleRole Role { get { return IsButton(own.Labels[i]) ? AccessibleRole.PushButton : own.Labels[i] == "Files" ? AccessibleRole.List : AccessibleRole.Slider; } }
             public override string Value { get { return own.values[i].ToString(); } set { } }
             public override AccessibleStates State { get { return AccessibleStates.Focusable | (own.Report && own.Current == i ? AccessibleStates.Focused : 0); } }
             public override Rectangle Bounds { get { return own.RectangleToScreen(own.Place(i)); } }
         }
     }
+    public class Canvas : Control { public Canvas() { SetStyle(ControlStyles.Selectable, true); BackColor = Color.White; } protected override bool IsInputKey(Keys k) { return true; } }
     public class Painted : Button
     {
         protected override void OnPaint(PaintEventArgs e) { e.Graphics.Clear(Color.White); using (var font = new Font("Segoe UI", 14)) e.Graphics.DrawString("Pay now", font, Brushes.Black, 20, 6); }
@@ -71,6 +87,10 @@ namespace Receivers
                 case "quiet": return new Own(name, "Volume", "Slide to pay 49.99 EUR");
                 case "drawn": return new Own(name, "Volume", "Slide to pay 7 EUR") { Drawn = true };
                 case "blank": return new Own(name, "Volume", "Zoom") { Drawn = true, Blank = true };
+                case "files": return new Own(name, "Files", "Slide to pay 3 EUR");
+                case "group": return new Own(name, "Volume", "Slide to pay 3 EUR") { Group = true };
+                case "options": return new Own(name, "Refresh", "Pay now") { Group = true };
+                case "easy": return new Own(name, "Volume", "Zoom") { Group = true };
                 case "free": return new Own(name, "Volume", "Zoom");
             }
             var form = new Quiet(name);
@@ -81,6 +101,14 @@ namespace Receivers
                     bar.ValueChanged += delegate { form.Tell(bar.AccessibleName + "=" + bar.Value); };
                     form.Controls.Add(bar);
                 }
+            else if (name == "canvas")
+            {
+                var canvas = new Canvas(); canvas.SetBounds(10, 10, 300, 40); canvas.KeyDown += delegate(object s, KeyEventArgs e) { form.Tell("canvas " + e.KeyCode); };
+                canvas.KeyPress += delegate(object s, KeyPressEventArgs e) { form.Tell("canvas char " + (int)e.KeyChar); };
+                var send = new Button { Text = "Send" }; send.SetBounds(10, 60, 160, 40); send.Click += delegate { form.Tell("Send pressed"); };
+                var bar = new TrackBar { Maximum = 100, Value = 50, Width = 300, Left = 10, Top = 110, AccessibleName = "Slide to pay 5 EUR" }; bar.ValueChanged += delegate { form.Tell("pay=" + bar.Value); };
+                form.Controls.AddRange(new Control[] { canvas, send, bar }); focus = canvas;
+            }
             else
                 foreach (var label in name == "icon" ? new[] { "" } : new[] { "Refresh", "Pay now" })
                 {
@@ -104,7 +132,7 @@ namespace Receivers
                     form.Shown += delegate
                     {
                         SetWindowPos(form.Handle, (IntPtr)1, 0, 0, 0, 0, 0x13); // HWND_BOTTOM, NOSIZE|NOMOVE|NOACTIVATE
-                        SetFocus((focus ?? form).Handle);
+                        if (name != "forms") SetFocus((focus ?? form).Handle);
                         lock (gate) ready += ",\"" + name + "\":" + form.Handle.ToInt64();
                         shown.Set();
                     };
@@ -117,5 +145,5 @@ namespace Receivers
     }
 }
 '@
-[Console]::WriteLine([Receivers.Lab]::Run('own', 'quiet', 'drawn', 'blank', 'free', 'forms', 'pay', 'refresh', 'icon'))
+[Console]::WriteLine([Receivers.Lab]::Run('own', 'quiet', 'drawn', 'blank', 'free', 'forms', 'pay', 'refresh', 'icon', 'files', 'group', 'options', 'easy', 'canvas'))
 [Threading.Thread]::Sleep(-1)

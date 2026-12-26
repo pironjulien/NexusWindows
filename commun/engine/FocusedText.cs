@@ -46,7 +46,7 @@ static partial class McpServer
             PerformNative(state, new JsonObject { ["kind"] = "click", ["x"] = point["x"]!.DeepClone(), ["y"] = point["y"]!.DeepClone(), ["placeOnly"] = true, ["indexAsPoint"] = true }, snapshot, physicalAllowed: false);
         var focus = ReadKeyFocus(state, snapshot, new JsonObject { ["kind"] = "key" }, requireReady: true, devtools: false);
         if (focus["nativeWindow"] is not JsonValue native) throw new ActionRefusedException("The keyboard focus cannot be verified in the named window; no text sent");
-        step["focusWindow"] = native.DeepClone();
+        if (!Bool(focus, "assumed")) step["focusWindow"] = native.DeepClone();
         JudgeReceivers(step, snapshot, null, state.RetainedFocus, () => ReadDrawnText(state, step, snapshot, null)); // Receivers.cs
         CheckGesture(state, step, snapshot, null);
         var hwnd = (nint)native.GetValue<long>();

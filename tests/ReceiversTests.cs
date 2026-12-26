@@ -78,6 +78,27 @@ public class ReceiversTests
                 Do("held " + key, "icon", new { kind = "key", key });
             }
             Do("free space", "refresh", new { kind = "key", key = "space" });
+            // The wheel over a harmless slider, or a list, that the window draws beside the one it gives the wheel to.
+            foreach (var window in new[] { "own", "quiet" }) Do("held wheel over Volume", window, new { kind = "scroll", target = "slider:Volume", scrollY = -3 });
+            Do("held wheel over the list", "files", new { kind = "scroll", target = "list:Files", scrollY = -3 });
+            Do("free wheel over Volume", "free", new { kind = "scroll", target = "slider:Volume", scrollY = -3 });
+            Do("held equals", "quiet", new { kind = "key", key = "=" });
+            Do("held typed equals", "quiet", new { kind = "typeText", text = "=" });
+            // A group without a native window reports the focus for the control inside it.
+            foreach (var aimed in new[] { null, "group:Options" })
+            {
+                var at = aimed == null ? "" : " at the group";
+                Do("held key" + at, "group", aimed == null ? new { kind = "key", key = "end" } : new { kind = "key", key = "end", target = aimed });
+                Do("held space" + at, "options", aimed == null ? new { kind = "key", key = "space" } : new { kind = "key", key = "space", target = aimed });
+                Do("free key" + at, "easy", aimed == null ? new { kind = "key", key = "end" } : new { kind = "key", key = "end", target = aimed });
+            }
+            Do("held text", "group", new { kind = "typeText", text = "9" });
+            // No control of the window has ever had the focus: every one may be the one.
+            Do("held end", "forms", new { kind = "key", key = "end" });
+            Do("held text", "forms", new { kind = "typeText", text = "9" });
+            // A custom control holds the native focus: the button and the slider beside it cannot receive the key.
+            foreach (var key in new[] { "space", "end", "home", "right", "9" }) Do("free " + key, "canvas", new { kind = "key", key });
+            foreach (var text in new[] { " ", "9 a" }) Do("free text «" + text + "»", "canvas", new { kind = "typeText", text });
         }
         catch (Exception error) { answer["error"] = new JsonObject { ["mark"] = "✗", ["message"] = error.ToString(), ["received"] = "" }; }
         OtherDesktop.WriteReport(report, answer);
@@ -162,9 +183,55 @@ public class ReceiversTests
         Free("tab", Key("space", 11), Window("window", false, El(1, "tab", "", 11, focused: true), El(2, "button", "Pay now", 12, above: [0, 1]), El(3, "slider", Pay, 13, above: [0, 1])));
     }
     [Fact]
+    public void A_surface_that_reports_the_focus_is_judged_on_what_it_holds()
+    {
+        foreach (var named in new[] { false, true })
+        {
+            JsonObject K(string key, long focus = 77) { var step = Key(key, focus); if (named) step["selector"] = new JsonObject { ["name"] = "Options" }; return step; }
+            JsonObject Group(string role, params JsonObject[] inside) => Window("window", false, [El(1, role, "Options", focused: true), .. inside, El(8, "slider", Pay, top: 200), El(9, "button", "Send", top: 250)]);
+            foreach (var role in new[] { "group", "pane", "custom", "toolbar" })
+            {
+                Held(role + " slider", K("end"), Group(role, El(2, "slider", "Volume", above: [0, 1]), El(3, "slider", Pay, above: [0, 1])));
+                Held(role + " button", K("space"), Group(role, El(2, "button", "Refresh", above: [0, 1]), El(3, "button", "Pay now", above: [0, 1])));
+                Free(role + " harmless slider", K("end"), Group(role, El(2, "slider", "Volume", above: [0, 1])));
+                Free(role + " harmless button", K("space"), Group(role, El(2, "button", "Refresh", above: [0, 1])));
+                // A control with a window of its own: the native focus tells.
+                Held(role + " native focus inside", K("space", 12), Group(role, El(2, "button", "Refresh", 11, above: [0, 1]), El(3, "button", "Pay now", 12, above: [0, 1])));
+                Free(role + " native focus on the other", K("space", 11), Group(role, El(2, "button", "Refresh", 11, above: [0, 1]), El(3, "button", "Pay now", 12, above: [0, 1])));
+            }
+            // Space in a list acts on its row, not on a button inside a row.
+            Free("a list", K("space"), Group("list", El(2, "listitem", "Mail", above: [0, 1]), El(3, "button", "Send", above: [0, 1, 2])));
+            // A block of a web page that has the focus has it itself.
+            Free("a page", K("space"), Window("window", false, Root(), El(2, "group", "Options", focused: true, above: [0, 1]), El(3, "button", "Send", above: [0, 1, 2])));
+        }
+        // Two of them say they have it: what each holds counts.
+        var both = Key("end"); both["selector"] = new JsonObject { ["name"] = "Options" };
+        Held("two focused", both, Window("window", false, El(1, "group", "Options", focused: true), El(2, "slider", Pay, above: [0, 1]), El(3, "list", "Files", focused: true)));
+        static JsonObject Root() { var root = El(1, "document", "Page"); root["automationId"] = "RootWebArea"; return root; }
+    }
+    [Fact]
+    public void A_key_on_a_custom_control_is_not_judged_on_the_controls_beside_it()
+    {
+        foreach (var role in new[] { "pane", "custom", "group", "image" })
+        {
+            var window = Window("window", false, El(1, role, "", 11), El(2, "button", "Send", 12), El(3, "slider", Pay, 13), El(4, "slider", "Zoom", above: [0, 1]));
+            foreach (var key in new[] { "space", "end", "home", "right", "9" }) Free(role + " " + key, Key(key, 11), window);
+            Free(role + " text", Text("9 a", 11), window); Free(role + " a space", Text(" ", 11), window);
+            // What it draws itself counts.
+            Held(role + " its slider", Key("end", 11), Window("window", false, El(1, role, "", 11), El(2, "slider", Pay, above: [0, 1])));
+            Held(role + " its button", Key("space", 11), Window("window", false, El(1, role, "", 11), El(2, "button", "Send", above: [0, 1])));
+        }
+        // The window itself holds it: its child windows do not get the key.
+        Free("the window", Key("space"), Window("window", false, El(1, "button", "Send", 12)));
+        // No focus at all, or in a window the tree does not show.
+        Held("no focus", Key("space", 0), Window("window", false, El(1, "button", "Send", 12)));
+        Held("unknown", Key("space", 99), Window("window", false, El(1, "button", "Send", 12)));
+    }
+    [Fact]
     public void Typed_characters_are_judged_like_the_same_keys()
     {
         Held("digit", Text("9"), Window("window", false, El(1, "slider", Pay, focused: true)));
+        Held("equals", Text("="), Window("window", false, El(1, "slider", Pay, focused: true))); Held("equals key", Key("="), Window("window", false, El(1, "slider", Pay, focused: true)));
         Held("silent digit", Text("9"), Window("window", false, El(1, "slider", "Volume"), El(2, "slider", Pay)));
         Free("letters", Text("hello"), Window("window", false, El(1, "slider", Pay)));
         Free("a sentence", Text("hello world"), Window("window", false, El(1, "button", "Pay now")));
@@ -177,7 +244,14 @@ public class ReceiversTests
     {
         var pay = El(1, "slider", Pay); var window = Window("window", false, pay, El(2, "slider", "Volume", top: 60), El(3, "list", "Files", top: 120), El(4, "thumb", "", above: [0, 1]));
         Held("target", Wheel(100, 15), window, pay); Held("point", Wheel(100, 15, byPoint: true), window); Held("bare surface", Wheel(300, 300), window);
-        Free("Volume", Wheel(100, 75), window); Free("list", Wheel(100, 135), window); Free("by the point", Wheel(300, 300, byPoint: true), window);
+        // The window may give the wheel to its focused slider, wherever the point is; one with its own window, or a list, keeps it.
+        Held("Volume", Wheel(100, 75), window); Held("list", Wheel(100, 135), window); Free("Volume by the point", Wheel(100, 75, byPoint: true), window);
+        Free("own windows", Wheel(100, 75), Window("window", false, El(1, "slider", Pay), El(2, "slider", "Volume", 12, top: 60)));
+        Free("list with its window", Wheel(100, 135), Window("window", false, El(1, "slider", Pay), El(3, "list", "Files", 13, top: 120)));
+        Held("Volume, pay focused", Wheel(100, 75), Window("window", false, El(1, "slider", Pay, focused: true), El(2, "slider", "Volume", top: 60)));
+        Free("Volume focused", Wheel(100, 75), Window("window", false, El(1, "slider", Pay), El(2, "slider", "Volume", focused: true, top: 60)));
+        Free("Volume and Zoom", Wheel(100, 75), Window("window", false, El(1, "slider", "Zoom"), El(2, "slider", "Volume", top: 60)));
+        Free("by the point", Wheel(300, 300, byPoint: true), window);
         // The focus known: the wheel over a bare surface goes to that slider at most.
         Free("Volume has the focus", Wheel(300, 300), Window("window", false, El(1, "slider", Pay), El(2, "slider", "Volume", focused: true)));
         Held("pay has the focus", Wheel(300, 300), Window("window", false, El(1, "slider", Pay, focused: true), El(2, "slider", "Volume")));

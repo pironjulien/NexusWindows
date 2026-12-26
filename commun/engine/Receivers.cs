@@ -2,10 +2,12 @@ using System.Text.Json.Nodes;
 
 // Which control a gesture really acts on, and what it says it does: one answer for every route (a key with or without a
 // target, Enter and Space, typed characters, the wheel, setValue; a click and a drag find theirs at their point, PointText.cs).
-// A key goes to the element that holds the focus, whatever the step names: a window, a pane or a document named as target only
-// holds what receives it (recheck of 26/12/2026: `key end` aimed at a window moved « Slide to pay » without the user's yes).
+// A key goes to the element that holds the focus, whatever the step names: a window, a pane, a group or a document, named as
+// target or reported as focused, only holds what receives it (recheck of 26/12/2026: `key end` aimed at a window moved
+// « Slide to pay » without the user's yes).
 // Many windows report no focused element in the background: the native window that holds the focus of the thread
-// (step.focusWindow, set just before the input) is then the one. When it cannot be told, every candidate is judged.
+// (step.focusWindow, set just before the input) is then the one, never the window that stands in when nothing has
+// it. When it cannot be told, every candidate is judged.
 static partial class McpServer
 {
     // Leaf: the element that receives, null when unknown. InField: it is a text field. Among: when the leaf is unknown, or is
@@ -22,31 +24,59 @@ static partial class McpServer
         // A page's own document is no text field.
         static bool Field(JsonObject? e) => e != null && (Str(e, "role") is "edit" or "combobox" || Str(e, "role") == "document" && !Web(e));
         static JsonObject? Deepest(List<JsonObject> of) => of.LastOrDefault(e => !of.Any(other => !ReferenceEquals(e, other) && Inside(other, e)));
-        // What a surface holds in its own native window: a control with a window of its own would hold the focus itself.
+        // What a surface draws itself, in its own native window: a control with a window of its own would hold the focus itself,
+        // unless the toolkit keeps the focus on one window and hands the keys to the others. A list without a native window
+        // takes the keys for its rows, never for a button inside one.
         var natives = Natives(all);
-        List<JsonObject> Within(JsonObject surface) { var own = NativeOf(surface, natives); return [.. all.Where(e => Bool(e, "visible", true) && Inside(e, surface) && NativeOf(e, natives) == own)]; }
+        List<JsonObject> Within(JsonObject surface)
+        {
+            var own = NativeOf(surface, natives); var hands = HandsKeysOver((nint)own);
+            var rows = Number(surface, "nativeWindow") == 0 && IsRows(surface) ? all.Where(e => Str(e, "role") is "listitem" or "treeitem" or "dataitem" && Inside(e, surface)).ToList() : [];
+            return [.. all.Where(e => Bool(e, "visible", true) && Inside(e, surface) && (hands || NativeOf(e, natives) == own) && !rows.Any(row => Inside(e, row)))];
+        }
         Receivers Surface(JsonObject surface) { var among = Within(surface); return new(surface, Field(surface) && !among.Any(e => Str(e, "role") is "button" or "splitbutton"), among); }
+        // A web page says itself which of its elements has the focus. Firefox's document has no id: its window tells.
+        bool Page(JsonObject e) => Web(e) || InWebPage(observation, e) || Win32.ClassName((nint)NativeOf(e, natives)).StartsWith("Mozilla", StringComparison.Ordinal) &&
+            all.Any(d => Str(d, "role") == "document" && (ReferenceEquals(d, e) || Inside(e, d)));
 
+        JsonObject? aimed = null; // the surface the step names
         if ((step["selector"] as JsonObject ?? step["focus"] as JsonObject) is { } selector)
         {
             JsonObject? named;
             try { named = StepTarget(observation, step, selector); } catch (ActionRefusedException) { named = Deepest(FindNative(observation, selector)); }
             if (named != null && (Str(step, "kind") != "key" || !HoldsReceiver(named))) return new(named, Field(named), []);
+            aimed = named;
         }
         // The step's own click gives the focus to the field under its point.
         if (step["focusPoint"] != null) return new(null, false, []);
         var focused = all.Where(e => Bool(e, "focused")).ToList(); var leaf = Deepest(focused); var native = (long)Number(step, "focusWindow");
-        if (focused.Count > 1) try { leaf = FocusedKeyLeaf(observation, retained, (nint)native) ?? leaf; } catch (ActionRefusedException) { return new(null, false, focused); }
-        // A surface with a native window of its own may report the focus of that window alone, never of the control inside it.
-        if (leaf != null) return HoldsReceiver(leaf) && Number(leaf, "nativeWindow") != 0 && !Web(leaf) ? Surface(leaf) : new(leaf, Field(leaf), []);
-        for (var (holder, depth) = ((nint)native, 0); holder != 0 && leaf == null && depth < 64; holder = Win32.GetAncestor(holder, 1 /* GA_PARENT */), depth++)
-            leaf = all.Where(e => Number(e, "nativeWindow") == holder).MaxBy(e => Number(e, "depth"));
-        if (leaf != null && !HoldsReceiver(leaf)) return new(leaf, Field(leaf), []);
-        // A list, a tree, a tab control: the keys go to it or to one of its own parts.
-        if (leaf != null && Str(leaf, "role") is "list" or "table" or "tree" or "datagrid" or "calendar") return Surface(leaf);
-        if (leaf != null && Str(leaf, "role") is "tab" or "header") return new(null, false, Within(leaf));
-        return new(null, false, [.. all.Where(e => Bool(e, "visible", true))]);
+        // Several say they have it, and none can be told to be the one, or the step names another of them: each one, and what it holds.
+        Receivers Each() => new(null, false, [.. focused.Concat(focused.Where(e => HoldsReceiver(e) && !Page(e)).SelectMany(Within)).Distinct()]);
+        if (focused.Count > 1)
+        {
+            try { leaf = FocusedKeyLeaf(observation, retained, (nint)native) ?? leaf; } catch (ActionRefusedException) { return Each(); }
+            if (aimed != null && Bool(aimed, "focused") && !Page(aimed) && leaf != null && !ReferenceEquals(leaf, aimed) && !Inside(leaf, aimed)) return Each();
+        }
+        // The control that holds the native focus, else the nearest window around it that the tree shows.
+        JsonObject? holder = null; var depth = 0;
+        for (var at = (nint)native; at != 0 && depth < 64; at = Win32.GetAncestor(at, 1 /* GA_PARENT */), depth++)
+            if ((holder = all.Where(e => Number(e, "nativeWindow") == at).MaxBy(e => Number(e, "depth"))) != null) break;
+        // A surface may report the focus for the control inside it that really has it: the native focus tells which when that
+        // control has a window of its own, else each control the surface draws counts.
+        if (leaf != null && (!HoldsReceiver(leaf) || Page(leaf))) return new(leaf, Field(leaf), []);
+        if (leaf != null && !(holder != null && Inside(holder, leaf))) return Surface(leaf);
+        if (holder == null) return new(null, false, [.. all.Where(e => Bool(e, "visible", true))]);
+        if (!HoldsReceiver(holder)) return new(holder, Field(holder), []);
+        // A list, a tree: the keys go to it or to one of its own parts.
+        if (IsRows(holder)) return Surface(holder);
+        // Any other surface takes the keys itself and gives them to what it draws. When the focus is in a window the tree does
+        // not show, every control may be the one.
+        return new(null, false, depth == 0 || Str(holder, "role") is "tab" or "header" ? Within(holder) : [.. all.Where(e => Bool(e, "visible", true))]);
     }
+    static bool IsRows(JsonObject element) => Str(element, "role") is "list" or "table" or "tree" or "datagrid" or "calendar";
+    // Windows that hold the focus alone for controls with native windows of their own: Chromium's (its page is in another
+    // window) and Tk's.
+    static bool HandsKeysOver(nint window) => Win32.ClassName(window) is var name && new[] { "Chrome_", "Cef", "Tk" }.Any(start => name.StartsWith(start, StringComparison.Ordinal));
     // An element a key does not act on by itself: a surface, or a mere text.
     static bool HoldsReceiver(JsonObject element) => IsSurface(element) || Str(element, "role") is "text" or "titlebar" or "separator";
     // The native window an element is drawn in: its own, else the nearest one around it.
@@ -58,13 +88,13 @@ static partial class McpServer
     {
         "setValue" or "drag" or "scroll" => true,
         "key" => SliderKey(Str(step, "key")),
-        "typeText" => Bool(step, "focusedText") && Str(step, "text", Str(step, "value")).Any(c => char.IsAsciiDigit(c) || c is '+' or '-'),
+        "typeText" => Bool(step, "focusedText") && Str(step, "text", Str(step, "value")).Any(c => char.IsAsciiDigit(c) || c is '+' or '-' or '='),
         _ => false,
     };
     // A key that moves a focused slider to another position or to its end: arrows, Home, End and Page keys with any modifier,
-    // and what some applications' own sliders take too, « + », « - » and the digits, the keypad's included.
+    // and what some applications' own sliders take too, « + » (« = » on the same key), « - » and the digits, the keypad's included.
     static bool SliderKey(string keys) => keys.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Any(key => SliderKeys.IsMatch(NormalizeKeyChord(key)));
-    static readonly System.Text.RegularExpressions.Regex SliderKeys = new(@"^(.*\+)?(end|home|left|right|up|down|page_?up|page_?down|prior|next|arrow\w+)$|^(shift\+)?([0-9+-]|plus|minus|add|subtract|numpad[0-9])$",
+    static readonly System.Text.RegularExpressions.Regex SliderKeys = new(@"^(.*\+)?(end|home|left|right|up|down|page_?up|page_?down|prior|next|arrow\w+)$|^(shift\+)?([0-9+=-]|plus|minus|add|subtract|numpad[0-9])$",
         System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
     // An element's own slider: itself, or the one it is a part of (a thumb, a side of the track).
     static JsonObject? SliderOf(JsonObject? element, List<JsonObject> all) => element == null || Str(element, "role") == "slider" ? element : all.LastOrDefault(e => Str(e, "role") == "slider" && Inside(element, e));
@@ -84,22 +114,25 @@ static partial class McpServer
             default: return [];
         }
     }
-    // The wheel goes to what is under its point (step.wheelAt, on the screen). Over a bare surface, a classic window gets it as a
-    // whole, and may give it to its focused part: that slider, or each one the window draws itself when no focus is reported.
-    // Not where the toolkit finds the control by the point (byPoint), nor over what scrolls by itself.
+    // The wheel goes to the native window under its point (step.wheelAt, on the screen). One with a slider of its own moves it;
+    // a classic window that draws its controls itself may give the wheel to its focused one, wherever the point is: over
+    // another slider, a list it draws too, or nothing. That slider is judged as well, or each one the window draws when no
+    // focus is reported. Not where the toolkit finds the control by the point (byPoint).
     static List<JsonObject> WheelSliders(JsonObject step, List<JsonObject> all, JsonObject? target, Func<IEnumerable<JsonObject?>, List<JsonObject>> of)
     {
         var hits = step["wheelAt"] is JsonObject at ? all.Where(e => Bool(e, "visible", true) && Holds(e, Number(at, "x"), Number(at, "y"))).ToList() : [];
-        if (of(target != null ? [target, .. hits] : hits) is { Count: > 0 } under) return under;
-        if (Bool(step["wheelAt"], "byPoint") || hits.Any(e => Str(e, "role") is "list" or "listitem" or "table" or "datagrid" or "dataitem" or "tree" or "treeitem" or "document" or "edit" or "combobox" or "spinner" or "scrollbar")) return [];
-        var windows = hits.Select(e => (long)Number(e, "nativeWindow")).Where(w => w != 0).ToHashSet();
+        var under = of(target != null ? [target, .. hits] : hits);
+        if (Bool(step["wheelAt"], "byPoint") || under.Any(e => Number(e, "nativeWindow") != 0)) return under;
         var natives = Natives(all);
+        // What scrolls by itself in a window of its own keeps the wheel; any other window may pass it to the one around it.
+        var scrolls = hits.Where(e => Number(e, "nativeWindow") != 0 && (IsRows(e) || Str(e, "role") is "document" or "edit" or "combobox" or "spinner" or "scrollbar")).ToList();
+        var windows = (under.Count > 0 ? under.Select(e => NativeOf(e, natives)) : (scrolls.Count > 0 ? scrolls : hits).Select(e => (long)Number(e, "nativeWindow"))).Where(w => w != 0).ToHashSet();
         var drawn = all.Where(e => Str(e, "role") == "slider" && Bool(e, "visible", true) && Number(e, "nativeWindow") == 0 && windows.Contains(NativeOf(e, natives))).ToList();
         var focused = all.Where(e => Bool(e, "focused") && !HoldsReceiver(e)).ToList();
-        return focused.Count == 0 ? drawn : [.. drawn.Where(of(focused).Contains)];
+        return [.. under.Concat(focused.Count == 0 ? drawn : drawn.Where(of(focused).Contains)).Distinct()];
     }
     // Toolkits that find the control under the wheel by its point, or whose container is scrolled by UI Automation (Pointer.cs).
-    static bool WheelByPoint(nint window) => Win32.ClassName(window) is var name && new[] { "HwndWrapper", "Chrome_WidgetWin_", "Mozilla", "Windows.UI.", "ApplicationFrameWindow", "Qt" }.Any(start => name.StartsWith(start, StringComparison.Ordinal));
+    static bool WheelByPoint(nint window, int x, int y) => Win32.ClassName(window) is var name && new[] { "HwndWrapper", "Chrome_WidgetWin_", "Mozilla", "Windows.UI.", "ApplicationFrameWindow", "Qt" }.Any(start => name.StartsWith(start, StringComparison.Ordinal)) || Pointer.XamlAt(window, x, y);
 
     // The buttons Enter or Space (kinds: GardeFous.KeyKinds) may press: the one known to receive it, else each one that may.
     static List<JsonObject> PressedByKey(Receivers receivers, string[] kinds, List<JsonObject> all)

@@ -32,13 +32,15 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 - A slider is judged by the safeguards like a button, on its name, its description and the text it publishes inside it, and
   without a name nor such a text, on the text drawn on it: moving « Slide to pay » or « Slide to send » needs the user's
   agreement, by `setValue`, `drag`, a click, the wheel, any key that moves it (arrows, Home, End, Page Up and Down, « + »,
-  « - », digits) or these characters typed without a field. « Volume » stays free. A text drawn on a slider that has a name
-  of its own is not read.
+  « = », « - », digits) or these characters typed without a field. « Volume » stays free. A text drawn on a slider that has a
+  name of its own is not read.
 - A key, a typed text without a field and the wheel are judged on the control that really receives them, not on the window,
-  pane or document the step names. In a background window that does not say where its focus is, it is the control that holds
-  the native focus; when that cannot tell, each slider or button that may receive it counts. Space on « Pay now » in such a
-  window went out without the user's agreement. The text drawn on an unnamed button is read for Enter and Space as for a
-  click, and the answer says when no text could be read.
+  pane, group or document the step names. In a background window that does not say where its focus is, it is the control that
+  holds the native focus, with what it draws itself. When that cannot tell, or when a group reports the focus for a control
+  inside it (web pages excepted), each slider or button that may receive it counts. A classic window that draws its own
+  sliders may give the wheel to its focused one wherever the pointer is: that one is judged too, even when the step names
+  another slider. Space on « Pay now » in such a window went out without the user's agreement. The text drawn on an unnamed
+  button is read for Enter and Space as for a click, and the answer says when no text could be read.
 
 ### Fixed
 - A click on a split button published as a radio button (Paint's « Brushes » and « Select ») answered ✓ while it was only

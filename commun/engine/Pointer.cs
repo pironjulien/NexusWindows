@@ -150,6 +150,13 @@ static partial class Pointer
         try { return IsPaint(window) && OwnedPopupAt(window, x, y) == 0 && XamlSurface(ClassOf(DeepestChild(window, x, y))); }
         finally { if (previous != 0) Win32.SetThreadDpiAwarenessContext(previous); }
     }
+    // Whether a XAML surface is what a wheel at this point reaches.
+    internal static bool XamlAt(nint window, int x, int y)
+    {
+        var previous = Win32.SetThreadDpiAwarenessContext(-4); // PER_MONITOR_AWARE_V2, like the point
+        try { return XamlSurface(ClassOf(DeepestChild(window, x, y))); }
+        finally { if (previous != 0) Win32.SetThreadDpiAwarenessContext(previous); }
+    }
 
     public static Outcome Act(nint window, string action, int x, int y, int[] frame, string button, int count, int deltaY, int deltaX, Action started, int toX = 0, int toY = 0)
     {
