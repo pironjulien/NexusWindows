@@ -443,6 +443,14 @@ internal sealed unsafe class CoverWindow : IDisposable
                 while (Console.In.ReadLine() is { } line)
                 {
                     if (line == "spawn") System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!) { ArgumentList = { "fg-probe" }, UseShellExecute = false })?.Dispose();
+                    // "start <command line>": a program this application starts without activation (SW_SHOWNOACTIVATE), as the
+                    // foreground application: Windows gives it the whole launch right to the foreground.
+                    else if (line.StartsWith("start ", StringComparison.Ordinal))
+                    {
+                        var startup = new Native.LaunchStartupInfo { cb = System.Runtime.InteropServices.Marshal.SizeOf<Native.LaunchStartupInfo>(), dwFlags = 1, wShowWindow = 4 };
+                        if (Native.CreateLaunchProcess(null, (line[6..] + "\0").ToCharArray(), 0, 0, false, 0, 0, null, ref startup, out var info)) { Native.CloseLaunchHandle(info.hThread); Native.CloseLaunchHandle(info.hProcess); }
+                    }
+                    else if (line.StartsWith("allow ", StringComparison.Ordinal)) Native.AllowSetForegroundWindow(uint.Parse(line[6..], System.Globalization.CultureInfo.InvariantCulture));
                     else if (line == "own") Native.PostThreadMessage(thread, 0x8001 /* WM_APP + 1 */, 0, 0);
                 }
             }

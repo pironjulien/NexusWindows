@@ -160,6 +160,7 @@ No tool is allowed its shell, PowerShell, registry or file tools: the bench comp
 | `waa` | The three tools on tasks and judges written by others: [WindowsAgentArena](#windowsagentarena-tasks) | WAA's own evaluators, ported to C# (below) |
 | `fgprobe` | Which gestures bring File Explorer or Notepad in front, and does a direct route (shell verbs, SHFileOperation, WM_COMMAND) keep the user's window there? | The observer, per technique applied by the bench (its own process holds the foreground right, so only a route that still keeps the foreground there is a finding: SHFileOperation without its UI) |
 | `omnibox` | Which part of going to an address in a covered Edge brings Edge in front, and does another route avoid it? | Per scenario (`-Only`), a fresh Edge, NexusWindows or the bench typing the address and opening it; the observer, with marks at each gesture ([results](results/2026-12-14-omnibox/omnibox.json)) |
+| `firstinput` | When does the first background input of an Edge, Chrome or Electron process take the foreground? | Per way of starting the app (in front once, never in front, by `launch`, then the user types, clicks, only moves the mouse, or stays idle 205 s) and per route (the engine's messages sent by the bench without any guard, Windows' `LockSetForegroundWindow` and `AllowSetForegroundWindow`, NexusWindows' act); the observer, and the page's own title for what it received ([results](results/2026-12-26-firstinput/firstinput.json)) |
 | `edgea11y` | What makes the page of an Edge opened by the user, and covered, readable through UI Automation without taking anything? | Per technique (`-Only`), a fresh Edge on the Chromium probe page; NexusWindows' look counts its 25 known strings; the observer |
 | `pen` | Does a synthetic pen tap (`InjectSyntheticPointerInput`, `POINTER_FEEDBACK_NONE`, no `AttachThreadInput`) give a WPF window a double click or a context menu without touching the cursor, foreground or screen? | The WPF lab's own events (double click, context menu, how the input arrived); the observer; the cursor's visibility sampled every 5 ms |
 
@@ -280,6 +281,28 @@ foreground event for the new Edge or Electron window while the foreground stays 
 where the bench itself puts Edge in front for a moment, is counted (activation lost once, Edge read in front 721 ms).
 Since 3.20.6 `launch` watches the foreground until it has been quiet for 2 s and says what it saw (`foreground`). The summaries count the hand-offs per
 task (`handOffs` in each trial): with 3.20.5, none outside the Edge tasks.
+
+**Corrected on 26/12/2026** (`firstinput` suite, [results](results/2026-12-26-firstinput/firstinput.json)): the 220 ms passage
+above rested on that same foreground event. Read again with the foreground itself, Edge had not come in front at its
+first key in any of the [15/12/2026 runs of 3.20.4](results/2026-12-15-omnibox-held-3.20.4/omnibox.json) (only its own
+« Paramètres » menu item did, 55 ms), because the bench gives the user's window back with an Alt press. What decides is
+Windows' launch right, the same on Edge, Chrome and an Electron app of the bench's own:
+
+| The application, since it started | Took the foreground at its first input, no guard |
+|---|---|
+| Never in front, no key and no click anywhere (a mouse move changes nothing) | 27 of 27, and it stayed in front |
+| Same, `AllowSetForegroundWindow` given to the user's application | 6 of 6 |
+| Same, `LockSetForegroundWindow` held during the activation (0.3 s is enough, the next inputs go without it) | 0 of 15 |
+| One key or one click anywhere, even 0.3 s after its start, or 205 s before the input | 0 of 48 |
+| Started by NexusWindows' `launch` while the user worked in another application | 0 of 15 |
+
+Windows grants the lock only to a process that could take the foreground itself, which an engine no longer can once the
+user has typed. The engine therefore sends the first input when the right is known to be gone or never given, tries the
+lock otherwise (600 ms: released after 150 ms, an Electron window came in front once for 21 ms), and refuses when it has
+neither. 137 first inputs were sent under that rule: that 21 ms passage is the only one, and the page received every
+other key. WindowsAgentArena, 3 rounds, user typing first, the user's yes given to the page reads only
+(`-Only agree-front-read`): 54/63 with 3.24.0, 60/63 after (Edge 0/9, then 6/9: the font size page still fails), the
+only passages in front being those agreed reads.
 
 Since 3.20.7's runs the trials say how each application started (`-WaaStart`), counted apart: `bench` (the bench
 starts it, as before; the bench's own Alt presses give it a right to the foreground no real start gives), `nexus`

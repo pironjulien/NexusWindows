@@ -390,6 +390,7 @@ static partial class McpServer
         var started = DateTime.UtcNow; var clock = Stopwatch.StartNew(); var notes = plan.Notes.ToList();
         var profile = plan.Devtools && ClaudeBrowser(plan.Executable!) ? ClaudeNewProfile() : null;
         int? port = null; uint activatedPid = 0; ClaudeDevtoolsLease? lease = null;
+        var withoutRight = LaunchRight.ExplorerGivesNone(probe.Foreground); // read before the dispatch
         string? route = null; // explorer, direct or wmi: how UserApplication started it (none for a packaged app's activation)
         if (plan.Devtools) { var listener = new TcpListener(IPAddress.Loopback, 0); listener.Start(); port = ((IPEndPoint)listener.LocalEndpoint).Port; listener.Stop(); }
         // A shortcut keeps its own arguments: its executable only identifies its windows.
@@ -509,6 +510,7 @@ static partial class McpServer
                 if (lease == null || selected.Count != 1) throw new InvalidOperationException("DevTools launch effect unknown: no unambiguous window/process/port was established; any identified new instance remains guarded. Inspect before another launch");
                 lease.Check(); notes.Add(profile == null ? "DevTools on the newly launched application's own session." : "DevTools browser: a new isolated profile, implicit sign-in disabled, no sync; account guard active.");
             }
+            if (withoutRight && route == "explorer") foreach (var w in selected.Where(w => ClaudeBornAfter(checked((uint)w.Pid), started))) LaunchRight.StartedWithout(checked((uint)w.Pid));
             if (selected.Any(w => before.Contains(w.Id))) notes.Add("Existing window reused: it may contain the user's other tabs/documents; do not close the whole window.");
             // An app's own second instance may bring its hidden window back maximized over every screen (05/11: Antigravity
             // 5138 px wide): it goes back to its own place, without activation.

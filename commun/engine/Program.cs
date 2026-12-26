@@ -577,6 +577,12 @@ static partial class Program
         catch (Exception e) when (e is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException) { return null; }
     }
 
+    // The process a Chromium page's control lives in. Electron 44 (Chromium 152) publishes process 0 for the elements of a
+    // page (26/12/2026: every typed text was refused, « Chromium field process birth unavailable »): the window's own
+    // process stands for it, the one that serves the page's UI Automation tree.
+    internal static string? ChromiumControlStartedUtc(int controlPid, nint window) =>
+        ProcessStartedUtc(controlPid != 0 ? (uint)controlPid : ChromiumInput.IsChromium(window) ? Win32.ProcessOf(window) : 0);
+
     // Win32/WinForms combo box (COMBOBOX class, except CBS_SIMPLE): the open state is read through CB_GETDROPPEDSTATE,
     // and opening or closing goes through CB_SHOWDROPDOWN (Background.cs), whether or not the UIA provider exposes the
     // ExpandCollapse pattern.

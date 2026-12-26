@@ -471,7 +471,7 @@ static partial class McpServer
             GuardRailException or ForegroundNeededException => StepResult("refused", "✗", null, false, error.Message),
             _ => StepResult("failed", "✗", null, false, error.Message),
         };
-        if (!inputAttempted && error is ForegroundNeededException needed) { result["needsForeground"] = true; if (!needed.BriefLease) result["briefLease"] = false; }
+        if (!inputAttempted && error is ForegroundNeededException needed) { result["needsForeground"] = true; if (!needed.BriefLease) result["briefLease"] = false; if (needed.Instead != null) result["instead"] = needed.Instead; }
         return NativeFailureAttempts(result, error);
     }
 
@@ -500,7 +500,9 @@ static partial class McpServer
         if (status != "success" && results.OfType<JsonObject>().Any(r => Bool(r, "needsForeground") && Str(r, "status") == "refused"))
         {
             data["handOff"] = HandOff.Node();
-            data["next"] = "Ask the user, word for word: «" + HandOff.Ask() + "» " + HandOff.Then;
+            // The background route that works now comes before the user's hand (never the refused step again as it is).
+            var instead = results.OfType<JsonObject>().Select(r => Str(r, "instead")).FirstOrDefault(text => text.Length > 0);
+            data["next"] = (instead == null ? "" : "First, without the user, in the background: " + instead + ". If that does not do it: ") + (instead == null ? "Ask" : "ask") + " the user, word for word: «" + HandOff.Ask() + "» " + HandOff.Then;
         }
         return NativeResponse(data);
     }

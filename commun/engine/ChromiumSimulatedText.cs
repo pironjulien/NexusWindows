@@ -209,7 +209,7 @@ static partial class ChromiumInput
         // Bind the same live ancestor chain once. Every worker focus read revalidates this immutable
         // identity around RootWebArea publication; no cached focus bit or descendant is accepted.
         Guard();
-        var controlBirth = Program.ProcessStartedUtc((uint)target.ProcessId)
+        var controlBirth = Program.ChromiumControlStartedUtc(target.ProcessId, window)
             ?? throw new ActionRefusedException("Chromium field process birth unavailable; no text sent");
         static object FocusIdentity(Node node) => new ChromiumInputWriteClaudeJson(runtimeId: node.RuntimeId, processId: node.ProcessId, nativeWindow: (long)node.NativeWindow,
             name: node.Name, role: node.Role, automationId: node.AutomationId, framework: node.FrameworkId);

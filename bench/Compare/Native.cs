@@ -68,6 +68,7 @@ internal static unsafe partial class Native
     [LibraryImport("kernel32.dll", EntryPoint = "CloseHandle")][return: MarshalAs(UnmanagedType.Bool)] public static partial bool CloseLaunchHandle(nint handle);
     [LibraryImport("user32.dll", SetLastError = true)][return: MarshalAs(UnmanagedType.Bool)] public static partial bool AttachThreadInput(uint attach, uint to, [MarshalAs(UnmanagedType.Bool)] bool doAttach);
     [LibraryImport("user32.dll", SetLastError = true)][return: MarshalAs(UnmanagedType.Bool)] public static partial bool LockSetForegroundWindow(uint code);
+    [LibraryImport("user32.dll", SetLastError = true)][return: MarshalAs(UnmanagedType.Bool)] public static partial bool AllowSetForegroundWindow(uint process);
     [LibraryImport("user32.dll")] public static partial nint GetForegroundWindow();
     [LibraryImport("user32.dll")][return: MarshalAs(UnmanagedType.Bool)] public static partial bool SetForegroundWindow(nint hwnd);
     [LibraryImport("user32.dll")][return: MarshalAs(UnmanagedType.Bool)] public static partial bool GetCursorPos(out NativePoint point);
@@ -90,6 +91,7 @@ internal static unsafe partial class Native
     [LibraryImport("user32.dll", EntryPoint = "SetWindowLongPtrW")] public static partial nint SetWindowLongPtr(nint hwnd, int index, nint value);
     [LibraryImport("user32.dll")] public static partial nint GetWindow(nint hwnd, uint command);
     [LibraryImport("user32.dll")] public static partial uint SendInput(uint count, MouseInput* inputs, int size);
+    [LibraryImport("user32.dll")] public static partial void mouse_event(uint flags, int x, int y, uint data, nint extra);
     [LibraryImport("user32.dll")] public static partial void keybd_event(byte key, byte scan, uint flags, nint extra);
     [LibraryImport("user32.dll", EntryPoint = "SetWindowsHookExW")] public static partial nint SetWindowsHookEx(int id, delegate* unmanaged<int, nint, nint, nint> procedure, nint module, uint thread);
     [LibraryImport("user32.dll")][return: MarshalAs(UnmanagedType.Bool)] public static partial bool UnhookWindowsHookEx(nint hook);

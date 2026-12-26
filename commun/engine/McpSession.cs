@@ -549,7 +549,7 @@ static partial class McpServer
         }
         else if (selector != null)
         {
-            var field = kind switch { "setValue" or "typeText" or "select" => "value", "secondary" when Str(step, "action") is "Expand" or "Collapse" => "expanded", "click" when action is "check" or "uncheck" || target?["checked"] != null => "checked", "click" when PlainClick(step) && Str(target, "role") is "listitem" or "radio" or "tab" or "treeitem" => "selected", "focus" => "focused", _ => "" };
+            var field = kind switch { "setValue" or "typeText" or "select" => "value", "secondary" when Str(step, "action") is "Expand" or "Collapse" => "expanded", "click" when action is "check" or "uncheck" || target?["checked"] != null => "checked", "click" when PlainClick(step) && Str(target, "role") is "listitem" or "radio" or "tab" or "treeitem" && !HighlightedOption(snapshot, target!) => "selected", "focus" => "focused", _ => "" };
             if (field.Length > 0)
             {
                 JsonNode? wanted = kind switch
@@ -566,6 +566,10 @@ static partial class McpServer
         if (action is "check" or "uncheck" && target != null && target["checked"] == null) throw new ActionRefusedException("Target exposes no checked state");
         return step;
     }
+    // The highlighted option of a page's list (VS Code's command palette) reads selected before it is chosen: « selected »
+    // proves nothing of a click on it (« = already satisfied », nothing sent, 26/12/2026). See PageMenu.HighlightedOption.
+    internal static bool HighlightedOption(JsonObject snapshot, JsonObject target) =>
+        Str(target, "role") == "listitem" && Bool(target, "selected") && Bool(target, "focused") && InWebPage(snapshot, target);
     // What proves that a click on a suggestion of a search box, or a select on their list, chose it: its popup has closed.
     // The item reads selected while nothing is chosen yet (Program.SuggestionsPopup). Null for any other step or target.
     internal static JsonObject? SuggestionsClosed(JsonObject snapshot, JsonObject step, JsonObject? target)

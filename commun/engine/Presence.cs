@@ -36,6 +36,7 @@ static unsafe partial class Presence
 
     const uint WM_INPUT = 0x00FF, RID_INPUT = 0x10000003, RIDEV_INPUTSINK = 0x100;
     const uint RIM_TYPEMOUSE = 0, RIM_TYPEKEYBOARD = 1;
+    const ushort RI_KEY_BREAK = 1, RI_MOUSE_DOWN = 0x1 | 0x4 | 0x10 | 0x40 | 0x100; // left, right, middle, X1, X2 down
     static readonly nint HWND_MESSAGE = -3;
     static Action<object>? emit;
     static long lastEmit = -1;
@@ -55,6 +56,15 @@ static unsafe partial class Presence
         if (lastEmit >= 0 && now - lastEmit < 100) return;
         lastEmit = now;
         emit?.Invoke(new PresenceSignalJson(@event: "input", device: device));
+    }
+
+    static long lastPress = -1;
+    static void Press()
+    {
+        var now = Clock.ElapsedMilliseconds;
+        if (lastPress >= 0 && now - lastPress < 100) return;
+        lastPress = now;
+        emit?.Invoke(new PresenceSignalJson(@event: "press", device: "any"));
     }
 
     static void Loop()
@@ -94,6 +104,10 @@ static unsafe partial class Presence
             {
                 var type = BitConverter.ToUInt32(buffer, 0);
                 var device = IntPtr.Size == 8 ? (nint)BitConverter.ToInt64(buffer, 8) : BitConverter.ToInt32(buffer, 8);
+                // A key or a mouse button pressed, whatever sent it: only that takes back an application's launch right to
+                // the foreground (LaunchRight.cs), never a mouse move. Nothing of the key itself is read.
+                if (type == RIM_TYPEKEYBOARD && (BitConverter.ToUInt16(buffer, (int)header + 2) & RI_KEY_BREAK) == 0 ||
+                    type == RIM_TYPEMOUSE && (BitConverter.ToUInt16(buffer, (int)header + 4) & RI_MOUSE_DOWN) != 0) Press();
                 if (device != 0) // injected input: no source device
                 {
                     if (type == RIM_TYPEKEYBOARD) Signal("keyboard");

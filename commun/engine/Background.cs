@@ -13,10 +13,13 @@ sealed class GuardRailException(string message) : ActionRefusedException(message
 // for the three profiles, which says the foreground is needed and the AI must ask for the user's agreement.
 // BriefLease false: never the automatic brief foreground lease of a refused key (McpRoutines.BriefForegroundKey); only the
 // hand-off, then foreground:true after the user's yes.
-sealed class ForegroundNeededException(string reason, bool briefLease = true) : ActionRefusedException(
-    $"Needs the foreground: {reason.TrimEnd('.')}. Ask the user's agreement, then repeat this step with foreground:true (real mouse and keyboard, foreground given back after); nothing was sent")
+// Instead: what works in the background right now for the same purpose, said first (a refusal without it sent an agent
+// round in circles).
+sealed class ForegroundNeededException(string reason, bool briefLease = true, string? instead = null) : ActionRefusedException(
+    $"Needs the foreground: {reason.TrimEnd('.')}. {(instead == null ? "Ask" : $"In the background now: {instead}. Otherwise ask")} the user's agreement, then repeat this step with foreground:true (real mouse and keyboard, foreground given back after); nothing was sent")
 {
     public bool BriefLease { get; } = briefLease;
+    public string? Instead { get; } = instead;
 }
 
 readonly record struct Outcome(string Technique, string Mechanism, string Effect);
@@ -186,11 +189,10 @@ static partial class Program
             return result.Outcome;
         }
         if (McpServer.TryClaudeDevtoolsInput(window, op, target, request, () => InputStarted = true, out var dom)) return dom;
-        // A menu item of a Chromium or Electron process that had no simulated activation yet: invoking it (Edge's
-        // « Paramètres ») let Edge use its launch right and come in front (omnibox probe of 14/12/2026), so it waits for
-        // the user's yes like a first activation; nothing is sent before.
-        // An item of a page's own menu bar (VS Code's « File ») only opens its menu.
-        if (op == "click" && target.Role == "menuitem" && ChromiumInput.IsChromium(window) && !ChromiumInput.InForeground(window) && !PageMenu.OpensMenu(target, nodes))
+        // An item of a browser's own menu (Edge's « Paramètres ») opens a page and brings the browser in front (omnibox
+        // probes of 14 and 15/12/2026), so it waits for the user's yes; nothing is sent before. An item of a menu the page
+        // draws (VS Code) is a click inside the page: it goes, as the menu step's own walk already did.
+        if (op == "click" && target.Role == "menuitem" && ChromiumInput.IsChromium(window) && !ChromiumInput.InForeground(window) && !PageMenu.InPage(target, nodes))
             ChromiumInput.RequireFirstActivationAgreement(window);
         InputStarted = true;
         var own = target.NativeWindow;
@@ -246,6 +248,8 @@ static partial class Program
         }
         switch (op)
         {
+            case "click" when PageMenu.HighlightedOption(target, nodes):
+                return PressPageItem(window, target);
             case "click":
                 if (Explorer.TryPaste(window, target.Role, target.Name, () => InputStarted = true) is { } pasted) return pasted;
                 if (framework == "Win32" && cls == "button") return ButtonClick(own);

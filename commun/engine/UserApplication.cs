@@ -15,7 +15,7 @@ sealed class UserApplicationPendingException(string message) : InvalidOperationE
 // (NexusWindows#14).
 static unsafe partial class UserApplication
 {
-    [LibraryImport("user32.dll")] private static partial nint GetShellWindow();
+    [LibraryImport("user32.dll")] internal static partial nint GetShellWindow();
     [LibraryImport("user32.dll")] private static partial uint GetWindowThreadProcessId(nint hwnd, out uint pid);
     static nint* Table(nint value) => *(nint**)value;
     static void Check(int result) { if (result < 0) Marshal.ThrowExceptionForHR(result); }

@@ -11,6 +11,25 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+### Changed
+- The first typing or key in a Chromium or Electron app (Edge, Chrome, VS Code, Slack...) goes in the background without
+  asking as soon as it cannot bring the app in front: the user has pressed a key or clicked, anywhere, since the app
+  started, or NexusWindows' `launch` started it while the user worked in another application. It was always refused once
+  per process. Measured on Edge, Chrome and an Electron app: only an app started without any key or click since comes in
+  front at its first input, and there it is still refused.
+- That refusal, now rare, says what works in the background right away (`instead`: set the value, click the button, the
+  menu item or the highlighted entry of a palette instead of Enter) and that the same step will go once the user has
+  pressed a key or clicked; asking the user comes last.
+- An item of a menu a page draws (VS Code's « Command Palette... ») is clicked in the background at once, as the `menu`
+  step already did. An item of a browser's own menu (Edge's « Settings »), which does bring the browser in front, still
+  needs the user's yes, even after other background inputs; the refusal says to open the page by its address.
+
+### Fixed
+- A click on the highlighted entry of a page's list (VS Code's command palette, a site's suggestions) answered « already
+  satisfied » and sent nothing, since that entry reads as selected. It is now really clicked.
+- Typing in an app on a recent Electron (44) was always refused (« Chromium field process birth unavailable »): its page
+  gives no process for its fields. The window's own process is used.
+
 ## [3.24.0] - 2026-12-26
 
 ### Added
