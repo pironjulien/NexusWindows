@@ -17,8 +17,12 @@ was told.
 ### Fixed
 - Answers that were ✓ or « = » while the application had received nothing, or something else:
   - a text or a number typed or set in a WinForms field with an input mask (a phone number, a date) showed on screen while
-    the application read an empty field: it is now typed in, and one the mask refuses is `~`;
-  - a date set in the box of a WPF date picker was never taken by the application: it now is;
+    the application read an empty field: it is now typed in, after what a field filled in part already holds too. It is ✓
+    only when each character is in its place: `6/5/2026` in a mask that wants `06/05/2026`, `12.5` or `-7` in one that
+    takes digits only, are `~`;
+  - a date set in the box of a WPF date picker was never taken by the application: it now is, and one
+    the picker completes with zeros (`7/8/2026` shown 07/08/2026) is ✓. One it writes in another form (a long date) is
+    taken, but stays `~`;
   - `click` on a tree item with a check box beside it changed the box instead of selecting the item. A click selects;
     `check` and `uncheck` change the box, on Win32 trees too, where they did nothing;
   - `set` with a text that differs from the field's only by its spaces or line breaks, and `type` of a line break or a space
@@ -28,7 +32,8 @@ was told.
   - choosing in a Win32 combo box whose list is always shown (a Font dialog);
   - choosing in a combo box with pictures (`ComboBoxEx32`), whose labels were cut at four characters (« Gree »);
   - `click` on an option of a classic combo box, or on a line out of view in a Win32 or WinForms list;
-  - `click` on a tab drawn as a button, and on an item of a WinForms tree;
+  - `click` on a tab drawn as a button, and on an item of a .NET WinForms tree (the items of a .NET Framework one still cannot
+    be aimed at by name);
   - `uncheck` of a box with three states, left in its mixed state;
   - `type` after the text of a rich text field (WordPad's, a WinForms `RichTextBox`): the text was there, the answer `~`;
   - a text in a field that writes everything in capitals, and a day clicked in a WPF calendar.

@@ -79,13 +79,15 @@ static partial class McpServer
     // With the gesture's target given: its own value (the batch may just have set it) and the text of the context's live
     // labels and images (a running timer, a counter, a carousel caption) do not count; the commands, fields, selection,
     // check and expand states around it still do.
-    static string NativeContextDigest(JsonObject snapshot, JsonObject context, JsonObject? gestureTarget = null)
+    internal static string NativeContextDigest(JsonObject snapshot, JsonObject context, JsonObject? gestureTarget = null)
     {
         var index = Number(context, "index", -1);
         var nodes = new JsonArray();
         // A scroll bar and its buttons are no part of what the gesture means: bringing an item of a Win32 list into view adds
-        // « Page up » to its scroll bar, and the click that followed was refused, the list only scrolled.
-        var bars = Elements(snapshot).OfType<JsonObject>().Where(e => Str(e, "role") == "scrollbar").Select(e => (int)Number(e, "index", -1)).ToHashSet();
+        // « Page up » to its scroll bar, and the click that followed was refused, the list only scrolled. The bar the gesture
+        // aims at, or whose button it aims at, stays part of it.
+        var aimed = new[] { context, gestureTarget }.OfType<JsonObject>().SelectMany(e => (e["ancestors"] as JsonArray ?? new()).Select(i => i!.GetValue<int>()).Append((int)Number(e, "index", -1))).ToHashSet();
+        var bars = Elements(snapshot).OfType<JsonObject>().Where(e => Str(e, "role") == "scrollbar").Select(e => (int)Number(e, "index", -1)).Where(i => !aimed.Contains(i)).ToHashSet();
         foreach (var element in Elements(snapshot).OfType<JsonObject>().Where(e => Number(e, "index", -2) == index ||
             (e["ancestors"] as JsonArray ?? new()).Any(i => i!.GetValue<int>() == index)))
         {

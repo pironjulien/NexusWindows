@@ -299,7 +299,7 @@ static partial class Program
                 var value = Text(request, "value");
                 if (classic && EditClasses.Contains(cls)) return EditReplace(own, value, replaceAll: true);
                 if (classic && cls == "combobox") return ComboSetValue(own, value);
-                return UiaSetValue(window, DateBoxOwner(target, nodes) ?? target, value);
+                return DateBoxOwner(target, nodes) is { } picker ? DateSet(window, picker, value) : UiaSetValue(window, target, value);
             }
             case "typeText":
                 if (classic && EditClasses.Contains(cls)) return EditReplace(own, Text(request, "text"), replaceAll: replaceText);
@@ -308,7 +308,7 @@ static partial class Program
                     return EditReplace(comboEdit, Text(request, "text"), replaceAll: replaceText);
                 if (UiaTypingApplies(framework, target.Role, ChromiumInput.HasChromiumContent(window)))
                 {
-                    if ((replaceText || string.IsNullOrEmpty(target.Value)) && DateBoxOwner(target, nodes) is { } dates) return UiaSetValue(window, dates, Text(request, "text"));
+                    if ((replaceText || string.IsNullOrEmpty(target.Value)) && DateBoxOwner(target, nodes) is { } dates) return DateSet(window, dates, Text(request, "text"));
                     return replaceText ? UiaSetValue(window, target, Text(request, "text")) : UiaAppendValue(window, target, nodes, Text(request, "text"));
                 }
                 throw NothingSent("Background typing needs a native Edit control");
@@ -382,6 +382,19 @@ static partial class Program
     // which it never had. The DatePicker's own value sets both.
     internal static Node? DateBoxOwner(Node target, List<Node> nodes) =>
         target is { FrameworkId: "WPF", Role: "edit", AutomationId: "PART_TextBox", Ancestors.Length: > 0 } && nodes[target.Ancestors[^1]] is { Role: "custom", FrameworkId: "WPF", Value: not null, Expanded: not null } picker ? picker : null;
+    internal const string DateTaken = " (date picker)";
+    static Outcome DateSet(nint window, Node picker, string value)
+    {
+        var set = UiaSetValue(window, picker, value);
+        return set with { Mechanism = set.Mechanism + DateTaken };
+    }
+    // The picker writes the date it took in its own form: « 7/8/2026 » shown 07/08/2026. The same numbers in the same places with
+    // the same separators, zeros in front aside.
+    internal static bool SameDate(string shown, string asked)
+    {
+        static string Bare(string text) => System.Text.RegularExpressions.Regex.Replace(text.Trim(), "(?<![0-9])0+(?=[0-9])", "");
+        return asked.Count(char.IsAsciiDigit) >= 3 && Bare(shown) == Bare(asked);
+    }
     static string Norm(string text) => text.Replace("\r\n", "\n").Replace('\r', '\n');
     internal static string Label(string text) => string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
@@ -562,6 +575,7 @@ static partial class Program
         if (!multiline && (text.Contains('\n') || text.Contains('\r'))) throw NothingSent("A single-line field cannot receive line breaks in background");
         var payload = multiline ? Norm(text).Replace("\n", "\r\n") : text;
         var before = Norm(Win32.WindowText(edit));
+        if (!multiline && IsMaskedField(edit)) return MaskedType(edit, text, before, replaceAll);
         if (replaceAll && Win32.Send(edit, Win32.EM_SETSEL, 0, -1) is null) throw new BackgroundNotApplicableException("Field does not answer");
         // typeText appends: the caret of a field the user never clicked is at its start (a document just opened in
         // Notepad), so it is put at the end first (bench of 13/12/2026: the text landed before "Bench note").
@@ -572,19 +586,6 @@ static partial class Program
         }
         // EM_REPLACESEL behaves like typing: EN_CHANGE, undo possible, text inserted at the caret.
         if (Win32.SendText(edit, Win32.EM_REPLACESEL, 1, payload) is null) throw new InvalidOperationException("Field stopped answering during input; outcome unknown");
-        // A WinForms MaskedTextBox (a phone number, a date: « __ __ __ ») keeps its text beside its Edit control and fills it
-        // from the characters it receives: a text inserted at once shows, but the application still reads the old one. It is
-        // the one that never offers to undo what was just inserted (EM_CANUNDO); the text is then typed in, over what shows.
-        if (!multiline && Win32.ClassName(edit).StartsWith("WindowsForms", StringComparison.OrdinalIgnoreCase) && Win32.Send(edit, 0x00C6 /* EM_CANUNDO */) is 0)
-        {
-            // Cleared twice: what shows may be shorter or longer than the mask, and the first clearing puts the mask back.
-            foreach (var end in new[] { 1, -1 })
-                if (Win32.Send(edit, Win32.EM_SETSEL, 0, end) is null || Win32.Send(edit, 0x0303 /* WM_CLEAR */) is null) throw new InvalidOperationException("Field stopped answering during input; outcome unknown");
-            foreach (var typed in replaceAll || LettersAndDigits(before).Length == 0 ? payload : before + payload)
-                if (Win32.Send(edit, 0x0102 /* WM_CHAR */, typed, 1) is null) throw new InvalidOperationException("Field stopped answering during input; outcome unknown");
-            var filled = Norm(Win32.SendGetText(edit, Win32.WM_GETTEXTLENGTH, Win32.WM_GETTEXT, 0, false) ?? before);
-            return new(Messages, MaskTyped, MaskHolds(filled, replaceAll ? text : before + text) ? "applied" : filled == before ? "none" : "sent");
-        }
         var after = Norm(Win32.SendGetText(edit, Win32.WM_GETTEXTLENGTH, Win32.WM_GETTEXT, 0, false) ?? before);
         var wanted = Norm(text);
         var effect = replaceAll
@@ -597,9 +598,57 @@ static partial class Program
         return new(Messages, mechanism, effect);
     }
     internal const string CaseSetByField = " (the field sets the case)", MaskTyped = "EM_SETSEL+WM_CHAR (input mask)";
-    // The mask adds its own separators and waiting places: the letters and digits asked for are there, no others.
-    internal static bool MaskHolds(string shown, string text) => shown == text || (LettersAndDigits(text).Length > 0 || text.Length == 0) && LettersAndDigits(shown) == LettersAndDigits(text);
-    static string LettersAndDigits(string text) => new(text.Where(char.IsLetterOrDigit).ToArray());
+    // A WinForms MaskedTextBox (a phone number, a date: « __ __ __ ») keeps its text beside its Edit control and fills it from
+    // the characters it receives: a text inserted at once shows, but the application still reads the old one. It is known
+    // before anything is sent: it alone ignores the length limit WinForms gives each of its text boxes (32767 unless the
+    // application sets another), and keeps the 30000 of the Edit control itself. Nothing that only shows after an insertion
+    // may tell it: a field emptied or rewritten by its application looks the same, and got the text twice.
+    static bool IsMaskedField(nint edit) =>
+        Win32.ClassName(edit).StartsWith("WindowsForms", StringComparison.OrdinalIgnoreCase) && Win32.Send(edit, 0x00D5 /* EM_GETLIMITTEXT */) is 30000;
+    // The one technique of a masked field: the characters, as typed. The whole field is cleared first; a text added to a field
+    // filled in part starts at its first free place, and what it holds is never cleared.
+    static Outcome MaskedType(nint edit, string text, string before, bool replaceAll)
+    {
+        string? Shown() => Win32.SendGetText(edit, Win32.WM_GETTEXTLENGTH, Win32.WM_GETTEXT, 0, false) is { } shown ? Norm(shown) : null;
+        static void Sent(nint? answer) { if (answer is null) throw new InvalidOperationException("Field stopped answering during input; outcome unknown"); }
+        var start = replaceAll ? 0 : MaskFreePlace(before);
+        if (Win32.Send(edit, Win32.EM_SETSEL, start, replaceAll ? -1 : start) is null) throw new BackgroundNotApplicableException("Field does not answer");
+        if (replaceAll) Sent(Win32.Send(edit, 0x0303 /* WM_CLEAR */));
+        var blank = replaceAll ? Shown() : before;
+        foreach (var typed in text) Sent(Win32.Send(edit, 0x0102 /* WM_CHAR */, typed, 1));
+        var after = Shown();
+        var holds = blank != null && after != null && MaskHolds(blank, start, after, text);
+        maskProved = holds ? (replaceAll ? Norm(text) : before + Norm(text), after!) : null;
+        return new(Messages, MaskTyped, holds ? "applied" : after == before ? "none" : "sent");
+    }
+    // What the last masked field was asked to hold and what it showed once proved, for the read that follows (McpSession).
+    [ThreadStatic] static (string Asked, string Shown)? maskProved;
+    internal static bool MaskProved(string shown, string asked) => maskProved is { } proved && proved.Asked == Norm(asked) && proved.Shown == Norm(shown);
+    // Where a text added to a masked field goes: its first waiting place (« _ ») after the last letter or digit, else its end.
+    internal static int MaskFreePlace(string shown)
+    {
+        var last = shown.Length;
+        while (last > 0 && !char.IsLetterOrDigit(shown[last - 1])) last--;
+        var free = shown.IndexOf('_', last);
+        return free < 0 ? shown.Length : free;
+    }
+    // The text typed in a mask is there, each character in its place: against what the field showed before the typing (blank),
+    // the typed characters follow one another from start, and between them the mask's own separators only. A character it
+    // dropped (« 6/5/2026 » read 65/20/26, « -7 » read 7) or one it adds that makes another value (a decimal mark, a sign, a
+    // digit) is no proof.
+    internal static bool MaskHolds(string blank, int start, string shown, string text)
+    {
+        if (shown == blank[..start] + text) return true;
+        if (shown.Length != blank.Length || !shown.StartsWith(blank[..start], StringComparison.Ordinal)) return false;
+        var place = start;
+        for (var i = 0; i < text.Length; i++, place++)
+        {
+            for (; place < shown.Length && shown[place] != text[i]; place++)
+                if (shown[place] != blank[place] || shown[place] is '_' or '.' or ',' || shown[place] == '-' && i == 0 || char.IsLetterOrDigit(shown[place])) return false;
+            if (place == shown.Length) return false;
+        }
+        return shown[place..] == blank[place..] && !shown[place..].Any(char.IsLetterOrDigit);
+    }
     static Outcome TabSelect(nint tabs, int index)
     {
         var count = Win32.Send(tabs, Win32.TCM_GETITEMCOUNT) ?? throw NothingSent("Tab control does not answer");

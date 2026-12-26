@@ -846,15 +846,15 @@ static partial class McpServer
         return Lines(shown) == Lines(wanted);
     }
     static JsonObject? FieldOf(JsonObject snapshot, JsonObject step) => (step["selector"] ?? step["focus"]) is JsonObject selector && FindNative(snapshot, selector) is { Count: 1 } one ? one[0] : null;
-    // A field that puts the text in its own form: all capitals, or an input mask with its own separators. The engine read it
-    // back as such right after the gesture (outcome); read here again on the field itself.
+    // A field that puts the text in its own form: all capitals, an input mask with its own separators, a date picker. The
+    // engine read the first two back as such right after the gesture (outcome); read here again on the field itself.
     internal static bool FieldRewrites(JsonObject after, JsonObject expect, JsonObject? outcome)
     {
-        if (Str(outcome, "effect") != "applied" || Str(expect, "field") != "value" || expect["equals"] is not JsonValue wanted || !wanted.TryGetValue<string>(out var text) || expect["selector"] is not JsonObject selector) return false;
-        var anyCase = Str(outcome, "mechanism").EndsWith(Program.CaseSetByField, StringComparison.Ordinal); var masked = Str(outcome, "mechanism") == Program.MaskTyped;
-        if (!anyCase && !masked || FindNative(after, selector) is not { Count: 1 } fields) return false;
+        if (Str(expect, "field") != "value" || expect["equals"] is not JsonValue wanted || !wanted.TryGetValue<string>(out var text) || expect["selector"] is not JsonObject selector) return false;
+        var anyCase = Str(outcome, "mechanism").EndsWith(Program.CaseSetByField, StringComparison.Ordinal); var masked = Str(outcome, "mechanism") == Program.MaskTyped; var date = Str(outcome, "mechanism").EndsWith(Program.DateTaken, StringComparison.Ordinal);
+        if (!date && (Str(outcome, "effect") != "applied" || !anyCase && !masked) || FindNative(after, selector) is not { Count: 1 } fields) return false;
         var shown = Str(fields[0], "value");
-        return anyCase ? string.Equals(shown, text, StringComparison.OrdinalIgnoreCase) : Program.MaskHolds(shown, text);
+        return date ? Program.SameDate(shown, text) : anyCase ? string.Equals(shown, text, StringComparison.OrdinalIgnoreCase) : Program.MaskProved(shown, text);
     }
     static JsonObject? ClosedAfterGesture(SessionState state, JsonObject step, JsonObject? outcome) =>
         state.BoundWindow is { } window ? PopupClosedIsNoProof(window.Title, ClosedWindowProof(step, outcome, (nint)window.Id), outcome) : null;

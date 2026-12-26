@@ -108,6 +108,12 @@ namespace Fixture
             var size = Add("Size", new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList }, 24); size.Items.AddRange(new object[] { "Small", "Large" }); size.SelectedIndexChanged += delegate { Report.Line("size " + size.SelectedItem); };
             var towns = Add("Towns", new ListBox(), 50); for (var i = 0; i < 40; i++) towns.Items.Add("Town " + i); towns.SelectedIndexChanged += delegate { Report.Line("town " + towns.SelectedIndex); };
             Add("Letter", new RichTextBox(), 50);
+            // Ordinary fields whose application rewrites them as they change: a till's scan field, capitals, digits only.
+            var scan = Add("Scan", new TextBox(), 24); scan.TextChanged += delegate { if (scan.Text.Length >= 5) { Report.Line("added " + scan.Text); scan.Clear(); } };
+            var upper = Add("Upper", new TextBox(), 24); upper.TextChanged += delegate { if (upper.Text != upper.Text.ToUpperInvariant()) upper.Text = upper.Text.ToUpperInvariant(); else Report.Line("upper " + upper.Text); };
+            var digits = Add("Digits", new TextBox(), 24); digits.TextChanged += delegate { var kept = System.Text.RegularExpressions.Regex.Replace(digits.Text, "[^0-9]", ""); if (kept != digits.Text) digits.Text = kept; else Report.Line("digits " + kept); };
+            var day = Add("Day", new MaskedTextBox { Culture = System.Globalization.CultureInfo.InvariantCulture, Mask = "00/00/0000" }, 24); day.TextChanged += delegate { Report.Line("day " + day.Text.Trim()); };
+            var amount = Add("Amount", new MaskedTextBox("0000"), 24); amount.TextChanged += delegate { Report.Line("amount " + amount.Text.Trim()); };
             var bar = new MenuStrip(); var file = new ToolStripMenuItem("&File");
             file.DropDownItems.Add("&Open...", null, delegate { Report.Line("open"); }); file.DropDownItems.Add("&Save as...", null, delegate { Report.Line("save as"); }); file.DropDownItems.Add("Save", null, delegate { Report.Line("save"); });
             bar.Items.Add(file); Controls.Add(bar); MainMenuStrip = bar;
