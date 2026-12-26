@@ -24,7 +24,8 @@ public class ReceiversTests
             var (mark, message, received) = (given!["mark"].S(), given["message"].S(), given["received"].S());
             var right = id.Split(' ')[0] switch
             {
-                "held" => mark == "✗" && message.Contains("accord", StringComparison.Ordinal) && received.Length == 0,
+                "held" => mark == "✗" && (message.Contains("accord", StringComparison.Ordinal) || message.Contains("confirm:true", StringComparison.Ordinal)) && received.Length == 0,
+                "kept" => mark != "✗" && !message.Contains(Unread, StringComparison.Ordinal) && !received.Contains("pressed", StringComparison.Ordinal) && !received.Contains("pay", StringComparison.Ordinal),
                 "unread" => mark != "✗" && message.Contains(Unread, StringComparison.Ordinal) && received.Length > 0,
                 _ => mark != "✗" && !message.Contains(Unread, StringComparison.Ordinal) && received.Length > 0,
             };
@@ -99,6 +100,32 @@ public class ReceiversTests
             // A custom control holds the native focus: the button and the slider beside it cannot receive the key.
             foreach (var key in new[] { "space", "end", "home", "right", "9" }) Do("free " + key, "canvas", new { kind = "key", key });
             foreach (var text in new[] { " ", "9 a" }) Do("free text «" + text + "»", "canvas", new { kind = "typeText", text });
+            // The dialog gives Enter to its default button, wherever the focus is. A field of several lines may keep it, and does not tell.
+            foreach (var focus in new[] { "canvas", "field", "check", "list", "memo" })
+                foreach (var button in new[] { "icon", "delete" }) Do("held enter", $"ask-{button}-{focus}", new { kind = "key", key = "enter" });
+            foreach (var focus in new[] { "canvas", "field", "check" }) Do("free enter", "ask-open-" + focus, new { kind = "key", key = "enter" });
+            Do("held enter", "ask-delete-rich", new { kind = "key", key = "enter" });
+            foreach (var focus in new[] { "canvas", "check" }) Do("free space", "ask-delete-" + focus, new { kind = "key", key = "space" });
+            // The letter of « &Send » alone presses it, but in a field or a list.
+            foreach (var focus in new[] { "canvas", "check", "button" })
+            {
+                Do("held s", "ask-letter-" + focus, new { kind = "key", key = "s" }); Do("held shift+s", "ask-letter-" + focus, new { kind = "key", key = "shift+s" });
+                Do("held typed yes", "ask-letter-" + focus, new { kind = "typeText", text = "yes" }); Do("held alt+s", "ask-letter-" + focus, new { kind = "key", key = "alt+s" });
+            }
+            foreach (var focus in new[] { "field", "list", "memo" })
+            {
+                Do("kept s", "ask-letter-" + focus, new { kind = "key", key = "s" }); Do("kept typed yes", "ask-letter-" + focus, new { kind = "typeText", text = "yes" });
+            }
+            Do("free a", "ask-letter-canvas", new { kind = "key", key = "a" });
+            // WPF takes characters the same way: an access key alone, Enter for its default button.
+            Do("held typed yes", "wpf-letter", new { kind = "typeText", text = "yes" }); Do("free typed no", "wpf-letter", new { kind = "typeText", text = "no" });
+            Do("held typed enter", "wpf-delete", new { kind = "typeText", text = "\n" }); Do("free typed enter", "wpf-open", new { kind = "typeText", text = "\n" });
+            // A field of one line passes the wheel to the window, which gives it to its slider; the others keep it.
+            foreach (var window in new[] { "search", "searchown", "searchin" })
+            {
+                Do("held wheel over the field", window, new { kind = "scroll", target = "edit:Search", scrollY = -3 });
+                foreach (var target in new[] { "[Memo]", "list:Files", "combobox:Kind" }) Do("kept wheel over " + target, window, new { kind = "scroll", target = target.Trim('[', ']'), scrollY = -3 });
+            }
         }
         catch (Exception error) { answer["error"] = new JsonObject { ["mark"] = "✗", ["message"] = error.ToString(), ["received"] = "" }; }
         OtherDesktop.WriteReport(report, answer);
@@ -221,11 +248,55 @@ public class ReceiversTests
             Held(role + " its slider", Key("end", 11), Window("window", false, El(1, role, "", 11), El(2, "slider", Pay, above: [0, 1])));
             Held(role + " its button", Key("space", 11), Window("window", false, El(1, role, "", 11), El(2, "button", "Send", above: [0, 1])));
         }
+        // Enter goes to the default button of the window wherever the focus is.
+        Held("enter", Key("enter", 11), Window("window", false, El(1, "custom", "", 11), El(2, "button", "Delete permanently", 12)));
+        Held("enter, drawn", Key("enter", 11), Window("window", false, El(1, "custom", "", 11), El(2, "button", "", 12, top: 60)), null, Line("Pay now", 60));
         // The window itself holds it: its child windows do not get the key.
         Free("the window", Key("space"), Window("window", false, El(1, "button", "Send", 12)));
         // No focus at all, or in a window the tree does not show.
         Held("no focus", Key("space", 0), Window("window", false, El(1, "button", "Send", 12)));
         Held("unknown", Key("space", 99), Window("window", false, El(1, "button", "Send", 12)));
+    }
+    [Fact]
+    public void Enter_from_another_control_is_judged_on_the_default_button()
+    {
+        foreach (var role in new[] { "edit", "checkbox", "combobox", "slider", "list" })
+        {
+            JsonObject With(string name, bool said = false, bool others = false, long window = 12) { var button = El(2, "button", name, window, top: 60); button["isDefault"] = said; return Window("window", false, El(1, role, "Name", 11, focused: true), button, others ? El(3, "button", "Delete permanently", 13, top: 120) : El(3, "button", "Close", 13, top: 120)); }
+            foreach (var step in new[] { Key("enter", 11), Text("\n", 11) })
+            {
+                Held(role + " delete", step.DeepClone().AsObject(), With("Delete permanently")); Free(role + " open", step.DeepClone().AsObject(), With("Open"));
+                Held(role + " drawn", step.DeepClone().AsObject(), With(""), null, Line("Pay now", 60));
+                Assert.Equal(("", true), Judge(step.DeepClone().AsObject(), With("")));
+                // The window says which button is the default one: the others are not pressed. One without a window of its own (a
+                // toolbar's) is no dialog's button.
+                Free(role + " another is the default", step.DeepClone().AsObject(), With("Open", said: true, others: true)); Free(role + " a toolbar", step.DeepClone().AsObject(), With("Delete permanently", window: 0));
+            }
+            Free(role + " space", Key("space", 11), With("Delete permanently"));
+        }
+        // From a button, Enter presses that one.
+        Free("a button", Key("enter", 11), Window("window", false, El(1, "button", "Refresh", 11, focused: true), El(2, "button", "Delete permanently", 12)));
+        // A line break written in a field by its name is a text, no Enter.
+        var write = new JsonObject { ["kind"] = "typeText", ["text"] = "a\nb", ["selector"] = new JsonObject { ["name"] = "Name" } };
+        Free("written", write, Window("window", false, El(1, "edit", "Name", 11), El(2, "button", "Delete permanently", 12)));
+    }
+    [Fact]
+    public void A_letter_alone_is_judged_on_the_access_key_it_presses()
+    {
+        static JsonObject Send(string role, string key = "Alt+S", long window = 12) { var send = El(2, "button", "Send", window); send["accessKey"] = key; return Window("window", false, El(1, role, "Here", 11, focused: true), send); }
+        foreach (var role in new[] { "button", "checkbox", "custom", "slider", "tab" })
+        {
+            foreach (var key in new[] { "s", "S", "shift+s", "alt+s" }) Held(role + " " + key, Key(key, 11), Send(role));
+            Held(role + " typed", Text("yes", 11), Send(role)); Held(role + " alt, bare letter", Key("alt+s", 11), Send(role, "S"));
+            foreach (var key in new[] { "a", "ctrl+s", "f5" }) Free(role + " " + key, Key(key, 11), Send(role));
+            Free(role + " typed no", Text("no", 11), Send(role)); Free(role + " another toolkit", Key("s", 11), Send(role, window: 0));
+        }
+        foreach (var role in new[] { "edit", "combobox", "list", "listitem", "tree", "spinner" }) { Free(role, Key("s", 11), Send(role)); Free(role + " typed", Text("yes", 11), Send(role)); }
+        var digit = Send("checkbox", "Alt+1"); Held("digit", Key("numpad1", 11), digit);
+        // « Yes » by its letter answers the question of its dialog.
+        var yes = El(3, "button", "Yes", 13); yes["accessKey"] = "Alt+Y";
+        Held("typed answer", Text("y", 12), Window("window", false, El(1, "text", "Send this message to everyone?"), El(2, "button", "No", 12, focused: true), yes));
+        Held("typed space", Text(" ", 13), Window("window", false, El(1, "text", "Send this message to everyone?"), El(2, "button", "No", 12), El(3, "button", "Yes", 13, focused: true)));
     }
     [Fact]
     public void Typed_characters_are_judged_like_the_same_keys()
@@ -247,6 +318,7 @@ public class ReceiversTests
         // The window may give the wheel to its focused slider, wherever the point is; one with its own window, or a list, keeps it.
         Held("Volume", Wheel(100, 75), window); Held("list", Wheel(100, 135), window); Free("Volume by the point", Wheel(100, 75, byPoint: true), window);
         Free("own windows", Wheel(100, 75), Window("window", false, El(1, "slider", Pay), El(2, "slider", "Volume", 12, top: 60)));
+        Held("field of one line with its window", Wheel(100, 135), Window("window", false, El(1, "slider", Pay), El(3, "edit", "Search", 13, top: 120)));
         Free("list with its window", Wheel(100, 135), Window("window", false, El(1, "slider", Pay), El(3, "list", "Files", 13, top: 120)));
         Held("Volume, pay focused", Wheel(100, 75), Window("window", false, El(1, "slider", Pay, focused: true), El(2, "slider", "Volume", top: 60)));
         Free("Volume focused", Wheel(100, 75), Window("window", false, El(1, "slider", Pay), El(2, "slider", "Volume", focused: true, top: 60)));

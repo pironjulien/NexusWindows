@@ -16,13 +16,45 @@ static partial class McpServer
     {
         // The leaf a key presses, unknown when a button around may be it.
         public JsonObject? Pressing => Among.Any(e => Str(e, "role") is "button" or "splitbutton") ? null : Leaf;
+        // The buttons Enter may press although the focus is elsewhere: a window gives it to its default button.
+        public List<JsonObject> Defaults { get; init; } = [];
     }
     internal static Receivers KeyReceivers(JsonObject step, JsonObject observation, JsonObject? retained)
     {
-        var all = Elements(observation).OfType<JsonObject>().Where(e => !Bool(e, "ocr")).ToList();
-        static bool Web(JsonObject e) => Str(e, "automationId").Equals("RootWebArea", StringComparison.OrdinalIgnoreCase);
+        var all = Elements(observation).OfType<JsonObject>().Where(e => !Bool(e, "ocr")).ToList(); var found = FocusReceivers(step, observation, retained, all);
+        return found with { Defaults = DefaultButtons(step, observation, found.Leaf, all) };
+    }
+    // From a surface, or an unknown focus, every button. From any other control (a field, a box, a list), the button that says it is
+    // the default one, else each one with a native window of its own, as a dialog's: Windows Forms does not always publish which it is.
+    static List<JsonObject> DefaultButtons(JsonObject step, JsonObject observation, JsonObject? leaf, List<JsonObject> all)
+    {
+        if (leaf != null && (Str(leaf, "role") is "button" or "splitbutton" or "link" or "menuitem" or "menu" || IsPage(leaf, observation, all) || TakesEnter((nint)Number(leaf, "nativeWindow")))) return [];
+        var buttons = all.Where(e => Str(e, "role") is "button" or "splitbutton" && Bool(e, "visible", true) && !Bool(e, "disabled")).ToList();
+        if (leaf == null ? step["focusPoint"] == null : HoldsReceiver(leaf) && !IsRows(leaf)) return buttons;
+        var said = buttons.Where(e => Bool(e, "isDefault")).ToList();
+        return said.Count > 0 ? said : [.. buttons.Where(e => Number(e, "nativeWindow") != 0)];
+    }
+    // A field of several lines (ES_MULTILINE), and one that takes Enter as a new line because it says so (ES_WANTRETURN). Those of
+    // Windows Forms, the rich one included, may give it to the default button, and do not tell.
+    static bool Multiline(nint window) => IsNativeField(window) && (Win32.Style(window) & 0x0004) != 0;
+    static bool TakesEnter(nint window) => Multiline(window) && (Win32.Style(window) & 0x1000) != 0 && !Win32.ClassName(window).StartsWith("WindowsForms", StringComparison.Ordinal);
+    static bool IsNativeField(nint window) => window != 0 && Win32.ClassName(window).Contains("EDIT", StringComparison.OrdinalIgnoreCase);
+    // A field, a list, a tree and a web page take the characters typed; so does any window that answers Windows so.
+    static bool KeepsText(JsonObject step, JsonObject observation, Receivers found, List<JsonObject> all)
+    {
+        if (found.InField || step["focusPoint"] != null || found.Leaf is { } leaf && (IsRows(leaf) || Str(leaf, "role") is "spinner" or "listitem" or "treeitem" or "dataitem" or "menuitem" || IsPage(leaf, observation, all))) return true;
+        var window = (nint)Number(step, "focusWindow");
+        return window != 0 && !IsWpf(window) && Win32.Send(window, 0x0087 /* WM_GETDLGCODE */) is { } wants && (wants & (0x0080 | 0x0004) /* DLGC_WANTCHARS, DLGC_WANTALLKEYS */) != 0;
+    }
+    static bool IsWpf(nint window) => Win32.ClassName(window).StartsWith("HwndWrapper", StringComparison.Ordinal);
+    static bool IsWeb(JsonObject e) => Str(e, "automationId").Equals("RootWebArea", StringComparison.OrdinalIgnoreCase);
+    // A web page says itself which of its elements has the focus. Firefox's document has no id: its window tells.
+    static bool IsPage(JsonObject e, JsonObject observation, List<JsonObject> all) => IsWeb(e) || InWebPage(observation, e) || Win32.ClassName((nint)NativeOf(e, Natives(all))).StartsWith("Mozilla", StringComparison.Ordinal) &&
+        all.Any(d => Str(d, "role") == "document" && (ReferenceEquals(d, e) || Inside(e, d)));
+    static Receivers FocusReceivers(JsonObject step, JsonObject observation, JsonObject? retained, List<JsonObject> all)
+    {
         // A page's own document is no text field.
-        static bool Field(JsonObject? e) => e != null && (Str(e, "role") is "edit" or "combobox" || Str(e, "role") == "document" && !Web(e));
+        static bool Field(JsonObject? e) => e != null && (Str(e, "role") is "edit" or "combobox" || Str(e, "role") == "document" && !IsWeb(e));
         static JsonObject? Deepest(List<JsonObject> of) => of.LastOrDefault(e => !of.Any(other => !ReferenceEquals(e, other) && Inside(other, e)));
         // What a surface draws itself, in its own native window: a control with a window of its own would hold the focus itself,
         // unless the toolkit keeps the focus on one window and hands the keys to the others. A list without a native window
@@ -35,9 +67,7 @@ static partial class McpServer
             return [.. all.Where(e => Bool(e, "visible", true) && Inside(e, surface) && (hands || NativeOf(e, natives) == own) && !rows.Any(row => Inside(e, row)))];
         }
         Receivers Surface(JsonObject surface) { var among = Within(surface); return new(surface, Field(surface) && !among.Any(e => Str(e, "role") is "button" or "splitbutton"), among); }
-        // A web page says itself which of its elements has the focus. Firefox's document has no id: its window tells.
-        bool Page(JsonObject e) => Web(e) || InWebPage(observation, e) || Win32.ClassName((nint)NativeOf(e, natives)).StartsWith("Mozilla", StringComparison.Ordinal) &&
-            all.Any(d => Str(d, "role") == "document" && (ReferenceEquals(d, e) || Inside(e, d)));
+        bool Page(JsonObject e) => IsPage(e, observation, all);
 
         JsonObject? aimed = null; // the surface the step names
         if ((step["selector"] as JsonObject ?? step["focus"] as JsonObject) is { } selector)
@@ -124,8 +154,9 @@ static partial class McpServer
         var under = of(target != null ? [target, .. hits] : hits);
         if (Bool(step["wheelAt"], "byPoint") || under.Any(e => Number(e, "nativeWindow") != 0)) return under;
         var natives = Natives(all);
-        // What scrolls by itself in a window of its own keeps the wheel; any other window may pass it to the one around it.
-        var scrolls = hits.Where(e => Number(e, "nativeWindow") != 0 && (IsRows(e) || Str(e, "role") is "document" or "edit" or "combobox" or "spinner" or "scrollbar")).ToList();
+        // What scrolls by itself in a window of its own keeps the wheel; any other window may pass it to the one around it, a
+        // field of one line and a scroll bar included.
+        var scrolls = hits.Where(e => (nint)Number(e, "nativeWindow") is var own && own != 0 && (IsRows(e) || Str(e, "role") is "combobox" or "spinner" || (IsNativeField(own) ? Multiline(own) : Str(e, "role") == "document"))).ToList();
         var windows = (under.Count > 0 ? under.Select(e => NativeOf(e, natives)) : (scrolls.Count > 0 ? scrolls : hits).Select(e => (long)Number(e, "nativeWindow"))).Where(w => w != 0).ToHashSet();
         var drawn = all.Where(e => Str(e, "role") == "slider" && Bool(e, "visible", true) && Number(e, "nativeWindow") == 0 && windows.Contains(NativeOf(e, natives))).ToList();
         var focused = all.Where(e => Bool(e, "focused") && !HoldsReceiver(e)).ToList();
@@ -135,15 +166,39 @@ static partial class McpServer
     static bool WheelByPoint(nint window, int x, int y) => Win32.ClassName(window) is var name && new[] { "HwndWrapper", "Chrome_WidgetWin_", "Mozilla", "Windows.UI.", "ApplicationFrameWindow", "Qt" }.Any(start => name.StartsWith(start, StringComparison.Ordinal)) || Pointer.XamlAt(window, x, y);
 
     // The buttons Enter or Space (kinds: GardeFous.KeyKinds) may press: the one known to receive it, else each one that may.
-    static List<JsonObject> PressedByKey(Receivers receivers, string[] kinds, List<JsonObject> all)
+    // enter: a real Enter is typed, which a line break written as a text is not.
+    static List<JsonObject> PressedByKey(Receivers receivers, string[] kinds, List<JsonObject> all, bool enter)
     {
         if (!kinds.Contains("submit") && !kinds.Contains("press")) return [];
         if (Str(receivers.Leaf, "role") is "button" or "splitbutton" or "link") return [receivers.Leaf!];
         var composed = all.Where(e => Str(e, "role") is "slider" or "scrollbar" or "spinner" or "combobox" or "titlebar").ToList(); // their arrows never take the focus
-        return [.. receivers.Among.Where(e => Bool(e, "visible", true) && !Bool(e, "disabled") && (Str(e, "role") is "button" or "splitbutton" ||
+        return [.. receivers.Among.Concat(enter && kinds.Contains("submit") ? receivers.Defaults : []).Distinct().Where(e => Bool(e, "visible", true) && !Bool(e, "disabled") && (Str(e, "role") is "button" or "splitbutton" ||
             kinds.Contains("submit") && Str(e, "role") == "link" || kinds.Contains("press") && (Str(e, "role") is "checkbox" or "radio" || Str(e, "role") == "custom" && IsControl(e))) &&
             !composed.Any(whole => Inside(e, whole)))];
     }
+    static bool TypesEnter(JsonObject step, bool textUsesEnter) => textUsesEnter || Str(step, "kind") == "key" || Bool(step, "focusedText");
+    // The controls whose access key (« &Send ») the gesture presses: Alt with it, and the character alone, as a key or in a text
+    // typed without a field, which a classic window or a WPF one takes the same way when what has the focus does not keep it.
+    static List<JsonObject> AccessKeyed(JsonObject step, JsonObject observation, Receivers receivers)
+    {
+        var all = Elements(observation).OfType<JsonObject>().Where(e => !Bool(e, "ocr")).ToList();
+        var (held, plain) = (new HashSet<string>(), new HashSet<string>());
+        if (Str(step, "kind") == "key")
+            foreach (var chord in Str(step, "key").ToLowerInvariant().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+            {
+                var parts = chord.Split('+', StringSplitOptions.RemoveEmptyEntries); if (parts.Length is 0 or > 2) continue;
+                var key = parts[^1].Length == 7 && parts[^1].StartsWith("numpad", StringComparison.Ordinal) ? parts[^1][6..] : parts[^1];
+                if (parts.Length == 2 && parts[0] is "alt" or "alt_l" or "alt_r" or "menu" or "option") held.Add(key); else if (parts.Length == 1 || parts[0].StartsWith("shift", StringComparison.Ordinal)) plain.Add(key);
+            }
+        else if (Str(step, "kind") == "typeText" && Bool(step, "focusedText")) foreach (var typed in Str(step, "text", Str(step, "value")).ToLowerInvariant()) plain.Add(typed.ToString());
+        if (held.Count + plain.Count == 0) return [];
+        var natives = Natives(all);
+        List<JsonObject> With(HashSet<string> keys) => [.. all.Where(e => AccessKeyOf(e) is { Length: 1 } key && keys.Contains(key))];
+        var alone = With(plain).Where(e => IsControl(e) && !Bool(e, "disabled") && (Number(e, "nativeWindow") != 0 || IsWpf((nint)NativeOf(e, natives)))).ToList();
+        return [.. With(held).Concat(alone.Count > 0 && !KeepsText(step, observation, receivers, all) ? alone : []).Distinct()];
+    }
+    // The character of an access key: published « Alt+S », or « S » by WPF.
+    static string AccessKeyOf(JsonObject element) => Str(element, "accessKey").Replace(" ", "").ToLowerInvariant() is var key && key.StartsWith("alt+", StringComparison.Ordinal) ? key[4..] : key;
     // What a key or a typed text may press: Enter for a line break; a space presses a button that has the focus, and a text of
     // spaces alone is the Space key.
     static string[] PressKinds(JsonObject step, Receivers receivers, bool textUsesEnter)
@@ -160,16 +215,16 @@ static partial class McpServer
     // publishes none, all from one reading of the window. One without a readable text keeps an empty label, which the step's
     // answer says (NoteUnjudgedPoint). The window unreadable: refused as for a click, unless the control is only one of the
     // buttons that might have the focus.
-    internal static void JudgeReceivers(JsonObject step, JsonObject observation, JsonObject? target, JsonObject? retained, Func<JsonArray> read)
+    internal static void JudgeReceivers(JsonObject step, JsonObject observation, JsonObject? target, JsonObject? retained, Func<JsonArray> read, bool textUsesEnter = false)
     {
         var all = Elements(observation).OfType<JsonObject>().ToList(); var receivers = KeyReceivers(step, observation, retained);
         bool Silent(JsonObject e) => !Named(e) && LabelInside(e, all).Length == 0;
         var sliders = MovedSliders(step, observation, target, retained).Where(Silent).ToList();
-        var buttons = Str(step, "kind") is "key" or "typeText" ? PressedByKey(receivers, PressKinds(step, receivers, false), all).Where(Silent).ToList() : [];
+        var buttons = textUsesEnter || Str(step, "kind") is "key" or "typeText" ? PressedByKey(receivers, PressKinds(step, receivers, textUsesEnter), all, TypesEnter(step, textUsesEnter)).Where(Silent).ToList() : [];
         if (sliders.Count + buttons.Count == 0) return;
         JsonArray lines = [];
         if (sliders.Concat(buttons).Any(e => VisibleCenterOf(observation, e) != null))
-            try { lines = read(); } catch (NativeConfirmationException) when (sliders.Count == 0 && receivers.Pressing == null) { }
+            try { lines = read(); } catch (NativeConfirmationException) when (sliders.Count == 0 && !buttons.Any(e => ReferenceEquals(e, receivers.Pressing) || Bool(e, "isDefault"))) { }
         var labels = new JsonArray();
         foreach (var control in sliders.Concat(buttons))
         {

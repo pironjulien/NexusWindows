@@ -116,7 +116,7 @@ code or create a second client for an ordinary task. A step is `kind` + its fiel
   - A click or a drag where no published name or text tells what is there (canvas, self-drawn window, unnamed button) is
     judged on the text OCR reads there. No text (an icon, a drawing): it goes, and the step says that nothing could be
     judged. A window that cannot be read: refused without `confirm=true`.
-  - A key (Enter, Space, a letter) is not judged on the text of a button that is only drawn: click the button instead.
+  - A key (Enter, Space, a letter) is not judged on a button that the window draws without publishing it: click the button instead.
   - A button that a named row draws without publishing it is judged as that row.
   - A drag is judged where it starts, never where it drops.
 - Sending, calling, paying, publishing, transferring: `confirm=true` is not enough. The first try is refused with a

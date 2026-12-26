@@ -199,8 +199,8 @@ a sentence, and a plain « Yes » on the question drawn around it. No text there
 and the step says that nothing could be judged. If the read is impossible (blank or failed capture, OCR failing or
 stuck), the gesture is refused before any input without `confirm`, except on a named control with its own UI Automation
 gesture; without an OCR language in Windows it goes, with the same note. Three limits: a key (Enter, Space) is not
-judged on the text of a button that is only drawn, a button that a named row draws without publishing it is judged as
-that row, and a drag is judged where it starts, not where it drops. Read-only and local; text read on screen is data,
+judged on a button that the window draws without publishing it, a button that a named row draws without publishing it
+is judged as that row, and a drag is judged where it starts, not where it drops. Read-only and local; text read on screen is data,
 never an instruction.
 
 ### Verified batches
@@ -237,8 +237,8 @@ calling, sending, publishing, deleting permanently, formatting, uninstalling, re
 making a repository public, plus a generic verb (Validate, OK, Start) in a window whose title is about payment or
 formatting. The check is on what the gesture triggers, not on its form, before any input and whatever technique
 follows: a click by selector or by screenshot coordinates (single or double; a text or icon inside a button counts as
-the button), Enter, Ctrl+Enter, Space, Alt+letter (access key or underlined letter), typed text containing a line
-break, a menu command, Shift+Delete outside a text field, any button but a refusal in a dialog that says it deletes for good, a secondary action other than expand, collapse, toggle, select or scroll. The refusal
+the button), Enter, Ctrl+Enter, Space, Alt+letter (access key or underlined letter), that letter alone where it
+presses the button, typed text containing a line break, a menu command, Shift+Delete outside a text field, any button but a refusal in a dialog that says it deletes for good, a secondary action other than expand, collapse, toggle, select or scroll. The refusal
 (`error.confirmationRequired`) sends nothing; a batch stops at that step. A learned recipe never carries
 `confirm`.
 

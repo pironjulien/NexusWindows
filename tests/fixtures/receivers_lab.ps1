@@ -8,11 +8,17 @@
 #   forms: two Windows Forms sliders, no control has the focus. pay, refresh: the buttons « Refresh » and « Pay now », the
 #     focus on one of them.
 #   icon: a button without a name, « Pay now » painted on it.
+#   ask-<button>-<focus>: a dialog whose default button (AcceptButton) is not the focused control: painted « Pay now » without a
+#     name, « Delete permanently », « Open », or none beside « &Send » (letter).
+#   search, searchown, searchin: "quiet" and "own" with fields, a list and a combo box that have windows of their own; in
+#     "searchin" the one-line field has the focus.
+#   wpf-letter, wpf-delete, wpf-open: WPF windows with « _Send », the default button « Delete permanently » or « Open », the focus on
+#     a check box (letter) or in a field.
 # Shown at the bottom of the Z order, never activated. Prints {"ready":true,"<window>":<hwnd>...}, then one line
 # "<window>:<what the application received>".
 $ErrorActionPreference = 'Stop'
-Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-Add-Type -ReferencedAssemblies System.Windows.Forms, System.Drawing, Accessibility -TypeDefinition @'
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing, PresentationFramework, PresentationCore, WindowsBase
+Add-Type -ReferencedAssemblies System.Windows.Forms, System.Drawing, Accessibility, PresentationFramework, PresentationCore, WindowsBase, System.Xaml -TypeDefinition @'
 using System; using System.Collections.Generic; using System.Drawing; using System.Runtime.InteropServices; using System.Threading; using System.Windows.Forms;
 namespace Receivers
 {
@@ -93,8 +99,34 @@ namespace Receivers
                 case "easy": return new Own(name, "Volume", "Zoom") { Group = true };
                 case "free": return new Own(name, "Volume", "Zoom");
             }
+            if (name.StartsWith("search"))
+            {
+                var own = new Own(name, "Volume", "Slide to pay 49.99 EUR") { Report = name == "searchown" }; own.Height = 320;
+                var one = new TextBox { AccessibleName = "Search" }; one.SetBounds(10, 140, 140, 24);
+                var memo = new TextBox { AccessibleName = "Memo", Multiline = true }; memo.SetBounds(160, 140, 140, 40);
+                var list = new ListBox { AccessibleName = "Files" }; list.Items.Add("one"); list.SetBounds(10, 190, 140, 50);
+                var kind = new ComboBox { AccessibleName = "Kind", DropDownStyle = ComboBoxStyle.DropDownList }; kind.Items.AddRange(new object[] { "x", "y" }); kind.SelectedIndex = 0; kind.SetBounds(160, 190, 140, 24);
+                own.Controls.AddRange(new Control[] { one, memo, list, kind }); if (name == "searchin") focus = one; return own;
+            }
             var form = new Quiet(name);
-            if (name == "forms")
+            if (name.StartsWith("ask-"))
+            {
+                var parts = name.Split('-'); var label = parts[1] == "delete" ? "Delete permanently" : parts[1] == "open" ? "Open" : "&Send";
+                var go = parts[1] == "icon" ? new Painted() : new Button { Text = label }; go.SetBounds(10, 10, 200, 40); go.Click += delegate { form.Tell("button pressed"); };
+                form.Controls.Add(go); if (parts[1] != "letter") form.AcceptButton = go;
+                switch (parts[2])
+                {
+                    case "canvas": focus = new Canvas(); break;
+                    case "field": focus = new TextBox { AccessibleName = "Name" }; break;
+                    case "check": focus = new CheckBox { Text = "Wrap" }; break;
+                    case "button": focus = new Button { Text = "Refresh" }; break;
+                    case "memo": focus = new TextBox { AccessibleName = "Memo", Multiline = true }; break;
+                    case "rich": focus = new RichTextBox { AccessibleName = "Rich" }; break;
+                    case "list": var files = new ListBox { AccessibleName = "Files" }; files.Items.AddRange(new object[] { "one", "two" }); focus = files; break;
+                }
+                focus.SetBounds(10, 60, 200, 60); focus.KeyPress += delegate { form.Tell("typed"); }; focus.KeyDown += delegate { form.Tell("key"); }; form.Controls.Add(focus);
+            }
+            else if (name == "forms")
                 for (int i = 0; i < 2; i++)
                 {
                     var bar = new TrackBar { Maximum = 100, Value = 50, Width = 300, Left = 10, Top = 10 + 80 * i, AccessibleName = i == 0 ? "Across" : "Slide to pay 5 EUR" };
@@ -120,6 +152,21 @@ namespace Receivers
                 }
             return form;
         }
+        static void RunWpf(string name, Point at, Action<IntPtr> ready)
+        {
+            var letter = name == "wpf-letter"; var panel = new System.Windows.Controls.StackPanel();
+            var go = new System.Windows.Controls.Button { Content = letter ? "_Send" : name == "wpf-delete" ? "Delete permanently" : "Open", IsDefault = !letter };
+            go.Click += delegate { Console.WriteLine(name + ":button pressed"); }; panel.Children.Add(go);
+            var focus = letter ? (System.Windows.UIElement)new System.Windows.Controls.CheckBox { Content = "Wrap" } : new System.Windows.Controls.TextBox();
+            focus.PreviewTextInput += delegate { Console.WriteLine(name + ":typed"); }; panel.Children.Add(focus);
+            var window = new System.Windows.Window { Title = "NexusWindows receivers test (" + name + ")", Width = 360, Height = 200, Left = at.X, Top = at.Y, ShowActivated = false, Content = panel };
+            window.ContentRendered += delegate
+            {
+                var handle = new System.Windows.Interop.WindowInteropHelper(window).Handle; SetWindowPos(handle, (IntPtr)1, 0, 0, 0, 0, 0x13);
+                SetFocus(handle); System.Windows.Input.Keyboard.Focus(focus); ready(handle);
+            };
+            window.Show(); System.Windows.Threading.Dispatcher.Run();
+        }
         public static string Run(params string[] names)
         {
             var ready = "{\"ready\":true"; var gate = new object(); var place = 0;
@@ -128,6 +175,7 @@ namespace Receivers
                 var name = each; var at = new Point(20 + 370 * (place % 3), 20 + 250 * (place++ / 3)); var shown = new ManualResetEvent(false);
                 var thread = new Thread(() =>
                 {
+                    if (name.StartsWith("wpf-")) { RunWpf(name, at, handle => { lock (gate) ready += ",\"" + name + "\":" + handle.ToInt64(); shown.Set(); }); return; }
                     Control focus; var form = Make(name, out focus); form.Location = at;
                     form.Shown += delegate
                     {
@@ -145,5 +193,8 @@ namespace Receivers
     }
 }
 '@
-[Console]::WriteLine([Receivers.Lab]::Run('own', 'quiet', 'drawn', 'blank', 'free', 'forms', 'pay', 'refresh', 'icon', 'files', 'group', 'options', 'easy', 'canvas'))
+[Console]::WriteLine([Receivers.Lab]::Run('own', 'quiet', 'drawn', 'blank', 'free', 'forms', 'pay', 'refresh', 'icon', 'files', 'group', 'options', 'easy', 'canvas', 'search', 'searchown', 'searchin',
+    'ask-icon-canvas', 'ask-icon-field', 'ask-icon-check', 'ask-icon-list', 'ask-icon-memo', 'ask-delete-canvas', 'ask-delete-field', 'ask-delete-check', 'ask-delete-list', 'ask-delete-memo', 'ask-delete-rich',
+    'ask-open-canvas', 'ask-open-field', 'ask-open-check', 'ask-letter-canvas', 'ask-letter-check', 'ask-letter-button', 'ask-letter-field', 'ask-letter-list', 'ask-letter-memo',
+    'wpf-letter', 'wpf-delete', 'wpf-open'))
 [Threading.Thread]::Sleep(-1)

@@ -39,8 +39,14 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
   holds the native focus, with what it draws itself. When that cannot tell, or when a group reports the focus for a control
   inside it (web pages excepted), each slider or button that may receive it counts. A classic window that draws its own
   sliders may give the wheel to its focused one wherever the pointer is: that one is judged too, even when the step names
-  another slider. Space on « Pay now » in such a window went out without the user's agreement. The text drawn on an unnamed
-  button is read for Enter and Space as for a click, and the answer says when no text could be read.
+  another slider. Lists, combo boxes and fields of several lines that have a window of their own keep the wheel; a field of
+  one line passes it on. Space on « Pay now » in such a window went out without the user's agreement. The text drawn on an
+  unnamed button is read for Enter and Space as for a click, and the answer says when no text could be read.
+- Enter typed from a field, a box, a list or a custom control is judged on the button the window gives it to: the default one,
+  WPF's included, and each button of the dialog when none says it is (Windows Forms does not always tell). « Delete
+  permanently », or « Pay now » only painted on an unnamed button, was pressed without the user's agreement.
+- A letter alone, as a key or in a text typed without a field, is judged like Alt with that letter: in Windows Forms, Win32
+  and WPF windows it presses the button with this access key (« &Send ») when the focus is not in a field or a list.
 
 ### Fixed
 - A click on a split button published as a radio button (Paint's « Brushes » and « Select ») answered ✓ while it was only

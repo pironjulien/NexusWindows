@@ -1038,13 +1038,14 @@ static partial class McpServer
                 triggers.AddRange(elements.Where(e => (surface == null || WebRoot(observation, e) == surface) && (Bool(e, "focused") || Bool(e, "isDefault") && !onlySpace ||
                     nearby && Str(e, "role") is "button" or "menuitem" && GardeFous.OutwardWord(Str(e, "name")).Length > 0 && (sends || GestureLabels.EnterMayPress(Str(e, "name"), inEditor, dials, inDialog)))));
                 // The focus unknown: each button that may have it. Enter leaves out those it never presses from elsewhere.
-                triggers.AddRange(PressedByKey(receivers, keyKinds, elements).Where(e => (surface == null || WebRoot(observation, e) == surface) && !triggers.Contains(e) &&
+                // A mail being written keeps Enter.
+                triggers.AddRange(PressedByKey(receivers, keyKinds, elements, TypesEnter(step, textUsesEnter) && !GestureLabels.ComposesMail(context)).Where(e => (surface == null || WebRoot(observation, e) == surface) && !triggers.Contains(e) &&
                     (keyKinds.Contains("press") || GestureLabels.EnterMayPress(Str(e, "name"), inEditor, dials, inDialog))));
                 if ((sends || keyKinds.Contains("submit")) && leafRole is "edit" or "document" or "combobox" && GestureLabels.SendsOnEnter(Str(leaf!, "name"))) outward.Add(Str(leaf!, "name"));
             }
-            foreach (var alt in keyKinds.Where(k => k.StartsWith("alt+", StringComparison.Ordinal))) triggers.AddRange(elements.Where(e => Str(e, "accessKey").Replace(" ", "").Equals(alt, StringComparison.OrdinalIgnoreCase)));
             triggers = [.. triggers.Select(t => WithLabel(t, elements))]; // PointText.cs
         }
+        triggers.AddRange(AccessKeyed(step, observation, receivers).Select(e => WithLabel(e, all)));
         // A slider also says what it does in its description, and « Slide to confirm » is a confirm button.
         foreach (var slider in triggers.Where(t => Str(t, "role") == "slider").ToList())
         {
@@ -1109,6 +1110,12 @@ static partial class McpServer
         if (Presses(step, triggers)) pressed.AddRange(triggers.Where(t => Bool(t, "ocr") || Str(t, "role") is "button" or "splitbutton" or "menuitem" or "custom" or "link").Select(t => Bool(t, "ocr") && Str(t, "name").Length == 0 ? null : Str(t, "name")));
         if (kind == "key") foreach (var chord in Str(step, "key").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)) { if (KeyPresses(chord, elements, leaf, inField, out var button)) pressed.Add(button == null ? null : Str(button, "name")); }
         else if (kind == "typeText" && Str(step, "text", Str(step, "value")).IndexOfAny(['\r', '\n']) >= 0 && KeyPresses("enter", elements, leaf, inField, out var button) && button != null) pressed.Add(Str(button, "name"));
+        // A text typed without a field: its spaces press the focused button, its letters are access keys.
+        if (kind == "typeText")
+        {
+            if (PressKinds(step, receivers, false).Contains("press") && leaf != null) pressed.Add(Str(WithLabel(leaf, elements), "name"));
+            pressed.AddRange(AccessKeyed(step, observation, receivers).Where(e => Str(e, "role") is "button" or "splitbutton").Select(e => Str(e, "name")));
+        }
         // « Yes » only drawn on the button the key presses.
         if (kind is "key" or "typeText") pressed.AddRange((step["drawnOn"] as JsonArray ?? []).OfType<JsonObject>().Where(label => Str(label, "role") != "slider" && Str(label, "name").Length > 0).Select(label => Str(label, "name")));
         if (pressed.Count == 0) return "";
@@ -1137,7 +1144,7 @@ static partial class McpServer
         if (key is "enter" or "return") { button = pressed ?? (elements.FirstOrDefault(e => Bool(e, "isDefault")) is { } standard ? WithLabel(standard, elements) : null); return true; }
         if (key == "space") { button = pressed; return parts.Length == 1 && !inField && (leaf == null || pressed != null); }
         if (key.Length != 1 || !char.IsLetterOrDigit(key[0]) || !(alt || parts.Length == 1 && !inField)) return false;
-        button = elements.FirstOrDefault(e => Str(e, "accessKey").Replace(" ", "").Equals("alt+" + key, StringComparison.OrdinalIgnoreCase));
+        button = elements.FirstOrDefault(e => AccessKeyOf(e) == key);
         if (button != null) button = WithLabel(button, elements);
         return true;
     }

@@ -386,8 +386,8 @@ with it.
   posting, deleting permanently, emptying the bin, formatting, uninstalling, resetting, cancelling a subscription,
   deleting an account or making a repository public need `confirm: true` on the step, which the model sets only on the
   user's explicit order or yes. The check covers what the gesture triggers: click by `[N]`, by name or by coordinates,
-  double-click, Enter (target, default button, nearby send button), Ctrl+Enter, Space, Alt+letter, a typed line break,
-  DevTools pages and Win32 menus. Shift+Delete outside a text field needs it too, and so does any button
+  double-click, Enter (target, default button, nearby send button), Ctrl+Enter, Space, Alt+letter, a letter that presses a
+  button, a typed line break, DevTools pages and Win32 menus. Shift+Delete outside a text field needs it too, and so does any button
   but a refusal in a dialog that says it deletes for good. A plain « Yes » is judged on the question it answers (« Send
   this message to everyone? »), and a row, a file or a tab that only names such a word opens freely; a move to the Recycle Bin does not. The words are known in English, French, German, Spanish,
   Portuguese, Italian, Dutch, Polish, Turkish, Russian, Ukrainian, Chinese, Japanese,
@@ -398,8 +398,8 @@ with it.
   coordinates or by `[N]`, is judged on the text OCR reads there: a button's words are held, a drawn sentence is not a
   button. Limits: without text (an icon, a drawing) the gesture goes and its step says that nothing could be judged, also
   when Windows has no OCR language; a window that cannot be read is refused without `confirm`, except for a named control
-  with its own UI Automation gesture. A key (Enter, Space) is not judged on the text of a button that is only drawn, a
-  button that a named row draws without publishing it is judged as that row, and a drag is judged where it starts, not
+  with its own UI Automation gesture. A key (Enter, Space) is not judged on a button that the window
+  draws without publishing it, a button that a named row draws without publishing it is judged as that row, and a drag is judged where it starts, not
   where it drops.
 - **Approval bound to the exact action**: an outward gesture (sending, calling, paying, publishing, transferring) also
   needs `accord: "<token>"`. The first try is refused before any input with a summary of the exact action (trigger,

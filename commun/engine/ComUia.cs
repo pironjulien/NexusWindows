@@ -590,7 +590,7 @@ unsafe sealed partial class ComUia
         };
         // STATE_SYSTEM_DEFAULT: from the cache, or read live on an invokable element of a WPF read (wpfTreeRequest).
         var state = currentDefaultState ? node.HasInvoke ? CurrentInt(element, LegacyIAccessibleStateProperty) : 0 : CachedInt(element, LegacyIAccessibleStateProperty);
-        node.IsDefault = ((state ?? 0) & 0x100) != 0;
+        node.IsDefault = ((state ?? 0) & 0x100) != 0 || node.AccessKey == "\r"; // WPF publishes IsDefault as Enter for access key
         // A radio or check box option served by MSAA without a Toggle pattern (an option drawn in a Win32 tree view: Folder
         // Options' advanced settings): its state is MSAA's STATE_SYSTEM_CHECKED, so the agent sees which option is chosen.
         if (node.Checked == null && !node.HasToggle && nativeWindow == 0 && !currentDefaultState && state != null && role is "radio" or "checkbox")

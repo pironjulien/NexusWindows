@@ -7,7 +7,7 @@ static partial class McpServer
     internal sealed class NativeTextSubmitScope : IDisposable
     {
         readonly SessionState state;
-        readonly JsonObject step, initial, identity, selector;
+        readonly JsonObject step, asked, initial, identity, selector;
         readonly long window, pid;
         readonly string agent;
         readonly Func<JsonObject> inspect;
@@ -17,7 +17,7 @@ static partial class McpServer
         public NativeTextSubmitScope(SessionState state, JsonObject step, JsonObject snapshot, JsonObject target, Func<JsonObject>? inspect = null, Func<string>? title = null)
         {
             if (state.BoundWindow is not { } bound || textSubmitEntry != null) throw new ActionRefusedException("A text submission needs one bound agent session");
-            this.state = state; this.step = step.DeepClone().AsObject(); initial = snapshot.DeepClone().AsObject();
+            this.state = state; this.step = step.DeepClone().AsObject(); asked = step; initial = snapshot.DeepClone().AsObject();
             agent = state.Agent;
             identity = ElementIdentity(snapshot, target); selector = SelectorOf(target);
             if (identity["runtimeId"] is not JsonArray { Count: > 0 }) throw new ActionRefusedException("The original text field needs a real runtime identity");
@@ -52,6 +52,8 @@ static partial class McpServer
                 target["value"] = contents;
             }
             var context = title();
+            if (step["drawnOn"] == null) JudgeReceivers(step, current, target, null, () => ReadDrawnText(state, step, current, target), textUsesEnter: true); // Receivers.cs
+            if (step["drawnOn"] is { } said) asked["drawnOn"] = said.DeepClone(); // for the step's answer
             CheckGesture(state, step, current, target, this, context, textUsesEnter: true);
             if (context != title()) throw new ActionRefusedException("The text submission context changed while authorizing; Enter not sent");
         }
