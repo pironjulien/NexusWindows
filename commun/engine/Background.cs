@@ -194,6 +194,8 @@ static partial class Program
             ChromiumInput.RequireFirstActivationAgreement(window);
         InputStarted = true;
         var own = target.NativeWindow;
+        // The state a check or an uncheck step asks for; null for a mere click.
+        bool? check = request.TryGetProperty("check", out var wantedState) ? wantedState.ValueKind switch { JsonValueKind.True => true, JsonValueKind.False => false, _ => null } : null;
         // type into a field named by the step replaces its content (McpServer.NormalizeStep): same routes, whole field.
         var replaceText = op == "typeText" && request.TryGetProperty("replace", out var replaceFlag) && replaceFlag.ValueKind == JsonValueKind.True;
         // Chromium text bound to the DOM focus, read back packet by packet (banc of 01/11: the only route that writes a rich
@@ -248,7 +250,7 @@ static partial class Program
         {
             case "click":
                 if (Explorer.TryPaste(window, target.Role, target.Name, () => InputStarted = true) is { } pasted) return pasted;
-                if (framework == "Win32" && cls == "button") return ButtonClick(own);
+                if (framework == "Win32" && cls == "button") return ButtonClick(own, check);
                 // WinForms push button (drawn by the application: BS_OWNERDRAW, or BS_PUSHBUTTON): BN_CLICKED POSTED.
                 // UIA Invoke is synchronous: a button that opens a modal dialog blocks it until the dialog closes (shared
                 // bench of the three NexusWindows profiles, 21/10). Never for a checkbox or a radio button (role != button).
@@ -270,10 +272,10 @@ static partial class Program
                 }
                 // An item of a Win32 tree view in a dialog box (Folder Options' advanced settings): the tree view's own
                 // messages, never its UI Automation proxy, which took the focus and left the dialog in front (TreeOption.cs).
-                if (classic && TreeOption.Click(target, () => InputStarted = true, NothingSent) is { } treeOption) return treeOption;
+                if (classic && TreeOption.Click(target, () => InputStarted = true, NothingSent, check) is { } treeOption) return treeOption;
                 if (framework == "Win32")
                 {
-                    if (target.HasToggle) return UiaClick(window, target, invoke: false, select: false);
+                    if (target.HasToggle && (target.Role != "treeitem" || check != null)) return UiaClick(window, target, invoke: false, select: false, check: check);
                     // A tree item (File Explorer's navigation pane, a SysTreeView32): selected through SelectionItem, which the
                     // tree view's own provider carries out with TVM_SELECTITEM, without the foreground; the pane follows its
                     // selection (WindowsAgentArena suite of 14/12/2026: « Documents » there needed the foreground).
@@ -289,13 +291,15 @@ static partial class Program
                     // Option of an open UIA combo box: picked, then the list closed again.
                     return FirstCall(() => ComBridge.Call(new ProgramBackgroundActionJson(op: "selectItem", windowId: (long)window, runtimeId: target.RuntimeId, containerRuntimeId: container.RuntimeId)));
                 }
-                return UiaClick(window, target, invoke: true, select: framework != "WinForm", browserView: BrowserView(target, nodes));
+                // A click on a tree item selects it; only check and uncheck change its box.
+                if (framework == "WinForm" && target.Role == "treeitem" && check == null) return UiaClick(window, target, invoke: false, select: true);
+                return UiaClick(window, target, invoke: true, select: framework != "WinForm", browserView: BrowserView(target, nodes), check: check);
             case "setValue":
             {
                 var value = Text(request, "value");
                 if (classic && EditClasses.Contains(cls)) return EditReplace(own, value, replaceAll: true);
                 if (classic && cls == "combobox") return ComboSetValue(own, value);
-                return UiaSetValue(window, target, value);
+                return UiaSetValue(window, DateBoxOwner(target, nodes) ?? target, value);
             }
             case "typeText":
                 if (classic && EditClasses.Contains(cls)) return EditReplace(own, Text(request, "text"), replaceAll: replaceText);
@@ -303,7 +307,10 @@ static partial class Program
                 if (classic && cls == "combobox" && Win32.FindWindowExW(own, 0, "Edit", null) is var comboEdit && comboEdit != 0)
                     return EditReplace(comboEdit, Text(request, "text"), replaceAll: replaceText);
                 if (UiaTypingApplies(framework, target.Role, ChromiumInput.HasChromiumContent(window)))
+                {
+                    if ((replaceText || string.IsNullOrEmpty(target.Value)) && DateBoxOwner(target, nodes) is { } dates) return UiaSetValue(window, dates, Text(request, "text"));
                     return replaceText ? UiaSetValue(window, target, Text(request, "text")) : UiaAppendValue(window, target, nodes, Text(request, "text"));
+                }
                 throw NothingSent("Background typing needs a native Edit control");
             case "focus":
                 return FirstCall(() => ComBridge.Call(new ProgramForegroundActionJson(op: "takeFocus", windowId: (long)window, runtimeId: target.RuntimeId, nativeWindow: (long)target.NativeWindow)));
@@ -371,6 +378,10 @@ static partial class Program
         foreach (var index in target.Ancestors.Reverse()) if (nodes[index].Role == role) return nodes[index];
         return null;
     }
+    // The box of a WPF DatePicker: text written there stays text, the date is taken only when the box loses the keyboard focus,
+    // which it never had. The DatePicker's own value sets both.
+    internal static Node? DateBoxOwner(Node target, List<Node> nodes) =>
+        target is { FrameworkId: "WPF", Role: "edit", AutomationId: "PART_TextBox", Ancestors.Length: > 0 } && nodes[target.Ancestors[^1]] is { Role: "custom", FrameworkId: "WPF", Value: not null, Expanded: not null } picker ? picker : null;
     static string Norm(string text) => text.Replace("\r\n", "\n").Replace('\r', '\n');
     internal static string Label(string text) => string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
@@ -395,7 +406,7 @@ static partial class Program
         Win32.Post(parent, Win32.WM_COMMAND, (code << 16) | id, control);
     }
 
-    static Outcome ButtonClick(nint button)
+    static Outcome ButtonClick(nint button, bool? check = null)
     {
         if (!Win32.IsWindowEnabled(button)) throw NothingSent("Button is disabled");
         var kind = Win32.Style(button) & 0xF;
@@ -403,7 +414,8 @@ static partial class Program
         if (kind is 3 or 6) // BS_AUTOCHECKBOX, BS_AUTO3STATE: the box changes state then notifies, like a real click.
         {
             var state = Win32.Send(button, Win32.BM_GETCHECK) ?? throw NothingSent("Button does not answer");
-            var next = (state + 1) % (kind == 6 ? 3 : 2);
+            // Three states: an uncheck goes past the mixed state a click on a checked box would stop at.
+            var next = kind == 6 && check is { } wanted ? wanted ? 1 : 0 : (state + 1) % (kind == 6 ? 3 : 2);
             Win32.Send(button, Win32.BM_SETCHECK, next);
             NotifyParent(button, 0 /* BN_CLICKED */);
             return new(Messages, "BM_SETCHECK+BN_CLICKED", Win32.Send(button, Win32.BM_GETCHECK) == next ? "applied" : "sent");
@@ -454,6 +466,26 @@ static partial class Program
         for (var i = 0; i < count; i++) items.Add(Win32.SendGetText(control, lengthMsg, textMsg, i, true));
         return items;
     }
+    static List<string?> ComboItems(nint combo)
+    {
+        var count = Win32.Send(combo, Win32.CB_GETCOUNT) ?? throw NothingSent("List does not answer");
+        if (count < 0 || count > 5000) throw NothingSent("List is too large for a message selection");
+        return Enumerable.Range(0, (int)count).Select(i => ComboLabel(combo, i)).ToList();
+    }
+    // Label of a combo box option. An owner-drawn combo box without CBS_HASSTRINGS holds data, not text: Windows copies
+    // 8 bytes of it from another process. The inner combo box of a ComboBoxEx32 (« Look in », pictures beside the names) is
+    // one, and answers with its label, cut at four characters by that copy (« Green » read « Gree »): asked of the
+    // ComboBoxEx32 itself, the whole label comes. Any other one has no label to read: null.
+    internal static string? ComboLabel(nint combo, int index)
+    {
+        var style = Win32.Style(combo);
+        if ((style & 0x30) != 0 && (style & 0x200 /* CBS_HASSTRINGS */) == 0)
+        {
+            combo = Win32.GetParent(combo);
+            if (combo == 0 || !Win32.ClassName(combo).Equals("ComboBoxEx32", StringComparison.OrdinalIgnoreCase)) return null;
+        }
+        return Win32.SendGetText(combo, Win32.CB_GETLBTEXTLEN, Win32.CB_GETLBTEXT, index, true);
+    }
     static Outcome ListBoxSelect(nint list, string option, int? rank = null)
     {
         if ((Win32.Style(list) & (Win32.LBS_MULTIPLESEL | Win32.LBS_EXTENDEDSEL)) != 0) throw NothingSent("Multiple-selection list");
@@ -477,10 +509,12 @@ static partial class Program
     static Outcome ComboSelect(nint combo, string option, int? rank = null)
     {
         if (!Win32.IsWindowEnabled(combo)) throw NothingSent("Combo box is disabled");
-        var items = Items(combo, Win32.CB_GETCOUNT, Win32.CB_GETLBTEXTLEN, Win32.CB_GETLBTEXT);
-        if (rank is { } r && (r < 0 || r >= items.Count || items[r] != option)) throw RefusedBeforeInput("Combo box options changed; inspect again");
+        var items = ComboItems(combo);
+        if (rank == null && items.Count > 0 && items.All(i => i == null)) throw NothingSent("Owner-drawn combo box without strings: labels cannot be read by messages");
+        if (rank is { } r && (r < 0 || r >= items.Count || (items[r] ?? "") != option)) throw RefusedBeforeInput("Combo box options changed; inspect again");
         var index = rank ?? PreInput(() => MatchOption(items, option));
-        var dropped = Win32.Send(combo, Win32.CB_GETDROPPEDSTATE) is > 0;
+        // CBS_SIMPLE (a Font dialog's lists): its list is always shown and always answers « dropped »; nothing to close.
+        var dropped = (Win32.Style(combo) & 0x3) != 0x1 && Win32.Send(combo, Win32.CB_GETDROPPEDSTATE) is > 0;
         var mechanism = "CB_SETCURSEL+CBN_SELCHANGE+CBN_SELENDOK";
         if (dropped)
         {
@@ -512,7 +546,7 @@ static partial class Program
     }
     static Outcome ComboSetValue(nint combo, string value)
     {
-        var items = Items(combo, Win32.CB_GETCOUNT, Win32.CB_GETLBTEXTLEN, Win32.CB_GETLBTEXT);
+        var items = ComboItems(combo);
         if (items.Count(i => i != null && Label(i) == Label(value)) == 1) return ComboSelect(combo, value);
         var edit = Win32.FindWindowExW(combo, 0, "Edit", null);
         if (edit != 0) return EditReplace(edit, value, replaceAll: true);
@@ -538,19 +572,48 @@ static partial class Program
         }
         // EM_REPLACESEL behaves like typing: EN_CHANGE, undo possible, text inserted at the caret.
         if (Win32.SendText(edit, Win32.EM_REPLACESEL, 1, payload) is null) throw new InvalidOperationException("Field stopped answering during input; outcome unknown");
+        // A WinForms MaskedTextBox (a phone number, a date: « __ __ __ ») keeps its text beside its Edit control and fills it
+        // from the characters it receives: a text inserted at once shows, but the application still reads the old one. It is
+        // the one that never offers to undo what was just inserted (EM_CANUNDO); the text is then typed in, over what shows.
+        if (!multiline && Win32.ClassName(edit).StartsWith("WindowsForms", StringComparison.OrdinalIgnoreCase) && Win32.Send(edit, 0x00C6 /* EM_CANUNDO */) is 0)
+        {
+            // Cleared twice: what shows may be shorter or longer than the mask, and the first clearing puts the mask back.
+            foreach (var end in new[] { 1, -1 })
+                if (Win32.Send(edit, Win32.EM_SETSEL, 0, end) is null || Win32.Send(edit, 0x0303 /* WM_CLEAR */) is null) throw new InvalidOperationException("Field stopped answering during input; outcome unknown");
+            foreach (var typed in replaceAll || LettersAndDigits(before).Length == 0 ? payload : before + payload)
+                if (Win32.Send(edit, 0x0102 /* WM_CHAR */, typed, 1) is null) throw new InvalidOperationException("Field stopped answering during input; outcome unknown");
+            var filled = Norm(Win32.SendGetText(edit, Win32.WM_GETTEXTLENGTH, Win32.WM_GETTEXT, 0, false) ?? before);
+            return new(Messages, MaskTyped, MaskHolds(filled, replaceAll ? text : before + text) ? "applied" : filled == before ? "none" : "sent");
+        }
         var after = Norm(Win32.SendGetText(edit, Win32.WM_GETTEXTLENGTH, Win32.WM_GETTEXT, 0, false) ?? before);
         var wanted = Norm(text);
         var effect = replaceAll
             ? after == wanted ? "applied" : after == before ? "none" : "sent"
             : after == before + wanted ? "applied" : after == before ? "none" : "sent";
-        return new(Messages, replaceAll ? "EM_SETSEL+EM_REPLACESEL" : "EM_REPLACESEL", effect);
+        var mechanism = replaceAll ? "EM_SETSEL+EM_REPLACESEL" : "EM_REPLACESEL";
+        // A field that writes everything in capitals (or small letters): the text is there, in the field's own case.
+        if (effect == "sent" && (style & 0x18 /* ES_UPPERCASE | ES_LOWERCASE */) != 0 && string.Equals(after, replaceAll ? wanted : before + wanted, StringComparison.OrdinalIgnoreCase))
+            return new(Messages, mechanism + CaseSetByField, "applied");
+        return new(Messages, mechanism, effect);
     }
+    internal const string CaseSetByField = " (the field sets the case)", MaskTyped = "EM_SETSEL+WM_CHAR (input mask)";
+    // The mask adds its own separators and waiting places: the letters and digits asked for are there, no others.
+    internal static bool MaskHolds(string shown, string text) => shown == text || (LettersAndDigits(text).Length > 0 || text.Length == 0) && LettersAndDigits(shown) == LettersAndDigits(text);
+    static string LettersAndDigits(string text) => new(text.Where(char.IsLetterOrDigit).ToArray());
     static Outcome TabSelect(nint tabs, int index)
     {
         var count = Win32.Send(tabs, Win32.TCM_GETITEMCOUNT) ?? throw NothingSent("Tab control does not answer");
         if (index < 0 || index >= count) throw NothingSent("Tab not found in the control");
         // TCM_SETCURFOCUS picks the tab and notifies the parent (TCN_SELCHANGING/TCN_SELCHANGE), without a mouse.
         Win32.Send(tabs, Win32.TCM_SETCURFOCUS, index);
+        if ((Win32.Style(tabs) & 0x100 /* TCS_BUTTONS */) != 0)
+        {
+            // Tabs drawn as buttons: the message above only moves their focus mark; Space presses the button that has it, with
+            // the same notifications.
+            Win32.Send(tabs, 0x0100 /* WM_KEYDOWN */, 0x20, 0x00390001);
+            Win32.Send(tabs, 0x0101 /* WM_KEYUP */, 0x20, unchecked((nint)0xC0390001));
+            return new(Messages, "TCM_SETCURFOCUS+Space", Win32.Send(tabs, Win32.TCM_GETCURSEL) == index ? "applied" : "sent");
+        }
         return new(Messages, "TCM_SETCURFOCUS", Win32.Send(tabs, Win32.TCM_GETCURSEL) == index ? "applied" : "none");
     }
 
@@ -565,7 +628,7 @@ static partial class Program
         var names = segments.Select(s => s.AutomationId is { Length: > 0 } id ? (object)new ProgramMenuByNamesJson(name: s.Name, automationId: id) : new ProgramMenuByNamesJson2(name: s.Name)).ToArray();
         var before = Win32.Probe();
         InputStarted = true;
-        var outcome = ComBridge.Call(new ProgramMenuByNamesJson3(op: "menuPath", windowId: (long)window, runtimeId: Array.Empty<int>(), path: names));
+        var outcome = FirstCall(() => ComBridge.Call(new ProgramMenuByNamesJson3(op: "menuPath", windowId: (long)window, runtimeId: Array.Empty<int>(), path: names)));
         var watchFrom = DeferredWatch(request);
         if (watchFrom == null) Thread.Sleep(ActivationWatchMs);
         var after = Win32.Probe();
@@ -621,7 +684,7 @@ static partial class Program
         );
     }
 
-    static string MenuText(string label)
+    internal static string MenuText(string label)
     {
         var text = label.Split('\t')[0].Replace("&&", "\u0001").Replace("&", "").Replace('\u0001', '&');
         text = Label(text).TrimEnd('.', '…').Trim();
@@ -663,8 +726,11 @@ static partial class Program
         var opened = new List<nint>();
         try
         {
-            foreach (var (_, index, sub) in item.Chain)
+            foreach (var (parent, index, sub) in item.Chain)
             {
+                // A greyed submenu never opens for a person: none of its commands can be chosen (GetMenuState's low byte holds
+                // the flags, 0xFFFFFFFF an item gone).
+                if ((Win32.GetMenuState(parent, (uint)index, 0x400) & 0x3) != 0) throw new ActionRefusedException("Menu command is disabled (the submenu that holds it is greyed)");
                 if (Win32.Send(window, Win32.WM_INITMENUPOPUP, sub, index & 0xFFFF) is null) throw new ActionRefusedException(Unverifiable("the application did not answer WM_INITMENUPOPUP"));
                 opened.Add(sub);
             }
@@ -870,13 +936,13 @@ static partial class Program
     // registers its client-side providers there for the whole process), a COM Invoke or Toggle from the same process
     // activated the target window despite AutoSetFocus = FALSE. Since 1.4.0 the managed client is no longer loaded at all
     // (tree read through COM); the patterns stay in the --com-worker child process (ComWorker.cs), isolated and time-bounded.
-    static Outcome UiaClick(nint window, Node target, bool invoke, bool select, bool browserView = false)
+    static Outcome UiaClick(nint window, Node target, bool invoke, bool select, bool browserView = false, bool? check = null)
     {
         var cef = target.FrameworkId == "Chrome" && ChromiumInput.IsCefHost(window);
         var order = ClickOrder(target.Role, invoke, select, cef, browserView, pageItem: target.FrameworkId == "Chrome" && !browserView);
         // The Invoked proof is listened for only where a provider raises it (never the Win32/WinForms MSAA proxy).
         var listenInvoked = target.FrameworkId is not ("Win32" or "WinForm");
-        return FirstCall(() => ComBridge.Call(new ProgramUiaClickJson(op: "click", windowId: (long)window, runtimeId: target.RuntimeId, nativeWindow: (long)target.NativeWindow, order: order, listenInvoked: listenInvoked)));
+        return FirstCall(() => ComBridge.Call(new ProgramUiaClickJson(op: "click", windowId: (long)window, runtimeId: target.RuntimeId, nativeWindow: (long)target.NativeWindow, order: order, listenInvoked: listenInvoked, check: check)));
     }
     // An item of a page's own menu, by its MSAA default action (PageMenu.cs).
     internal static Outcome PressPageItem(nint window, Node target) =>

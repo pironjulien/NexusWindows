@@ -163,7 +163,13 @@ public class CdpTests
             SelfTest.Same("""{"outcome":"unknown","started":1,"dispatched":1,"evaluated":1}""", Trace("ack-lost"));
             SelfTest.Same("""{"outcome":"stopped","started":0,"dispatched":0,"evaluated":1}""", Trace("stop-during-prepare"));
         }
-        finally { Directory.Delete(home, true); }
+        finally
+        {
+            Directory.Delete(home, true);
+            // The simulated stop is latched in this very process for 120 s: every engine test the runner happened to place in
+            // that time failed. Only the test host's own latch is reset here; nothing in the engine can do it.
+            typeof(EmergencyStop).GetField("latchedUntil", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.SetValue(null, 0d);
+        }
     }
 
     [Fact]

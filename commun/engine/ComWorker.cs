@@ -85,7 +85,8 @@ static partial class ComWorker
             var outcome = op switch
             {
                 "click" => Click(window, element, runtimeId, request.GetProperty("order").EnumerateArray().Select(e => e.GetString() ?? "").ToArray(),
-                    request.TryGetProperty("listenInvoked", out var listen) && listen.ValueKind == JsonValueKind.True),
+                    request.TryGetProperty("listenInvoked", out var listen) && listen.ValueKind == JsonValueKind.True,
+                    request.TryGetProperty("check", out var state) ? state.ValueKind switch { JsonValueKind.True => true, JsonValueKind.False => false, _ => null } : null),
                 "invoke" => WithPattern(element, ComUia.InvokePatternId, p => { BeforeAct(); ComUia.CallSlot(p, 3); return new Outcome(Uia, "Invoke", "sent"); },
                     () => throw Before("No InvokePattern")),
                 "scrollIntoView" => WithPattern(element, ComUia.ScrollItemPatternId, p => { BeforeAct(); ComUia.CallSlot(p, 3); return new Outcome(Uia, "ScrollItem.ScrollIntoView", "sent"); }, () => throw Before("No ScrollItemPattern")),
@@ -204,8 +205,12 @@ static partial class ComWorker
             try
             {
                 if (!invoked)
+                {
                     for (var i = expanded.Count - 1; i >= 0; i--)
                         Collapse(expanded[i]);
+                    // Every menu opened for the search is read back closed and no command was run: nothing was done.
+                    Acted = false;
+                }
             }
             finally { foreach (var element in held) ComUia.Release(element); }
         }
@@ -304,12 +309,21 @@ static partial class ComWorker
         if (pattern == 0) return missing();
         try { return action(pattern); } finally { ComUia.Release(pattern); }
     }
-    static Outcome Toggle(nint pattern)
+    static Outcome Toggle(nint pattern, bool? check) => ToggleTo(check, () => ComUia.ReadInt(pattern, 4), () => { BeforeAct(); ComUia.CallSlot(pattern, 3); });
+    // One toggle for a click. A check or uncheck of a box with three states (0 off, 1 on, 2 mixed) goes on past the state
+    // in between, as a person clicking until the box is right: an uncheck used to leave it mixed. Only once the first
+    // toggle is read back, and only when the box showed its mixed state.
+    internal static Outcome ToggleTo(bool? check, Func<int> state, Action toggle)
     {
-        var before = ComUia.ReadInt(pattern, 4);
-        BeforeAct();
-        ComUia.CallSlot(pattern, 3);
-        return new(Uia, "Toggle", EffectAfterCall(ComUia.ReadInt(pattern, 4) != before));
+        var before = state();
+        toggle();
+        var after = state();
+        if (check is { } wanted && after != before && after != (wanted ? 1 : 0) && (before == 2 || after == 2))
+        {
+            toggle();
+            return new(Uia, "Toggle", EffectAfterCall(state() == (wanted ? 1 : 0)));
+        }
+        return new(Uia, "Toggle", EffectAfterCall(after != before));
     }
     static Outcome Select(nint pattern)
     {
@@ -318,9 +332,9 @@ static partial class ComWorker
         return new(Uia, "SelectionItem.Select", EffectAfterCall(ComUia.ReadInt(pattern, 6) != 0));
     }
     internal const string InvokedMechanism = "Invoke (Invoked event heard)";
-    static Outcome Click(nint window, nint element, int[] runtimeId, string[] order, bool listenInvoked = false) => ChooseClick(order, name => name switch
+    static Outcome Click(nint window, nint element, int[] runtimeId, string[] order, bool listenInvoked = false, bool? check = null) => ChooseClick(order, name => name switch
     {
-        "toggle" => WithPattern<Outcome?>(element, ComUia.TogglePatternId, p => Toggle(p), () => null),
+        "toggle" => WithPattern<Outcome?>(element, ComUia.TogglePatternId, p => Toggle(p, check), () => null),
         "invoke" => WithPattern<Outcome?>(element, ComUia.InvokePatternId, p => listenInvoked
             ? (ComUia.Shared.InvokeHeard(element, p, BeforeAct) ? new(Uia, InvokedMechanism, "applied") : new(Uia, "Invoke", "sent"))
             : InvokeOnce(p), () => null),

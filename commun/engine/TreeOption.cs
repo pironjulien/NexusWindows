@@ -15,7 +15,7 @@ static class TreeOption
     const uint WM_KEYDOWN = 0x0100, WM_KEYUP = 0x0101;
     const int TVGN_CARET = 9, VK_SPACE = 0x20;
     internal const string Toggled = "TVM_SELECTITEM+Space", Selected = "TVM_SELECTITEM: selection read back",
-        AlreadyChosen = "radio option already chosen: nothing sent";
+        AlreadyChosen = "radio option already chosen: nothing sent", AlreadyInState = "box already in that state: nothing sent";
 
     // The tree view and the item named by a UI Automation runtime id of the MSAA proxy, [.., 42, tree, 4, id, ..]
     // (UiaAppendRuntimeId's 42, the window, OBJID_CLIENT, the item): in Folder Options the id is the low 32 bits of the
@@ -60,11 +60,15 @@ static class TreeOption
     // Applies to an item of a tree view in a dialog box: the guard of an out-of-view item lets this route bring it into view.
     internal static bool Applies(IReadOnlyList<int> runtimeId) => Tree(runtimeId) is { } tree && InDialog(tree);
 
+    // State image of an item of a check box tree (TVS_CHECKBOXES): 1 unchecked, 2 checked, 0 none.
+    static int StateImage(nint tree, nint item) => (int)(((Win32.Send(tree, 0x1127 /* TVM_GETITEMSTATE */, item, 0xF000) ?? 0) & 0xF000) >> 12);
     static nint Caret(nint tree) => Win32.Send(tree, TVM_GETNEXTITEM, TVGN_CARET) ?? 0;
 
-    // Null: not an item of a tree view in a dialog box (the other techniques decide). Checked: the item's own state as UI
+    // Null: not an item of a tree view in a dialog box (the other techniques decide), unless a check or uncheck step (check)
+    // aims at the box of a tree item, in any window: its proxy's Toggle did nothing on a Win32 tree and also opened the
+    // branch of a WinForms one. A mere click on an item never changes its box. Checked: the item's own state as UI
     // Automation read it (MSAA's STATE_SYSTEM_CHECKED, ComUia): a radio option already chosen sends nothing.
-    internal static Outcome? Click(Node target, Action inputStarted, Func<string, Exception> nothingSent)
+    internal static Outcome? Click(Node target, Action inputStarted, Func<string, Exception> nothingSent, bool? check = null)
     {
         if (Locate(target.RuntimeId) is not { } found)
         {
@@ -72,17 +76,19 @@ static class TreeOption
             if (Tree(target.RuntimeId) is { } gone && InDialog(gone)) throw nothingSent("This option is no longer in its tree; inspect again");
             return null;
         }
-        if (!InDialog(found.Tree)) return null;
         var (tree, item) = found;
+        var box = check != null && target.Role == "treeitem" && StateImage(tree, item) is 1 or 2;
+        if (!InDialog(tree) && !box) return null;
         if (!Win32.IsWindowEnabled(tree)) throw nothingSent("The options tree is disabled");
         // An option is a radio or check box item (its role and state come from MSAA: Folder Options draws them as the
         // items' own images, not as state images, omnibox probe hidden-nexus); any other item is only selected.
         var option = target.Role is "radio" or "checkbox";
         if (option && target.Role == "radio" && target.Checked == true) return new(Program.MessagesTechnique, AlreadyChosen, "applied");
+        if (box && StateImage(tree, item) == (check == true ? 2 : 1)) return new(Program.MessagesTechnique, AlreadyInState, "applied");
         inputStarted();
         if (Caret(tree) != item) Win32.Send(tree, TVM_SELECTITEM, TVGN_CARET, item);
         if (Caret(tree) != item) throw new InvalidOperationException("The tree did not select this option; nothing was toggled");
-        if (!option) return new(Program.MessagesTechnique, Selected, "applied");
+        if (!option && !box) return new(Program.MessagesTechnique, Selected, "applied");
         // Space as the tree receives it from the keyboard (scan code 0x39), through the dialog's own message loop. Its
         // checked state is read back by the step's postcondition (the option's MSAA state, read again through UI Automation).
         Win32.Post(tree, WM_KEYDOWN, VK_SPACE, 0x00390001);

@@ -82,6 +82,8 @@ static partial class McpServer
     internal static void JudgePressed(JsonObject step, JsonObject snapshot, JsonObject? target, double x, double y, Func<JsonArray> read)
     {
         if (Str(step, "kind") is not ("click" or "drag") || step["ocrTarget"] != null) return;
+        // An option read by messages (ComUia.Synthetic) has no place on screen; its name is its whole label, judged as such.
+        if (target != null && Named(target) && target["runtimeId"] is JsonArray id && RuntimeIdInts(id) is [ComUia.Synthetic, _, ComUia.SyntheticItem, _]) return;
         var all = Elements(snapshot).OfType<JsonObject>().ToList(); var center = target != null ? VisibleCenterOf(snapshot, target) : null;
         if (center is { } middle) (x, y) = (middle.X + Number(snapshot["frame"], "left"), middle.Y + Number(snapshot["frame"], "top"));
         // An element that is no control (a group, an image, a text) is clicked at its center: what is there gets the click.

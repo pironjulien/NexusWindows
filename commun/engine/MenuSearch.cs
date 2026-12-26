@@ -9,17 +9,23 @@ static class MenuSearch
     public const int Max = 2000;
 
     public static (bool Found, T Item) Find<T>(T scope, Func<T, IReadOnlyList<T>> children, Func<T, bool> isMenuItem,
-        Func<T, string> name, Func<T, string> automationId, string wantedName, string? wantedId)
+        Func<T, string> name, Func<T, string> automationId, string wantedName, string? wantedId, Func<string, string>? spoken = null)
     {
         var queue = new Queue<T>(children(scope));
         var visited = queue.Count;
-        (bool, T) found = (false, default!);
+        (bool, T) found = (false, default!), near = (false, default!);
+        var alike = 0;
         while (queue.Count > 0)
         {
             var node = queue.Dequeue();
             if (isMenuItem(node))
             {
-                if (name(node) != wantedName || wantedId is { Length: > 0 } && automationId(node) != wantedId) continue;
+                if (name(node) != wantedName || wantedId is { Length: > 0 } && automationId(node) != wantedId)
+                {
+                    // « Open » names « Open... », as in the other kinds of menus, when no item bears that very name.
+                    if (spoken != null && string.IsNullOrEmpty(wantedId) && string.Equals(spoken(name(node)), spoken(wantedName), StringComparison.OrdinalIgnoreCase)) { near = (true, node); alike++; }
+                    continue;
+                }
                 if (found.Item1) throw new BackgroundNotApplicableException($"Menu item « {wantedName} » is ambiguous at this level: nothing was sent");
                 found = (true, node);
                 continue; // never crossed
@@ -31,7 +37,8 @@ static class MenuSearch
             }
         }
         if (visited > Max) throw new BackgroundNotApplicableException("Menu too large to be read completely: nothing was sent");
-        return found;
+        if (found.Item1 || !near.Item1) return found;
+        return alike == 1 ? near : throw new BackgroundNotApplicableException($"Menu item « {wantedName} » is ambiguous at this level: nothing was sent");
     }
 
     // Path of a WinForms menu item targeted by a click: menu items of its observed ancestry (in order), then the item

@@ -83,9 +83,13 @@ static partial class McpServer
     {
         var index = Number(context, "index", -1);
         var nodes = new JsonArray();
+        // A scroll bar and its buttons are no part of what the gesture means: bringing an item of a Win32 list into view adds
+        // « Page up » to its scroll bar, and the click that followed was refused, the list only scrolled.
+        var bars = Elements(snapshot).OfType<JsonObject>().Where(e => Str(e, "role") == "scrollbar").Select(e => (int)Number(e, "index", -1)).ToHashSet();
         foreach (var element in Elements(snapshot).OfType<JsonObject>().Where(e => Number(e, "index", -2) == index ||
             (e["ancestors"] as JsonArray ?? new()).Any(i => i!.GetValue<int>() == index)))
         {
+            if (bars.Contains((int)Number(element, "index", -2)) || (element["ancestors"] as JsonArray ?? new()).Any(i => bars.Contains(i!.GetValue<int>()))) continue;
             var node = new JsonObject();
             // Geometry, published indexes and focus can change without changing the semantic gesture. Values,
             // selection and local command structure belong to its context and must still agree with the look.

@@ -57,7 +57,7 @@ public class ClosedDialogProofTests
 
     static JsonObject Click(nint button)
     {
-        var outcome = (Outcome)typeof(Program).GetMethod("ButtonClick", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, [button])!;
+        var outcome = (Outcome)typeof(Program).GetMethod("ButtonClick", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, [button, null])!;
         return new JsonObject { ["technique"] = outcome.Technique, ["mechanism"] = outcome.Mechanism, ["effect"] = outcome.Effect };
     }
 
