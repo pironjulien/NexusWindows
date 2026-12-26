@@ -428,7 +428,7 @@ static partial class McpServer
         var replaceField = original["replace"] is JsonValue replaceValue && replaceValue.TryGetValue<bool>(out var replaceWanted) && replaceWanted;
         // kind skips the older form's translation: a check beside it would be dropped without a word, so it is refused.
         if (original["kind"] != null && original["check"] != null) throw new InvalidOperationException("check belongs to the older do form; with kind, prove the step with expect");
-        var step = LegacyStep(original); step.Remove("observedIdentity"); step.Remove("focusedText"); step.Remove("indexAsPoint"); step.Remove("ocrTarget"); step.Remove("ocrAround"); step.Remove("pointText"); step.Remove("pointOver"); step.Remove("observedDestination"); step.Remove("placeOnly"); step.Remove("futureIntent"); step.Remove("checkTo"); step.Remove("focusPoint"); step.Remove("clearCount");
+        var step = LegacyStep(original); step.Remove("observedIdentity"); step.Remove("focusedText"); step.Remove("indexAsPoint"); step.Remove("ocrTarget"); step.Remove("ocrAround"); step.Remove("pointText"); step.Remove("pointOver"); step.Remove("drawnOn"); step.Remove("wheelAt"); step.Remove("focusWindow"); step.Remove("observedDestination"); step.Remove("placeOnly"); step.Remove("futureIntent"); step.Remove("checkTo"); step.Remove("focusPoint"); step.Remove("clearCount");
         var action = Str(step, "kind", Str(step, "do", Str(step, "action", "")));
         if (action.Length == 0) throw new InvalidOperationException("Every step needs action or kind");
         var kind = StepKind(action);
@@ -970,14 +970,12 @@ static partial class McpServer
         var kind = Str(step, "kind");
         var triggers = new List<JsonObject>();
         if (step["ocrTarget"] is JsonObject ocrTrigger && kind is "click" or "drag" or "secondary") triggers.Add(ocrTrigger);
-        if (kind == "key") // a slider moved by a key is judged like the same slider set or dragged
-        {
-            var sliders = SlidersMovedByKey(step, observation, state.RetainedFocus);
-            target = sliders.Count == 1 ? sliders[0] : null;
-            if (target == null) triggers.AddRange(sliders.Select(s => WithLabel(s, [.. Elements(observation).OfType<JsonObject>()])));
-        }
-        var slides = MovesSlider(step, target);
-        if (step["pointText"] is JsonObject pointText && (kind is "click" or "drag" || slides)) triggers.Add(pointText); // PointText.cs
+        var all = Elements(observation).OfType<JsonObject>().ToList();
+        // Who receives the gesture (Receivers.cs), and the sliders it moves, judged alike whatever moves them.
+        var receivers = KeyReceivers(step, observation, state.RetainedFocus); var sliders = MovedSliders(step, observation, target, state.RetainedFocus);
+        if (kind is "key" or "typeText" || sliders.Count > 0) target = sliders.Count switch { 1 => sliders[0], > 1 => null, _ => kind == "key" ? null : target };
+        if (step["pointText"] is JsonObject pointText && kind is "click" or "drag") triggers.Add(pointText); // PointText.cs
+        triggers.AddRange((step["drawnOn"] as JsonArray ?? []).OfType<JsonObject>());
         if (kind is "click" or "drag") triggers.AddRange((step["pointOver"] as JsonArray ?? []).OfType<JsonObject>());
         var context = currentTitle ?? Win32.Title((nint)state.BoundWindow!.Value.Id);
         var outward = new List<string>();
@@ -985,17 +983,17 @@ static partial class McpServer
         // Edge's « Envoyer des demandes « Ne pas me suivre » » switch was refused as a send (WindowsAgentArena suite of
         // 14/12/2026). Flipped back as easily, it is no irreversible action either. A box named « Publish » acts at once.
         var settingSwitch = target != null && kind == "click" && target["checked"] is JsonValue && Str(step["expect"], "field") == "checked";
-        if (target != null && (kind is "click" or "secondary" or "drag" || slides))
+        foreach (var acted in kind is "click" or "secondary" or "drag" ? target != null ? [target] : [] : sliders)
         {
             // A window or its title bar is the surface of a dialog, not a control: its title names the question, not the
             // answer clicked (WindowsAgentArena rehearsals, 16/12/2026: a click in LibreOffice's « Confirm File Format »
             // box, whose tree holds only the window, was refused as an irreversible action whatever the button under it).
             // The buttons, links and menu items under the point are still guarded below and by their own labels.
-            if (Str(target, "role") is not ("window" or "titlebar")) triggers.Add(slides ? WithLabel(target, [.. Elements(observation).OfType<JsonObject>()]) : target);
+            if (Str(acted, "role") is not ("window" or "titlebar")) triggers.Add(Str(acted, "role") == "slider" ? WithLabel(acted, all) : acted);
             // The control that receives the click is also the button, link or menu item around the element named or found
             // under the point: the icon or text inside « Envoyer » carries no word of its own and went out without accord.
-            foreach (var i in target["ancestors"] as JsonArray ?? [])
-                if (Elements(observation).OfType<JsonObject>().FirstOrDefault(e => Number(e, "index", -1) == i!.GetValue<int>()) is { } ancestor &&
+            foreach (var i in acted["ancestors"] as JsonArray ?? [])
+                if (all.FirstOrDefault(e => Number(e, "index", -1) == i!.GetValue<int>()) is { } ancestor &&
                     Str(ancestor, "role") is "button" or "splitbutton" or "link" or "menuitem" or "slider") triggers.Add(ancestor);
             // An unnamed control whose label was found inside it is judged on that label, not as a button nothing is known of.
             if (Str(step["pointText"], "name").Length > 0) triggers.RemoveAll(t => IsControl(t) && !Named(t) && Str(t, "role") != "slider"); // a slider's description counts too
@@ -1014,22 +1012,18 @@ static partial class McpServer
         if (kind == "select" && SuggestionsClosed(observation, step, target) != null) triggers.Add(new JsonObject { ["name"] = Str(step, "option"), ["role"] = "listitem" });
         // ValuePattern/WM_SETTEXT replace field contents, including newlines, without pressing Enter.
         // A transport that really types Enter rechecks the current submission context at that boundary.
-        var keyKinds = kind == "key" ? GardeFous.KeyKinds(Str(step, "key")) :
-            (kind == "typeText" || kind == "setValue" && textUsesEnter) && Str(step, "text", Str(step, "value")).IndexOfAny(['\r', '\n']) >= 0 ? new[] { "submit" } : [];
+        var keyKinds = PressKinds(step, receivers, textUsesEnter);
         if (keyKinds.Length > 0)
         {
-            var elements = Elements(observation).OfType<JsonObject>().ToList();
+            var elements = all;
             // A key reaches one surface of a browser: its own toolbar (the address bar) or one page. Enter typed in the address
             // bar never presses a page's button (05/11: « Envoyer pour examen » of the Chrome Web Store dashboard was taken for
             // the action of Enter in the address bar). The key's field is the one named by the step, else the one the batch
             // aimed at; unknown, every surface still counts.
             var surface = kind == "key" ? KeySurface(observation, step, state.RetainedFocus) : null;
-            var (leaf, _) = KeyLeaf(step, observation, elements);
-            // The very element the key transport sends to, when several report the focus; ambiguous, every button counts.
-            if ((step["selector"] as JsonObject ?? step["focus"] as JsonObject) is null && elements.Count(e => Bool(e, "focused")) > 1)
-                try { leaf = FocusedKeyLeaf(observation, state.RetainedFocus) ?? leaf; } catch (ActionRefusedException) { leaf = null; }
+            var leaf = receivers.Leaf;
             // After an earlier key of the same step (Tab, an arrow), or the step's own focus click, the focus is elsewhere: unknown.
-            if (step["focusPoint"] != null || kind == "key" && Str(step, "key").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length > 1) leaf = null;
+            if (kind == "key" && Str(step, "key").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length > 1) leaf = null;
             var leafRole = leaf == null ? "" : Str(leaf, "role");
             var sends = keyKinds.Contains("send");
             if (leafRole is "button" or "splitbutton" or "link" && !sends) triggers.Add(leaf!); // Enter and Space press that control alone
@@ -1043,6 +1037,9 @@ static partial class McpServer
                 var onlySpace = leaf != null && !sends && !keyKinds.Contains("submit"); // Space never presses the default button from a known focus
                 triggers.AddRange(elements.Where(e => (surface == null || WebRoot(observation, e) == surface) && (Bool(e, "focused") || Bool(e, "isDefault") && !onlySpace ||
                     nearby && Str(e, "role") is "button" or "menuitem" && GardeFous.OutwardWord(Str(e, "name")).Length > 0 && (sends || GestureLabels.EnterMayPress(Str(e, "name"), inEditor, dials, inDialog)))));
+                // The focus unknown: each button that may have it. Enter leaves out those it never presses from elsewhere.
+                triggers.AddRange(PressedByKey(receivers, keyKinds, elements).Where(e => (surface == null || WebRoot(observation, e) == surface) && !triggers.Contains(e) &&
+                    (keyKinds.Contains("press") || GestureLabels.EnterMayPress(Str(e, "name"), inEditor, dials, inDialog))));
                 if ((sends || keyKinds.Contains("submit")) && leafRole is "edit" or "document" or "combobox" && GestureLabels.SendsOnEnter(Str(leaf!, "name"))) outward.Add(Str(leaf!, "name"));
             }
             foreach (var alt in keyKinds.Where(k => k.StartsWith("alt+", StringComparison.Ordinal))) triggers.AddRange(elements.Where(e => Str(e, "accessKey").Replace(" ", "").Equals(alt, StringComparison.OrdinalIgnoreCase)));
@@ -1052,12 +1049,15 @@ static partial class McpServer
         foreach (var slider in triggers.Where(t => Str(t, "role") == "slider").ToList())
         {
             if (Str(slider, "description") is { Length: > 0 } description) triggers.Add(new JsonObject { ["role"] = "text", ["name"] = description });
-            foreach (var said in new[] { Str(slider, "name"), Str(slider, "description") })
+            // The text inside a slider that has a name of its own (« Slider », « Slide to pay » written on it).
+            var inside = Named(slider) ? LabelInside(slider, all) : "";
+            if (inside.Length > 0) triggers.Add(new JsonObject { ["role"] = "text", ["name"] = inside });
+            foreach (var said in new[] { Str(slider, "name"), Str(slider, "description"), inside })
                 if (GestureLabels.SlidesTo(said) is { Length: > 0 } command) triggers.Add(new JsonObject { ["role"] = "button", ["name"] = command });
         }
         // Deleting for good (audit of 21/12/2026: Shift+Delete, then « Oui » on « Voulez-vous vraiment supprimer ce fichier de
         // façon permanente ? », went out without confirm; neither carries a word of the policy).
-        if (!Bool(step, "confirm")) CheckPermanentDeletion(step, observation, target, triggers);
+        if (!Bool(step, "confirm")) CheckPermanentDeletion(step, observation, target, triggers, receivers);
         var fields = Elements(observation).OfType<JsonObject>().Where(e => !Bool(e, "password") && Str(e, "value").Length > 0).Select(e => Str(e, "name") + "=" + Str(e, "value")).ToArray();
         if (kind == "key" && GestureLabels.Calls(context, Str(step, "key"))) outward.Add("Call (" + Str(step, "key") + ")");
         // One gesture, one accord: a token is single-use, so every outward label the gesture can trigger is authorized
@@ -1071,7 +1071,7 @@ static partial class McpServer
             if (GestureLabels.Outward(label, does, context).Length > 0) { if (!outward.Contains(label)) outward.Add(label); }
             else if (GestureLabels.Confirm(label, does, context).Length > 0 && !Bool(step, "confirm")) throw new NativeConfirmationException($"Irreversible action \"{label}\": nothing sent; confirm:true requires the user's explicit order");
         }
-        if (outward.Count == 0 && AnsweredQuestion(step, observation, target, triggers) is { Length: > 0 } question) outward.Add(question);
+        if (outward.Count == 0 && AnsweredQuestion(step, observation, target, triggers, receivers) is { Length: > 0 } question) outward.Add(question);
         if (outward.Count == 0) return;
         var action = GardeFous.BuildAction($"{state.Agent}-windows", kind + (kind == "key" ? " " + Str(step, "key") : ""), string.Join(" + ", outward.Order(StringComparer.Ordinal)),
             [], string.Join("; ", fields) + "\n" + Str(step, "text", Str(step, "value")), [], context);
@@ -1079,47 +1079,41 @@ static partial class McpServer
         if (refusal.Length > 0) throw new NativeConfirmationException(refusal);
     }
     // A gesture that presses what it aims at: a click, or the move of a slider (« Slide to confirm »).
-    static bool Presses(JsonObject step, JsonObject? target, List<JsonObject> triggers) =>
-        Str(step, "kind") is "click" or "secondary" || MovesSlider(step, target) || (Str(step, "kind") == "drag" || Str(step, "kind") == "key" && SliderKey(Str(step, "key"))) && triggers.Any(t => Str(t, "role") == "slider");
-    static void CheckPermanentDeletion(JsonObject step, JsonObject observation, JsonObject? target, List<JsonObject> triggers)
+    static bool Presses(JsonObject step, List<JsonObject> triggers) =>
+        Str(step, "kind") is "click" or "secondary" || Slides(step) && triggers.Any(t => Str(t, "role") == "slider");
+    static void CheckPermanentDeletion(JsonObject step, JsonObject observation, JsonObject? target, List<JsonObject> triggers, Receivers receivers)
     {
         var kind = Str(step, "kind");
         var elements = Elements(observation).OfType<JsonObject>().ToList();
-        var (leaf, inField) = KeyLeaf(step, observation, elements);
+        var (leaf, inField) = (receivers.Pressing, receivers.InField);
         var answers = elements.Where(e => Str(e, "role") is "button" or "splitbutton").Select(e => Str(e, "name")).ToList();
         if (kind == "key" && !inField && GardeFous.ErasesForGood(Str(step, "key")))
             throw new NativeConfirmationException("Irreversible action \"Shift+Delete\" (deletes for good, not to the Recycle Bin): nothing sent; confirm:true requires the user's explicit order");
         var text = kind == "typeText" ? Str(step, "text", Str(step, "value")) : "";
-        bool held;
-        if (Presses(step, target, triggers))
+        var held = false;
+        if (Presses(step, triggers))
             held = triggers.Any(t => (Bool(t, "ocr") || Str(t, "role") is "button" or "splitbutton" or "menuitem" or "custom" || Str(t, "role") == "link" && GardeFous.DeletionWords(Str(t, "name")).Verb) && !GardeFous.Refuses(Str(t, "name")) && !GardeFous.MovesToBin(Str(t, "name")) && !GestureLabels.KeepsWork(Str(t, "name"), answers));
-        else held = kind == "typeText" && (text.IndexOfAny(['\r', '\n']) >= 0 ? KeyMayAnswerYes("enter", elements, leaf, inField) : !inField && Bool(step, "focusedText") && text.Length > 0);
+        if (kind == "typeText") held |= (text.IndexOfAny(['\r', '\n']) >= 0 ? KeyMayAnswerYes("enter", elements, leaf, inField) : !inField && Bool(step, "focusedText") && text.Length > 0);
         if (kind == "key") held |= Str(step, "key").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Any(k => KeyMayAnswerYes(k, elements, leaf, inField));
         // A dialog its toolkit draws itself: its question and its buttons are only the lines the look read by OCR.
         var drawn = (step["ocrAround"] as JsonArray ?? []).Select(line => line!.ToString()).ToList();
-        if (held && (drawn.Count is > 1 and <= DialogTexts && Says(drawn, []) || AsksPermanentDeletion(elements, Presses(step, target, triggers) ? target : leaf ?? elements.FirstOrDefault(e => Bool(e, "isDefault")))))
+        if (held && (drawn.Count is > 1 and <= DialogTexts && Says(drawn, []) || AsksPermanentDeletion(elements, Presses(step, triggers) ? target : leaf ?? elements.FirstOrDefault(e => Bool(e, "isDefault")))))
             throw new NativeConfirmationException("Irreversible action: this dialog deletes for good; nothing sent; confirm:true requires the user's explicit order");
     }
-    // The element a key or a text goes to: the one the step names, else the focused leaf (its containers may report the focus
-    // too), and whether it is a text field. A page's own document is none.
-    static (JsonObject? Leaf, bool InField) KeyLeaf(JsonObject step, JsonObject observation, List<JsonObject> elements)
-    {
-        var focused = (step["selector"] as JsonObject ?? step["focus"] as JsonObject) is { } named ? FindNative(observation, named) : elements.Where(e => Bool(e, "focused") && !Bool(e, "ocr")).ToList();
-        var leaf = focused.LastOrDefault(e => !focused.Any(other => !ReferenceEquals(e, other) && Under(other, (int)Number(e, "index", -1))));
-        return (leaf, leaf != null && (Str(leaf, "role") is "edit" or "combobox" || Str(leaf, "role") == "document" && !Str(leaf, "automationId").Equals("RootWebArea", StringComparison.OrdinalIgnoreCase)));
-    }
     // « Send this message to everyone? » then « Yes »: the button says nothing, the question does (recheck of 22/12/2026).
-    static string AnsweredQuestion(JsonObject step, JsonObject observation, JsonObject? target, List<JsonObject> triggers)
+    static string AnsweredQuestion(JsonObject step, JsonObject observation, JsonObject? target, List<JsonObject> triggers, Receivers receivers)
     {
         var kind = Str(step, "kind"); var elements = Elements(observation).OfType<JsonObject>().ToList();
-        var (leaf, inField) = KeyLeaf(step, observation, elements);
+        var (leaf, inField) = (receivers.Pressing, receivers.InField);
         var pressed = new List<string?>();
-        if (Presses(step, target, triggers)) pressed.AddRange(triggers.Where(t => Bool(t, "ocr") || Str(t, "role") is "button" or "splitbutton" or "menuitem" or "custom" or "link").Select(t => Bool(t, "ocr") && Str(t, "name").Length == 0 ? null : Str(t, "name")));
+        if (Presses(step, triggers)) pressed.AddRange(triggers.Where(t => Bool(t, "ocr") || Str(t, "role") is "button" or "splitbutton" or "menuitem" or "custom" or "link").Select(t => Bool(t, "ocr") && Str(t, "name").Length == 0 ? null : Str(t, "name")));
         if (kind == "key") foreach (var chord in Str(step, "key").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)) { if (KeyPresses(chord, elements, leaf, inField, out var button)) pressed.Add(button == null ? null : Str(button, "name")); }
         else if (kind == "typeText" && Str(step, "text", Str(step, "value")).IndexOfAny(['\r', '\n']) >= 0 && KeyPresses("enter", elements, leaf, inField, out var button) && button != null) pressed.Add(Str(button, "name"));
+        // « Yes » only drawn on the button the key presses.
+        if (kind is "key" or "typeText") pressed.AddRange((step["drawnOn"] as JsonArray ?? []).OfType<JsonObject>().Where(label => Str(label, "role") != "slider" && Str(label, "name").Length > 0).Select(label => Str(label, "name")));
         if (pressed.Count == 0) return "";
         var drawn = (step["ocrAround"] as JsonArray ?? []).Select(line => line!.ToString()).ToList();
-        var asked = DialogScopes(elements, Presses(step, target, triggers) ? target : leaf ?? elements.FirstOrDefault(e => Bool(e, "isDefault"))).Where(d => d.Buttons.Count >= 2).Select(d => d.Texts).ToList();
+        var asked = DialogScopes(elements, Presses(step, triggers) ? target : leaf ?? elements.FirstOrDefault(e => Bool(e, "isDefault"))).Where(d => d.Buttons.Count >= 2).Select(d => d.Texts).ToList();
         if (drawn.Count is > 1 and <= DialogTexts) asked.Add(drawn);
         foreach (var name in pressed)
             foreach (var texts in asked)
@@ -1250,7 +1244,14 @@ static partial class McpServer
             throw new ActionRefusedException("Text input requires an editable field; no input sent");
         using var textSubmit = kind is ("setValue" or "typeText") && target != null && Str(step, "text", Str(step, "value")).IndexOfAny(['\r', '\n']) >= 0
             ? new NativeTextSubmitScope(state, step, snapshot, target) : null;
-        if (target != null) JudgePressed(step, snapshot, target, 0, 0, () => ReadDrawnText(state, step, snapshot, target)); // PointText.cs
+        if (kind == "scroll")
+            try
+            {
+                var at = NativePoint(state, step, snapshot, target); // out of the window: refused below, once the expectation is checked
+                step["wheelAt"] = new JsonObject { ["x"] = at.X, ["y"] = at.Y, ["byPoint"] = WheelByPoint((nint)state.BoundWindow!.Value.Id) };
+            }
+            catch (ActionRefusedException) { }
+        if (target != null || kind == "scroll") JudgePressed(step, snapshot, target, 0, 0, () => ReadDrawnText(state, step, snapshot, target)); // PointText.cs
         var underPoint = new List<JsonObject>(); // the buttons at the point: a dialog drawn over deeper content is not the deepest
         if (target == null && kind is "click" or "drag")
         {
@@ -1274,7 +1275,7 @@ static partial class McpServer
         if (SuggestionsClosed(snapshot, step, semanticTarget) is { } suggestionsClosed && !JsonNode.DeepEquals(step["expect"], suggestionsClosed))
             step["expect"] = step["expect"] is JsonObject own && !(kind == "select" && Str(own, "field") == "value" && JsonNode.DeepEquals(own["selector"], selector) && JsonNode.DeepEquals(own["equals"], step["option"])) ? new JsonObject { ["all"] = new JsonArray(own.DeepClone(), suggestionsClosed) } : suggestionsClosed;
         CheckGesture(state, step, snapshot, target, textSubmit);
-        if (!Bool(step, "confirm")) foreach (var button in underPoint) CheckPermanentDeletion(step, snapshot, button, [button]);
+        if (!Bool(step, "confirm")) foreach (var button in underPoint) CheckPermanentDeletion(step, snapshot, button, [button], new(null, false, []));
         if (step["expect"] is JsonObject expect && ExpectationHolds(state, snapshot, expect, ocr: true) && !SpacesDiffer(snapshot, step, target))
         {
             if (kind == "wait" || AlreadyDone(expect)) return StepResult("already-satisfied", "=", false, true, "Exact state already satisfied; no input sent");
@@ -1344,7 +1345,7 @@ static partial class McpServer
         var qtMenusBefore = qtMenuPid is { } beforePid ? DrawnMenu.Popups(beforePid) : null;
         try { outcome = ObjectOf(ExecuteInternal(request)); }
         // A slider takes no typed text: the real mouse would click its middle, then type. Never a fallback, nor asked for.
-        catch (BackgroundNotApplicableException e) when (!Program.InputStarted && MovesSlider(step, target))
+        catch (BackgroundNotApplicableException e) when (!Program.InputStarted && kind == "setValue" && Str(target, "role") == "slider")
         {
             throw new ActionRefusedException(e.Message + ": this slider cannot be set; nothing was sent");
         }

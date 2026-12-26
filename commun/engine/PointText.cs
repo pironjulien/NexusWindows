@@ -18,16 +18,20 @@ static partial class McpServer
 {
     // An element that says what a click on it does: a field, or a named control or text. A surface (window, pane, canvas,
     // page, image...) says nothing of what is drawn on it, whatever its name.
-    internal static bool TellsWhatItIs(JsonObject element) => Bool(element, "visible", true) && Str(element, "role") switch
+    internal static bool TellsWhatItIs(JsonObject element) => Bool(element, "visible", true) && !IsSurface(element) && Str(element, "role") switch
     {
         // An unnamed slider aimed at or moved is read all the same (Settled): « Slide to pay » may be drawn on it.
-        "edit" or "combobox" or "spinner" or "slider" or "scrollbar" or "thumb" or "titlebar" or "separator" => true,
-        // A text editor. A web page (Firefox's root has no id of its own), a PDF or any other document is a surface.
-        "document" => Bool(element, "editable") && !Str(element, "automationId").Equals("RootWebArea", StringComparison.OrdinalIgnoreCase),
-        "" or "window" or "pane" or "group" or "custom" or "image" or "list" or "table" or "tree" or "datagrid" or "toolbar" or "statusbar" or
-            "menubar" or "menu" or "header" or "appbar" or "calendar" or "semanticzoom" or "tooltip" or "unknown" => false,
-        "tab" when element["selected"] is not JsonValue => false, // the tab control itself, not one of its tabs
+        "edit" or "combobox" or "spinner" or "slider" or "scrollbar" or "thumb" or "titlebar" or "separator" or "document" => true,
         _ => Named(element),
+    };
+    static bool IsSurface(JsonObject element) => Str(element, "role") switch
+    {
+        // A text editor is none. A web page (Firefox's root has no id of its own), a PDF or any other document is a surface.
+        "document" => !Bool(element, "editable") || Str(element, "automationId").Equals("RootWebArea", StringComparison.OrdinalIgnoreCase),
+        "" or "window" or "pane" or "group" or "custom" or "image" or "list" or "table" or "tree" or "datagrid" or "toolbar" or "statusbar" or
+            "menubar" or "menu" or "header" or "appbar" or "calendar" or "semanticzoom" or "tooltip" or "unknown" => true,
+        "tab" => element["selected"] is not JsonValue, // the tab control itself, not one of its tabs
+        _ => false,
     };
     // A name with something to read: not empty, nor the glyph of an icon font alone (private use area).
     static bool Named(JsonObject element) => Str(element, "name").Any(c => !char.IsWhiteSpace(c) && char.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.PrivateUse);
@@ -42,31 +46,6 @@ static partial class McpServer
         "document" => TellsWhatItIs(element),
         _ => false,
     };
-    // setValue on a slider moves it, as a drag of its thumb does, and so does a key it takes (SliderKey).
-    static bool MovesSlider(JsonObject step, JsonObject? target) => Str(target, "role") == "slider" && (Str(step, "kind") == "setValue" || Str(step, "kind") == "key" && SliderKey(Str(step, "key")));
-    // A key that moves a focused slider to another position or to its end: arrows, Home, End and Page keys with any modifier,
-    // and what some applications' own sliders take too, « + », « - » and the digits, the keypad's included.
-    static bool SliderKey(string keys) => keys.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Any(key => SliderKeys.IsMatch(NormalizeKeyChord(key)));
-    static readonly System.Text.RegularExpressions.Regex SliderKeys = new(@"^(.*\+)?(end|home|left|right|up|down|page_?up|page_?down|prior|next|arrow\w+)$|^(shift\+)?([0-9+-]|plus|minus|add|subtract|numpad[0-9])$",
-        System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
-    // The sliders a key may move: the focused one or the one the step names, or the slider around its focused thumb; none when
-    // the key goes elsewhere. A window in the background often reports no focused element: the control that holds the focus
-    // of its thread (step.focusWindow, set at the key's entry guard) is the one. When it cannot be told, every slider counts.
-    internal static List<JsonObject> SlidersMovedByKey(JsonObject step, JsonObject observation, JsonObject? retained)
-    {
-        if (Str(step, "kind") != "key" || !SliderKey(Str(step, "key"))) return [];
-        var elements = Elements(observation).OfType<JsonObject>().ToList();
-        List<JsonObject> Every(bool focused) => [.. elements.Where(e => Str(e, "role") == "slider" && !Bool(e, "ocr") && Bool(e, "visible", true) && (!focused || Bool(e, "focused")))];
-        var (leaf, _) = KeyLeaf(step, observation, elements);
-        if ((step["selector"] as JsonObject ?? step["focus"] as JsonObject) is null)
-        {
-            if (elements.Count(e => Bool(e, "focused")) > 1) try { leaf = FocusedKeyLeaf(observation, retained) ?? leaf; } catch (ActionRefusedException) { return Every(focused: true); }
-            if (leaf == null && Number(step, "focusWindow") is var focus and not 0) leaf = elements.Where(e => Number(e, "nativeWindow") == focus).MaxBy(e => Number(e, "depth"));
-            if (leaf == null || !Bool(leaf, "focused") && Str(leaf, "role") is "window" or "pane" or "document" or "custom" or "group") return Every(focused: false);
-        }
-        if (leaf == null || Str(leaf, "role") is "edit" or "combobox") return [];
-        return Str(leaf, "role") == "slider" ? [leaf] : elements.LastOrDefault(e => Str(e, "role") == "slider" && Inside(leaf, e)) is { } around ? [around] : [];
-    }
     static bool Inside(JsonObject element, JsonObject container) => Under(element, (int)Number(container, "index", -1));
     static bool Settled(JsonObject control, List<JsonObject> all) => Str(control, "role") == "slider" ? Named(control) : TellsWhatItIs(control) || all.Any(e => Str(e, "role") is "scrollbar" or "spinner" && Inside(control, e));
     // The deepest control among the elements under the point, a group shaped like a button included (it is pressed, not the row
@@ -110,7 +89,9 @@ static partial class McpServer
     // the window draws, asked for only when nothing published tells.
     internal static void JudgePressed(JsonObject step, JsonObject snapshot, JsonObject? target, double x, double y, Func<JsonArray> read)
     {
-        if (Str(step, "kind") is not ("click" or "drag") && !MovesSlider(step, target) || step["ocrTarget"] != null) return;
+        if (step["ocrTarget"] != null) return;
+        if (Str(step, "kind") is "setValue" or "scroll") { JudgeReceivers(step, snapshot, target, null, read); return; } // Receivers.cs
+        if (Str(step, "kind") is not ("click" or "drag")) return;
         // An option read by messages (ComUia.Synthetic) has no place on screen; its name is its whole label, judged as such.
         if (target != null && Named(target) && target["runtimeId"] is JsonArray id && RuntimeIdInts(id) is [ComUia.Synthetic, _, ComUia.SyntheticItem, _]) return;
         var all = Elements(snapshot).OfType<JsonObject>().ToList(); var center = target != null ? VisibleCenterOf(snapshot, target) : null;
@@ -154,6 +135,11 @@ static partial class McpServer
     // within: the control pressed, or the element aimed at when there is none; only the text inside it counts.
     static void JudgePoint(JsonObject step, JsonObject snapshot, JsonArray lines, int x, int y, JsonObject? within, bool control)
     {
+        step["pointText"] = DrawnLabel(snapshot, lines, x, y, within, control); step["ocrAround"] = Around(lines);
+    }
+    static JsonArray Around(JsonArray lines) => new(lines.OfType<JsonObject>().Select(line => (JsonNode)JsonValue.Create(Str(line, "text"))!).ToArray());
+    static JsonObject DrawnLabel(JsonObject snapshot, JsonArray lines, int x, int y, JsonObject? within, bool control)
+    {
         var all = Elements(snapshot).OfType<JsonObject>().ToList(); var own = within == null ? [] : Str(within, "role") == "slider" ? [.. all.Where(e => Inside(e, within))] : Content(within, all); // the two sides of a slider's track are buttons (« Page right »)
         // The text of another published element is that element's, but for what holds the point (it contains what is pressed) and
         // for a text laid over the control pressed (its neighbour in the tree).
@@ -164,8 +150,7 @@ static partial class McpServer
         var label = new JsonObject { ["role"] = control ? Str(within, "role") : "text", ["name"] = DrawnTextAt(lines, x, y, others, within, whole: control) ?? "" };
         // A box or a row is judged as such, everything else as the button it is or may be (GestureLabels).
         if (GestureLabels.KindOf(label) is GestureLabels.Kind.Command or GestureLabels.Kind.Link) { label["ocr"] = true; if (!control) label["drawn"] = true; }
-        step["pointText"] = label;
-        step["ocrAround"] = new JsonArray(lines.OfType<JsonObject>().Select(line => (JsonNode)JsonValue.Create(Str(line, "text"))!).ToArray());
+        return label;
     }
 
     // The text drawn at a point: the closest one within a button's padding (3 heights of its line beside it, 1.5 above or
@@ -199,7 +184,7 @@ static partial class McpServer
     internal const string UnjudgedPointNote = "No text could be read there: the safeguards could not judge what it does.";
     internal static void NoteUnjudgedPoint(JsonObject stepResult, JsonObject step)
     {
-        if (step["pointText"] is JsonObject text && Str(text, "name").Length == 0 && Str(stepResult, "status") is not ("already-satisfied" or "failed"))
+        if ((step["drawnOn"] as JsonArray ?? []).OfType<JsonObject>().Append(step["pointText"] as JsonObject).Any(text => text != null && Str(text, "name").Length == 0) && Str(stepResult, "status") is not ("already-satisfied" or "failed"))
             stepResult["message"] = (Str(stepResult, "message") + " " + UnjudgedPointNote).Trim();
     }
 }

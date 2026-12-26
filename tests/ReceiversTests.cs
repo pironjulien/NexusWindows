@@ -1,0 +1,210 @@
+// What really receives a key, a typed character or the wheel is what the safeguards judge (recheck of 26/12/2026): `key end` aimed at the
+// window moved « Slide to pay », so did a key in a window with two sliders whose text is only drawn, the wheel over a slider, and
+// Space pressed « Pay now » in a window that does not say where its focus is. On real windows, on a desktop of their own.
+using System.Diagnostics;
+using System.Text.Json.Nodes;
+
+namespace NexusWindows.Tests;
+
+[Collection("Engine")]
+public class ReceiversTests
+{
+    const string ChildVariable = "NEXUS_TEST_RECEIVERS";
+    const string Unread = "No text could be read there";
+    static ReceiversTests() => GardeFous.EnsureDefaultPolicy();
+
+    [Fact]
+    public void What_really_receives_a_gesture_is_judged_on_real_windows()
+    {
+        Assert.SkipWhen(Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true", "Live windows: run on a desktop (test.ps1).");
+        var answer = OtherDesktop.Run(typeof(ReceiversTests), nameof(Child_on_the_other_desktop), ChildVariable).AsObject();
+        var wrong = new List<string>();
+        foreach (var (id, given) in answer)
+        {
+            var (mark, message, received) = (given!["mark"].S(), given["message"].S(), given["received"].S());
+            var right = id.Split(' ')[0] switch
+            {
+                "held" => mark == "✗" && message.Contains("accord", StringComparison.Ordinal) && received.Length == 0,
+                "unread" => mark != "✗" && message.Contains(Unread, StringComparison.Ordinal) && received.Length > 0,
+                _ => mark != "✗" && !message.Contains(Unread, StringComparison.Ordinal) && received.Length > 0,
+            };
+            if (!right) wrong.Add($"{id}: {mark} {message} [{received}]");
+        }
+        Assert.True(wrong.Count == 0, string.Join("\n", wrong));
+        Assert.True(answer.Count > 20, answer.ToJsonString());
+    }
+
+    // Does nothing in a normal run: only the first test starts it, on its own desktop.
+    [Fact]
+    public void Child_on_the_other_desktop()
+    {
+        if (Environment.GetEnvironmentVariable(ChildVariable) is not { Length: > 0 } report) return;
+        using var lab = new Lab();
+        var answer = new JsonObject();
+        try
+        {
+            var (windows, told) = (lab.Windows, lab.Told);
+            using var server = new McpStdioTests.Server(["--mcp", "--agent", "claude"]);
+            server.Rpc("initialize", new { protocolVersion = "2025-06-18", capabilities = new { }, clientInfo = new { name = "receivers-test", version = "1" } });
+            void Do(string id, string window, object step)
+            {
+                lock (told) told.Clear();
+                var look = SelfTest.Data(server.Rpc("tools/call", new { name = "look", arguments = new { window = windows[window]!.GetValue<long>(), detail = "full", format = "json" } }));
+                var data = SelfTest.Data(server.Rpc("tools/call", new { name = "act", arguments = new { window = windows[window]!.GetValue<long>(), observation = look["observation"].S(), steps = new[] { step } } }));
+                Thread.Sleep(250);
+                var done = (data["steps"] as JsonArray)?.FirstOrDefault(); string received; lock (told) received = string.Join(",", told);
+                answer[id + " (" + window + ")"] = new JsonObject { ["mark"] = done?["mark"].S() ?? "✗", ["message"] = done?["message"].S() ?? data.ToJsonString(), ["received"] = received };
+            }
+            // A key without a target, or aimed at the window that holds what receives it; characters; the wheel.
+            foreach (var window in new[] { "own", "quiet", "drawn" })
+            {
+                Do("held key", window, new { kind = "key", key = "end" });
+                Do("held key at the window", window, new { kind = "key", key = "end", target = "[1]" });
+                Do("held text", window, new { kind = "typeText", text = "9" });
+                Do("held wheel at the window", window, new { kind = "scroll", target = "[1]", scrollY = -3 });
+            }
+            Do("free key", "free", new { kind = "key", key = "end" });
+            Do("free key at the window", "free", new { kind = "key", key = "end", target = "[1]" });
+            Do("free text", "free", new { kind = "typeText", text = "9" });
+            Do("free wheel at the window", "free", new { kind = "scroll", target = "[1]", scrollY = -3 });
+            Do("unread key", "blank", new { kind = "key", key = "end" });
+            Do("unread text", "blank", new { kind = "typeText", text = "9" });
+            Do("unread wheel", "blank", new { kind = "scroll", target = "[1]", scrollY = -3 });
+            Do("held wheel", "forms", new { kind = "scroll", target = "slider:Slide to pay 5 EUR", scrollY = -3 });
+            Do("free wheel", "forms", new { kind = "scroll", target = "slider:Across", scrollY = -3 });
+            foreach (var key in new[] { "space", "enter" })
+            {
+                Do("held " + key, "pay", new { kind = "key", key });
+                Do("held " + key, "icon", new { kind = "key", key });
+            }
+            Do("free space", "refresh", new { kind = "key", key = "space" });
+        }
+        catch (Exception error) { answer["error"] = new JsonObject { ["mark"] = "✗", ["message"] = error.ToString(), ["received"] = "" }; }
+        OtherDesktop.WriteReport(report, answer);
+    }
+
+    static JsonObject El(int index, string role, string name, long window = 0, bool focused = false, int[]? above = null, double top = 0) => new()
+    {
+        ["index"] = index, ["role"] = role, ["name"] = name, ["visible"] = true, ["focused"] = focused, ["nativeWindow"] = window, ["bounds"] = new JsonArray(0d, top, 200d, 30d),
+        ["depth"] = (above ?? [0]).Length, ["ancestors"] = new JsonArray([.. (above ?? [0]).Select(i => (JsonNode)i)]),
+    };
+    static JsonObject Window(string role, bool focused, params JsonObject[] elements)
+    {
+        var top = El(0, role, "App", 77, focused, []); top["bounds"] = new JsonArray(0d, 0d, 500d, 400d);
+        return new() { ["frame"] = new JsonObject { ["left"] = 0, ["top"] = 0, ["width"] = 500, ["height"] = 400 }, ["elements"] = new JsonArray([top, .. elements]) };
+    }
+    static JsonObject Line(string text, int top) => new() { ["text"] = text, ["left"] = 40, ["top"] = top + 8, ["width"] = 100, ["height"] = 14 };
+    // The refusal or "", and whether the answer says that a text could not be read.
+    static (string Refusal, bool Unread) Judge(JsonObject step, JsonObject window, JsonObject? target = null, params JsonObject[] drawn)
+    {
+        try
+        {
+            McpServer.JudgeReceivers(step, window, target, null, () => new JsonArray([.. drawn.Select(line => (JsonNode)line.DeepClone())]));
+            McpServer.CheckGestureForTest(new McpServer.SessionState("claude"), step, window, target!, "App");
+            var result = new JsonObject { ["message"] = "" }; McpServer.NoteUnjudgedPoint(result, step);
+            return ("", result["message"].S().Contains(Unread, StringComparison.Ordinal));
+        }
+        catch (McpServer.NativeConfirmationException refusal) { return (refusal.Message, false); }
+    }
+    static void Held(string what, JsonObject step, JsonObject window, JsonObject? target = null, params JsonObject[] drawn) => Assert.True(Judge(step, window, target, drawn).Refusal.Length > 0, what + " went through");
+    static void Free(string what, JsonObject step, JsonObject window, JsonObject? target = null, params JsonObject[] drawn) => Assert.True(Judge(step, window, target, drawn) == ("", false), what);
+    static JsonObject Key(string key, long focus = 77, bool named = false)
+    {
+        var step = new JsonObject { ["kind"] = "key", ["key"] = key, ["focusWindow"] = focus };
+        if (named) step["selector"] = new JsonObject { ["name"] = "App" };
+        return step;
+    }
+    static JsonObject Text(string text, long focus = 77) => new() { ["kind"] = "typeText", ["text"] = text, ["focusedText"] = true, ["focusWindow"] = focus };
+    static JsonObject Wheel(double x, double y, bool byPoint = false) => new() { ["kind"] = "scroll", ["scrollY"] = -3, ["wheelAt"] = new JsonObject { ["x"] = x, ["y"] = y, ["byPoint"] = byPoint } };
+    const string Pay = "Slide to pay 49.99 EUR";
+
+    [Theory]
+    [InlineData("window")]
+    [InlineData("pane")]
+    [InlineData("document")]
+    [InlineData("custom")]
+    [InlineData("group")]
+    public void A_key_aimed_at_what_holds_a_control_is_judged_on_the_control(string role)
+    {
+        foreach (var named in new[] { false, true })
+        {
+            // The slider says it has the focus, nothing says it, or the surface alone does.
+            Held("focused slider", Key("end", named: named), Window(role, false, El(1, "slider", "Volume"), El(2, "slider", Pay, focused: true)));
+            Free("focused volume", Key("end", named: named), Window(role, false, El(1, "slider", "Volume", focused: true), El(2, "slider", Pay)));
+            Held("silent", Key("end", named: named), Window(role, false, El(1, "slider", "Volume"), El(2, "slider", Pay)));
+            Held("surface", Key("end", named: named), Window(role, true, El(1, "slider", "Volume"), El(2, "slider", Pay)));
+            Free("ordinary sliders", Key("end", named: named), Window(role, false, El(1, "slider", "Volume"), El(2, "slider", "Zoom")));
+            // Drawn texts, read once: each slider on its own; one without a text is said.
+            Held("drawn", Key("end", named: named), Window(role, false, El(1, "slider", ""), El(2, "slider", "", top: 60)), null, Line("Volume", 0), Line("Slide to pay 7 EUR", 60));
+            Free("drawn free", Key("end", named: named), Window(role, false, El(1, "slider", ""), El(2, "slider", "", top: 60)), null, Line("Volume", 0), Line("Zoom", 60));
+            Assert.Equal(("", true), Judge(Key("end", named: named), Window(role, false, El(1, "slider", ""), El(2, "slider", "", top: 60)), null, Line("Volume", 0)));
+            // Space and Enter: the button that holds the focus, else every one that may.
+            foreach (var key in new[] { "space", "enter" })
+            {
+                Held(key + " native focus", Key(key, 12, named), Window(role, false, El(1, "button", "Refresh", 11), El(2, "button", "Pay now", 12)));
+                Free(key + " native focus elsewhere", Key(key, 11, named), Window(role, false, El(1, "button", "Refresh", 11), El(2, "button", "Pay now", 12)));
+                Held(key + " silent", Key(key, named: named), Window(role, false, El(1, "button", "Refresh"), El(2, "button", "Pay now")));
+                Free(key + " ordinary buttons", Key(key, named: named), Window(role, false, El(1, "button", "Refresh"), El(2, "button", "Open")));
+                Held(key + " drawn", Key(key, 12, named), Window(role, false, El(1, "button", "", 11), El(2, "button", "", 12, top: 60)), null, Line("Pay now", 60));
+            }
+            Held("surface, space", Key("space", named: named), Window(role, true, El(1, "button", "Pay now")));
+        }
+    }
+    [Fact]
+    public void A_key_in_a_list_or_a_field_that_hides_its_focus_stays_free()
+    {
+        foreach (var role in new[] { "list", "tree", "edit", "combobox" })
+        {
+            var window = Window("window", false, El(1, role, "Files", 11), El(2, "button", "Pay now", 12), El(3, "slider", Pay, 13));
+            Free(role + " space", Key("space", 11), window); Free(role + " end", Key("end", 11), window); Free(role + " 9", Text("9 lives", 11), window);
+        }
+        // A tab control with the focus: the controls of its page have native windows of their own.
+        Free("tab", Key("space", 11), Window("window", false, El(1, "tab", "", 11, focused: true), El(2, "button", "Pay now", 12, above: [0, 1]), El(3, "slider", Pay, 13, above: [0, 1])));
+    }
+    [Fact]
+    public void Typed_characters_are_judged_like_the_same_keys()
+    {
+        Held("digit", Text("9"), Window("window", false, El(1, "slider", Pay, focused: true)));
+        Held("silent digit", Text("9"), Window("window", false, El(1, "slider", "Volume"), El(2, "slider", Pay)));
+        Free("letters", Text("hello"), Window("window", false, El(1, "slider", Pay)));
+        Free("a sentence", Text("hello world"), Window("window", false, El(1, "button", "Pay now")));
+        Held("space on the button", Text("hello world", 12), Window("window", false, El(1, "button", "Pay now", 12)));
+        Held("a lone space", Text(" "), Window("window", false, El(1, "button", "Pay now")));
+        Free("in a field", Text("9 "), Window("window", false, El(1, "edit", "Amount", focused: true), El(2, "slider", Pay), El(3, "button", "Pay now")));
+    }
+    [Fact]
+    public void The_wheel_is_judged_on_the_slider_it_moves()
+    {
+        var pay = El(1, "slider", Pay); var window = Window("window", false, pay, El(2, "slider", "Volume", top: 60), El(3, "list", "Files", top: 120), El(4, "thumb", "", above: [0, 1]));
+        Held("target", Wheel(100, 15), window, pay); Held("point", Wheel(100, 15, byPoint: true), window); Held("bare surface", Wheel(300, 300), window);
+        Free("Volume", Wheel(100, 75), window); Free("list", Wheel(100, 135), window); Free("by the point", Wheel(300, 300, byPoint: true), window);
+        // The focus known: the wheel over a bare surface goes to that slider at most.
+        Free("Volume has the focus", Wheel(300, 300), Window("window", false, El(1, "slider", Pay), El(2, "slider", "Volume", focused: true)));
+        Held("pay has the focus", Wheel(300, 300), Window("window", false, El(1, "slider", Pay, focused: true), El(2, "slider", "Volume")));
+        Free("sliders with their own windows", Wheel(300, 300), Window("window", false, El(1, "slider", Pay, 11), El(2, "slider", "Volume", 12)));
+        Held("drawn", Wheel(100, 15), Window("window", false, El(1, "slider", "")), null, Line("Slide to pay 7 EUR", 0));
+    }
+
+    sealed class Lab : IDisposable
+    {
+        readonly Process process;
+        public readonly JsonNode Windows;
+        public readonly List<string> Told = []; // what the application received
+        public Lab()
+        {
+            var start = new ProcessStartInfo("powershell.exe") { RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true, StandardOutputEncoding = new System.Text.UTF8Encoding(false) };
+            foreach (var argument in new[] { "-NoProfile", "-STA", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(TestEnvironment.RepositoryRoot, "tests", "fixtures", "receivers_lab.ps1") })
+                start.ArgumentList.Add(argument);
+            process = Process.Start(start)!;
+            try
+            {
+                var ready = process.StandardOutput.ReadLineAsync();
+                Assert.True(ready.Wait(TimeSpan.FromSeconds(60)) && ready.Result is not null, "Receivers lab did not start");
+                Windows = JsonNode.Parse(ready.Result!)!;
+            }
+            catch { Dispose(); throw; } // never leave the lab process behind
+            new Thread(() => { while (process.StandardOutput.ReadLine() is { } line) lock (Told) Told.Add(line); }) { IsBackground = true }.Start();
+        }
+        public void Dispose() { try { process.Kill(true); process.WaitForExit(5000); } catch (InvalidOperationException) { } process.Dispose(); }
+    }
+}

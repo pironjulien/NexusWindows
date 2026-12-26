@@ -76,7 +76,7 @@ public class SliderTests
         var line = new JsonObject { ["text"] = drawn, ["left"] = 40, ["top"] = 8, ["width"] = 100, ["height"] = 14 };
         try
         {
-            if (McpServer.SlidersMovedByKey(step, window, null) is [var slider]) McpServer.JudgePressed(step, window, slider, 0, 0, () => drawn.Length > 0 ? [line] : []);
+            McpServer.JudgeReceivers(step, window, null, null, () => drawn.Length > 0 ? [line] : []);
             McpServer.CheckGestureForTest(state, step, window, title);
             return false;
         }
@@ -153,6 +153,8 @@ public class SliderTests
         // Its description, where its published text goes.
         var described = Element(1, "slider", "Slider", 0); described["description"] = name;
         Assert.Equal(held, Held(Step("setValue"), Window(described), 1));
+        // The text published inside one that has a name of its own.
+        foreach (var kind in new[] { "setValue", "drag", "click", "key" }) Assert.True(held == Held(Step(kind), Window(Element(1, "slider", "Slider", 0), Element(2, "text", name, 0, 1)), 1), kind + ", text inside");
     }
 
     [Fact]

@@ -29,10 +29,16 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 ### Changed
 - A refused drag names what works without the mouse: `setValue` on a slider, cut or copy then paste, `scroll`, the
   application's own command.
-- A slider is judged by the safeguards like a button, on its description and its name or, without a name, the text inside it,
-  published or drawn: moving « Slide to pay » or « Slide to send » needs the user's agreement, by `setValue`, `drag`, a click
-  or any key that moves it (arrows, Home, End, Page Up and Down, « + », « - », digits), in a background window that does not
-  say where its focus is too. « Volume » stays free.
+- A slider is judged by the safeguards like a button, on its name, its description and the text it publishes inside it, and
+  without a name nor such a text, on the text drawn on it: moving « Slide to pay » or « Slide to send » needs the user's
+  agreement, by `setValue`, `drag`, a click, the wheel, any key that moves it (arrows, Home, End, Page Up and Down, « + »,
+  « - », digits) or these characters typed without a field. « Volume » stays free. A text drawn on a slider that has a name
+  of its own is not read.
+- A key, a typed text without a field and the wheel are judged on the control that really receives them, not on the window,
+  pane or document the step names. In a background window that does not say where its focus is, it is the control that holds
+  the native focus; when that cannot tell, each slider or button that may receive it counts. Space on « Pay now » in such a
+  window went out without the user's agreement. The text drawn on an unnamed button is read for Enter and Space as for a
+  click, and the answer says when no text could be read.
 
 ### Fixed
 - A click on a split button published as a radio button (Paint's « Brushes » and « Select ») answered ✓ while it was only
