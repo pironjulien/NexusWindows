@@ -455,8 +455,8 @@ static partial class Program
                 // Visible first (same rule as the other agents): an element out of view with nothing overlapping its window
                 // is never clicked by target; scroll it, then observe again.
                 // An item of a Win32 tree view in a dialog box is the exception: its tree view brings it into view itself
-                // as it selects it (TreeOption.cs).
-                if (op is "click" or "physical" && HiddenOffscreen(target, root) && !(op == "click" && TreeOption.Applies(target.RuntimeId))) throw new ActionRefusedException("Target is off-screen with no visible part in its window; scroll it into view and inspect again");
+                // as it selects it (TreeOption.cs). So is an option or a line read by messages: its list chooses it at its rank.
+                if (op is "click" or "physical" && HiddenOffscreen(target, root) && !(op == "click" && (TreeOption.Applies(target.RuntimeId) || target.RuntimeId is [ComUia.Synthetic, _, ComUia.SyntheticItem, _]))) throw new ActionRefusedException("Target is off-screen with no visible part in its window; scroll it into view and inspect again");
             }
             catch (Exception error) when (error is not (EmergencyStopException or ActionRefusedException or BackgroundNotApplicableException))
             {

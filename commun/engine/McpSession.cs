@@ -428,7 +428,7 @@ static partial class McpServer
         var replaceField = original["replace"] is JsonValue replaceValue && replaceValue.TryGetValue<bool>(out var replaceWanted) && replaceWanted;
         // kind skips the older form's translation: a check beside it would be dropped without a word, so it is refused.
         if (original["kind"] != null && original["check"] != null) throw new InvalidOperationException("check belongs to the older do form; with kind, prove the step with expect");
-        var step = LegacyStep(original); step.Remove("observedIdentity"); step.Remove("focusedText"); step.Remove("indexAsPoint"); step.Remove("ocrTarget"); step.Remove("ocrAround"); step.Remove("pointText"); step.Remove("pointOver"); step.Remove("observedDestination"); step.Remove("placeOnly"); step.Remove("futureIntent"); step.Remove("focusPoint"); step.Remove("clearCount");
+        var step = LegacyStep(original); step.Remove("observedIdentity"); step.Remove("focusedText"); step.Remove("indexAsPoint"); step.Remove("ocrTarget"); step.Remove("ocrAround"); step.Remove("pointText"); step.Remove("pointOver"); step.Remove("observedDestination"); step.Remove("placeOnly"); step.Remove("futureIntent"); step.Remove("checkTo"); step.Remove("focusPoint"); step.Remove("clearCount");
         var action = Str(step, "kind", Str(step, "do", Str(step, "action", "")));
         if (action.Length == 0) throw new InvalidOperationException("Every step needs action or kind");
         var kind = StepKind(action);
@@ -542,6 +542,7 @@ static partial class McpServer
             else if (IsLegacyIndex(step["to"])) { var destination = ResolveTarget(snapshot, step["to"]!); if (!LookMemory(state, state.BoundWindow!.Value.Id).Shown.Contains((int)Number(destination, "index"))) throw new ActionRefusedException("Drag destination index was not displayed"); step["observedDestination"] = ElementIdentity(snapshot, destination); step["to"] = SelectorOf(destination); }
         }
         if (kind == "scroll") { step["scrollY"] ??= -Number(step, "delta_y"); step["scrollX"] ??= Number(step, "delta_x"); step.Remove("delta_y"); step.Remove("delta_x"); }
+        if (kind == "click" && action is "check" or "uncheck") { step["futureIntent"] = "toggle"; step["checkTo"] = action == "check"; }
         if (step["expect"] is JsonObject expectation)
         {
             CheckShownExpectationIndices(state, expectation);
@@ -549,12 +550,12 @@ static partial class McpServer
         }
         else if (selector != null)
         {
-            var field = kind switch { "setValue" or "typeText" or "select" => "value", "secondary" when Str(step, "action") is "Expand" or "Collapse" => "expanded", "click" when action is "check" or "uncheck" || target?["checked"] != null => "checked", "click" when PlainClick(step) && Str(target, "role") is "listitem" or "radio" or "tab" or "treeitem" => "selected", "focus" => "focused", _ => "" };
+            var field = kind switch { "setValue" or "typeText" or "select" => "value", "secondary" when Str(step, "action") is "Expand" or "Collapse" => "expanded", "click" when SelectsItem(snapshot, step, target, action) => "selected", "click" when action is "check" or "uncheck" || target?["checked"] != null => "checked", "click" when PlainClick(step) && Str(target, "role") is "listitem" or "radio" or "tab" or "treeitem" => "selected", "focus" => "focused", _ => "" };
             if (field.Length > 0)
             {
                 JsonNode? wanted = kind switch
                 {
-                    "setValue" => step["value"]?.DeepClone(), "typeText" => JsonValue.Create((Bool(step, "replace") ? "" : ChromiumInput.WithoutPlaceholder(Str(target, "value"), Str(target, "name"))) + Str(step, "text")), "select" => step["option"]?.DeepClone(),
+                    "setValue" => step["value"]?.DeepClone(), "typeText" => JsonValue.Create((Bool(step, "replace") ? "" : HeldText(target)) + Str(step, "text")), "select" => step["option"]?.DeepClone(),
                     "secondary" => JsonValue.Create(Str(step, "action") == "Expand"),
                     "click" when action == "check" => JsonValue.Create(true), "click" when action == "uncheck" => JsonValue.Create(false),
                     "click" when field == "checked" => JsonValue.Create(!Bool(target, "checked")), _ => JsonValue.Create(true),
@@ -566,6 +567,12 @@ static partial class McpServer
         if (action is "check" or "uncheck" && target != null && target["checked"] == null) throw new ActionRefusedException("Target exposes no checked state");
         return step;
     }
+    // A click proved by the selection although the element is no plain list item: a tree item with a box beside it (its click
+    // selects it, check and uncheck change the box), and a day of a calendar, a button that reads selected once chosen.
+    static bool SelectsItem(JsonObject snapshot, JsonObject step, JsonObject? target, string action) =>
+        target != null && action is not ("check" or "uncheck") && PlainClick(step) && target["selected"] is JsonValue && !InWebPage(snapshot, target) &&
+        (Str(target, "role") == "treeitem" || Str(target, "role") == "button" && !Bool(target, "selected") && (target["ancestors"] as JsonArray ?? []).Select(i => i!.GetValue<int>()).ToHashSet() is var above &&
+            Elements(snapshot).OfType<JsonObject>().Any(e => Str(e, "role") == "calendar" && above.Contains((int)Number(e, "index", -1))));
     // What proves that a click on a suggestion of a search box, or a select on their list, chose it: its popup has closed.
     // The item reads selected while nothing is chosen yet (Program.SuggestionsPopup). Null for any other step or target.
     internal static JsonObject? SuggestionsClosed(JsonObject snapshot, JsonObject step, JsonObject? target)
@@ -788,9 +795,10 @@ static partial class McpServer
                 return StepResult("verified", "✓", true, true, proof, outcome);
             }
             var timer = Stopwatch.StartNew(); var timeout = Math.Clamp(Number(step, "timeoutMs", FileExpectation.Applies(expect) ? FileExpectation.DefaultTimeoutMs : 1618), 0, 30000);
+            var asSent = SpacesDiffer(before, step, FieldOf(before, step)); // the normalized comparison already held before
             while (true)
             {
-                if (ExpectationHolds(state, after, expect, ocr: true)) return StepResult("verified", "✓", true, true, AppendedNote(step, before), outcome);
+                if (FieldRewrites(after, expect, outcome) || ExpectationHolds(state, after, expect, ocr: true) && !(asSent && SpacesDiffer(after, step, FieldOf(after, step)))) return StepResult("verified", "✓", true, true, AppendedNote(step, before), outcome);
                 if (timer.ElapsedMilliseconds >= timeout) return StepResult("unmet", "~", false, false, "Postcondition not observed; no automatic replay", outcome);
                 EmergencyStop.ThrowIfStopped(); Thread.Sleep(50); after = ReadOrClosed(state, step, outcome, out closed);
                 if (closed != null) return closed;
@@ -815,6 +823,46 @@ static partial class McpServer
         {
             closed = gone; return new JsonObject();
         }
+    }
+    // A set or a type proved by the field's value, compared with its spaces and line breaks normalized: right for a proof,
+    // wrong to call the text already there (« = », nothing sent, for a set that only changed a space into a line
+    // break, and for a line break or a space typed at the end). Never in a web page, whose editors rewrite spaces.
+    // Nor on a slider, whose value is a number (« 62.50 » is 62.5), not a text.
+    internal static bool SpacesDiffer(JsonObject snapshot, JsonObject step, JsonObject? target)
+    {
+        if (Str(step, "kind") is not ("setValue" or "typeText") || target == null || Str(target, "role") == "slider" || step["expect"] is not JsonObject expect || Str(expect, "field") != "value" || Bool(target, "valueTruncated") ||
+            !JsonNode.DeepEquals(expect["selector"], step["selector"] ?? step["focus"]) || expect["equals"] is not JsonValue wanted || !wanted.TryGetValue<string>(out var text) || InWebPage(snapshot, target)) return false;
+        return !SameLines(HeldText(target), text);
+    }
+    // What a field holds. A native rich text field publishes one line break more than it holds, at its end: a text typed
+    // after « a b » was then expected after « a b\n » (« ~ » although it was there). Its window gives the text itself.
+    static string HeldText(JsonObject? target)
+    {
+        var value = Str(target, "value");
+        if (value.EndsWith('\n') || value.EndsWith('\r'))
+        {
+            var field = (nint)Number(target, "nativeWindow");
+            if (field != 0 && Win32.BaseClass(field).StartsWith("richedit", StringComparison.Ordinal) &&
+                Win32.SendGetText(field, Win32.WM_GETTEXTLENGTH, Win32.WM_GETTEXT, 0, false) is { } held) return held;
+        }
+        return ChromiumInput.WithoutPlaceholder(value, Str(target, "name"));
+    }
+    // The same text, line endings aside.
+    internal static bool SameLines(string shown, string wanted)
+    {
+        static string Lines(string text) => text.Replace("\r\n", "\n").Replace('\r', '\n');
+        return Lines(shown) == Lines(wanted);
+    }
+    static JsonObject? FieldOf(JsonObject snapshot, JsonObject step) => (step["selector"] ?? step["focus"]) is JsonObject selector && FindNative(snapshot, selector) is { Count: 1 } one ? one[0] : null;
+    // A field that puts the text in its own form: all capitals, an input mask with its own separators, a date picker. The
+    // engine read the first two back as such right after the gesture (outcome); read here again on the field itself.
+    internal static bool FieldRewrites(JsonObject after, JsonObject expect, JsonObject? outcome)
+    {
+        if (Str(expect, "field") != "value" || expect["equals"] is not JsonValue wanted || !wanted.TryGetValue<string>(out var text) || expect["selector"] is not JsonObject selector) return false;
+        var anyCase = Str(outcome, "mechanism").EndsWith(Program.CaseSetByField, StringComparison.Ordinal); var masked = Str(outcome, "mechanism") == Program.MaskTyped; var date = Str(outcome, "mechanism").EndsWith(Program.DateTaken, StringComparison.Ordinal);
+        if (!date && (Str(outcome, "effect") != "applied" || !anyCase && !masked) || FindNative(after, selector) is not { Count: 1 } fields) return false;
+        var shown = Str(fields[0], "value");
+        return date ? Program.SameDate(shown, text) : anyCase ? string.Equals(shown, text, StringComparison.OrdinalIgnoreCase) : Program.MaskProved(shown, text);
     }
     static JsonObject? ClosedAfterGesture(SessionState state, JsonObject step, JsonObject? outcome) =>
         state.BoundWindow is { } window ? PopupClosedIsNoProof(window.Title, ClosedWindowProof(step, outcome, (nint)window.Id), outcome) : null;
@@ -1173,6 +1221,15 @@ static partial class McpServer
     internal static void CheckGestureForTest(SessionState state, JsonObject step, JsonObject observation, string title) => CheckGesture(state, step, observation, null, null, title);
     internal static void CheckGestureForTest(SessionState state, JsonObject step, JsonObject observation, JsonObject target, string title) => CheckGesture(state, step, observation, target, null, title);
 
+    // The box state a click step is to leave: what check or uncheck asks for, or, on a tree item, the checked state its
+    // expect names. Null for a mere click, which selects a tree item and presses a box once.
+    internal static bool? CheckWanted(JsonObject step, JsonObject? target)
+    {
+        if (Str(step, "kind") != "click" || Str(step, "futureIntent") != "toggle" && Str(target, "role") != "treeitem") return null;
+        if (step["checkTo"] is JsonValue asked && asked.TryGetValue<bool>(out var to)) return to;
+        var parts = (step["expect"] is JsonObject expect ? expect["all"] is JsonArray all ? all.OfType<JsonObject>() : [expect] : []).ToList();
+        return parts.Any(e => Str(e, "field") == "selected") ? null : parts.Where(e => Str(e, "field") == "checked" && JsonNode.DeepEquals(e["selector"], step["selector"])).Select(e => e["equals"] is JsonValue v && v.TryGetValue<bool>(out var b) ? (bool?)b : null).FirstOrDefault();
+    }
     static JsonObject PerformNative(SessionState state, JsonObject step, JsonObject snapshot, bool physicalAllowed)
     {
         state.ReadAfterInput = null;
@@ -1218,7 +1275,7 @@ static partial class McpServer
             step["expect"] = step["expect"] is JsonObject own && !(kind == "select" && Str(own, "field") == "value" && JsonNode.DeepEquals(own["selector"], selector) && JsonNode.DeepEquals(own["equals"], step["option"])) ? new JsonObject { ["all"] = new JsonArray(own.DeepClone(), suggestionsClosed) } : suggestionsClosed;
         CheckGesture(state, step, snapshot, target, textSubmit);
         if (!Bool(step, "confirm")) foreach (var button in underPoint) CheckPermanentDeletion(step, snapshot, button, [button]);
-        if (step["expect"] is JsonObject expect && ExpectationHolds(state, snapshot, expect, ocr: true))
+        if (step["expect"] is JsonObject expect && ExpectationHolds(state, snapshot, expect, ocr: true) && !SpacesDiffer(snapshot, step, target))
         {
             if (kind == "wait" || AlreadyDone(expect)) return StepResult("already-satisfied", "=", false, true, "Exact state already satisfied; no input sent");
             throw new ActionRefusedException(AlreadyTrueRefusal);
@@ -1238,6 +1295,7 @@ static partial class McpServer
         }
         var request = NativeRequest(state, kind);
         foreach (var field in new[] { "value", "text", "key", "action", "option", "path", "button", "count", "replace" }) if (step[field] != null) request[field] = step[field]!.DeepClone();
+        if (CheckWanted(step, target) is { } boxState) request["check"] = boxState;
         if (selector != null) { request["selector"] = SelectorOf(target!); AddIdentity(request, target!, snapshot); }
         if (kind == "focus")
         {

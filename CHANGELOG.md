@@ -14,9 +14,9 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 ### Added
 - `drag` in the background on Paint's drawing canvas: strokes, shapes, selections, and the canvas's own handles, with the
   pointer, the keyboard and the foreground untouched. The canvas is read back: ✓ only when it changed all along the drag
-  and stayed so, where nothing was blinking or moving by itself before it, otherwise `~`, with a sentence when nothing changed. It holds for Paint up to its versions whose canvas is a WinUI
-  surface (11.2302 draws, 11.2609 ignores posted input), where the drag is still refused before anything is sent, like
-  drags in other applications.
+  and stayed so, where nothing was blinking or moving by itself before it, otherwise `~`, with a sentence when nothing
+  changed. It holds for Paint up to its versions whose canvas is a WinUI surface (11.2302 draws, 11.2609 ignores posted
+  input), where the drag is still refused before anything is sent, like drags in other applications.
 - `setValue` on a slider (WPF, Windows Forms, Win32, and any that publishes a writable position): the number it takes, read
   back, instead of dragging its thumb. `look` shows a slider's position in the same unit, the application's own (a vertical
   or right-to-left Windows Forms slider included), and the text it publishes beside it (« 200 percent ») as its
@@ -40,6 +40,36 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 - A click by its coordinates on Paint's ribbon was posted, which this XAML surface ignores, and answered `~`. The element
   under the point now gets its own background gesture; without one, and for a right or double click, the click is refused
   before anything is sent.
+
+Found by driving forty everyday controls (Win32, WinForms, WPF) and comparing each answer with what the application itself
+was told:
+
+- Answers that were ✓ or « = » while the application had received nothing, or something else:
+  - a text or a number typed or set in a WinForms field with an input mask (a phone number, a date) showed on screen while
+    the application read an empty field: it is now typed in, after what a field filled in part already holds too when the mask
+    shows its empty places as `_` (with another prompt character the answer stays `~`). It is ✓ only when each character is
+    in its place: `6/5/2026` in a mask that wants `06/05/2026`, `12.5` or `-7` in one that takes digits only, are `~`;
+  - a date set in the box of a WPF date picker was never taken by the application: it now is, and one
+    the picker completes with zeros (`7/8/2026` shown 07/08/2026) is ✓. One it writes in another form (a long date) is
+    taken, but stays `~`;
+  - `click` on a tree item with a check box beside it changed the box instead of selecting the item. A click selects;
+    `check` and `uncheck` change the box, on Win32 trees too, where they did nothing;
+  - `set` with a text that differs from the field's only by its spaces or line breaks, and `type` of a line break or a space
+    at the end, were « already satisfied » and nothing was sent.
+- A command of a greyed submenu, which no person can open, is refused; it was run.
+- Gestures that failed or stayed `~` although they can be done and read back in the background:
+  - choosing in a Win32 combo box whose list is always shown (a Font dialog);
+  - choosing in a combo box with pictures (`ComboBoxEx32`), whose labels were cut at four characters (« Gree »);
+  - `click` on an option of a classic combo box, or on a line out of view in a Win32 or WinForms list;
+  - `click` on a tab drawn as a button, and on an item of a .NET WinForms tree (the items of a .NET Framework one still cannot
+    be aimed at by name);
+  - `uncheck` of a box with three states, left in its mixed state;
+  - `type` after the text of a rich text field (WordPad's, a WinForms `RichTextBox`): the text was there, the answer `~`;
+  - a text in a field that writes everything in capitals, and a day clicked in a WPF calendar.
+- A `menu` path without its ellipsis (« File > Open » for « Open... ») is found in WinForms and WPF menus, as in the others,
+  and an item absent from such a menu is a plain ✗ once the menu is read back closed, no longer an unknown outcome.
+- The lock files left in `~\.nexus\windows`, one for each window ever driven, are removed by the hourly maintenance pass once
+  their window is closed and a day has passed.
 
 ## [3.24.0] - 2026-12-26
 

@@ -52,6 +52,28 @@ sealed class WindowLock : IDisposable
         catch { token.Dispose(); throw; }
     }
 
+    // Removes the lock files of windows that no longer exist, unused for a day: each window ever acted on left one, for
+    // good. Never while an agent has the file open (a holder or one that waits): it is opened alone, and goes when closed.
+    internal static readonly TimeSpan PruneAge = TimeSpan.FromDays(1);
+    internal static int Prune(string folder, DateTimeOffset now)
+    {
+        var removed = 0;
+        string[] files;
+        try { files = Directory.Exists(folder) ? Directory.GetFiles(folder, "*.lock") : []; }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return 0; }
+        foreach (var path in files)
+        {
+            try
+            {
+                if (!long.TryParse(Path.GetFileNameWithoutExtension(path), out var window) || Win32.IsWindow((nint)window) || now - File.GetLastWriteTimeUtc(path) < PruneAge) continue;
+                using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose)) { }
+                removed++;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { } // in use: another pass
+        }
+        return removed;
+    }
+
     // "codex (pid 1234, for 3 s)", read from the holder's own record; "another agent" when it is unreadable.
     static string Holder(FileStream stream)
     {

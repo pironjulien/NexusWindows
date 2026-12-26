@@ -457,7 +457,7 @@ unsafe sealed partial class ComUia
         var list = tree.Add(Child("list", combo.Name, SyntheticList, 0, combo.Depth + 1, under));
         for (var i = 0; i < Math.Min((int)total, 1000); i++)
         {
-            var text = Win32.SendGetText(hwnd, Win32.CB_GETLBTEXTLEN, Win32.CB_GETLBTEXT, i, true) ?? "";
+            var text = Program.ComboLabel(hwnd, i) ?? "";
             var item = tree.Add(Child("listitem", text, SyntheticItem, i, combo.Depth + 2, [.. under, list.Index]));
             item.Selected = i == chosen;
             if (!editValueRead && i == chosen && string.IsNullOrEmpty(combo.Value)) combo.Value = text;
@@ -1012,7 +1012,7 @@ unsafe sealed partial class ComUia
                 return list;
             }
             var (found, item) = MenuSearch.Find(root, Children, e => CachedInt(e, ControlTypeProperty) == 50011 /* MenuItem */,
-                e => CachedString(e, NameProperty) ?? "", e => CachedString(e, AutomationIdProperty) ?? "", name, automationId);
+                e => CachedString(e, NameProperty) ?? "", e => CachedString(e, AutomationIdProperty) ?? "", name, automationId, name => Program.MenuText(name));
             if (found) kept = item;
             return kept;
         }

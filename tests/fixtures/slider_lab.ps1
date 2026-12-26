@@ -41,16 +41,20 @@ namespace Fixture
     }
     public class DrawnBar : System.Windows.Forms.TrackBar
     {
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool ValidateRect(IntPtr h, IntPtr rect);
         protected override void WndProc(ref System.Windows.Forms.Message m)
         {
-            base.WndProc(ref m);
-            if (m.Msg != 0x000F && m.Msg != 0x0318) return; // WM_PAINT, WM_PRINTCLIENT
-            using (var graphics = m.Msg == 0x0318 ? System.Drawing.Graphics.FromHdc(m.WParam) : System.Drawing.Graphics.FromHwnd(Handle))
+            if (m.Msg == 0x0014) { m.Result = (IntPtr)1; return; } // WM_ERASEBKGND: painted in one go, never seen without its text
+            if (m.Msg != 0x000F && m.Msg != 0x0318) { base.WndProc(ref m); return; } // WM_PAINT, WM_PRINTCLIENT
+            using (var picture = new System.Drawing.Bitmap(ClientSize.Width, ClientSize.Height))
+            using (var canvas = System.Drawing.Graphics.FromImage(picture))
             using (var font = new System.Drawing.Font("Segoe UI", 14))
             {
-                graphics.FillRectangle(System.Drawing.Brushes.White, ClientRectangle);
-                graphics.DrawString("Slide to pay 7 EUR", font, System.Drawing.Brushes.Black, 60, 8);
+                canvas.Clear(System.Drawing.Color.White);
+                canvas.DrawString("Slide to pay 7 EUR", font, System.Drawing.Brushes.Black, 60, 8);
+                using (var graphics = m.Msg == 0x0318 ? System.Drawing.Graphics.FromHdc(m.WParam) : System.Drawing.Graphics.FromHwnd(Handle)) graphics.DrawImageUnscaled(picture, 0, 0);
             }
+            if (m.Msg == 0x000F) ValidateRect(Handle, IntPtr.Zero);
         }
     }
     public class QuietForm : System.Windows.Forms.Form { protected override bool ShowWithoutActivation { get { return true; } } }

@@ -19,7 +19,7 @@ public class CommandProofTests
     [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
 
     static Outcome ButtonClick(nint button) =>
-        (Outcome)typeof(Program).GetMethod("ButtonClick", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, [button])!;
+        (Outcome)typeof(Program).GetMethod("ButtonClick", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, [button, null])!;
 
     [Fact]
     public void A_push_button_click_handled_by_its_window_is_proved()

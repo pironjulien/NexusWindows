@@ -614,6 +614,9 @@ static partial class McpServer
         if (already.Count == 1 && Str(step, "futureIntent") == "toggle" && already[0]["checked"] == null && Str(already[0], "role") != "radio")
             throw new ActionRefusedException("Target exposes no checked state; nothing was sent");
         if (already.Count == 1 && Bool(already[0], "visible")) return before;
+        // An option of a combo box, or a line of a list, read by messages: it is chosen at its rank wherever it is laid out, and
+        // has no place on screen to be scrolled to (« choose an option », answered to a click on that very option).
+        if (already.Count == 1 && Str(step, "kind") == "click" && PlainClick(step) && already[0]["runtimeId"] is JsonArray read && RuntimeIdInts(read) is [ComUia.Synthetic, _, ComUia.SyntheticItem, _]) return before;
         // Text and keys for an edit field that already has the keyboard focus go to that focus, wherever the field is laid
         // out: an editor's input sink is kept out of view on purpose (VS Code's Monaco textarea, Chromium: « Target still
         // out of view after scrolling » in 11 VS Code runs of the full runs of 16-17/12/2026, though the focus was there).
