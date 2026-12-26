@@ -72,21 +72,44 @@ static partial class ChromiumInput
     }
     /// <summary>The hand-off before an item of a browser's own menu that opens a page (Edge's « Paramètres »): the browser
     /// brings itself in front then, even without its launch right (55 ms, 15/12/2026).</summary>
-    internal static void RequireFirstActivationAgreement(nint window)
+    internal static void RequireFirstActivationAgreement(nint window) => RequireFirstActivationAgreement(Win32.ProcessOf(Top(window)));
+    internal static void RequireFirstActivationAgreement(uint pid)
     {
-        if (!Agreed.Contains(Win32.ProcessOf(Top(window))) && !firstActivationAgreed)
-            throw new ForegroundNeededException("an item of the browser's own menu brings the browser in front when it opens a page", briefLease: false,
-                "open that page from the address bar: setValue its address (edge://settings, chrome://settings, or the site), then key enter on it; for another command, send its shortcut with key");
+        if (!Agreed.Contains(pid) && !firstActivationAgreed)
+            throw OwnMenuRefused(ChromiumReveal.Browsers.Contains(Program.ProcessName(pid)), keyGoes: Primed.Contains(pid) || LaunchRight.None(pid));
+    }
+    // Both routes end with a key: before a key can go, they are what will work, never what works now (the reviewer's lab of
+    // 26/12/2026: the first key refused, then this refusal advised sending one).
+    internal static ForegroundNeededException OwnMenuRefused(bool browser, bool keyGoes)
+    {
+        var route = browser ? "open that page from the address bar: setValue its address (edge://settings, chrome://settings, or the site), then key enter on it; for another command, send its shortcut with key"
+            : "send the command's own shortcut with key, when it has one";
+        return new(browser ? "an item of the browser's own menu brings the browser in front when it opens a page"
+            : "this item belongs to a menu of the application's window, not of its page, and choosing it may bring the application in front", briefLease: false,
+            instead: keyGoes ? route : null, later: keyGoes ? null : "once the user has pressed a key or clicked anywhere, in their own window too, " + route);
     }
     // The first input refused because Windows would let the application come in front: what to do instead of looping (an
-    // agent of the WindowsAgentArena rehearsal of 26/12/2026 went round VS Code's palette, menus and a relaunch).
+    // agent of the WindowsAgentArena rehearsal of 26/12/2026 went round VS Code's palette, menus and a relaunch). A select
+    // names no other route: on a native list, expand then a click on the option, and setValue, changed nothing (lab of
+    // 26/12/2026, 3 of 3 and 2 of 2).
     internal static ForegroundNeededException FirstInputRefused(string purpose) => new(
         "nobody has pressed a key or clicked since this application started, so Windows would let its first background input bring it in front", briefLease: false,
-        (purpose == "keys" ? "instead of a key, click what it would trigger (the button, link, menu item, or the highlighted item of a list or palette instead of Enter), or run it with menu when the window has a menu bar"
-            : purpose == "select" ? "expand the list, then click its option"
-            : purpose == "focus" ? "no click is needed to write in a field: setValue writes it directly"
-            : "setValue writes the field directly (the whole value)")
-        + "; and this very step goes in the background by itself once the user has pressed a key or clicked anywhere, in their own window too");
+        instead: purpose switch
+        {
+            "keys" => "instead of a key, click what it would trigger (the button, link, menu item, or the highlighted item of a list or palette instead of Enter), or run it with menu when the window has a menu bar",
+            "select" => null,
+            "focus" => "no click is needed to write in a field: setValue writes it directly",
+            _ => "setValue writes the field directly (the whole value)",
+        },
+        later: "this very step goes in the background by itself once the user has pressed a key or clicked anywhere, in their own window too");
+    /// <summary>How a simulated activation goes: sent as it is, under Windows' foreground lock, or refused before anything is
+    /// sent. A process's first one could use its launch right and come in front: it is sent only after the user's yes or when
+    /// that right is known to be gone, otherwise under the lock, which is asked for in that case alone.</summary>
+    internal enum FirstInput { Send, Locked, Refused }
+    internal static FirstInput DecideFirstInput(bool primed, bool agreed, Func<bool> noLaunchRight, Func<bool> takeLock) =>
+        primed || agreed || noLaunchRight() ? FirstInput.Send : takeLock() ? FirstInput.Locked : FirstInput.Refused;
+    /// <summary>This process had its first simulated activation. Never the user's yes (Agreed).</summary>
+    internal static void Prime(uint pid) => Primed.Add(pid);
     /// <summary>Whether this process already had its first simulated activation in this engine session.</summary>
     internal static bool PrimedProcess(uint pid) => Primed.Contains(pid);
 
@@ -278,7 +301,10 @@ static partial class ChromiumInput
         // every first activation waits for a quiet moment, whatever the age of the process.
         if (first) JulienPause.ThrowIfActive(quietMs);
         EmergencyStop.ThrowIfStopped();
-        using var hold = first && !firstActivationAgreed && !LaunchRight.None(pid) ? LaunchRight.Hold() ?? throw FirstInputRefused(purpose) : null;
+        IDisposable? taking = null;
+        var route = DecideFirstInput(!first, firstActivationAgreed, () => LaunchRight.None(pid), () => (taking = LaunchRight.Hold()) != null);
+        using var hold = taking;
+        if (route == FirstInput.Refused) throw FirstInputRefused(purpose);
         var noted = Win32.GetForegroundWindow();
         var input = Win32.Probe().LastInput;
         var taken = false;
@@ -308,7 +334,7 @@ static partial class ChromiumInput
                     Activate(top);
                     TakeTargetFocus();
                 }
-                Primed.Add(pid);
+                Prime(pid);
                 hold?.Dispose(); // the right is used up without the foreground: the input itself needs no lock
             }
             if (Top(Win32.GetForegroundWindow()) == top)

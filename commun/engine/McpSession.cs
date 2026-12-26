@@ -567,9 +567,15 @@ static partial class McpServer
         return step;
     }
     // The highlighted option of a page's list (VS Code's command palette) reads selected before it is chosen: « selected »
-    // proves nothing of a click on it (« = already satisfied », nothing sent, 26/12/2026). See PageMenu.HighlightedOption.
+    // proves nothing of a click on it (« = already satisfied », nothing sent, 26/12/2026). See PageMenu.HighlightedOption,
+    // whose rule this is, the lists that accept several selections left out.
     internal static bool HighlightedOption(JsonObject snapshot, JsonObject target) =>
-        Str(target, "role") == "listitem" && Bool(target, "selected") && Bool(target, "focused") && InWebPage(snapshot, target);
+        Str(target, "role") == "listitem" && Bool(target, "selected") && Bool(target, "focused") && InWebPage(snapshot, target) && !InMultiSelectList(snapshot, target);
+    static bool InMultiSelectList(JsonObject snapshot, JsonObject target)
+    {
+        var above = (target["ancestors"] as JsonArray ?? []).Select(i => i!.GetValue<int>()).ToHashSet();
+        return Elements(snapshot).OfType<JsonObject>().Any(e => Bool(e, "multiSelect") && above.Contains((int)Number(e, "index", -1)));
+    }
     // What proves that a click on a suggestion of a search box, or a select on their list, chose it: its popup has closed.
     // The item reads selected while nothing is chosen yet (Program.SuggestionsPopup). Null for any other step or target.
     internal static JsonObject? SuggestionsClosed(JsonObject snapshot, JsonObject step, JsonObject? target)

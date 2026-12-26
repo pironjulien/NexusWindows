@@ -49,8 +49,11 @@ static class PageMenu
     internal static bool InPage(Node item, List<Node> nodes) => item.FrameworkId == "Chrome" && item.Ancestors.Any(i => nodes[i].Role == "document" && nodes[i].AutomationId.Equals("RootWebArea", StringComparison.OrdinalIgnoreCase));
 
     // The highlighted option of a page's list (VS Code's command palette, a site's suggestions): already selected, so
-    // SelectionItem.Select does nothing, while a click chooses it. Its MSAA default action is that click.
-    internal static bool HighlightedOption(Node item, List<Node> nodes) => item.Role == "listitem" && item.Selected == true && item.Focused && InPage(item, nodes);
+    // SelectionItem.Select does nothing, while a click chooses it. Its MSAA default action is that click. Never in a list that
+    // accepts several selections: there the option was really chosen (the engine's own click gives it the focus), and one more
+    // click takes it off (lab of 26/12/2026, 6 of 6).
+    internal static bool HighlightedOption(Node item, List<Node> nodes) => item.Role == "listitem" && item.Selected == true && item.Focused && InPage(item, nodes)
+        && !item.Ancestors.Any(i => nodes[i].MultiSelect);
 
     // The page's own menu bar item of that name, null when the window has none (another kind of menu, or no menu).
     internal static Node? BarItem(List<Node> nodes, string label)

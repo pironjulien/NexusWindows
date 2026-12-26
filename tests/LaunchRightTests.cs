@@ -44,14 +44,13 @@ public class LaunchRightTests
     [InlineData("keys", "click what it would trigger")]
     [InlineData("type", "setValue")]
     [InlineData("append multiline text", "setValue")]
-    [InlineData("select", "expand the list")]
     [InlineData("focus", "setValue")]
     public void A_refused_first_input_names_the_background_route_that_works_now(string purpose, string route)
     {
         var refusal = ChromiumInput.FirstInputRefused(purpose);
         Assert.False(refusal.BriefLease); // never the automatic brief foreground
         Assert.Contains(route, refusal.Instead!);
-        Assert.Contains("goes in the background by itself once the user has pressed a key or clicked", refusal.Instead!);
+        Assert.Contains("goes in the background by itself once the user has pressed a key or clicked", refusal.Later!);
         Assert.StartsWith("Needs the foreground: ", refusal.Message);
         Assert.Contains("In the background now: ", refusal.Message);
         Assert.Contains("Otherwise ask the user's agreement", refusal.Message);
@@ -60,12 +59,95 @@ public class LaunchRightTests
         Assert.Contains("interface. Ask the user's agreement", new ForegroundNeededException("no route in this interface").Message);
     }
 
+    // On a native list, neither « expand, then click its option » nor setValue changed anything (reviewer's lab of 26/12/2026).
+    [Fact]
+    public void A_refused_first_select_names_no_route_that_does_not_work()
+    {
+        var refusal = ChromiumInput.FirstInputRefused("select");
+        Assert.Null(refusal.Instead);
+        Assert.DoesNotContain("In the background now", refusal.Message);
+        Assert.DoesNotContain("expand", refusal.Message);
+        Assert.Contains("goes in the background by itself once the user has pressed a key or clicked", refusal.Message);
+        Assert.Contains("Otherwise ask the user's agreement", refusal.Message);
+        var failed = McpServer.RoutineFailure(refusal, inputAttempted: false);
+        Assert.Null(failed["instead"]);
+        var next = Next(failed);
+        Assert.StartsWith("Later, without asking: this very step goes in the background by itself", next);
+        Assert.True(next.IndexOf("pressed a key", StringComparison.Ordinal) < next.IndexOf(HandOff.Ask(), StringComparison.Ordinal), next);
+    }
+    static string Next(JsonObject failed) =>
+        McpServer.BatchResponse(new McpServer.SessionState("claude"), new JsonArray(failed), 1, 0, "failed", null)["structuredContent"]!["next"]!.GetValue<string>();
+
+    // Whether a process's simulated activation is sent, goes under Windows' lock, or is refused; the lock, which holds back
+    // every application, is asked for only when it is needed.
+    [Theory]
+    [InlineData(true, false, false, false, "Send", false)] // had its first one already
+    [InlineData(false, true, false, false, "Send", false)] // the user said yes
+    [InlineData(false, false, true, false, "Send", false)] // no launch right left
+    [InlineData(false, false, false, true, "Locked", true)]
+    [InlineData(false, false, false, false, "Refused", true)]
+    public void A_first_input_is_sent_locked_or_refused(bool primed, bool agreed, bool noRight, bool lockGranted, string expected, bool lockAsked)
+    {
+        var asked = false;
+        Assert.Equal(expected, ChromiumInput.DecideFirstInput(primed, agreed, () => noRight, () => { asked = true; return lockGranted; }).ToString());
+        Assert.Equal(lockAsked, asked);
+    }
+
+    // A first key that went without asking is no yes for a browser's own menu item: only the user's yes is.
+    [Fact]
+    public void A_silent_first_input_is_not_the_users_yes()
+    {
+        const uint pid = 0xFFFFFFF1; // no process has it
+        var before = Assert.Throws<ForegroundNeededException>(() => ChromiumInput.RequireFirstActivationAgreement(pid));
+        Assert.Null(before.Instead); // no key can go yet
+        ChromiumInput.Prime(pid);
+        Assert.True(ChromiumInput.PrimedProcess(pid));
+        var after = Assert.Throws<ForegroundNeededException>(() => ChromiumInput.RequireFirstActivationAgreement(pid));
+        Assert.NotNull(after.Instead);
+        using (ChromiumInput.AgreeFirstActivation(true)) ChromiumInput.RequireFirstActivationAgreement(pid);
+        Assert.Throws<ForegroundNeededException>(() => ChromiumInput.RequireFirstActivationAgreement(pid));
+    }
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public void A_refused_menu_item_offers_a_key_only_when_a_key_can_go(bool browser, bool keyGoes)
+    {
+        var refusal = ChromiumInput.OwnMenuRefused(browser, keyGoes);
+        Assert.False(refusal.BriefLease);
+        Assert.Equal(keyGoes, refusal.Message.Contains("In the background now", StringComparison.Ordinal));
+        Assert.Contains("with key", (keyGoes ? refusal.Instead : refusal.Later)!);
+        Assert.Null(keyGoes ? refusal.Later : refusal.Instead);
+        if (!keyGoes) Assert.Contains("once the user has pressed a key or clicked", refusal.Later!);
+        // An Electron application has no address bar, and is no browser.
+        Assert.Equal(browser, refusal.Message.Contains("address bar", StringComparison.Ordinal));
+        Assert.Equal(browser, refusal.Message.Contains("browser", StringComparison.Ordinal));
+    }
+
+    // Electron 44 publishes process 0 for the elements of a page: the window's own process stands for it, never elsewhere.
+    [Theory]
+    [InlineData(1234, true, 1234u)]
+    [InlineData(1234, false, 1234u)]
+    [InlineData(0, true, 77u)]
+    [InlineData(0, false, 0u)]
+    public void A_page_control_without_a_process_belongs_to_its_window(int control, bool chromium, uint expected) =>
+        Assert.Equal(expected, Program.ChromiumControlProcess(control, chromium, 77));
+
+    [Fact]
+    public void A_control_of_no_known_process_has_no_birth()
+    {
+        Assert.Equal(Program.ProcessStartedUtc((uint)Environment.ProcessId), Program.ChromiumControlStartedUtc(Environment.ProcessId, 0));
+        Assert.Null(Program.ChromiumControlStartedUtc(0, 0));
+    }
+
     [Fact]
     public void The_answer_gives_that_route_before_the_hand_off()
     {
         var failed = McpServer.RoutineFailure(ChromiumInput.FirstInputRefused("keys"), inputAttempted: false);
         Assert.Contains("palette", failed["instead"]!.GetValue<string>());
-        var next = McpServer.BatchResponse(new McpServer.SessionState("claude"), new JsonArray(failed), 1, 0, "failed", null)["structuredContent"]!["next"]!.GetValue<string>();
+        var next = Next(failed);
         Assert.StartsWith("First, without the user, in the background: ", next);
         Assert.True(next.IndexOf("palette", StringComparison.Ordinal) < next.IndexOf(HandOff.Ask(), StringComparison.Ordinal), next);
     }
@@ -86,23 +168,25 @@ public class LaunchRightTests
     // VS Code's command palette (WindowsAgentArena rehearsal of 26/12/2026): its highlighted command reads selected and
     // focused; the click on it answered « = already satisfied » and nothing was sent.
     [Theory]
-    [InlineData(true, true, true, false)] // highlighted: a click chooses it, « selected » proves nothing
-    [InlineData(true, false, true, true)] // merely selected: the exact state asked for, as before
-    [InlineData(false, false, true, true)]
-    [InlineData(true, true, false, true)] // the browser's own list, not a page
-    public void A_click_on_a_highlighted_option_is_never_already_done(bool selected, bool focused, bool page, bool expectsSelected)
+    [InlineData(true, true, true, false, false)] // highlighted: a click chooses it, « selected » proves nothing
+    [InlineData(true, false, true, false, true)] // merely selected: the exact state asked for, as before
+    [InlineData(false, false, true, false, true)]
+    [InlineData(true, true, false, false, true)] // the browser's own list, not a page
+    [InlineData(true, true, true, true, true)] // a list that accepts several selections: one more click would take it off
+    public void A_click_on_a_highlighted_option_is_never_already_done(bool selected, bool focused, bool page, bool several, bool expectsSelected)
     {
         var snapshot = new JsonObject
         {
             ["elements"] = new JsonArray(
                 new JsonObject { ["index"] = 0, ["role"] = "window", ["name"] = "Code", ["automationId"] = "", ["ancestors"] = new JsonArray() },
                 new JsonObject { ["index"] = 1, ["role"] = "document", ["name"] = "Code", ["automationId"] = page ? "RootWebArea" : "", ["ancestors"] = new JsonArray(0) },
-                new JsonObject { ["index"] = 2, ["role"] = "listitem", ["name"] = "Select All, Control+A", ["automationId"] = "", ["selected"] = selected, ["focused"] = focused, ["visible"] = true, ["runtimeId"] = new JsonArray(42, 2), ["ancestors"] = new JsonArray(0, 1) }),
+                new JsonObject { ["index"] = 3, ["role"] = "list", ["name"] = "Commands", ["automationId"] = "", ["multiSelect"] = several, ["ancestors"] = new JsonArray(0, 1) },
+                new JsonObject { ["index"] = 2, ["role"] = "listitem", ["name"] = "Select All, Control+A", ["automationId"] = "", ["selected"] = selected, ["focused"] = focused, ["visible"] = true, ["runtimeId"] = new JsonArray(42, 2), ["ancestors"] = new JsonArray(0, 1, 3) }),
         };
         var step = McpServer.NormalizeStep(new McpServer.SessionState("claude"), snapshot, new JsonObject { ["kind"] = "click", ["target"] = "Select All, Control+A" });
         Assert.Equal(expectsSelected, (step["expect"] as JsonObject)?["field"]?.GetValue<string>() == "selected");
-        var nodes = new List<Node> { N(0, "window", "Code"), N(1, "document", "Code", page ? "RootWebArea" : "", 0), N(2, "listitem", "Select All", "", 0, 1) };
-        nodes[2].Selected = selected; nodes[2].Focused = focused;
-        Assert.Equal(!expectsSelected, PageMenu.HighlightedOption(nodes[2], nodes));
+        var nodes = new List<Node> { N(0, "window", "Code"), N(1, "document", "Code", page ? "RootWebArea" : "", 0), N(2, "list", "Commands", "", 0, 1), N(3, "listitem", "Select All", "", 0, 1, 2) };
+        nodes[2].MultiSelect = several; nodes[3].Selected = selected; nodes[3].Focused = focused;
+        Assert.Equal(!expectsSelected, PageMenu.HighlightedOption(nodes[3], nodes));
     }
 }

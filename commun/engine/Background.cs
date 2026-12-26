@@ -14,12 +14,21 @@ sealed class GuardRailException(string message) : ActionRefusedException(message
 // BriefLease false: never the automatic brief foreground lease of a refused key (McpRoutines.BriefForegroundKey); only the
 // hand-off, then foreground:true after the user's yes.
 // Instead: what works in the background right now for the same purpose, said first (a refusal without it sent an agent
-// round in circles).
-sealed class ForegroundNeededException(string reason, bool briefLease = true, string? instead = null) : ActionRefusedException(
-    $"Needs the foreground: {reason.TrimEnd('.')}. {(instead == null ? "Ask" : $"In the background now: {instead}. Otherwise ask")} the user's agreement, then repeat this step with foreground:true (real mouse and keyboard, foreground given back after); nothing was sent")
+// round in circles): only a route measured in the very state of the refusal. Later: what will work without asking, and when.
+sealed class ForegroundNeededException(string reason, bool briefLease = true, string? instead = null, string? later = null) : ActionRefusedException(
+    $"Needs the foreground: {reason.TrimEnd('.')}. {(instead == null ? "" : $"In the background now: {instead}. ")}{(later == null ? "" : $"Later, without asking: {later}. ")}{(instead == null && later == null ? "Ask" : "Otherwise ask")} the user's agreement, then repeat this step with foreground:true (real mouse and keyboard, foreground given back after); nothing was sent")
 {
     public bool BriefLease { get; } = briefLease;
     public string? Instead { get; } = instead;
+    public string? Later { get; } = later;
+    /// <summary>What the step's result carries of this refusal.</summary>
+    public void WriteTo(System.Text.Json.Nodes.JsonObject result)
+    {
+        result["needsForeground"] = true;
+        if (!BriefLease) result["briefLease"] = false;
+        if (Instead != null) result["instead"] = Instead;
+        if (Later != null) result["later"] = Later;
+    }
 }
 
 readonly record struct Outcome(string Technique, string Mechanism, string Effect);

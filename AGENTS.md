@@ -34,6 +34,9 @@
   `commun\benchmarks\windows`; `RECETTES.md` lists the proven techniques and the state of each profile). It starts
   after 120 s without keyboard or mouse and stops at the user's first input; a foreground (intrusive) bench runs only
   while the user is away.
+- The hand-off before the first simulated activation of a Chromium or Electron app is asked only when its window could
+  really come in front (Julien's agreement of 26/12/2026, which narrows his rule of 14/12/2026: always asked). Payments,
+  sendings and deletions keep their own agreement. The measured cases are in `commun/engine/LaunchRight.cs`.
 - Declined, do not propose again: a COM driver for Word/Excel (they go through the UI or the docx/xlsx skills) and a
   visible agent cursor.
 - The brief flash menus at the top left while an app is driven in the background are accepted; never move or rearrange

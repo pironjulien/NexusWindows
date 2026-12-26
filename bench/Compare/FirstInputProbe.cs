@@ -30,12 +30,18 @@ internal static class FirstInputProbe
         <label>Notes <textarea id="notes" rows="3"></textarea></label>
         <input id="q" role="combobox" aria-label="Command" aria-expanded="true" aria-controls="list" aria-activedescendant="o1">
         <div role="listbox" aria-label="Commands" id="list"><div role="option" id="o1" aria-selected="true" tabindex="-1">Run Alpha</div><div role="option" id="o2" aria-selected="false" tabindex="-1">Run Beta</div></div>
+        <div role="listbox" aria-label="Reports" aria-multiselectable="true"><div role="option" aria-selected="true" tabindex="-1">Report A</div><div role="option" aria-selected="false" tabindex="-1">Report B</div></div>
+        <label>Flavour <select id="flavour"><option>Vanilla</option><option>Mint</option></select></label>
+        <button id="go">Lab Button</button> <a id="link" href="#there">Lab Link</a>
         <script>
         const seen = []; const note = t => { seen.push(t); document.title = seen.join(' '); };
         addEventListener('keydown', e => note('key:' + e.key));
         document.getElementById('tools').onclick = () => { document.getElementById('menu').classList.toggle('open'); note('menu'); };
         document.getElementById('palette').onclick = () => note('palette');
         document.getElementById('o1').onclick = () => note('alpha'); document.getElementById('o2').onclick = () => note('beta');
+        for (const o of document.querySelectorAll('[aria-multiselectable] [role=option]')) o.onclick = () => { const on = o.getAttribute('aria-selected') !== 'true'; o.setAttribute('aria-selected', on); o.focus(); note(o.textContent.slice(-1) + (on ? ':on' : ':off')); };
+        document.getElementById('flavour').onchange = e => note('flavour:' + e.target.value);
+        document.getElementById('go').onclick = () => note('button'); document.getElementById('link').onclick = () => note('link');
         document.getElementById('q').focus(); // the first option highlighted, as in a command palette
         document.getElementById('notes').addEventListener('input', e => { clearTimeout(window.later); window.later = setTimeout(() => note('text:' + e.target.value), 1200); }); // the title, the page's own name, never changes during a text
         </script></body></html>
@@ -53,7 +59,7 @@ internal static class FirstInputProbe
         using var flashes = new FlashCount();
         string[] apps = ["edge", "chrome", "electron"];
         string[] starts = ["front", "quiet", "unattended", "launched", "moved", "clicked", "early", "typed", "regranted", "idle"];
-        string[] routes = ["raw", "rawlock", "rawlock2", "rawallow", "key", "keyspawn", "text", "text2", "menuitem", "option", "address", "settings"];
+        string[] routes = ["raw", "rawlock", "rawlock2", "rawallow", "key", "keyspawn", "text", "text2", "menuitem", "option", "multi", "select", "instead", "address", "settings"];
         foreach (var app in apps)
             foreach (var start in starts)
                 foreach (var route in routes)
@@ -62,7 +68,7 @@ internal static class FirstInputProbe
                     if (only.Length > 0 && !only.Any(o => Matches(id, o))) continue;
                     if (only.Length == 0 && start == "idle") continue; // 205 s each: named explicitly
                     if (route is "address" or "settings" && app != "edge") continue;
-                    if (route is "text" or "text2" or "menuitem" or "option" && app != "electron") continue; // a covered browser page is not published
+                    if (route is "text" or "text2" or "menuitem" or "option" or "multi" or "select" or "instead" && app != "electron") continue; // a covered browser page is not published
                     if (app == "electron" && electron == null) continue;
                     for (var round = 1; round <= (start == "idle" ? 1 : rounds); round++)
                     {
@@ -192,6 +198,9 @@ internal static class FirstInputProbe
                 "key" or "keyspawn" => [new() { ["kind"] = "key", ["key"] = "f8" }],
                 "text" or "text2" => [new() { ["kind"] = "typeText", ["target"] = "edit:Notes", ["text"] = "hello lab" }],
                 "menuitem" => [new() { ["kind"] = "click", ["target"] = "menuitem:Tools" }],
+                "multi" => [new() { ["kind"] = "click", ["target"] = "listitem:Report B" }],
+                "select" => [new() { ["kind"] = "select", ["target"] = "combobox:Flavour", ["option"] = "Mint" }],
+                "instead" => [new() { ["kind"] = "click", ["target"] = "button:Lab Button" }],
                 "option" => [new() { ["kind"] = "click", ["target"] = "listitem:Run Alpha" }],
                 "address" => [new() { ["kind"] = "setValue", ["target"] = "edit:Barre d’adresse et de recherche", ["value"] = "edge://version" }, new() { ["kind"] = "key", ["target"] = "edit:Barre d’adresse et de recherche", ["key"] = "enter" }],
                 _ => [new() { ["kind"] = "click", ["target"] = "button:Paramètres et plus (Alt+F)" }],
@@ -204,6 +213,20 @@ internal static class FirstInputProbe
                 await Task.Delay(600);
                 await nexus.CallAsync("look", new JsonObject { ["window"] = (long)hwnd }, 60);
                 text += " || " + await Send(hwnd, [new() { ["kind"] = "click", ["target"] = "menuitem:Lab Palette" }]);
+            }
+            // multi: the same click twice more on an option of a list that accepts several selections, never taken off, then on
+            // the option selected since the start.
+            if (route == "multi")
+                foreach (var again in new[] { "Report B", "Report B", "Report A" }) text += " || " + await LookAndSend(hwnd, new() { ["kind"] = "click", ["target"] = "listitem:" + again });
+            // instead: the other routes a refused key names (a link, the menu step).
+            if (route == "instead")
+                text += " || " + await LookAndSend(hwnd, new() { ["kind"] = "click", ["target"] = "link:Lab Link" }) + " || " + await LookAndSend(hwnd, new() { ["kind"] = "menu", ["path"] = "Tools > Lab Palette" });
+            // select: refused, the very step again once the user has pressed a key, as its refusal says.
+            if (route == "select" && text.StartsWith("[handOff]", StringComparison.Ordinal))
+            {
+                observer.Mark("user key"); Native.keybd_event(0xE8, 0, 0, 0); Native.keybd_event(0xE8, 0, 2, 0);
+                await Task.Delay(1500);
+                text += " || " + await LookAndSend(hwnd, steps[0].DeepClone().AsObject());
             }
             if (route == "settings")
             {
@@ -239,6 +262,13 @@ internal static class FirstInputProbe
                 text += $" || UI Automation process of the field: {field?.Current.ProcessId}, of the window: {Native.ProcessOf(hwnd)}";
             }
             return text + (look.IsError ? " (look: " + look.Text.Split('\n')[0] + ")" : "");
+        }
+
+        async Task<string> LookAndSend(nint hwnd, JsonObject step)
+        {
+            await Task.Delay(600);
+            await nexus.CallAsync("look", new JsonObject { ["window"] = (long)hwnd }, 60);
+            return await Send(hwnd, [step]);
         }
 
         async Task<string> Send(nint hwnd, JsonObject[] steps)

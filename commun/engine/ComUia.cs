@@ -32,13 +32,13 @@ unsafe sealed partial class ComUia
         HelpTextProperty = 30013, IsPasswordProperty = 30019, NativeWindowHandleProperty = 30020, IsOffscreenProperty = 30022, FrameworkIdProperty = 30024,
         IsExpandCollapseAvailable = 30028, IsInvokeAvailable = 30031, IsSelectionItemAvailable = 30036, IsSelectionAvailable = 30037,
         IsTextAvailable = 30040, IsToggleAvailable = 30041, IsValueAvailable = 30043, ValueValueProperty = 30045,
-        ExpandCollapseStateProperty = 30070, SelectionItemIsSelectedProperty = 30079, ToggleStateProperty = 30086;
+        SelectionCanSelectMultipleProperty = 30060, ExpandCollapseStateProperty = 30070, SelectionItemIsSelectedProperty = 30079, ToggleStateProperty = 30086;
     static readonly int[] TreeProperties =
     [
         RuntimeIdProperty, BoundingRectangleProperty, ProcessIdProperty, ControlTypeProperty, NameProperty, HasKeyboardFocusProperty,
         IsEnabledProperty, AutomationIdProperty, HelpTextProperty, IsPasswordProperty, NativeWindowHandleProperty, IsOffscreenProperty, FrameworkIdProperty,
         IsExpandCollapseAvailable, IsInvokeAvailable, IsSelectionItemAvailable, IsSelectionAvailable, IsTextAvailable, IsToggleAvailable,
-        IsValueAvailable, ValueValueProperty, ExpandCollapseStateProperty, SelectionItemIsSelectedProperty, ToggleStateProperty,
+        IsValueAvailable, ValueValueProperty, ExpandCollapseStateProperty, SelectionItemIsSelectedProperty, SelectionCanSelectMultipleProperty, ToggleStateProperty,
         AccessKeyProperty, LegacyIAccessibleStateProperty, // guard rails: Alt shortcut and default button (STATE_SYSTEM_DEFAULT)
     ];
     const int TreeScopeElement = 1, TreeScopeChildren = 2, TreeScopeSubtree = 7;
@@ -571,6 +571,7 @@ unsafe sealed partial class ComUia
             Disabled = CachedBool(element, IsEnabledProperty) == false, Focused = CachedBool(element, HasKeyboardFocusProperty) == true,
             Password = password, RuntimeId = CachedIntArray(element, RuntimeIdProperty) ?? [],
             Selected = CachedBool(element, IsSelectionItemAvailable) == true ? CachedBool(element, SelectionItemIsSelectedProperty) : null,
+            MultiSelect = hasSelection && CachedBool(element, SelectionCanSelectMultipleProperty) == true,
             Checked = check, NativeWindow = nativeWindow, FrameworkId = framework, ProcessId = CachedInt(element, ProcessIdProperty) ?? 0,
             HasInvoke = CachedBool(element, IsInvokeAvailable) == true, HasToggle = CachedBool(element, IsToggleAvailable) == true,
             HasText = hasText, Bounds = Bounds(element), Offscreen = CachedBool(element, IsOffscreenProperty) == true,
@@ -1208,6 +1209,9 @@ sealed class Node
     public bool Disabled, Focused, Password, ValueTruncated, HasInvoke, HasToggle, HasText, Offscreen, IsDefault, Editable;
     // Unreadable: the provider failed to describe this element's children (TreeReadFallback); the subtree is missing.
     public bool Unreadable;
+    // MultiSelect: a list that accepts several selections (aria-multiselectable in a page): a click on a selected item of it
+    // may deselect it.
+    public bool MultiSelect;
     public string AccessKey = "";
     public bool? Selected, Checked, Expanded;
     public nint NativeWindow;

@@ -144,10 +144,11 @@ code or create a second client for an ordinary task. A step is `kind` + its fiel
   NexusBrowser installed: read and drive the page with NexusBrowser's `browser_*` tools. Otherwise relay `handOff.ask`
   word for word; only after the user's yes, look again with `foreground=true` (one read with the browser in front,
   their window given back at once). Never bring a browser forward without that yes.
-- Chromium/Electron apps: a first typing or key refused with `instead` (nobody pressed a key or clicked since the app
-  started, so it could come in front): do what `instead` says, without the user. `setValue`, `check`, `click` on a
-  button, a link, a page's menu item or the highlighted entry of a palette (instead of Enter) need no activation. The
-  same step goes by itself once the user has pressed a key or clicked anywhere; `handOff.ask` is the last resort.
+- Chromium/Electron apps: a first typing, key or `select` refused (nobody pressed a key or clicked since the app
+  started, so it could come in front): do what `instead` says, when it is there, without the user. `setValue`, `check`,
+  `click` on a button, a link, a page's menu item or the highlighted entry of a palette (instead of Enter) need no
+  activation. `later` says what goes by itself once the user has pressed a key or clicked anywhere; `handOff.ask` is the
+  last resort.
 - Elevated windows (regedit, an administrator console, an elevated Task Manager): Windows keeps a non-elevated app
   from driving them. With NexusFree installed, the engine drives them through an elevated helper of its own, started
   on demand, with the same tools; without it, the step is refused and says so (never a hand-off: real input is

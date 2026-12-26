@@ -293,7 +293,8 @@ Windows' launch right, the same on Edge, Chrome and an Electron app of the bench
 | Never in front, no key and no click anywhere (a mouse move changes nothing) | 27 of 27, and it stayed in front |
 | Same, `AllowSetForegroundWindow` given to the user's application | 6 of 6 |
 | Same, `LockSetForegroundWindow` held during the activation (0.3 s is enough, the next inputs go without it) | 0 of 15 |
-| One key or one click anywhere, even 0.3 s after its start, or 205 s before the input | 0 of 48 |
+| One key or one click anywhere (0.3 s after its start in 9 of these trials, 205 s before the input in 3) | 0 of 39 |
+| Already came in front once, then covered by the user's window | 0 of 9 |
 | Started by NexusWindows' `launch` while the user worked in another application | 0 of 15 |
 
 Windows grants the lock only to a process that could take the foreground itself, which an engine no longer can once the
