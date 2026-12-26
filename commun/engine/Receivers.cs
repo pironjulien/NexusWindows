@@ -18,17 +18,30 @@ static partial class McpServer
         public JsonObject? Pressing => Among.Any(e => Str(e, "role") is "button" or "splitbutton") ? null : Leaf;
         // The buttons Enter may press although the focus is elsewhere: a window gives it to its default button.
         public List<JsonObject> Defaults { get; init; } = [];
+        // A line break typed as a character in a WPF window presses its default button, a focused button or link included: only
+        // the key itself presses that one.
+        public bool ToDefault { get; init; }
+        // Shift+Enter presses what Enter presses: a focused button everywhere, the default one in a classic or a WPF window.
+        // Web pages and the other toolkits make a line break of it.
+        public bool ShiftEnters { get; init; }
     }
     internal static Receivers KeyReceivers(JsonObject step, JsonObject observation, JsonObject? retained)
     {
         var all = Elements(observation).OfType<JsonObject>().Where(e => !Bool(e, "ocr")).ToList(); var found = FocusReceivers(step, observation, retained, all);
-        return found with { Defaults = DefaultButtons(step, observation, found.Leaf, all) };
+        var window = FocusWindow(step, found.Leaf, all);
+        var typed = Str(step, "kind") == "typeText" && Bool(step, "focusedText") && Str(step, "text", Str(step, "value")).IndexOfAny(['\r', '\n']) >= 0 && IsWpf(window);
+        var defaults = DefaultButtons(step, observation, found.Leaf, all, typed);
+        return found with { Defaults = defaults, ToDefault = typed && defaults.Count > 0, ShiftEnters = Str(found.Leaf, "role") is "button" or "splitbutton" or "link" || !OwnShiftEnter(window) && !(found.Leaf != null && IsPage(found.Leaf, observation, all)) };
     }
+    // The window that holds the native focus, else the one around the element that has it, else the driven window.
+    static nint FocusWindow(JsonObject step, JsonObject? leaf, List<JsonObject> all) => (nint)Number(step, "focusWindow") is var window && window != 0 ? window :
+        leaf != null && NativeOf(leaf, Natives(all)) is var around && around != 0 ? (nint)around : (nint)Number(Natives(all).MinBy(e => Number(e, "depth")), "nativeWindow");
+    static bool OwnShiftEnter(nint window) => Win32.ClassName(window) is var name && new[] { "Chrome_", "Cef", "Mozilla", "Windows.UI.", "ApplicationFrameWindow", "Microsoft.UI.", "WinUI", "Qt" }.Any(start => name.StartsWith(start, StringComparison.Ordinal));
     // From a surface, or an unknown focus, every button. From any other control (a field, a box, a list), the button that says it is
     // the default one, else each one with a native window of its own, as a dialog's: Windows Forms does not always publish which it is.
-    static List<JsonObject> DefaultButtons(JsonObject step, JsonObject observation, JsonObject? leaf, List<JsonObject> all)
+    static List<JsonObject> DefaultButtons(JsonObject step, JsonObject observation, JsonObject? leaf, List<JsonObject> all, bool toDefault)
     {
-        if (leaf != null && (Str(leaf, "role") is "button" or "splitbutton" or "link" or "menuitem" or "menu" || IsPage(leaf, observation, all) || TakesEnter((nint)Number(leaf, "nativeWindow")))) return [];
+        if (!toDefault && leaf != null && (Str(leaf, "role") is "button" or "splitbutton" or "link" or "menuitem" or "menu" || IsPage(leaf, observation, all) || TakesEnter((nint)Number(leaf, "nativeWindow")))) return [];
         var buttons = all.Where(e => Str(e, "role") is "button" or "splitbutton" && Bool(e, "visible", true) && !Bool(e, "disabled")).ToList();
         if (leaf == null ? step["focusPoint"] == null : HoldsReceiver(leaf) && !IsRows(leaf)) return buttons;
         var said = buttons.Where(e => Bool(e, "isDefault")).ToList();
@@ -39,11 +52,13 @@ static partial class McpServer
     static bool Multiline(nint window) => IsNativeField(window) && (Win32.Style(window) & 0x0004) != 0;
     static bool TakesEnter(nint window) => Multiline(window) && (Win32.Style(window) & 0x1000) != 0 && !Win32.ClassName(window).StartsWith("WindowsForms", StringComparison.Ordinal);
     static bool IsNativeField(nint window) => window != 0 && Win32.ClassName(window).Contains("EDIT", StringComparison.OrdinalIgnoreCase);
-    // A field, a list, a tree and a web page take the characters typed; so does any window that answers Windows so.
+    // A field, a list, a tree, a table and a web page take the characters typed; so does any window that answers Windows so.
+    // WPF's trees and tables pass them on, and so does a calendar everywhere.
     static bool KeepsText(JsonObject step, JsonObject observation, Receivers found, List<JsonObject> all)
     {
-        if (found.InField || step["focusPoint"] != null || found.Leaf is { } leaf && (IsRows(leaf) || Str(leaf, "role") is "spinner" or "listitem" or "treeitem" or "dataitem" or "menuitem" || IsPage(leaf, observation, all))) return true;
         var window = (nint)Number(step, "focusWindow");
+        if (found.InField || step["focusPoint"] != null || found.Leaf is { } leaf && (Str(leaf, "role") is "list" or "listitem" or "spinner" or "menuitem" || IsPage(leaf, observation, all) ||
+            Str(leaf, "role") is "table" or "datagrid" or "dataitem" or "tree" or "treeitem" && !IsWpf(FocusWindow(step, leaf, all)) && !all.Any(e => Str(e, "role") == "calendar" && Inside(leaf, e)))) return true;
         return window != 0 && !IsWpf(window) && Win32.Send(window, 0x0087 /* WM_GETDLGCODE */) is { } wants && (wants & (0x0080 | 0x0004) /* DLGC_WANTCHARS, DLGC_WANTALLKEYS */) != 0;
     }
     static bool IsWpf(nint window) => Win32.ClassName(window).StartsWith("HwndWrapper", StringComparison.Ordinal);
@@ -155,11 +170,14 @@ static partial class McpServer
         if (Bool(step["wheelAt"], "byPoint") || under.Any(e => Number(e, "nativeWindow") != 0)) return under;
         var natives = Natives(all);
         // What scrolls by itself in a window of its own keeps the wheel; any other window may pass it to the one around it, a
-        // field of one line and a scroll bar included.
-        var scrolls = hits.Where(e => (nint)Number(e, "nativeWindow") is var own && own != 0 && (IsRows(e) || Str(e, "role") is "combobox" or "spinner" || (IsNativeField(own) ? Multiline(own) : Str(e, "role") == "document"))).ToList();
+        // field of one line, a scroll bar, a calendar and a table without a vertical scroll bar included.
+        bool Scrolls(JsonObject rows, nint own) => Str(rows, "role") != "calendar" && (Str(rows, "role") is not ("table" or "datagrid") || Win32.ClassName(own).Contains("SysListView32", StringComparison.OrdinalIgnoreCase) ||
+            all.Any(e => Str(e, "role") == "scrollbar" && Bool(e, "visible", true) && !Bool(e, "disabled") && Inside(e, rows) && e["bounds"] is JsonArray { Count: 4 } b && b[3]!.GetValue<double>() > b[2]!.GetValue<double>()));
+        var scrolls = hits.Where(e => (nint)Number(e, "nativeWindow") is var own && own != 0 && (IsRows(e) && Scrolls(e, own) || Str(e, "role") is "combobox" or "spinner" || (IsNativeField(own) ? Multiline(own) : Str(e, "role") == "document"))).ToList();
         var windows = (under.Count > 0 ? under.Select(e => NativeOf(e, natives)) : (scrolls.Count > 0 ? scrolls : hits).Select(e => (long)Number(e, "nativeWindow"))).Where(w => w != 0).ToHashSet();
         var drawn = all.Where(e => Str(e, "role") == "slider" && Bool(e, "visible", true) && Number(e, "nativeWindow") == 0 && windows.Contains(NativeOf(e, natives))).ToList();
-        var focused = all.Where(e => Bool(e, "focused") && !HoldsReceiver(e)).ToList();
+        // The focus reported in another window (a cell of a grid) does not say which slider this one gives the wheel to.
+        var focused = all.Where(e => Bool(e, "focused") && !HoldsReceiver(e) && drawn.Any(slider => NativeOf(slider, natives) == NativeOf(e, natives))).ToList();
         return [.. under.Concat(focused.Count == 0 ? drawn : drawn.Where(of(focused).Contains)).Distinct()];
     }
     // Toolkits that find the control under the wheel by its point, or whose container is scrolled by UI Automation (Pointer.cs).
@@ -170,7 +188,7 @@ static partial class McpServer
     static List<JsonObject> PressedByKey(Receivers receivers, string[] kinds, List<JsonObject> all, bool enter)
     {
         if (!kinds.Contains("submit") && !kinds.Contains("press")) return [];
-        if (Str(receivers.Leaf, "role") is "button" or "splitbutton" or "link") return [receivers.Leaf!];
+        if (Str(receivers.Leaf, "role") is "button" or "splitbutton" or "link") return [.. (receivers.ToDefault ? receivers.Defaults : []).Prepend(receivers.Leaf!).Distinct()];
         var composed = all.Where(e => Str(e, "role") is "slider" or "scrollbar" or "spinner" or "combobox" or "titlebar").ToList(); // their arrows never take the focus
         return [.. receivers.Among.Concat(enter && kinds.Contains("submit") ? receivers.Defaults : []).Distinct().Where(e => Bool(e, "visible", true) && !Bool(e, "disabled") && (Str(e, "role") is "button" or "splitbutton" ||
             kinds.Contains("submit") && Str(e, "role") == "link" || kinds.Contains("press") && (Str(e, "role") is "checkbox" or "radio" || Str(e, "role") == "custom" && IsControl(e))) &&
@@ -199,11 +217,16 @@ static partial class McpServer
     }
     // The character of an access key: published « Alt+S », or « S » by WPF.
     static string AccessKeyOf(JsonObject element) => Str(element, "accessKey").Replace(" ", "").ToLowerInvariant() is var key && key.StartsWith("alt+", StringComparison.Ordinal) ? key[4..] : key;
+    static readonly System.Text.RegularExpressions.Regex ShiftEnter = new(@"^shift(_[lr])?\+(enter|return|kp_enter|numpad_?enter)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
     // What a key or a typed text may press: Enter for a line break; a space presses a button that has the focus, and a text of
-    // spaces alone is the Space key.
+    // spaces alone is the Space key. « line »: Enter only with Shift, which no field sends its text with.
     static string[] PressKinds(JsonObject step, Receivers receivers, bool textUsesEnter)
     {
-        var kind = Str(step, "kind"); if (kind == "key") return GardeFous.KeyKinds(Str(step, "key"));
+        var kind = Str(step, "kind"); if (kind == "key")
+        {
+            var keys = GardeFous.KeyKinds(Str(step, "key"));
+            return receivers.ShiftEnters && !keys.Contains("submit") && Str(step, "key").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Any(chord => ShiftEnter.IsMatch(NormalizeKeyChord(chord))) ? [.. keys, "submit", "line"] : keys;
+        }
         if (kind != "typeText" && !(kind == "setValue" && textUsesEnter)) return [];
         var text = Str(step, "text", Str(step, "value")); var kinds = new List<string>();
         if (text.IndexOfAny(['\r', '\n']) >= 0) kinds.Add("submit");

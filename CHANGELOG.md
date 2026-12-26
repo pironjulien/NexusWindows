@@ -39,14 +39,23 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
   holds the native focus, with what it draws itself. When that cannot tell, or when a group reports the focus for a control
   inside it (web pages excepted), each slider or button that may receive it counts. A classic window that draws its own
   sliders may give the wheel to its focused one wherever the pointer is: that one is judged too, even when the step names
-  another slider. Lists, combo boxes and fields of several lines that have a window of their own keep the wheel; a field of
-  one line passes it on. Space on « Pay now » in such a window went out without the user's agreement. The text drawn on an
+  another slider. Lists, combo boxes, fields of several lines and tables with a vertical scroll bar that have a window of
+  their own keep the wheel; a field of one line, a calendar and a table without that bar pass it on. Space on « Pay now » in such a window went out without the user's agreement. The text drawn on an
   unnamed button is read for Enter and Space as for a click, and the answer says when no text could be read.
 - Enter typed from a field, a box, a list or a custom control is judged on the button the window gives it to: the default one,
   WPF's included, and each button of the dialog when none says it is (Windows Forms does not always tell). « Delete
-  permanently », or « Pay now » only painted on an unnamed button, was pressed without the user's agreement.
+  permanently », or « Pay now » only painted on an unnamed button, was pressed without the user's agreement. A line break
+  typed without a field in a WPF window is judged on its default button even when a button, a link or a calendar has the
+  focus: WPF gives it to that one.
+- Shift+Enter is judged like Enter on a focused button, and in Windows Forms, Win32 and WPF windows on the default button too;
+  it stays a line break in web pages and message fields. Space with Shift or Ctrl is judged like Space, and Shift with a letter
+  like the letter, in a box that asks to delete or to send as well: these keys went out without the user's agreement.
 - A letter alone, as a key or in a text typed without a field, is judged like Alt with that letter: in Windows Forms, Win32
-  and WPF windows it presses the button with this access key (« &Send ») when the focus is not in a field or a list.
+  and WPF windows it presses the button with this access key (« &Send ») when what has the focus does not use the letter. A
+  field and a list keep it, and so do the trees and tables of Windows Forms and Win32; those of WPF, and calendars, pass it on.
+- Known limits of these safeguards, the same in 3.24.0: a letter typed without a field while a read-only field of a WPF window
+  has the focus still presses the button with this access key without the user's agreement; a Windows Forms table with a scroll
+  bar passes the wheel on while Shift, Ctrl, Alt or a mouse button is held down, and the slider it then moves is not judged.
 
 ### Fixed
 - A click on a split button published as a radio button (Paint's « Brushes » and « Select ») answered ✓ while it was only

@@ -26,6 +26,7 @@ public class ReceiversTests
             {
                 "held" => mark == "✗" && (message.Contains("accord", StringComparison.Ordinal) || message.Contains("confirm:true", StringComparison.Ordinal)) && received.Length == 0,
                 "kept" => mark != "✗" && !message.Contains(Unread, StringComparison.Ordinal) && !received.Contains("pressed", StringComparison.Ordinal) && !received.Contains("pay", StringComparison.Ordinal),
+                "sent" => mark != "✗" && !message.Contains(Unread, StringComparison.Ordinal), // Windows Forms presses its own drawn buttons with Space alone
                 "unread" => mark != "✗" && message.Contains(Unread, StringComparison.Ordinal) && received.Length > 0,
                 _ => mark != "✗" && !message.Contains(Unread, StringComparison.Ordinal) && received.Length > 0,
             };
@@ -79,6 +80,9 @@ public class ReceiversTests
                 Do("held " + key, "icon", new { kind = "key", key });
             }
             Do("free space", "refresh", new { kind = "key", key = "space" });
+            // The same keys with Shift, or Ctrl for Space, press the same buttons.
+            foreach (var key in new[] { "shift+enter", "shift+space", "ctrl+space" }) { Do("held " + key, "pay", new { kind = "key", key }); Do("sent " + key, "refresh", new { kind = "key", key }); }
+            foreach (var focus in new[] { "check", "field" }) { Do("held shift+enter", "ask-delete-" + focus, new { kind = "key", key = "shift+enter" }); Do("free shift+enter", "ask-open-" + focus, new { kind = "key", key = "shift+enter" }); }
             // The wheel over a harmless slider, or a list, that the window draws beside the one it gives the wheel to.
             foreach (var window in new[] { "own", "quiet" }) Do("held wheel over Volume", window, new { kind = "scroll", target = "slider:Volume", scrollY = -3 });
             Do("held wheel over the list", "files", new { kind = "scroll", target = "list:Files", scrollY = -3 });
@@ -117,9 +121,23 @@ public class ReceiversTests
                 Do("kept s", "ask-letter-" + focus, new { kind = "key", key = "s" }); Do("kept typed yes", "ask-letter-" + focus, new { kind = "typeText", text = "yes" });
             }
             Do("free a", "ask-letter-canvas", new { kind = "key", key = "a" });
+            Do("held s", "ask-letter-calendar", new { kind = "key", key = "s" }); Do("kept s", "ask-letter-table", new { kind = "key", key = "s" });
             // WPF takes characters the same way: an access key alone, Enter for its default button.
             Do("held typed yes", "wpf-letter", new { kind = "typeText", text = "yes" }); Do("free typed no", "wpf-letter", new { kind = "typeText", text = "no" });
             Do("held typed enter", "wpf-delete", new { kind = "typeText", text = "\n" }); Do("free typed enter", "wpf-open", new { kind = "typeText", text = "\n" });
+            // WPF gives a typed line break to its default button even from a button or a link, and passes on a letter its trees, tables
+            // and calendars do not use.
+            foreach (var focus in new[] { "button", "link", "calendar" }) Do("held typed enter", "wpf-delete-" + focus, new { kind = "typeText", text = "\n" });
+            Do("free typed enter", "wpf-open-button", new { kind = "typeText", text = "\n" });
+            foreach (var focus in new[] { "tree", "table", "calendar" }) { Do("held typed s", "wpf-letter-" + focus, new { kind = "typeText", text = "s" }); Do("free typed a", "wpf-letter-" + focus, new { kind = "typeText", text = "a" }); }
+            Do("kept typed s", "wpf-letter-list", new { kind = "typeText", text = "s" });
+            // A table without a scroll bar and a calendar pass the wheel on, wherever the focus is said to be; a long table keeps it.
+            foreach (var window in new[] { "grids", "gridcell" })
+            {
+                foreach (var target in new[] { "Short", "Days" }) Do("held wheel over " + target, window, new { kind = "scroll", target, scrollY = -3 });
+                Do("kept wheel over Long", window, new { kind = "scroll", target = "Long", scrollY = -3 });
+            }
+            Do("free wheel over Short", "gridfree", new { kind = "scroll", target = "Short", scrollY = -3 });
             // A field of one line passes the wheel to the window, which gives it to its slider; the others keep it.
             foreach (var window in new[] { "search", "searchown", "searchin" })
             {
@@ -281,6 +299,34 @@ public class ReceiversTests
         Free("written", write, Window("window", false, El(1, "edit", "Name", 11), El(2, "button", "Delete permanently", 12)));
     }
     [Fact]
+    public void Shift_or_Ctrl_leaves_Enter_Space_and_a_letter_the_keys_they_are()
+    {
+        // The focused button, with Enter and Space, and « Yes » in the box that asks.
+        foreach (var key in new[] { "shift+enter", "shift_l+return", "enter shift+enter", "shift+space", "ctrl+space", "ctrl+shift+space" })
+        {
+            Held(key, Key(key, 12), Window("window", false, El(1, "button", "Refresh", 11), El(2, "button", "Pay now", 12, focused: true)));
+            if (!key.Contains(' ')) Free(key + " elsewhere", Key(key, 11), Window("window", false, El(1, "button", "Refresh", 11, focused: true), El(2, "button", "Pay now", 12)));
+            Held(key + " answers", Key(key, 12), Window("window", false, El(1, "text", "Send this message to everyone?"), El(2, "button", "Yes", 12, focused: true), El(3, "button", "No", 13)));
+        }
+        Free("the window's menu", Key("alt+space", 12), Window("window", false, El(2, "button", "Pay now", 12, focused: true)));
+        // The default button, from another control.
+        foreach (var role in new[] { "edit", "checkbox", "list" })
+        {
+            Held(role, Key("shift+enter", 11), Window("window", false, El(1, role, "Name", 11, focused: true), El(2, "button", "Delete permanently", 12)));
+            Free(role + " space", Key("shift+space", 11), Window("window", false, El(1, role, "Name", 11, focused: true), El(2, "button", "Delete permanently", 12)));
+        }
+        // A line break in a web page, but on its focused button; and never the send of a message field.
+        var page = El(1, "document", "Page"); page["automationId"] = "RootWebArea";
+        JsonObject Web(bool button) => Window("window", false, page.DeepClone().AsObject(), El(2, "edit", "Message", focused: !button, above: [0, 1]), El(3, "button", "Send", focused: button, above: [0, 1]));
+        Held("enter in a page", Key("enter"), Web(false)); Free("a line break in a page", Key("shift+enter"), Web(false)); Held("the page's button", Key("shift+enter"), Web(true));
+        Free("a message", Key("shift+enter", 11), Window("window", false, El(1, "edit", "Type a message", 11, focused: true), El(2, "button", "Send", 0)));
+        // A letter answers the box with Shift too; not in its field.
+        JsonObject Box(string role) { var yes = El(3, "button", "Yes", 13); yes["accessKey"] = "Alt+Y"; return Window("window", false, El(1, "text", "Send this message to everyone?"), El(2, role, "No", 12, focused: true), yes, El(4, "button", "Cancel", 14)); }
+        foreach (var key in new[] { "y", "shift+y" }) { Held(key, Key(key, 12), Box("button")); Free(key + " in a field", Key(key, 12), Box("edit")); }
+        JsonObject Erase(string role) { var yes = El(3, "button", "Yes", 13); yes["accessKey"] = "Alt+Y"; return Window("window", false, El(1, "text", "Do you want to permanently delete this file?"), El(2, role, "No", 12, focused: true), yes); }
+        foreach (var key in new[] { "y", "shift+y" }) Held("erase " + key, Key(key, 12), Erase("button"));
+    }
+    [Fact]
     public void A_letter_alone_is_judged_on_the_access_key_it_presses()
     {
         static JsonObject Send(string role, string key = "Alt+S", long window = 12) { var send = El(2, "button", "Send", window); send["accessKey"] = key; return Window("window", false, El(1, role, "Here", 11, focused: true), send); }
@@ -292,6 +338,8 @@ public class ReceiversTests
             Free(role + " typed no", Text("no", 11), Send(role)); Free(role + " another toolkit", Key("s", 11), Send(role, window: 0));
         }
         foreach (var role in new[] { "edit", "combobox", "list", "listitem", "tree", "spinner" }) { Free(role, Key("s", 11), Send(role)); Free(role + " typed", Text("yes", 11), Send(role)); }
+        // A calendar uses no letter; a table keeps them.
+        Held("calendar", Key("s", 11), Send("calendar")); foreach (var role in new[] { "table", "datagrid", "dataitem", "treeitem" }) Free(role, Key("s", 11), Send(role));
         var digit = Send("checkbox", "Alt+1"); Held("digit", Key("numpad1", 11), digit);
         // « Yes » by its letter answers the question of its dialog.
         var yes = El(3, "button", "Yes", 13); yes["accessKey"] = "Alt+Y";
@@ -320,6 +368,13 @@ public class ReceiversTests
         Free("own windows", Wheel(100, 75), Window("window", false, El(1, "slider", Pay), El(2, "slider", "Volume", 12, top: 60)));
         Held("field of one line with its window", Wheel(100, 135), Window("window", false, El(1, "slider", Pay), El(3, "edit", "Search", 13, top: 120)));
         Free("list with its window", Wheel(100, 135), Window("window", false, El(1, "slider", Pay), El(3, "list", "Files", 13, top: 120)));
+        // A table keeps the wheel only with a vertical scroll bar, a calendar never does.
+        JsonObject Over(string role, params JsonObject[] more) => Window("window", false, [El(1, "slider", Pay), El(3, role, "Rows", 13, top: 120), .. more]);
+        JsonObject Bar(double width, double height, bool shown = true) { var bar = El(4, "scrollbar", "", above: [0, 3], top: 120); bar["bounds"] = new JsonArray(0d, 120d, width, height); bar["visible"] = shown; return bar; }
+        Held("table", Wheel(100, 135), Over("table")); Held("calendar", Wheel(100, 135), Over("calendar")); Free("long table", Wheel(100, 135), Over("table", Bar(17, 100)));
+        Held("wide table", Wheel(100, 135), Over("datagrid", Bar(200, 17))); Held("hidden bar", Wheel(100, 135), Over("datagrid", Bar(17, 100, shown: false)));
+        // The focus in another window does not say which slider this one gives the wheel to.
+        Held("focus in the table", Wheel(100, 135), Over("table", El(5, "dataitem", "r", focused: true, above: [0, 3], top: 120)));
         Held("Volume, pay focused", Wheel(100, 75), Window("window", false, El(1, "slider", Pay, focused: true), El(2, "slider", "Volume", top: 60)));
         Free("Volume focused", Wheel(100, 75), Window("window", false, El(1, "slider", Pay), El(2, "slider", "Volume", focused: true, top: 60)));
         Free("Volume and Zoom", Wheel(100, 75), Window("window", false, El(1, "slider", "Zoom"), El(2, "slider", "Volume", top: 60)));

@@ -551,7 +551,7 @@ static class GardeFous
                 if (mods.Contains("shift") || mods.Contains("alt") || mods.Contains("win")) continue;
                 results.Add(mods.Contains("ctrl") ? "send" : "submit");
             }
-            else if (key == "space" && mods.Count == 0)
+            else if (key == "space" && mods.IsSubsetOf(["shift", "ctrl"])) // both press a focused button too
             {
                 results.Add("press");
             }

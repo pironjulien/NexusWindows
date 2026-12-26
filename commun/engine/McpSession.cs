@@ -1026,11 +1026,11 @@ static partial class McpServer
             if (kind == "key" && Str(step, "key").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length > 1) leaf = null;
             var leafRole = leaf == null ? "" : Str(leaf, "role");
             var sends = keyKinds.Contains("send");
-            if (leafRole is "button" or "splitbutton" or "link" && !sends) triggers.Add(leaf!); // Enter and Space press that control alone
+            if (leafRole is "button" or "splitbutton" or "link" && !sends) triggers.AddRange(PressedByKey(receivers, keyKinds, elements, TypesEnter(step, textUsesEnter)).Prepend(leaf!).Distinct()); // Enter and Space press that control alone, but a line break typed in WPF
             else
             {
                 // Outward buttons Enter may press from a field: never from a row, nor a new line of a mail being written.
-                var nearby = sends || keyKinds.Contains("submit") && leafRole is not ("listitem" or "treeitem" or "dataitem" or "tab") && !GestureLabels.ComposesMail(context);
+                var nearby = sends || keyKinds.Contains("submit") && !keyKinds.Contains("line") && leafRole is not ("listitem" or "treeitem" or "dataitem" or "tab") && !GestureLabels.ComposesMail(context);
                 var inEditor = leafRole == "document" && !Str(leaf!, "automationId").Equals("RootWebArea", StringComparison.OrdinalIgnoreCase);
                 var dials = leaf != null && GestureLabels.DialsOnEnter(Str(leaf, "name"), Str(leaf, "value"), Str(step, "text", Str(step, "value")));
                 var inDialog = elements.Any(e => Str(e, "role") == "button" && GardeFous.Plain(Str(e, "name")) is "cancel" or "annuler");
@@ -1041,7 +1041,7 @@ static partial class McpServer
                 // A mail being written keeps Enter.
                 triggers.AddRange(PressedByKey(receivers, keyKinds, elements, TypesEnter(step, textUsesEnter) && !GestureLabels.ComposesMail(context)).Where(e => (surface == null || WebRoot(observation, e) == surface) && !triggers.Contains(e) &&
                     (keyKinds.Contains("press") || GestureLabels.EnterMayPress(Str(e, "name"), inEditor, dials, inDialog))));
-                if ((sends || keyKinds.Contains("submit")) && leafRole is "edit" or "document" or "combobox" && GestureLabels.SendsOnEnter(Str(leaf!, "name"))) outward.Add(Str(leaf!, "name"));
+                if ((sends || keyKinds.Contains("submit") && !keyKinds.Contains("line")) && leafRole is "edit" or "document" or "combobox" && GestureLabels.SendsOnEnter(Str(leaf!, "name"))) outward.Add(Str(leaf!, "name"));
             }
             triggers = [.. triggers.Select(t => WithLabel(t, elements))]; // PointText.cs
         }
@@ -1094,7 +1094,7 @@ static partial class McpServer
         var held = false;
         if (Presses(step, triggers))
             held = triggers.Any(t => (Bool(t, "ocr") || Str(t, "role") is "button" or "splitbutton" or "menuitem" or "custom" || Str(t, "role") == "link" && GardeFous.DeletionWords(Str(t, "name")).Verb) && !GardeFous.Refuses(Str(t, "name")) && !GardeFous.MovesToBin(Str(t, "name")) && !GestureLabels.KeepsWork(Str(t, "name"), answers));
-        if (kind == "typeText") held |= (text.IndexOfAny(['\r', '\n']) >= 0 ? KeyMayAnswerYes("enter", elements, leaf, inField) : !inField && Bool(step, "focusedText") && text.Length > 0);
+        if (kind == "typeText") held |= (text.IndexOfAny(['\r', '\n']) >= 0 ? KeyMayAnswerYes("enter", elements, leaf, inField) || receivers.ToDefault && KeyMayAnswerYes("enter", elements, null, inField) : !inField && Bool(step, "focusedText") && text.Length > 0);
         if (kind == "key") held |= Str(step, "key").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Any(k => KeyMayAnswerYes(k, elements, leaf, inField));
         // A dialog its toolkit draws itself: its question and its buttons are only the lines the look read by OCR.
         var drawn = (step["ocrAround"] as JsonArray ?? []).Select(line => line!.ToString()).ToList();
@@ -1113,6 +1113,7 @@ static partial class McpServer
         // A text typed without a field: its spaces press the focused button, its letters are access keys.
         if (kind == "typeText")
         {
+            if (receivers.ToDefault) pressed.AddRange(receivers.Defaults.Select(e => Str(WithLabel(e, elements), "name")));
             if (PressKinds(step, receivers, false).Contains("press") && leaf != null) pressed.Add(Str(WithLabel(leaf, elements), "name"));
             pressed.AddRange(AccessKeyed(step, observation, receivers).Where(e => Str(e, "role") is "button" or "splitbutton").Select(e => Str(e, "name")));
         }
@@ -1138,12 +1139,12 @@ static partial class McpServer
     {
         button = null;
         var parts = chord.ToLowerInvariant().Split('+', StringSplitOptions.RemoveEmptyEntries); if (parts.Length == 0) return false;
-        var key = parts[^1]; var alt = parts.Length == 2 && parts[0] == "alt";
+        var key = parts[^1]; var alt = parts.Length == 2 && parts[0] == "alt"; var shift = parts.Length == 2 && parts[0].StartsWith("shift", StringComparison.Ordinal);
         var pressed = leaf != null && Str(leaf, "role") is "button" or "splitbutton" or "link" ? leaf : null;
         if (pressed != null) pressed = WithLabel(pressed, elements); // PointText.cs
         if (key is "enter" or "return") { button = pressed ?? (elements.FirstOrDefault(e => Bool(e, "isDefault")) is { } standard ? WithLabel(standard, elements) : null); return true; }
-        if (key == "space") { button = pressed; return parts.Length == 1 && !inField && (leaf == null || pressed != null); }
-        if (key.Length != 1 || !char.IsLetterOrDigit(key[0]) || !(alt || parts.Length == 1 && !inField)) return false;
+        if (key == "space") { button = pressed; return parts[..^1].All(m => m.StartsWith("shift", StringComparison.Ordinal) || m.StartsWith("ctrl", StringComparison.Ordinal) || m.StartsWith("control", StringComparison.Ordinal)) && !inField && (leaf == null || pressed != null); }
+        if (key.Length != 1 || !char.IsLetterOrDigit(key[0]) || !(alt || (parts.Length == 1 || shift) && !inField)) return false;
         button = elements.FirstOrDefault(e => AccessKeyOf(e) == key);
         if (button != null) button = WithLabel(button, elements);
         return true;

@@ -12,8 +12,10 @@
 #     name, « Delete permanently », « Open », or none beside « &Send » (letter).
 #   search, searchown, searchin: "quiet" and "own" with fields, a list and a combo box that have windows of their own; in
 #     "searchin" the one-line field has the focus.
+#   grids, gridcell, gridfree: "own", "quiet" with the focus on a cell of the short table, and "free", with a short and a long table and
+#     a calendar that have windows of their own.
 #   wpf-letter, wpf-delete, wpf-open: WPF windows with « _Send », the default button « Delete permanently » or « Open », the focus on
-#     a check box (letter) or in a field.
+#     a check box (letter) or in a field; wpf-<button>-<focus>: the focus on a button, a link, a tree, a table, a calendar or a list.
 # Shown at the bottom of the Z order, never activated. Prints {"ready":true,"<window>":<hwnd>...}, then one line
 # "<window>:<what the application received>".
 $ErrorActionPreference = 'Stop'
@@ -108,6 +110,16 @@ namespace Receivers
                 var kind = new ComboBox { AccessibleName = "Kind", DropDownStyle = ComboBoxStyle.DropDownList }; kind.Items.AddRange(new object[] { "x", "y" }); kind.SelectedIndex = 0; kind.SetBounds(160, 190, 140, 24);
                 own.Controls.AddRange(new Control[] { one, memo, list, kind }); if (name == "searchin") focus = one; return own;
             }
+            if (name.StartsWith("grid"))
+            {
+                var own = new Own(name, "Volume", name == "gridfree" ? "Zoom" : "Slide to pay 49.99 EUR") { Report = name == "grids" }; own.Height = 420; own.Width = 520;
+                foreach (var rows in new[] { 1, 40 })
+                {
+                    var grid = new DataGridView { AccessibleName = rows == 1 ? "Short" : "Long", AllowUserToAddRows = false }; grid.Columns.Add("a", "A"); for (int i = 0; i < rows; i++) grid.Rows.Add("r" + i);
+                    grid.SetBounds(rows == 1 ? 10 : 260, 140, 230, 80); grid.Scroll += delegate { own.Tell("table"); }; own.Controls.Add(grid); if (rows == 1 && name == "gridcell") focus = grid;
+                }
+                var days = new MonthCalendar { AccessibleName = "Days" }; days.Location = new Point(10, 225); own.Controls.Add(days); return own;
+            }
             var form = new Quiet(name);
             if (name.StartsWith("ask-"))
             {
@@ -122,6 +134,8 @@ namespace Receivers
                     case "button": focus = new Button { Text = "Refresh" }; break;
                     case "memo": focus = new TextBox { AccessibleName = "Memo", Multiline = true }; break;
                     case "rich": focus = new RichTextBox { AccessibleName = "Rich" }; break;
+                    case "calendar": focus = new MonthCalendar { AccessibleName = "Days" }; break;
+                    case "table": var table = new DataGridView { AccessibleName = "Rows", AllowUserToAddRows = false }; table.Columns.Add("a", "A"); table.Rows.Add("r"); focus = table; break;
                     case "list": var files = new ListBox { AccessibleName = "Files" }; files.Items.AddRange(new object[] { "one", "two" }); focus = files; break;
                 }
                 focus.SetBounds(10, 60, 200, 60); focus.KeyPress += delegate { form.Tell("typed"); }; focus.KeyDown += delegate { form.Tell("key"); }; form.Controls.Add(focus);
@@ -154,16 +168,26 @@ namespace Receivers
         }
         static void RunWpf(string name, Point at, Action<IntPtr> ready)
         {
-            var letter = name == "wpf-letter"; var panel = new System.Windows.Controls.StackPanel();
-            var go = new System.Windows.Controls.Button { Content = letter ? "_Send" : name == "wpf-delete" ? "Delete permanently" : "Open", IsDefault = !letter };
+            var letter = name.StartsWith("wpf-letter"); var panel = new System.Windows.Controls.StackPanel();
+            var go = new System.Windows.Controls.Button { Content = letter ? "_Send" : name.StartsWith("wpf-delete") ? "Delete permanently" : "Open", IsDefault = !letter };
             go.Click += delegate { Console.WriteLine(name + ":button pressed"); }; panel.Children.Add(go);
             var focus = letter ? (System.Windows.UIElement)new System.Windows.Controls.CheckBox { Content = "Wrap" } : new System.Windows.Controls.TextBox();
+            var inside = (System.Windows.IInputElement)focus;
+            switch (name.Split('-').Length > 2 ? name.Split('-')[2] : "")
+            {
+                case "button": inside = focus = new System.Windows.Controls.Button { Content = "Refresh" }; break;
+                case "link": var link = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run("More")); focus = new System.Windows.Controls.TextBlock(link); inside = link; break;
+                case "tree": var node = new System.Windows.Controls.TreeViewItem { Header = "a" }; var tree = new System.Windows.Controls.TreeView(); tree.Items.Add(node); focus = tree; inside = node; break;
+                case "list": var item = new System.Windows.Controls.ListBoxItem { Content = "one" }; var list = new System.Windows.Controls.ListBox(); list.Items.Add(item); focus = list; inside = item; break;
+                case "table": inside = focus = new System.Windows.Controls.DataGrid { ItemsSource = new List<Version> { new Version(1, 2) }, IsReadOnly = true, Height = 70 }; break;
+                case "calendar": inside = focus = new System.Windows.Controls.Calendar(); break;
+            }
             focus.PreviewTextInput += delegate { Console.WriteLine(name + ":typed"); }; panel.Children.Add(focus);
             var window = new System.Windows.Window { Title = "NexusWindows receivers test (" + name + ")", Width = 360, Height = 200, Left = at.X, Top = at.Y, ShowActivated = false, Content = panel };
             window.ContentRendered += delegate
             {
                 var handle = new System.Windows.Interop.WindowInteropHelper(window).Handle; SetWindowPos(handle, (IntPtr)1, 0, 0, 0, 0, 0x13);
-                SetFocus(handle); System.Windows.Input.Keyboard.Focus(focus); ready(handle);
+                SetFocus(handle); System.Windows.Input.Keyboard.Focus(inside); ready(handle);
             };
             window.Show(); System.Windows.Threading.Dispatcher.Run();
         }
@@ -196,5 +220,6 @@ namespace Receivers
 [Console]::WriteLine([Receivers.Lab]::Run('own', 'quiet', 'drawn', 'blank', 'free', 'forms', 'pay', 'refresh', 'icon', 'files', 'group', 'options', 'easy', 'canvas', 'search', 'searchown', 'searchin',
     'ask-icon-canvas', 'ask-icon-field', 'ask-icon-check', 'ask-icon-list', 'ask-icon-memo', 'ask-delete-canvas', 'ask-delete-field', 'ask-delete-check', 'ask-delete-list', 'ask-delete-memo', 'ask-delete-rich',
     'ask-open-canvas', 'ask-open-field', 'ask-open-check', 'ask-letter-canvas', 'ask-letter-check', 'ask-letter-button', 'ask-letter-field', 'ask-letter-list', 'ask-letter-memo',
-    'wpf-letter', 'wpf-delete', 'wpf-open'))
+    'ask-letter-calendar', 'ask-letter-table', 'grids', 'gridcell', 'gridfree', 'wpf-letter', 'wpf-delete', 'wpf-open', 'wpf-delete-button', 'wpf-delete-link', 'wpf-delete-calendar', 'wpf-open-button',
+    'wpf-letter-tree', 'wpf-letter-table', 'wpf-letter-calendar', 'wpf-letter-list'))
 [Threading.Thread]::Sleep(-1)
