@@ -138,6 +138,18 @@ static partial class Pointer
         return cls.StartsWith("HwndWrapper", StringComparison.Ordinal) || cls == "ApplicationFrameWindow" || cls.StartsWith("Windows.UI.", StringComparison.Ordinal) || cls.StartsWith("Mozilla", StringComparison.Ordinal);
     }
 
+    // Windows 11's XAML surfaces inside a classic window (Paint's ribbon and canvas, Explorer's and Notepad's command bars):
+    // the host window at the point drops posted mouse messages as well (Paint 11.2302 and 11.2609, 27/12/2026: tools,
+    // colours, menus and canvas, no effect). Same routes as a whole WinUI window: the element's own gesture, or a refusal.
+    internal static bool XamlSurface(string windowClass) => windowClass is "Windows.UI.Composition.DesktopWindowContentBridge" or "Microsoft.UI.Content.DesktopChildSiteBridge";
+    internal static bool IgnoresPostedClickAt(nint window, int x, int y)
+    {
+        if (IgnoresPostedClick(window)) return true;
+        var previous = Win32.SetThreadDpiAwarenessContext(-4); // PER_MONITOR_AWARE_V2, like the point
+        try { return OwnedPopupAt(window, x, y) == 0 && XamlSurface(ClassOf(DeepestChild(window, x, y))); }
+        finally { if (previous != 0) Win32.SetThreadDpiAwarenessContext(previous); }
+    }
+
     public static Outcome Act(nint window, string action, int x, int y, int[] frame, string button, int count, int deltaY, int deltaX, Action started, int toX = 0, int toY = 0)
     {
         // Real pixels of each screen, like the capture (Capture.cs): point, frame and client origin in the same space.
@@ -155,11 +167,13 @@ static partial class Pointer
         var classic = !chromium && !wpf && cls != "ApplicationFrameWindow" && !cls.StartsWith("Windows.UI.", StringComparison.Ordinal) &&
             cls != "TkTopLevel" && !cls.StartsWith("Mozilla", StringComparison.Ordinal);
         if (action is not ("click" or "wheel" or "hover" or "drag")) throw new InvalidOperationException("Unknown pointer action");
-        // Drag and drop (01/11): only a Chromium or CEF page with a proven DevTools port receives it in the background.
-        // Elsewhere Windows' drag loop (OLE DoDragDrop) reads the real mouse: posted messages would make it drop what it
-        // carries under the user's real cursor. Never posted: real mouse only, with foreground:true.
-        if (action == "drag" && !((chromium || ChromiumInput.IsCefHost(window)) && Cdp.HasPort(window)))
-            throw new BackgroundNotApplicableException("drag and drop follows the real mouse in this interface (Windows drag loop)");
+        // Drag and drop (01/11): a Chromium or CEF page with a proven DevTools port receives it in the background, and Paint's
+        // own drawing canvas takes the posted button, moves and release (CanvasDrag, 27/12/2026). Elsewhere Windows' drag loop
+        // (OLE DoDragDrop) reads the real mouse: posted messages would make it drop what it carries under the user's real
+        // cursor. Never posted: real mouse only, with foreground:true.
+        var canvasDrag = action == "drag" && classic && IsPaint(window);
+        if (action == "drag" && !canvasDrag && !((chromium || ChromiumInput.IsCefHost(window)) && Cdp.HasPort(window)))
+            throw new BackgroundNotApplicableException(DragFollowsMouse);
         if (!classic && !(chromium && action is "click" or "wheel" or "drag") && !(wpf && action == "wheel") && !(tk && action is "click" or "wheel" or "hover"))
             throw new BackgroundNotApplicableException("This interface ignores posted mouse input (measured): no background technique");
         if (!Win32.IsWindowEnabled(window)) throw new ActionRefusedException("Window is disabled (a modal dialog may be open)");
@@ -173,7 +187,7 @@ static partial class Pointer
         if (action == "drag")
         {
             if (toX < now.Left || toY < now.Top || toX >= now.Right || toY >= now.Bottom) throw new ActionRefusedException("Drop point is outside the window");
-            return Cdp.Drag(window, x, y, toX, toY, started);
+            return canvasDrag ? CanvasDrag(window, x, y, toX, toY, started) : Cdp.Drag(window, x, y, toX, toY, started);
         }
         // A single technique per gesture: the interface's, never a second one after a send (shared bench of 21/10).
         // Chromium without a DevTools port (the user's own browser, a long web page): the posted wheel is ignored, so the
@@ -194,6 +208,8 @@ static partial class Pointer
         var popup = action is "click" or "hover" ? OwnedPopupAt(window, x, y) : 0;
         if (popup != 0 && !Win32.IsWindowEnabled(popup)) throw new ActionRefusedException("The pop-up under the point is disabled");
         var target = DeepestChild(popup != 0 ? popup : window, x, y);
+        if (action == "click" && popup == 0 && XamlSurface(ClassOf(target)))
+            throw new BackgroundNotApplicableException("This part of the window ignores posted mouse input (measured): aim at the element itself (its number or name)");
         // Tk: native bar attached to the widget first; without it, a FULLY covered window moved off screen for the time
         // of the wheel (TkWheel.cs, recipe of NexusWindows Claude 3.7.0 of 27/10).
         if (tk && action == "wheel")
@@ -294,5 +310,114 @@ static partial class Pointer
         var where = popup != 0 ? " to the owned pop-up under the point" : "";
         if (moveOnly) return new("background:messages", "posted WM_MOUSEMOVE (hover)" + where, "sent");
         return new("background:messages", (count == 2 ? "posted double click" : $"posted {button} click") + where, "sent");
+    }
+
+    // What works in the background where a drag cannot: said in the refusal, so that no yes is asked for a gesture that has
+    // another way.
+    internal const string DragFollowsMouse = "drag and drop follows the real mouse in this interface (Windows drag loop). Without the mouse: setValue on a slider, " +
+        "cut or copy then paste for a file or a text, scroll for a scroll bar, the application's own menu or keyboard command to move or resize";
+    internal const string PaintCanvasIgnoresMessages = "Paint's drawing canvas is not under both points, or this version of Paint draws only with the real mouse " +
+        "(its canvas is a WinUI surface that ignores posted input). Without the mouse: draw the picture in a file and open it in Paint";
+
+    static bool IsPaint(nint window) => ClassOf(window) == "MSPaintApp" && Program.ProcessName(Win32.ProcessOf(window)).Equals("mspaint", StringComparison.OrdinalIgnoreCase);
+    // Paint's canvas up to its WinUI versions: an MFC window made at run time (« Afx:... ») in the « MSPaintView » frame. It
+    // follows the points of the messages it receives, never the real pointer, and starts no Windows drag loop
+    // (WindowsAgentArena's VM, Paint 11.2302, Notepad in front, 27/12/2026: brush, pencil, shapes, selection, eraser).
+    internal static bool IsDrawingCanvas(string windowClass, string parentClass) =>
+        windowClass.StartsWith("Afx:", StringComparison.Ordinal) && parentClass == "MSPaintView";
+
+    // One stroke, shape or selection on Paint's canvas: button down, moves with the button held, button up, all posted to the
+    // canvas. Read back on its pixels: « applied » only when they changed all along the drag.
+    static Outcome CanvasDrag(nint window, int x, int y, int toX, int toY, Action started)
+    {
+        if (OwnedPopupAt(window, x, y) != 0 || OwnedPopupAt(window, toX, toY) != 0)
+            throw new ActionRefusedException("A menu or pop-up of the application covers the drag: close it first (Escape); nothing was sent");
+        var canvas = DeepestChild(window, x, y);
+        if (canvas != DeepestChild(window, toX, toY) || !IsDrawingCanvas(ClassOf(canvas), ClassOf(Win32.GetParent(canvas))))
+            throw new BackgroundNotApplicableException(PaintCanvasIgnoresMessages);
+        // In front, the user's own moves over the canvas would mix with the stroke (same rule as the posted keys, Keys.cs).
+        var front = Win32.GetForegroundWindow();
+        if (front != 0 && Win32.ProcessOf(front) == Win32.ProcessOf(window) && !Keys.UserIdleFor(Keys.ForegroundKeyIdleMs))
+            throw new BackgroundNotApplicableException("The application is in front and the user is active: posted drag refused");
+        var scale = Capture.Scale(canvas);
+        nint At(double px, double py)
+        {
+            var p = new Win32.Point { X = (int)Math.Round(px), Y = (int)Math.Round(py) };
+            ScreenToClient(canvas, ref p);
+            return scale == 1.0 ? Lparam(p.X, p.Y) : Lparam((int)Math.Round(p.X / scale), (int)Math.Round(p.Y / scale));
+        }
+        double length = Math.Max(Math.Abs(toX - x), Math.Abs(toY - y));
+        var steps = (int)Math.Clamp(length / 8, 8, 80);
+        // The points are converted before the recipient's DPI context is entered (see the click above).
+        var path = Enumerable.Range(0, steps + 1).Select(i => At(x + (toX - x) * (double)i / steps, y + (toY - y) * (double)i / steps)).ToArray();
+        var recipientContext = Win32.GetWindowDpiAwarenessContext(canvas);
+        if (recipientContext == 0) throw new ActionRefusedException("Recipient DPI identity unavailable; no pointer message sent");
+        // Two reads before the gesture: pixels that move by themselves (a blinking caret, the marching outline of a
+        // selection) prove nothing.
+        var still = Capture.Pixels(window);
+        var before = still == null ? null : Capture.Pixels(window);
+        EmergencyStop.ThrowIfStopped();
+        InRecipientContext(() => Win32.SetThreadDpiAwarenessContext(recipientContext), () =>
+        {
+            started(); // past this, any error follows an input: unknown result, never replayed
+            Win32.Post(canvas, WM_MOUSEMOVE, 0, path[0]);
+            Win32.Post(canvas, 0x0201, 0x0001, path[0]);
+            var last = path[0];
+            try
+            {
+                foreach (var point in path.Skip(1))
+                {
+                    EmergencyStop.ThrowIfStopped();
+                    Thread.Sleep(5);
+                    Win32.Post(canvas, WM_MOUSEMOVE, 0x0001, point);
+                    last = point;
+                }
+            }
+            finally { Win32.Post(canvas, 0x0202, 0, last); } // the button is never left down, stopped or not
+        }, previous =>
+        {
+            if (Win32.SetThreadDpiAwarenessContext(previous) == 0) throw new InvalidOperationException("Pointer DPI context could not be restored");
+        });
+        const string posted = "posted left button drag";
+        if (still is not { } a || before is not { } b) return new("background:messages", posted + ", the canvas could not be read", "sent");
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var seen = false;
+        while (true)
+        {
+            Thread.Sleep(80);
+            if (Capture.Pixels(window) is { } now)
+            {
+                var (any, along) = DrawnAlong(a, b, now, x, y, toX, toY);
+                if (along) return new("background:messages", $"{posted}, {DragReadBack}", "applied");
+                seen = any;
+            }
+            if (clock.ElapsedMilliseconds >= 1000) break;
+        }
+        return seen ? new("background:messages", posted + ", part of the canvas changed", "sent") : new("background:messages", $"{posted}, {DragUnchanged}", "none");
+    }
+    internal const string DragReadBack = "canvas read back changed along the drag";
+    internal const string DragUnchanged = "canvas read back unchanged";
+
+    // Whether pixels that were still before the gesture changed in the drag's rectangle (a stroke's thickness around it), and
+    // whether they reach over at least 80 % of its width and of its height: a mark under the first point is no drag.
+    internal static (bool Any, bool Along) DrawnAlong((byte[] Pixels, Win32.Rect Area) still, (byte[] Pixels, Win32.Rect Area) before, (byte[] Pixels, Win32.Rect Area) after, int x, int y, int toX, int toY)
+    {
+        var frame = before.Area;
+        if (still.Pixels.Length != before.Pixels.Length || after.Pixels.Length != before.Pixels.Length ||
+            after.Area.Left != frame.Left || after.Area.Top != frame.Top || after.Area.Width != frame.Width) return (false, false);
+        const int around = 6;
+        int left = Math.Max(0, Math.Min(x, toX) - around - frame.Left), right = Math.Min(frame.Width - 1, Math.Max(x, toX) + around - frame.Left);
+        int top = Math.Max(0, Math.Min(y, toY) - around - frame.Top), bottom = Math.Min(frame.Height - 1, Math.Max(y, toY) + around - frame.Top);
+        int minX = int.MaxValue, minY = int.MaxValue, maxX = -1, maxY = -1;
+        for (var row = top; row <= bottom; row++)
+            for (var column = left; column <= right; column++)
+            {
+                var i = (row * frame.Width + column) * 4;
+                bool Same(byte[] p, byte[] q) => p[i] == q[i] && p[i + 1] == q[i + 1] && p[i + 2] == q[i + 2];
+                if (Same(after.Pixels, before.Pixels) || !Same(still.Pixels, before.Pixels)) continue;
+                minX = Math.Min(minX, column); maxX = Math.Max(maxX, column); minY = Math.Min(minY, row); maxY = Math.Max(maxY, row);
+            }
+        if (maxX < 0) return (false, false);
+        return (true, maxX - minX + 1 >= 0.8 * Math.Abs(toX - x) && maxY - minY + 1 >= 0.8 * Math.Abs(toY - y));
     }
 }

@@ -198,6 +198,13 @@ static partial class Capture
         lock (LastGate) { if (Last is not { } l) return false; last = l; }
         return RowHighlighted(last.Pixels, last.Area.Width, last.Area.Height, y - last.Area.Top);
     }
+    // The window's pixels now (its whole frame, physical pixels), to compare before and after a gesture; null when it cannot be read.
+    internal static (byte[] Pixels, Win32.Rect Area)? Pixels(nint hwnd)
+    {
+        try { if (Window(hwnd, Path.Combine(Path.GetTempPath(), "NexusWindows", "canvas"), textOnly: true) is not CaptureWindowJson { blank: false }) return null; }
+        catch (Exception error) when (error is CaptureUnavailableException or WinRtException) { return null; }
+        lock (LastGate) return Last is { } l ? (l.Pixels, l.Area) : null;
+    }
     // What a menu shows now, to see a posted arrow take effect.
     internal static int Fingerprint(nint hwnd)
     {

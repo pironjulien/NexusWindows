@@ -46,6 +46,8 @@ code or create a second client for an ordinary task. A step is `kind` + its fiel
      text); `replace:true` on that step replaces the whole field, like `setValue` but with real keystrokes (an address
      bar's inline suggestion is tolerated). A `key` without target goes to the focused element; when several report
      focus (Chrome: address bar and page), it goes to the field the batch just set, typed or clicked.
+   - `drag` works in the background on Paint's drawing canvas (read back) and on a page with a DevTools port; elsewhere it is
+     refused. Set a slider with `setValue` and its number.
    - A modal dialog listed under its owner window (Chrome's folder picker) is acted on in its own window: its
      elements can be targeted from the owner's look.
    - Prove each action with `expect:{element:"[N]" (or selector),field:"value"|"name"|"checked"|"selected"|"expanded"|"focused",equals:...}`

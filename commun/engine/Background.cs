@@ -289,12 +289,16 @@ static partial class Program
                     // Option of an open UIA combo box: picked, then the list closed again.
                     return FirstCall(() => ComBridge.Call(new ProgramBackgroundActionJson(op: "selectItem", windowId: (long)window, runtimeId: target.RuntimeId, containerRuntimeId: container.RuntimeId)));
                 }
+                // A split button published as a radio button (Paint's Brushes and Select): choosing it only lights it, its Invoke
+                // chooses the tool (27/12/2026: ✓ while the previous tool stayed, and the next strokes drew nothing).
+                if (SplitRadio(target)) return InvokeItem(window, target) with { Mechanism = "Invoke (split button)" };
                 return UiaClick(window, target, invoke: true, select: framework != "WinForm", browserView: BrowserView(target, nodes));
             case "setValue":
             {
                 var value = Text(request, "value");
                 if (classic && EditClasses.Contains(cls)) return EditReplace(own, value, replaceAll: true);
                 if (classic && cls == "combobox") return ComboSetValue(own, value);
+                if (classic && cls == Trackbar) return TrackbarSet(own, value);
                 return UiaSetValue(window, target, value);
             }
             case "typeText":
@@ -544,6 +548,28 @@ static partial class Program
             ? after == wanted ? "applied" : after == before ? "none" : "sent"
             : after == before + wanted ? "applied" : after == before ? "none" : "sent";
         return new(Messages, replaceAll ? "EM_SETSEL+EM_REPLACESEL" : "EM_REPLACESEL", effect);
+    }
+    // A classic slider (Win32, WinForms): its position in its own units, then its parent told as at the end of a drag of the
+    // thumb (WM_HSCROLL or WM_VSCROLL), or the thumb would move without the application knowing.
+    internal const string Trackbar = "msctls_trackbar32";
+    const uint TBM_GETPOS = 0x0400, TBM_GETRANGEMIN = 0x0401, TBM_GETRANGEMAX = 0x0402, TBM_SETPOS = 0x0405;
+    internal static int? TrackbarPosition(nint slider) => Win32.Send(slider, TBM_GETPOS) is { } position ? (int)position : null;
+    internal static Outcome TrackbarSet(nint slider, string value)
+    {
+        InputStarted = false; // reads and refusals come before any input
+        if (!Win32.IsWindowEnabled(slider)) throw new ActionRefusedException("The slider is disabled; nothing was sent");
+        if (Win32.Send(slider, TBM_GETRANGEMIN) is not { } low || Win32.Send(slider, TBM_GETRANGEMAX) is not { } high || TrackbarPosition(slider) is not { } before)
+            throw NothingSent("Slider does not answer");
+        if (!int.TryParse(value, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out var wanted) || wanted < (int)low || wanted > (int)high)
+            throw new ActionRefusedException($"This slider takes a whole number from {(int)low} to {(int)high}; nothing was sent");
+        var parent = Win32.GetParent(slider);
+        if (parent == 0) throw NothingSent("Slider without a parent window to tell");
+        InputStarted = true;
+        var scroll = (Win32.Style(slider) & 0x2 /* TBS_VERT */) != 0 ? 0x0115u /* WM_VSCROLL */ : 0x0114u /* WM_HSCROLL */;
+        if (Win32.Send(slider, TBM_SETPOS, 1, wanted) is null || Win32.Send(parent, scroll, ((wanted & 0xFFFF) << 16) | 4 /* TB_THUMBPOSITION */, slider) is null ||
+            Win32.Send(parent, scroll, 8 /* TB_ENDTRACK */, slider) is null) throw new InvalidOperationException("Slider stopped answering during input; outcome unknown");
+        var after = TrackbarPosition(slider);
+        return new(Messages, "TBM_SETPOS+WM_HSCROLL/WM_VSCROLL", after == wanted ? "applied" : after == before ? "none" : "sent");
     }
     static Outcome TabSelect(nint tabs, int index)
     {
@@ -926,6 +952,8 @@ static partial class Program
     }
     static Outcome InvokeItem(nint window, Node target) =>
         FirstCall(() => ComBridge.Call(new ProgramUiaClickJson(op: "click", windowId: (long)window, runtimeId: target.RuntimeId, nativeWindow: (long)target.NativeWindow, order: new[] { "invoke" })));
+    internal static bool SplitRadio(Node target) =>
+        target.Role == "radio" && target.HasInvoke && target.Expanded != null && target.FrameworkId is not ("Win32" or "WinForm" or "Chrome");
     // The popup of a XAML search box (AutoSuggestBox, UWP and WinUI): the name of this part in the control's own template.
     internal const string SuggestionsPopup = "SuggestionsPopup";
     // A suggestion, or the list that holds them; never in a web page, whose own list may bear any id.

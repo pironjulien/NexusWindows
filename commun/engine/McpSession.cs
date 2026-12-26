@@ -722,6 +722,10 @@ static partial class McpServer
         if (step["expect"] is JsonObject) return null;
         if (Str(step, "kind") == "scroll" && Str(outcome, "effect") == "applied" && (Str(outcome, "mechanism").StartsWith("ScrollPattern ", StringComparison.Ordinal) ||
             Str(outcome, "mechanism").Contains(Pointer.WheelReadBack, StringComparison.Ordinal))) return null;
+        if (Str(step, "kind") == "drag" && Str(outcome, "mechanism").EndsWith(Pointer.DragReadBack, StringComparison.Ordinal))
+            return StepResult("verified", "✓", true, true, "The canvas changed along the drag and was read back.", outcome);
+        if (Str(step, "kind") == "drag" && Str(outcome, "mechanism").EndsWith(Pointer.DragUnchanged, StringComparison.Ordinal))
+            return StepResult("sent-unconfirmed", "~", null, false, "The drag was sent and the canvas did not change: check the chosen tool and colour before another gesture.", outcome);
         // An acknowledged click is still read once after the gesture (its dialog may have closed: that is proof), then « ~ ».
         if (SelfProvedClick(step, outcome) || AcknowledgedOnly(step, outcome)) return null;
         return StepResult("sent-unconfirmed", "~", null, false, "Input sent; no exact postcondition was supplied. Look before deciding the next gesture.", outcome);
@@ -1165,7 +1169,7 @@ static partial class McpServer
         var semanticTarget = target;
         if (step["ocrTarget"] is JsonObject ocrTarget) ValidateCurrentOcr(state, snapshot, ocrTarget);
         if (Bool(target, "password")) throw new GuardRailException("Password controls are refused; no input sent");
-        if (kind is "setValue" or "typeText" && target != null && Str(target, "role") is not ("edit" or "document" or "combobox"))
+        if (kind is "setValue" or "typeText" && target != null && Str(target, "role") is not ("edit" or "document" or "combobox") && !(kind == "setValue" && Str(target, "role") == "slider"))
             throw new ActionRefusedException("Text input requires an editable field; no input sent");
         using var textSubmit = kind is ("setValue" or "typeText") && target != null && Str(step, "text", Str(step, "value")).IndexOfAny(['\r', '\n']) >= 0
             ? new NativeTextSubmitScope(state, step, snapshot, target) : null;
@@ -1179,10 +1183,10 @@ static partial class McpServer
             target = hits.OrderByDescending(e => Number(e, "depth")).FirstOrDefault();
             if (kind == "click") underPoint = hits.Where(e => Str(e, "role") is "button" or "splitbutton" && !ReferenceEquals(e, target) && (Named(e) || Str(step["pointText"], "name").Length == 0)).ToList();
             // The coordinate remains the requested point; the hit element is read only for safeguards. Except where a posted
-            // click has no effect (WPF, UWP): the single element under the point that has its own UIA gesture (Invoke, Toggle,
+            // click has no effect (WPF, UWP, a XAML surface in a classic window): the single element under the point that has its own UIA gesture (Invoke, Toggle,
             // SelectionItem) gets it in the background instead of the foreground fallback, like trycua/cua (31/10).
             if (kind == "click" && Str(step, "button", "left") == "left" && Number(step, "count", 1) <= 1 && PointGesture(hits) is { } gesture &&
-                Pointer.IgnoresPostedClick((nint)state.BoundWindow!.Value.Id))
+                Pointer.IgnoresPostedClickAt((nint)state.BoundWindow!.Value.Id, at.X, at.Y))
             {
                 target = semanticTarget = gesture; selector = SelectorOf(gesture);
             }

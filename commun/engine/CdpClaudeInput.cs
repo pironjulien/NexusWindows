@@ -17,6 +17,11 @@ static partial class Cdp
         ["printscreen"] = ("PrintScreen", "PrintScreen", 44), ["pause"] = ("Pause", "Pause", 19), ["capslock"] = ("CapsLock", "CapsLock", 20),
         ["numlock"] = ("NumLock", "NumLock", 144), ["scrolllock"] = ("ScrollLock", "ScrollLock", 145),
         ["plus"] = ("+", "Equal", 187), ["minus"] = ("-", "Minus", 189), ["comma"] = (",", "Comma", 188), ["period"] = (".", "Period", 190),
+        ["multiply"] = ("*", "NumpadMultiply", 106), ["add"] = ("+", "NumpadAdd", 107), ["subtract"] = ("-", "NumpadSubtract", 109),
+        ["decimal"] = (".", "NumpadDecimal", 110), ["divide"] = ("/", "NumpadDivide", 111),
+        ["numpad0"] = ("0", "Numpad0", 96), ["numpad1"] = ("1", "Numpad1", 97), ["numpad2"] = ("2", "Numpad2", 98), ["numpad3"] = ("3", "Numpad3", 99),
+        ["numpad4"] = ("4", "Numpad4", 100), ["numpad5"] = ("5", "Numpad5", 101), ["numpad6"] = ("6", "Numpad6", 102), ["numpad7"] = ("7", "Numpad7", 103),
+        ["numpad8"] = ("8", "Numpad8", 104), ["numpad9"] = ("9", "Numpad9", 105),
         ["ctrl"] = ("Control", "ControlLeft", 17), ["shift"] = ("Shift", "ShiftLeft", 16),
         ["alt"] = ("Alt", "AltLeft", 18), ["win"] = ("Meta", "MetaLeft", 91),
     };
@@ -31,7 +36,7 @@ static partial class Cdp
         foreach (var m in parts[..^1]) mods |= m.ToLowerInvariant() switch
         { "alt" => 1, "ctrl" => 2, "win" => 4, "shift" => 8, _ => throw new ActionRefusedException("Unknown DevTools key modifier: " + m) };
         var last = parts[^1]; string key, code; int vk;
-        if (DomNamed.TryGetValue(last, out var named)) (key, code, vk) = named;
+        if (DomNamed.TryGetValue(Keys.NumpadKey(last) ?? last, out var named)) (key, code, vk) = named;
         else if (last.Length > 1 && (last[0] is 'F' or 'f') && int.TryParse(last[1..], out var f) && f is >= 1 and <= 24)
             (key, code, vk) = ($"F{f}", $"F{f}", 111 + f);
         else if (last.EnumerateRunes().Count() == 1)

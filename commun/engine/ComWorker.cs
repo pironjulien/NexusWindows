@@ -366,7 +366,20 @@ static partial class ComWorker
         }
         throw Before("No background click pattern for this control"); // no pattern called
     }
-    static Outcome SetValue(nint element, string value) => WithPattern(element, ComUia.ValuePatternId, pattern =>
+    static Outcome SetValue(nint element, string value) => ComUia.ControlType(element) == 50015 ? SetSlider(element, value) : SetText(element, value);
+    // A slider takes a number between its bounds, through its own RangeValue: what a drag of its thumb would do, without the
+    // mouse. Read back, a position the slider rounds to its own step is « sent », never « applied ».
+    static Outcome SetSlider(nint element, string value) => WithPattern(element, ComUia.RangeValuePatternId, pattern =>
+    {
+        double low = ComUia.ReadDouble(pattern, 7), high = ComUia.ReadDouble(pattern, 6);
+        if (!double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var wanted) || !double.IsFinite(wanted) || wanted < low || wanted > high)
+            throw new ActionRefusedException($"This slider takes a number from {ComUia.RangeText(low)} to {ComUia.RangeText(high)}; nothing was sent");
+        if (ComUia.ReadInt(pattern, 5) != 0) throw Before("Read-only slider");
+        BeforeAct();
+        ComUia.SetRangeValue(pattern, wanted);
+        return new Outcome(Uia, "RangeValue.SetValue", EffectAfterCall(Math.Abs(ComUia.ReadDouble(pattern, 4) - wanted) < 1e-6));
+    }, () => throw Before("This slider publishes no writable position"));
+    static Outcome SetText(nint element, string value) => WithPattern(element, ComUia.ValuePatternId, pattern =>
     {
         if (ComUia.ReadInt(pattern, 5) != 0) throw Before("Read-only value");
         BeforeAct();

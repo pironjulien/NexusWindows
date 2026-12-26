@@ -453,6 +453,9 @@ Questions or concerns: open an issue on this repository.
   been checked.
 - Applications without UI Automation that ignore posted input (some games, canvases) need real input, so the user's
   approval and the foreground; the OCR fallback finds their text but does not make background input possible.
+- A drag stays in the background on a page with a DevTools port and on Paint's drawing canvas, read back there (not on
+  Paint's recent versions, whose WinUI canvas ignores posted input). Elsewhere it follows the real mouse and is refused; a
+  slider takes `setValue` with its number instead.
 - WPF: raw clicks on a point, the mouse wheel and keyboard shortcuts are refused in the background (WPF drops a click
   while the real cursor is not over its window, and takes the foreground when given focus); controls with UI
   Automation patterns work.

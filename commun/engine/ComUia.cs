@@ -24,9 +24,11 @@ unsafe sealed partial class ComUia
     static readonly Guid IidScrollItem = new("b488300f-d015-4f19-9c29-bb595e3645ef");
     static readonly Guid IidGrid = new("414c3cdc-856b-4f5b-8538-3131c6302550");
     static readonly Guid IidTable = new("620e691c-ea96-4710-a850-754b24ce2417");
+    static readonly Guid IidRangeValue = new("59213f4f-7346-49e5-b120-80555987a148");
     public const int InvokePatternId = 10000, SelectionPatternId = 10001, ValuePatternId = 10002, ExpandCollapsePatternId = 10005,
         SelectionItemPatternId = 10010, TextPatternId = 10014, TogglePatternId = 10015, ScrollPatternId = 10004,
-        ScrollItemPatternId = 10017, LegacyIAccessiblePatternId = 10018, GridPatternId = 10006, TablePatternId = 10012;
+        ScrollItemPatternId = 10017, LegacyIAccessiblePatternId = 10018, GridPatternId = 10006, TablePatternId = 10012,
+        RangeValuePatternId = 10003;
     const int RuntimeIdProperty = 30000, BoundingRectangleProperty = 30001, ProcessIdProperty = 30002, ControlTypeProperty = 30003,
         NameProperty = 30005, AccessKeyProperty = 30007, HasKeyboardFocusProperty = 30008, LegacyIAccessibleStateProperty = 30096, IsEnabledProperty = 30010, AutomationIdProperty = 30011,
         HelpTextProperty = 30013, IsPasswordProperty = 30019, NativeWindowHandleProperty = 30020, IsOffscreenProperty = 30022, FrameworkIdProperty = 30024,
@@ -550,6 +552,9 @@ unsafe sealed partial class ComUia
         if (!password && CachedBool(element, IsValueAvailable) == true) value = CachedString(element, ValueValueProperty);
         if (readDocumentText && !password && value == null && hasText && (role == "document" || role == "edit" && framework == "Chrome")) value = DocumentText(element);
         var nativeWindow = (nint)(CachedInt(element, NativeWindowHandleProperty) ?? 0);
+        // A slider's position, the number setValue takes: a classic one publishes a percentage, others often nothing.
+        if (role == "slider" && nativeWindow != 0 && Win32.BaseClass(nativeWindow) == Program.Trackbar) value = Program.TrackbarPosition(nativeWindow)?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? value;
+        else if (role == "slider" && string.IsNullOrEmpty(value)) value = SliderValue(element);
         var classicCombo = role == "combobox" && nativeWindow != 0 && framework is "Win32" or "WinForm" && Win32.BaseClass(nativeWindow) == "combobox";
         // A combo box without a value (non-editable WPF, a list without the Value pattern): the value is the chosen option,
         // read on the container and not from the presence of a list item in the tree. Classic list: through messages
@@ -823,6 +828,7 @@ unsafe sealed partial class ComUia
             SelectionItemPatternId => IidSelectionItem, ExpandCollapsePatternId => IidExpandCollapse,
             SelectionPatternId => IidSelection, TextPatternId => IidText, ScrollPatternId => IidScroll,
             ScrollItemPatternId => IidScrollItem, LegacyIAccessiblePatternId => IidLegacy, GridPatternId => IidGrid, TablePatternId => IidTable,
+            RangeValuePatternId => IidRangeValue,
             _ => throw new ArgumentOutOfRangeException(nameof(patternId)),
         };
         nint pattern;
@@ -864,6 +870,20 @@ unsafe sealed partial class ComUia
         if (((delegate* unmanaged[Stdcall]<nint, nint*, int>)Vt(valuePattern)[4])(valuePattern, &bstr) < 0) return null;
         if (bstr == 0) return "";
         try { return Marshal.PtrToStringBSTR(bstr); } finally { Marshal.FreeBSTR(bstr); }
+    }
+    // IUIAutomationRangeValuePattern (a slider): SetValue (slot 3), CurrentValue 4, CurrentIsReadOnly 5, maximum 6, minimum 7.
+    public static void SetRangeValue(nint pattern, double value) => Check(((delegate* unmanaged[Stdcall]<nint, double, int>)Vt(pattern)[3])(pattern, value));
+    public static string RangeText(double value) => Math.Round(value, 6).ToString(System.Globalization.CultureInfo.InvariantCulture);
+    static string? SliderValue(nint element)
+    {
+        var pattern = Pattern(element, RangeValuePatternId);
+        if (pattern == 0) return null;
+        try
+        {
+            double value;
+            return ((delegate* unmanaged[Stdcall]<nint, double*, int>)Vt(pattern)[4])(pattern, &value) >= 0 && double.IsFinite(value) ? RangeText(value) : null;
+        }
+        finally { Release(pattern); }
     }
     // Explicit focus (SetFocus) and read-back of the current keyboard focus.
     public static void SetFocus(nint element) => Check(((delegate* unmanaged[Stdcall]<nint, int>)Vt(element)[3])(element));

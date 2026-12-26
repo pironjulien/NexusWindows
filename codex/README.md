@@ -419,6 +419,9 @@ Questions or concerns: open an issue on this repository.
 
 ## Limits
 
+- A drag stays in the background on a page with a DevTools port and on Paint's drawing canvas, read back there (not on
+  Paint's recent versions, whose WinUI canvas ignores posted input). Elsewhere it follows the real mouse and is refused; a
+  slider takes `setValue` with its number instead.
 - Support does not mean every Windows application is certified. Canvases, 3D views and controls without an
   accessibility provider still need screenshots and physical gestures.
 - Message techniques emulate the notification a real click would send; an app that only reacts to real mouse input

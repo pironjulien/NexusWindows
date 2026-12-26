@@ -11,6 +11,28 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+### Added
+- `drag` in the background on Paint's drawing canvas: strokes, shapes, selections, and the canvas's own handles, with the
+  pointer, the keyboard and the foreground untouched. The canvas is read back: ✓ only when it changed all along the drag,
+  otherwise `~`, with a sentence when nothing changed. It holds for Paint up to its versions whose canvas is a WinUI
+  surface (11.2302 draws, 11.2609 ignores posted input), where the drag is still refused before anything is sent, like
+  drags in other applications.
+- `setValue` on a slider (WPF, Windows Forms, Win32, and any that publishes a writable position): the number it takes, read back, instead of dragging its thumb.
+  A number outside its bounds is refused with those bounds, and `look` shows a slider's position in the same unit.
+- The numeric keypad's keys: `add`, `subtract`, `multiply`, `divide`, `decimal`, `numpad0` to `numpad9`, and their usual
+  spellings (`numpadadd`, `numpad_add`, `kp_add`). The keypad's Enter is the Enter key, with the same safeguards.
+
+### Changed
+- A refused drag names what works without the mouse: `setValue` on a slider, cut or copy then paste, `scroll`, the
+  application's own command.
+
+### Fixed
+- A click on a split button published as a radio button (Paint's « Brushes » and « Select ») answered ✓ while it was only
+  lit: the previous tool stayed chosen and the next strokes drew nothing. Its own Invoke is now used, which chooses it.
+- A click by its coordinates on a XAML surface inside a classic window (the ribbon of Paint) was posted, which such a surface
+  ignores, and answered `~`. The element under the point now gets its own background gesture; without one, the click is
+  refused before anything is sent.
+
 ## [3.24.0] - 2026-12-26
 
 ### Added

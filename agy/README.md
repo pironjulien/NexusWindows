@@ -266,6 +266,9 @@ Questions or concerns: open an issue on this repository.
   pressed for its thread, and lists scrolled through their native scroll bar;
   Chromium/Electron receives keys, shortcuts and typing through a simulated activation, checked by read-back (`~` if
   nothing changes). For web pages, [NexusBrowser](https://github.com/pironjulien/NexusBrowser) is more reliable.
+- A drag stays in the background on a page with a DevTools port and on Paint's drawing canvas, read back there (not on
+  Paint's recent versions, whose WinUI canvas ignores posted input). Elsewhere it follows the real mouse and is refused; a
+  slider takes `setValue` with its number instead.
 - An effect with nothing readable stays `~` (not verified).
 - Still refused in the background, with the cause read in each toolkit's source: WPF clicks at a point, wheel and
   shortcuts (WPF drops a click while the real cursor is not over its window); a wheel on a covered Chromium canvas

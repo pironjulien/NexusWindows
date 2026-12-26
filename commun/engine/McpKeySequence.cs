@@ -143,6 +143,7 @@ static partial class McpServer
         var last = parts[^1]; string key;
         if (modifiers.Count == 0 && ClaudeKeyModifiers.TryGetValue(last, out var solo)) key = solo;
         else if (ClaudeKeyNames.TryGetValue(last, out var named)) key = named;
+        else if (Keys.NumpadKey(last) is { } keypad) key = keypad;
         else if (last.Length >= 2 && (last[0] == 'f' || last[0] == 'F') && int.TryParse(last[1..], out var function) && function is >= 1 and <= 24) key = "f" + function;
         else if (last.Length == 1) key = last[0] is >= 'A' and <= 'Z' ? last.ToLowerInvariant() : last;
         else throw new ActionRefusedException("Unknown key name; nothing sent");

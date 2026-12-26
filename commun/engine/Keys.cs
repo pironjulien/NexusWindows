@@ -51,8 +51,26 @@ static partial class Keys
         ["Page_Up"] = 0x21, ["Prior"] = 0x21, ["Page_Down"] = 0x22, ["Next"] = 0x22, ["space"] = 0x20, ["Insert"] = 0x2D,
         ["apps"] = 0x5D, ["menu"] = 0x5D, ["printscreen"] = 0x2C, ["pause"] = 0x13, ["capslock"] = 0x14,
         ["numlock"] = 0x90, ["scrolllock"] = 0x91, ["plus"] = 0xBB, ["minus"] = 0xBD, ["comma"] = 0xBC, ["period"] = 0xBE,
+        ["multiply"] = 0x6A, ["add"] = 0x6B, ["subtract"] = 0x6D, ["decimal"] = 0x6E, ["divide"] = 0x6F,
+        ["numpad0"] = 0x60, ["numpad1"] = 0x61, ["numpad2"] = 0x62, ["numpad3"] = 0x63, ["numpad4"] = 0x64,
+        ["numpad5"] = 0x65, ["numpad6"] = 0x66, ["numpad7"] = 0x67, ["numpad8"] = 0x68, ["numpad9"] = 0x69,
     };
-    static readonly HashSet<int> Extended = [0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x2D, 0x2E, 0x5B, 0x5C, 0x5D];
+    static readonly HashSet<int> Extended = [0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x2D, 0x2E, 0x5B, 0x5C, 0x5D, 0x6F];
+
+    // A key of the numeric keypad under the names used elsewhere (« numpadadd », « numpad_add », « kp_add »...),
+    // to its name above; null for any other name. The keypad's Enter is the Enter key, which the guards know.
+    internal static string? NumpadKey(string name)
+    {
+        var lower = name.ToLowerInvariant();
+        var prefix = new[] { "numpad", "kp_", "num" }.FirstOrDefault(p => lower.Length > p.Length && lower.StartsWith(p, StringComparison.Ordinal));
+        return (prefix is null ? lower : lower[prefix.Length..].TrimStart('_')) switch
+        {
+            "add" => "add", "subtract" => "subtract", "multiply" => "multiply", "divide" => "divide", "decimal" => "decimal",
+            "plus" when prefix != null => "add", "minus" when prefix != null => "subtract", "enter" when prefix != null => "enter",
+            [>= '0' and <= '9' and var digit] when prefix != null => "numpad" + digit,
+            _ => null,
+        };
+    }
 
     static string ClassOf(nint hwnd) { var b = new char[256]; var n = GetClassNameW(hwnd, b, b.Length); return new string(b, 0, Math.Max(0, n)); }
 
@@ -89,7 +107,7 @@ static partial class Keys
         var key = parts[^1];
         int vk;
         if (parts.Length == 1 && Modifier(key) is var solo && solo != 0) { RequireAllowed(solo); vk = solo; }
-        else if (Named.TryGetValue(key, out var named)) vk = named;
+        else if (Named.TryGetValue(NumpadKey(key) ?? key, out var named)) vk = named;
         else if (key.Length >= 2 && (key[0] == 'F' || key[0] == 'f') && int.TryParse(key[1..], out var f) && f is >= 1 and <= 24) vk = 0x6F + f;
         else if (key.Length == 1)
         {
