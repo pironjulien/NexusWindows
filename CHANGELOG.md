@@ -11,6 +11,8 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.25.0] - 2026-12-27
+
 ### Added
 - `drag` in the background on Paint's drawing canvas: strokes, shapes, selections, and the canvas's own handles, with the
   pointer, the keyboard and the foreground untouched. The canvas is read back: ✓ only when it changed all along the drag
@@ -2028,7 +2030,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.24.0...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.25.0...HEAD
+[3.25.0]: https://github.com/pironjulien/NexusWindows/compare/v3.24.0...v3.25.0
 [3.24.0]: https://github.com/pironjulien/NexusWindows/compare/v3.23.8...v3.24.0
 [3.23.8]: https://github.com/pironjulien/NexusWindows/compare/v3.23.7...v3.23.8
 [3.23.7]: https://github.com/pironjulien/NexusWindows/compare/v3.23.6...v3.23.7
