@@ -39,5 +39,8 @@
   sendings and deletions keep their own agreement. The measured cases are in `commun/engine/LaunchRight.cs`.
 - Declined, do not propose again: a COM driver for Word/Excel (they go through the UI or the docx/xlsx skills) and a
   visible agent cursor.
+- Paint's new canvas (11.2609, WinUI) cannot be drawn on in the background: posted mouse and pointer messages did nothing on
+  its window, its view, its content bridge and its two input windows (27/12/2026), and a synthetic pen moves the real cursor.
+  The refusal and its advice (draw in a file, open it) stay; look again only when Paint or Windows changes that.
 - The brief flash menus at the top left while an app is driven in the background are accepted; never move or rearrange
   real app windows to hide them (apps remember their position). Only the bench places its lab windows bottom right.
