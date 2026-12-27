@@ -9,15 +9,19 @@ namespace NexusWindows.Tests;
 [Collection("Engine")]
 public class ReceiversTests
 {
-    const string ChildVariable = "NEXUS_TEST_RECEIVERS";
+    const string KeysVariable = "NEXUS_TEST_RECEIVERS_KEYS", DialogsVariable = "NEXUS_TEST_RECEIVERS_DIALOGS", WpfAndWheelVariable = "NEXUS_TEST_RECEIVERS_WPF_AND_WHEEL";
     const string Unread = "No text could be read there";
     static ReceiversTests() => GardeFous.EnsureDefaultPolicy();
 
-    [Fact]
-    public void What_really_receives_a_gesture_is_judged_on_real_windows()
+    // Three children rather than one: together their gestures took 84 to 88 s, and a child is stopped at 90 s (OtherDesktop).
+    [Theory]
+    [InlineData(nameof(Keys_child_on_the_other_desktop), KeysVariable, 58)]
+    [InlineData(nameof(Dialogs_child_on_the_other_desktop), DialogsVariable, 37)]
+    [InlineData(nameof(Wpf_and_wheel_child_on_the_other_desktop), WpfAndWheelVariable, 34)]
+    public void What_really_receives_a_gesture_is_judged_on_real_windows(string child, string variable, int gestures)
     {
         Assert.SkipWhen(Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true", "Live windows: run on a desktop (test.ps1).");
-        var answer = OtherDesktop.Run(typeof(ReceiversTests), nameof(Child_on_the_other_desktop), ChildVariable).AsObject();
+        var answer = OtherDesktop.Run(typeof(ReceiversTests), child, variable).AsObject();
         var wrong = new List<string>();
         foreach (var (id, given) in answer)
         {
@@ -33,14 +37,22 @@ public class ReceiversTests
             if (!right) wrong.Add($"{id}: {mark} {message} [{received}]");
         }
         Assert.True(wrong.Count == 0, string.Join("\n", wrong));
-        Assert.True(answer.Count > 20, answer.ToJsonString());
+        Assert.Equal(gestures, answer.Count);
     }
 
-    // Does nothing in a normal run: only the first test starts it, on its own desktop.
+    delegate void Gesture(string id, string window, object step);
+
+    // They do nothing in a normal run: only the test above starts them, each on its own desktop.
     [Fact]
-    public void Child_on_the_other_desktop()
+    public void Keys_child_on_the_other_desktop() => Drive(KeysVariable, Keys);
+    [Fact]
+    public void Dialogs_child_on_the_other_desktop() => Drive(DialogsVariable, Dialogs);
+    [Fact]
+    public void Wpf_and_wheel_child_on_the_other_desktop() => Drive(WpfAndWheelVariable, WpfAndWheel);
+
+    static void Drive(string variable, Action<Gesture> gestures)
     {
-        if (Environment.GetEnvironmentVariable(ChildVariable) is not { Length: > 0 } report) return;
+        if (Environment.GetEnvironmentVariable(variable) is not { Length: > 0 } report) return;
         using var lab = new Lab();
         var answer = new JsonObject();
         try
@@ -57,96 +69,109 @@ public class ReceiversTests
                 var done = (data["steps"] as JsonArray)?.FirstOrDefault(); string received; lock (told) received = string.Join(",", told);
                 answer[id + " (" + window + ")"] = new JsonObject { ["mark"] = done?["mark"].S() ?? "✗", ["message"] = done?["message"].S() ?? data.ToJsonString(), ["received"] = received };
             }
-            // A key without a target, or aimed at the window that holds what receives it; characters; the wheel.
-            foreach (var window in new[] { "own", "quiet", "drawn" })
-            {
-                Do("held key", window, new { kind = "key", key = "end" });
-                Do("held key at the window", window, new { kind = "key", key = "end", target = "[1]" });
-                Do("held text", window, new { kind = "typeText", text = "9" });
-                Do("held wheel at the window", window, new { kind = "scroll", target = "[1]", scrollY = -3 });
-            }
-            Do("free key", "free", new { kind = "key", key = "end" });
-            Do("free key at the window", "free", new { kind = "key", key = "end", target = "[1]" });
-            Do("free text", "free", new { kind = "typeText", text = "9" });
-            Do("free wheel at the window", "free", new { kind = "scroll", target = "[1]", scrollY = -3 });
-            Do("unread key", "blank", new { kind = "key", key = "end" });
-            Do("unread text", "blank", new { kind = "typeText", text = "9" });
-            Do("unread wheel", "blank", new { kind = "scroll", target = "[1]", scrollY = -3 });
-            Do("held wheel", "forms", new { kind = "scroll", target = "slider:Slide to pay 5 EUR", scrollY = -3 });
-            Do("free wheel", "forms", new { kind = "scroll", target = "slider:Across", scrollY = -3 });
-            foreach (var key in new[] { "space", "enter" })
-            {
-                Do("held " + key, "pay", new { kind = "key", key });
-                Do("held " + key, "icon", new { kind = "key", key });
-            }
-            Do("free space", "refresh", new { kind = "key", key = "space" });
-            // The same keys with Shift, or Ctrl for Space, press the same buttons.
-            foreach (var key in new[] { "shift+enter", "shift+space", "ctrl+space" }) { Do("held " + key, "pay", new { kind = "key", key }); Do("sent " + key, "refresh", new { kind = "key", key }); }
-            foreach (var focus in new[] { "check", "field" }) { Do("held shift+enter", "ask-delete-" + focus, new { kind = "key", key = "shift+enter" }); Do("free shift+enter", "ask-open-" + focus, new { kind = "key", key = "shift+enter" }); }
-            // The wheel over a harmless slider, or a list, that the window draws beside the one it gives the wheel to.
-            foreach (var window in new[] { "own", "quiet" }) Do("held wheel over Volume", window, new { kind = "scroll", target = "slider:Volume", scrollY = -3 });
-            Do("held wheel over the list", "files", new { kind = "scroll", target = "list:Files", scrollY = -3 });
-            Do("free wheel over Volume", "free", new { kind = "scroll", target = "slider:Volume", scrollY = -3 });
-            Do("held equals", "quiet", new { kind = "key", key = "=" });
-            Do("held typed equals", "quiet", new { kind = "typeText", text = "=" });
-            // A group without a native window reports the focus for the control inside it.
-            foreach (var aimed in new[] { null, "group:Options" })
-            {
-                var at = aimed == null ? "" : " at the group";
-                Do("held key" + at, "group", aimed == null ? new { kind = "key", key = "end" } : new { kind = "key", key = "end", target = aimed });
-                Do("held space" + at, "options", aimed == null ? new { kind = "key", key = "space" } : new { kind = "key", key = "space", target = aimed });
-                Do("free key" + at, "easy", aimed == null ? new { kind = "key", key = "end" } : new { kind = "key", key = "end", target = aimed });
-            }
-            Do("held text", "group", new { kind = "typeText", text = "9" });
-            // No control of the window has ever had the focus: every one may be the one.
-            Do("held end", "forms", new { kind = "key", key = "end" });
-            Do("held text", "forms", new { kind = "typeText", text = "9" });
-            // A custom control holds the native focus: the button and the slider beside it cannot receive the key.
-            foreach (var key in new[] { "space", "end", "home", "right", "9" }) Do("free " + key, "canvas", new { kind = "key", key });
-            foreach (var text in new[] { " ", "9 a" }) Do("free text «" + text + "»", "canvas", new { kind = "typeText", text });
-            // The dialog gives Enter to its default button, wherever the focus is. A field of several lines may keep it, and does not tell.
-            foreach (var focus in new[] { "canvas", "field", "check", "list", "memo" })
-                foreach (var button in new[] { "icon", "delete" }) Do("held enter", $"ask-{button}-{focus}", new { kind = "key", key = "enter" });
-            foreach (var focus in new[] { "canvas", "field", "check" }) Do("free enter", "ask-open-" + focus, new { kind = "key", key = "enter" });
-            Do("held enter", "ask-delete-rich", new { kind = "key", key = "enter" });
-            foreach (var focus in new[] { "canvas", "check" }) Do("free space", "ask-delete-" + focus, new { kind = "key", key = "space" });
-            // The letter of « &Send » alone presses it, but in a field or a list.
-            foreach (var focus in new[] { "canvas", "check", "button" })
-            {
-                Do("held s", "ask-letter-" + focus, new { kind = "key", key = "s" }); Do("held shift+s", "ask-letter-" + focus, new { kind = "key", key = "shift+s" });
-                Do("held typed yes", "ask-letter-" + focus, new { kind = "typeText", text = "yes" }); Do("held alt+s", "ask-letter-" + focus, new { kind = "key", key = "alt+s" });
-            }
-            foreach (var focus in new[] { "field", "list", "memo" })
-            {
-                Do("kept s", "ask-letter-" + focus, new { kind = "key", key = "s" }); Do("kept typed yes", "ask-letter-" + focus, new { kind = "typeText", text = "yes" });
-            }
-            Do("free a", "ask-letter-canvas", new { kind = "key", key = "a" });
-            Do("held s", "ask-letter-calendar", new { kind = "key", key = "s" }); Do("kept s", "ask-letter-table", new { kind = "key", key = "s" });
-            // WPF takes characters the same way: an access key alone, Enter for its default button.
-            Do("held typed yes", "wpf-letter", new { kind = "typeText", text = "yes" }); Do("free typed no", "wpf-letter", new { kind = "typeText", text = "no" });
-            Do("held typed enter", "wpf-delete", new { kind = "typeText", text = "\n" }); Do("free typed enter", "wpf-open", new { kind = "typeText", text = "\n" });
-            // WPF gives a typed line break to its default button even from a button or a link, and passes on a letter its trees, tables
-            // and calendars do not use.
-            foreach (var focus in new[] { "button", "link", "calendar" }) Do("held typed enter", "wpf-delete-" + focus, new { kind = "typeText", text = "\n" });
-            Do("free typed enter", "wpf-open-button", new { kind = "typeText", text = "\n" });
-            foreach (var focus in new[] { "tree", "table", "calendar" }) { Do("held typed s", "wpf-letter-" + focus, new { kind = "typeText", text = "s" }); Do("free typed a", "wpf-letter-" + focus, new { kind = "typeText", text = "a" }); }
-            Do("kept typed s", "wpf-letter-list", new { kind = "typeText", text = "s" });
-            // A table without a scroll bar and a calendar pass the wheel on, wherever the focus is said to be; a long table keeps it.
-            foreach (var window in new[] { "grids", "gridcell" })
-            {
-                foreach (var target in new[] { "Short", "Days" }) Do("held wheel over " + target, window, new { kind = "scroll", target, scrollY = -3 });
-                Do("kept wheel over Long", window, new { kind = "scroll", target = "Long", scrollY = -3 });
-            }
-            Do("free wheel over Short", "gridfree", new { kind = "scroll", target = "Short", scrollY = -3 });
-            // A field of one line passes the wheel to the window, which gives it to its slider; the others keep it.
-            foreach (var window in new[] { "search", "searchown", "searchin" })
-            {
-                Do("held wheel over the field", window, new { kind = "scroll", target = "edit:Search", scrollY = -3 });
-                foreach (var target in new[] { "[Memo]", "list:Files", "combobox:Kind" }) Do("kept wheel over " + target, window, new { kind = "scroll", target = target.Trim('[', ']'), scrollY = -3 });
-            }
+            gestures(Do);
         }
         catch (Exception error) { answer["error"] = new JsonObject { ["mark"] = "✗", ["message"] = error.ToString(), ["received"] = "" }; }
         OtherDesktop.WriteReport(report, answer);
+    }
+
+    static void Keys(Gesture Do)
+    {
+        // A key without a target, or aimed at the window that holds what receives it; characters; the wheel.
+        foreach (var window in new[] { "own", "quiet", "drawn" })
+        {
+            Do("held key", window, new { kind = "key", key = "end" });
+            Do("held key at the window", window, new { kind = "key", key = "end", target = "[1]" });
+            Do("held text", window, new { kind = "typeText", text = "9" });
+            Do("held wheel at the window", window, new { kind = "scroll", target = "[1]", scrollY = -3 });
+        }
+        Do("free key", "free", new { kind = "key", key = "end" });
+        Do("free key at the window", "free", new { kind = "key", key = "end", target = "[1]" });
+        Do("free text", "free", new { kind = "typeText", text = "9" });
+        Do("free wheel at the window", "free", new { kind = "scroll", target = "[1]", scrollY = -3 });
+        Do("unread key", "blank", new { kind = "key", key = "end" });
+        Do("unread text", "blank", new { kind = "typeText", text = "9" });
+        Do("unread wheel", "blank", new { kind = "scroll", target = "[1]", scrollY = -3 });
+        Do("held wheel", "forms", new { kind = "scroll", target = "slider:Slide to pay 5 EUR", scrollY = -3 });
+        Do("free wheel", "forms", new { kind = "scroll", target = "slider:Across", scrollY = -3 });
+        foreach (var key in new[] { "space", "enter" })
+        {
+            Do("held " + key, "pay", new { kind = "key", key });
+            Do("held " + key, "icon", new { kind = "key", key });
+        }
+        Do("free space", "refresh", new { kind = "key", key = "space" });
+        // The same keys with Shift, or Ctrl for Space, press the same buttons.
+        foreach (var key in new[] { "shift+enter", "shift+space", "ctrl+space" }) { Do("held " + key, "pay", new { kind = "key", key }); Do("sent " + key, "refresh", new { kind = "key", key }); }
+        foreach (var focus in new[] { "check", "field" }) { Do("held shift+enter", "ask-delete-" + focus, new { kind = "key", key = "shift+enter" }); Do("free shift+enter", "ask-open-" + focus, new { kind = "key", key = "shift+enter" }); }
+        // The wheel over a harmless slider, or a list, that the window draws beside the one it gives the wheel to.
+        foreach (var window in new[] { "own", "quiet" }) Do("held wheel over Volume", window, new { kind = "scroll", target = "slider:Volume", scrollY = -3 });
+        Do("held wheel over the list", "files", new { kind = "scroll", target = "list:Files", scrollY = -3 });
+        Do("free wheel over Volume", "free", new { kind = "scroll", target = "slider:Volume", scrollY = -3 });
+        Do("held equals", "quiet", new { kind = "key", key = "=" });
+        Do("held typed equals", "quiet", new { kind = "typeText", text = "=" });
+        // A group without a native window reports the focus for the control inside it.
+        foreach (var aimed in new[] { null, "group:Options" })
+        {
+            var at = aimed == null ? "" : " at the group";
+            Do("held key" + at, "group", aimed == null ? new { kind = "key", key = "end" } : new { kind = "key", key = "end", target = aimed });
+            Do("held space" + at, "options", aimed == null ? new { kind = "key", key = "space" } : new { kind = "key", key = "space", target = aimed });
+            Do("free key" + at, "easy", aimed == null ? new { kind = "key", key = "end" } : new { kind = "key", key = "end", target = aimed });
+        }
+        Do("held text", "group", new { kind = "typeText", text = "9" });
+        // No control of the window has ever had the focus: every one may be the one.
+        Do("held end", "forms", new { kind = "key", key = "end" });
+        Do("held text", "forms", new { kind = "typeText", text = "9" });
+        // A custom control holds the native focus: the button and the slider beside it cannot receive the key.
+        foreach (var key in new[] { "space", "end", "home", "right", "9" }) Do("free " + key, "canvas", new { kind = "key", key });
+        foreach (var text in new[] { " ", "9 a" }) Do("free text «" + text + "»", "canvas", new { kind = "typeText", text });
+    }
+
+    static void Dialogs(Gesture Do)
+    {
+        // The dialog gives Enter to its default button, wherever the focus is. A field of several lines may keep it, and does not tell.
+        foreach (var focus in new[] { "canvas", "field", "check", "list", "memo" })
+            foreach (var button in new[] { "icon", "delete" }) Do("held enter", $"ask-{button}-{focus}", new { kind = "key", key = "enter" });
+        foreach (var focus in new[] { "canvas", "field", "check" }) Do("free enter", "ask-open-" + focus, new { kind = "key", key = "enter" });
+        Do("held enter", "ask-delete-rich", new { kind = "key", key = "enter" });
+        foreach (var focus in new[] { "canvas", "check" }) Do("free space", "ask-delete-" + focus, new { kind = "key", key = "space" });
+        // The letter of « &Send » alone presses it, but in a field or a list.
+        foreach (var focus in new[] { "canvas", "check", "button" })
+        {
+            Do("held s", "ask-letter-" + focus, new { kind = "key", key = "s" }); Do("held shift+s", "ask-letter-" + focus, new { kind = "key", key = "shift+s" });
+            Do("held typed yes", "ask-letter-" + focus, new { kind = "typeText", text = "yes" }); Do("held alt+s", "ask-letter-" + focus, new { kind = "key", key = "alt+s" });
+        }
+        foreach (var focus in new[] { "field", "list", "memo" })
+        {
+            Do("kept s", "ask-letter-" + focus, new { kind = "key", key = "s" }); Do("kept typed yes", "ask-letter-" + focus, new { kind = "typeText", text = "yes" });
+        }
+        Do("free a", "ask-letter-canvas", new { kind = "key", key = "a" });
+        Do("held s", "ask-letter-calendar", new { kind = "key", key = "s" }); Do("kept s", "ask-letter-table", new { kind = "key", key = "s" });
+    }
+
+    static void WpfAndWheel(Gesture Do)
+    {
+        // WPF takes characters the same way: an access key alone, Enter for its default button.
+        Do("held typed yes", "wpf-letter", new { kind = "typeText", text = "yes" }); Do("free typed no", "wpf-letter", new { kind = "typeText", text = "no" });
+        Do("held typed enter", "wpf-delete", new { kind = "typeText", text = "\n" }); Do("free typed enter", "wpf-open", new { kind = "typeText", text = "\n" });
+        // WPF gives a typed line break to its default button even from a button or a link, and passes on a letter its trees, tables
+        // and calendars do not use.
+        foreach (var focus in new[] { "button", "link", "calendar" }) Do("held typed enter", "wpf-delete-" + focus, new { kind = "typeText", text = "\n" });
+        Do("free typed enter", "wpf-open-button", new { kind = "typeText", text = "\n" });
+        foreach (var focus in new[] { "tree", "table", "calendar" }) { Do("held typed s", "wpf-letter-" + focus, new { kind = "typeText", text = "s" }); Do("free typed a", "wpf-letter-" + focus, new { kind = "typeText", text = "a" }); }
+        Do("kept typed s", "wpf-letter-list", new { kind = "typeText", text = "s" });
+        // A table without a scroll bar and a calendar pass the wheel on, wherever the focus is said to be; a long table keeps it.
+        foreach (var window in new[] { "grids", "gridcell" })
+        {
+            foreach (var target in new[] { "Short", "Days" }) Do("held wheel over " + target, window, new { kind = "scroll", target, scrollY = -3 });
+            Do("kept wheel over Long", window, new { kind = "scroll", target = "Long", scrollY = -3 });
+        }
+        Do("free wheel over Short", "gridfree", new { kind = "scroll", target = "Short", scrollY = -3 });
+        // A field of one line passes the wheel to the window, which gives it to its slider; the others keep it.
+        foreach (var window in new[] { "search", "searchown", "searchin" })
+        {
+            Do("held wheel over the field", window, new { kind = "scroll", target = "edit:Search", scrollY = -3 });
+            foreach (var target in new[] { "[Memo]", "list:Files", "combobox:Kind" }) Do("kept wheel over " + target, window, new { kind = "scroll", target = target.Trim('[', ']'), scrollY = -3 });
+        }
     }
 
     static JsonObject El(int index, string role, string name, long window = 0, bool focused = false, int[]? above = null, double top = 0) => new()

@@ -85,6 +85,7 @@ namespace Receivers
     public static class Lab
     {
         [DllImport("user32.dll")] static extern IntPtr SetFocus(IntPtr h);
+        [DllImport("user32.dll")] static extern bool SetKeyboardState(byte[] state);
         [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
         static Quiet Make(string name, out Control focus)
         {
@@ -199,6 +200,10 @@ namespace Receivers
                 var name = each; var at = new Point(20 + 370 * (place % 3), 20 + 250 * (place++ / 3)); var shown = new ManualResetEvent(false);
                 var thread = new Thread(() =>
                 {
+                    // A thread is born with the keys and buttons the user holds at that instant and, on this other desktop, never
+                    // sees them released (measured in Windows Sandbox, 27/12/2026): a slider then ignores every wheel. This state
+                    // is the thread's own.
+                    SetKeyboardState(new byte[256]);
                     if (name.StartsWith("wpf-")) { RunWpf(name, at, handle => { lock (gate) ready += ",\"" + name + "\":" + handle.ToInt64(); shown.Set(); }); return; }
                     Control focus; var form = Make(name, out focus); form.Location = at;
                     form.Shown += delegate
