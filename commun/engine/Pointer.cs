@@ -336,7 +336,10 @@ static partial class Pointer
         windowClass.StartsWith("Afx:", StringComparison.Ordinal) && parentClass == "MSPaintView";
 
     // One stroke, shape or selection on Paint's canvas: button down, moves with the button held, button up, all posted to the
-    // canvas. Read back on its pixels: « applied » only when they changed all along the drag.
+    // canvas at once. Windows hands a thread its posted messages before the mouse's own, so a move of the real pointer over the
+    // canvas waits for the release. With 5 ms between the moves it came in between, and the line went to the real pointer and back
+    // (Paint 11.2302, 27/12/2026, pointer moving over the canvas: 10 strokes in 10, none since).
+    // Read back on its pixels: « applied » only when they changed all along the drag, and for a stroke nowhere else.
     static Outcome CanvasDrag(nint window, int x, int y, int toX, int toY, Action started)
     {
         if (OwnedPopupAt(window, x, y) != 0 || OwnedPopupAt(window, toX, toY) != 0)
@@ -370,50 +373,74 @@ static partial class Pointer
         InRecipientContext(() => Win32.SetThreadDpiAwarenessContext(recipientContext), () =>
         {
             started(); // past this, any error follows an input: unknown result, never replayed
-            Win32.Post(canvas, WM_MOUSEMOVE, 0, path[0]);
-            Win32.Post(canvas, 0x0201, 0x0001, path[0]);
-            var last = path[0];
+            var (self, priority) = (Thread.CurrentThread, Thread.CurrentThread.Priority);
+            self.Priority = ThreadPriority.Highest; // for these few posts: the canvas must not run out of them midway
             try
             {
-                foreach (var point in path.Skip(1))
+                Win32.Post(canvas, WM_MOUSEMOVE, 0, path[0]);
+                Win32.Post(canvas, 0x0201, 0x0001, path[0]);
+                var last = path[0];
+                try
                 {
-                    EmergencyStop.ThrowIfStopped();
-                    Thread.Sleep(5);
-                    Win32.Post(canvas, WM_MOUSEMOVE, 0x0001, point);
-                    last = point;
+                    foreach (var point in path.Skip(1))
+                    {
+                        Win32.Post(canvas, WM_MOUSEMOVE, 0x0001, point);
+                        last = point;
+                    }
                 }
+                finally { Win32.Post(canvas, 0x0202, 0, last); } // the button is never left down
             }
-            finally { Win32.Post(canvas, 0x0202, 0, last); } // the button is never left down, stopped or not
+            finally { self.Priority = priority; }
         }, previous =>
         {
             if (Win32.SetThreadDpiAwarenessContext(previous) == 0) throw new InvalidOperationException("Pointer DPI context could not be restored");
         });
         const string posted = "posted left button drag";
-        if (still is not { } reference) return new("background:messages", posted + ", the canvas could not be read", "sent");
+        if (still is not { } reference || !Win32.GetWindowRect(canvas, out var sheet)) return new("background:messages", posted + ", the canvas could not be read", "sent");
+        var thread = Win32.GetWindowThreadProcessId(canvas, out _);
         var clock = System.Diagnostics.Stopwatch.StartNew();
-        var seen = false;
+        var (read, seen, along, strayed) = (false, false, false, false);
         while (true)
         {
             Thread.Sleep(80);
-            if (Capture.Pixels(window) is { } now)
+            // The canvas holds the mouse until it has handled the release: before that, the stroke may not be whole.
+            if (!Holds(thread, canvas) && Capture.Pixels(window) is { } now)
             {
-                var (any, along) = DrawnAlong(reference.Moving, reference.Before, now, x, y, toX, toY);
+                (read, strayed) = (true, false);
+                (var any, along) = DrawnAlong(reference.Moving, reference.Before, now, x, y, toX, toY);
                 if (any)
                 {
                     // A drawing stays: a window captured half repainted (background erased, an older stroke not drawn again yet)
                     // passed for one, a ✓ on a canvas that drew nothing (26/12/2026, 1 in 22 under load).
                     Thread.Sleep(80);
-                    (any, along) = Capture.Pixels(window) is { } again && again.Pixels.Length == now.Pixels.Length ? Stays(reference.Moving, reference.Before, now, again, x, y, toX, toY) : (false, false);
+                    (any, along) = (false, false);
+                    if (Capture.Pixels(window) is { } again && again.Pixels.Length == now.Pixels.Length)
+                    {
+                        (any, along) = Stays(reference.Moving, reference.Before, now, again, x, y, toX, toY);
+                        strayed = along && Strayed(reference.Moving, reference.Before, again, sheet, x, y, toX, toY);
+                        // A line astray stays too: seen once only, it may be a window half repainted, read again.
+                        along &= !strayed || Strayed(reference.Moving, reference.Before, now, sheet, x, y, toX, toY);
+                    }
                 }
-                if (along) return new("background:messages", $"{posted}, {DragReadBack}", "applied");
+                if (along) break;
                 seen = any;
             }
-            if (clock.ElapsedMilliseconds >= 1000) break;
+            if (clock.ElapsedMilliseconds >= 1000) { along = false; break; }
         }
+        if (strayed) return new("background:messages", $"{posted}, {DragStrayed}", "sent");
+        if (along) return new("background:messages", $"{posted}, {DragReadBack}", "applied");
+        if (!read) return new("background:messages", posted + ", the canvas could not be read", "sent");
         return seen ? new("background:messages", posted + ", part of the canvas changed", "sent") : new("background:messages", $"{posted}, {DragUnchanged}", "none");
     }
     internal const string DragReadBack = "canvas read back changed along the drag";
+    internal const string DragStrayed = "canvas read back changed along the drag and away from it";
     internal const string DragUnchanged = "canvas read back unchanged";
+
+    static bool Holds(uint thread, nint window)
+    {
+        var info = new GuiThreadInfo { Size = Marshal.SizeOf<GuiThreadInfo>() };
+        return GetGUIThreadInfo(thread, ref info) && info.Capture == window;
+    }
 
     // The window before the gesture, and its pixels that move by themselves (a blinking caret, the marching outline of a
     // selection), which prove nothing: read over more than half a blink, the time a caret stays shown or hidden (530 ms
@@ -470,5 +497,98 @@ static partial class Pointer
             }
         if (maxX < 0) return (false, false);
         return (true, maxX - minX + 1 >= 0.8 * Math.Abs(toX - x) && maxY - minY + 1 >= 0.8 * Math.Abs(toY - y));
+    }
+
+    // Whether a stroke left its path: the canvas (sheet, on the screen) changed all along the straight line asked, and farther
+    // from it than the stroke is thick. Its thickness is the median, along the line, of how far the change reaches on each side,
+    // so a thick brush, a filled shape or a filled area is wide and not astray. A shape's or a selection's outline does not
+    // follow the line between its two corners: it is no stroke, and nothing is said of it. A right triangle's long side does,
+    // so what lies on the edges of the drag's rectangle is never astray. Nor are small marks: the tip of the
+    // brush or the eraser, which Paint shows on the canvas under the real pointer, no larger than the stroke is thick, and the
+    // frame and handles around the shape drawn before, which leave with this drag even where they touch it: a point that takes
+    // the colour of an unchanged one beside it is something gone, not ink. The airbrush shows no tip, and pulled away it leaves
+    // a few specks and no line: for a stroke made of specks, any mark counts.
+    internal static bool Strayed(bool[] moving, (byte[] Pixels, Win32.Rect Area) before, (byte[] Pixels, Win32.Rect Area) after, Win32.Rect sheet, int x, int y, int toX, int toY)
+    {
+        var frame = before.Area;
+        if (moving.Length * 4 != before.Pixels.Length || after.Pixels.Length != before.Pixels.Length || after.Area.Width != frame.Width) return false;
+        var zone = sheet.Intersect(frame);
+        double length = Math.Sqrt(Math.Pow(toX - x, 2) + Math.Pow(toY - y, 2));
+        if (zone.Empty || length < 1) return false;
+        int Pixel(int column, int row) => (row - frame.Top) * frame.Width + column - frame.Left;
+        bool Changed(int column, int row) => Pixel(column, row) is var pixel && !moving[pixel] && !SamePixel(after.Pixels, before.Pixels, pixel * 4);
+        int Colour(int column, int row) => Pixel(column, row) * 4 is var i ? after.Pixels[i] | after.Pixels[i + 1] << 8 | after.Pixels[i + 2] << 16 : 0;
+        bool Inside(int column, int row) => column >= zone.Left && column < zone.Right && row >= zone.Top && row < zone.Bottom;
+
+        const int near = 8; // a dotted or a dry brush leaves holes
+        double alongX = (toX - x) / length, alongY = (toY - y) / length;
+        var reaches = new List<int>();
+        var bare = new List<(double At, int Colour)>(); // the points of the line where nothing changed on either side, and their colour now
+        var changed = new List<double>(); // the others
+        var colours = new Dictionary<int, int>();
+        for (var at = 0.0; at <= length; at += 2)
+        {
+            var reach = -1;
+            foreach (var side in new[] { 1, -1 })
+                for (int away = 0, last = 0; away - last <= near; away++)
+                {
+                    int column = (int)Math.Round(x + at * alongX - side * away * alongY), row = (int)Math.Round(y + at * alongY + side * away * alongX);
+                    if (!Inside(column, row)) break;
+                    if (!Changed(column, row)) continue;
+                    (last, reach) = (away, Math.Max(reach, away));
+                    if (away <= near) { var colour = Colour(column, row); colours[colour] = colours.GetValueOrDefault(colour) + 1; }
+                }
+            var (atX, atY) = ((int)Math.Round(x + at * alongX), (int)Math.Round(y + at * alongY));
+            if (reach >= 0) { reaches.Add(reach); changed.Add(at); }
+            else if (Inside(atX, atY)) bare.Add((at, Colour(atX, atY)));
+        }
+        if (reaches.Count == 0) return false;
+        // Drawn over a line of its own colour, a stroke changes nothing there.
+        var ink = colours.MaxBy(c => c.Value).Key;
+        double points = reaches.Count + bare.Count, covered = reaches.Count + bare.Count(point => point.Colour == ink || changed.Exists(at => Math.Abs(at - point.At) <= near));
+        if (covered < 0.9 * points || reaches.Count < 0.3 * points) return false;
+
+        reaches.Sort();
+        var reached = reaches[reaches.Count / 2];
+        var thick = 2 * reached + 6;
+        int left = Math.Min(x, toX), right = Math.Max(x, toX), top = Math.Min(y, toY), bottom = Math.Max(y, toY);
+        bool Gone(int column, int row)
+        {
+            for (var down = -1; down <= 1; down++)
+                for (var across = -1; across <= 1; across++)
+                    if (Inside(column + across, row + down) && !Changed(column + across, row + down) && Colour(column + across, row + down) == Colour(column, row)) return true;
+            return false;
+        }
+        var off = new HashSet<int>();
+        var drawn = 0;
+        for (var row = zone.Top; row < zone.Bottom; row++)
+            for (var column = zone.Left; column < zone.Right; column++)
+            {
+                if (!Changed(column, row)) continue;
+                var at = Math.Clamp((column - x) * alongX + (row - y) * alongY, 0, length);
+                var away = Math.Pow(column - x - at * alongX, 2) + Math.Pow(row - y - at * alongY, 2);
+                if (away <= reached * reached) drawn++;
+                if (away <= thick * thick) continue;
+                if (column >= left - thick && column <= right + thick && row >= top - thick && row <= bottom + thick &&
+                    (Math.Abs(column - left) <= thick || Math.Abs(column - right) <= thick || Math.Abs(row - top) <= thick || Math.Abs(row - bottom) <= thick)) continue;
+                if (!Gone(column, row)) off.Add(Pixel(column, row));
+            }
+        if (reaches.Count < 0.75 * points && drawn < 0.25 * length * (2 * reached + 1)) return off.Count > 3; // specks (a flat shape is hollow too, but whole)
+        foreach (var first in off.ToArray())
+        {
+            if (!off.Remove(first)) continue; // part of a mark already seen
+            var next = new Stack<int>([first]);
+            int minX = int.MaxValue, minY = int.MaxValue, maxX = 0, maxY = 0;
+            while (next.TryPop(out var pixel))
+            {
+                var (row, column) = Math.DivRem(pixel, frame.Width);
+                (minX, maxX, minY, maxY) = (Math.Min(minX, column), Math.Max(maxX, column), Math.Min(minY, row), Math.Max(maxY, row));
+                for (var down = -1; down <= 1; down++)
+                    for (var across = -1; across <= 1; across++)
+                        if (column + across >= 0 && column + across < frame.Width && off.Remove(pixel + down * frame.Width + across)) next.Push(pixel + down * frame.Width + across);
+            }
+            if (Math.Max(maxX - minX, maxY - minY) > thick) return true;
+        }
+        return false;
     }
 }

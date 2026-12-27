@@ -15,8 +15,11 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 - `drag` in the background on Paint's drawing canvas: strokes, shapes, selections, and the canvas's own handles, with the
   pointer, the keyboard and the foreground untouched. The canvas is read back: ✓ only when it changed all along the drag
   and stayed so, where nothing was blinking or moving by itself before it, otherwise `~`, with a sentence when nothing
-  changed. It holds for Paint up to its versions whose canvas is a WinUI surface (11.2302 draws, 11.2609 ignores posted
-  input), where the drag is still refused before anything is sent, like drags in other applications.
+  changed. The whole gesture is posted at once, so that a move of the real mouse over the canvas waits for its end instead
+  of pulling the line to the pointer and back. A stroke that still left its path is `~`, and the answer says that the
+  canvas changed away from it and that Undo (Ctrl+Z) takes the drag back. It holds for Paint up to its versions whose
+  canvas is a WinUI surface (11.2302 draws, 11.2609 ignores posted input), where the drag is still refused before
+  anything is sent, like drags in other applications.
 - `setValue` on a slider (WPF, Windows Forms, Win32, and any that publishes a writable position): the number it takes, read
   back, instead of dragging its thumb. `look` shows a slider's position in the same unit, the application's own (a vertical
   or right-to-left Windows Forms slider included), and the text it publishes beside it (« 200 percent ») as its
@@ -43,6 +46,9 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
   that have a window of their own keep the wheel; a field of one line, a calendar and a table without that bar pass it
   on. Space on « Pay now » in such a window went out without the user's agreement. The text drawn on an unnamed button
   is read for Enter and Space as for a click, and the answer says when no text could be read.
+- When no text is read on an unnamed slider or button, or at a point where nothing is published, the window is read a second
+  time 80 ms later before the gesture goes: a window caught half repainted showed no « Slide to pay », and the gesture went
+  out without the user's agreement. A text found at once costs no second reading.
 - Enter typed from a field, a box, a list or a custom control is judged on the button the window gives it to: the default one,
   WPF's included, and each button of the dialog when none says it is (Windows Forms does not always tell). « Delete
   permanently », or « Pay now » only painted on an unnamed button, was pressed without the user's agreement. A line break

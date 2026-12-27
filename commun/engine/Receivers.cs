@@ -238,22 +238,30 @@ static partial class McpServer
     // publishes none, all from one reading of the window. One without a readable text keeps an empty label, which the step's
     // answer says (NoteUnjudgedPoint). The window unreadable: refused as for a click, unless the control is only one of the
     // buttons that might have the focus.
-    internal static void JudgeReceivers(JsonObject step, JsonObject observation, JsonObject? target, JsonObject? retained, Func<JsonArray> read, bool textUsesEnter = false)
+    internal static void JudgeReceivers(JsonObject step, JsonObject observation, JsonObject? target, JsonObject? retained, Func<JsonArray?> read, bool textUsesEnter = false)
     {
         var all = Elements(observation).OfType<JsonObject>().ToList(); var receivers = KeyReceivers(step, observation, retained);
         bool Silent(JsonObject e) => !Named(e) && LabelInside(e, all).Length == 0;
         var sliders = MovedSliders(step, observation, target, retained).Where(Silent).ToList();
         var buttons = textUsesEnter || Str(step, "kind") is "key" or "typeText" ? PressedByKey(receivers, PressKinds(step, receivers, textUsesEnter), all, TypesEnter(step, textUsesEnter)).Where(Silent).ToList() : [];
         if (sliders.Count + buttons.Count == 0) return;
-        JsonArray lines = [];
-        if (sliders.Concat(buttons).Any(e => VisibleCenterOf(observation, e) != null))
-            try { lines = read(); } catch (NativeConfirmationException) when (sliders.Count == 0 && !buttons.Any(e => ReferenceEquals(e, receivers.Pressing) || Bool(e, "isDefault"))) { }
-        var labels = new JsonArray();
-        foreach (var control in sliders.Concat(buttons))
+        var controls = sliders.Concat(buttons).Select(control => (Control: control, Center: VisibleCenterOf(observation, control))).ToList();
+        JsonArray? ReadOnce()
         {
-            var center = VisibleCenterOf(observation, control) ?? (0, 0); // out of the window: no text of it
-            labels.Add((JsonNode)DrawnLabel(observation, lines, (int)(center.X + Number(observation["frame"], "left")), (int)(center.Y + Number(observation["frame"], "top")), control, control: true));
+            try { return read(); }
+            catch (NativeConfirmationException) when (sliders.Count == 0 && !buttons.Any(e => ReferenceEquals(e, receivers.Pressing) || Bool(e, "isDefault"))) { return null; }
         }
-        step["drawnOn"] = labels; step["ocrAround"] = Around(lines);
+        var labels = new JsonObject[controls.Count];
+        var lines = ReadTwice(controls.Any(c => c.Center != null) ? ReadOnce : null, drawn =>
+        {
+            for (var i = 0; i < labels.Length; i++)
+            {
+                if (labels[i] != null && Str(labels[i], "name").Length > 0) continue; // read the first time
+                var center = controls[i].Center ?? (0, 0); // out of the window: no text of it
+                labels[i] = DrawnLabel(observation, drawn, (int)(center.X + Number(observation["frame"], "left")), (int)(center.Y + Number(observation["frame"], "top")), controls[i].Control, control: true);
+            }
+            return !labels.Where((label, i) => controls[i].Center != null && Str(label, "name").Length == 0).Any();
+        });
+        step["drawnOn"] = new JsonArray([.. labels.Select(label => (JsonNode)label)]); step["ocrAround"] = Around(lines);
     }
 }

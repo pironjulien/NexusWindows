@@ -28,6 +28,12 @@ public unsafe partial class CanvasDragTests
         // What blinks by itself, a caret or a selection's outline, is no drawing; a stroke among it still is.
         foreach (var blinking in answer["blinking"]!.AsArray()) Assert.True((string?)blinking!["effect"] == "none", log);
         Assert.True((string?)answer["drawnWhileBlinking"]!["effect"] == "applied", log);
+        // The real mouse's moves wait behind posted messages, like a timer's: none may come while the button is held. One may
+        // still slip in when this process is held up in the middle of its posts; with a pause between them, all three did.
+        Assert.True(answer["uninterrupted"]!.AsArray().Count(drag => (int)drag!["between"]! == 0) >= 2, log);
+        // A line pulled to another place and back is drawn along the drag too: never a clean success.
+        Assert.True((string?)answer["strayed"]!["effect"] == "sent", log);
+        Assert.EndsWith(Pointer.DragStrayed, (string)answer["strayed"]!["mechanism"]!);
         Assert.Contains("Paint's drawing canvas is not under both points", (string)answer["outside"]!["error"]!);
         Assert.Equal(0, (int)answer["outside"]!["downs"]!);
         Assert.Equal("applied", (string?)answer["slider"]!["effect"]);
@@ -92,6 +98,98 @@ public unsafe partial class CanvasDragTests
         Assert.Equal((false, false), Along(blank, blank, moved, 510, 310, 550, 350));
     }
 
+    // A freehand stroke is compared with the line asked; what follows no line (shapes, selections) or is wide is not astray.
+    [Fact]
+    public void A_stroke_that_left_its_path_is_told_from_a_shape_a_selection_and_a_thick_brush()
+    {
+        const int width = 400, height = 300, x = 60, y = 60, toX = 260, toY = 160;
+        var frame = new Win32.Rect { Left = 500, Top = 300, Right = 500 + width, Bottom = 300 + height };
+        var sheet = new Win32.Rect { Left = 510, Top = 320, Right = 880, Bottom = 590 };
+        byte[] Blank() => [.. Enumerable.Repeat((byte)255, width * height * 4)];
+        void Dot(byte[] picture, double column, double row, double thick, byte colour)
+        {
+            for (var j = (int)(row - thick); j <= row + thick; j++)
+                for (var i = (int)(column - thick); i <= column + thick; i++)
+                    if (i >= 0 && j >= 0 && i < width && j < height && (i - column) * (i - column) + (j - row) * (j - row) <= thick * thick) Array.Fill(picture, colour, (j * width + i) * 4, 3);
+        }
+        byte[] Lines(byte[] picture, double thick, byte colour, params (int X, int Y)[] points)
+        {
+            foreach (var (from, to) in points.Zip(points.Skip(1)))
+                for (int i = 0, steps = Math.Max(1, 2 * Math.Max(Math.Abs(to.X - from.X), Math.Abs(to.Y - from.Y))); i <= steps; i++)
+                    Dot(picture, from.X + (to.X - from.X) * (double)i / steps, from.Y + (to.Y - from.Y) * (double)i / steps, thick, colour);
+            return picture;
+        }
+        byte[] Filled(int left, int top, int right, int bottom) { var picture = Blank(); for (var row = top; row <= bottom; row++) Array.Fill(picture, (byte)0, (row * width + left) * 4, (right - left + 1) * 4); return picture; }
+        byte[] Ellipse(double thick, int to) { var picture = Blank(); for (var angle = 0.0; angle < 2 * Math.PI; angle += 0.004) Dot(picture, (x + toX) / 2 + Math.Cos(angle) * (toX - x) / 2, (y + to) / 2.0 + Math.Sin(angle) * (to - y) / 2, thick, 0); return picture; }
+        bool Strayed(byte[] before, byte[] after, int endY = toY) =>
+            Pointer.Strayed(new bool[width * height], (before, frame), (after, frame), sheet, 500 + x, 300 + y, 500 + toX, 300 + endY);
+
+        // The trial of 27/12/2026: right after its start the line goes to the pointer, at the canvas's edge, and comes back.
+        foreach (var thick in new[] { 0.5, 1.5, 4, 12 })
+        {
+            Assert.False(Strayed(Blank(), Lines(Blank(), thick, 0, (x, y), (toX, toY))), $"clean, {thick}");
+            Assert.True(Strayed(Blank(), Lines(Blank(), thick, 0, (x, y), (76, 68), (379, 50), (84, 72), (toX, toY))), $"to the edge, {thick}");
+            Assert.True(Strayed(Blank(), Lines(Blank(), thick, 0, (x, y), (160, 110), (90, 250), (164, 112), (toX, toY))), $"below, {thick}");
+        }
+        Assert.True(Strayed(Blank(), Lines(Blank(), 1.5, 0, (x, y), (160, 110), (200, 84), (164, 112), (toX, toY)))); // within the rectangle of the drag
+        Assert.True(Strayed(Blank(), Lines(Blank(), 1.5, 0, (x, y), (toX, toY), (340, 200)))); // past its end
+        // Over a line already there, of the same colour; and an eraser.
+        var half = Lines(Blank(), 1.5, 0, (x, y), (160, 110));
+        Assert.False(Strayed(half, Lines((byte[])half.Clone(), 1.5, 0, (x, y), (toX, toY))));
+        Assert.True(Strayed(half, Lines((byte[])half.Clone(), 1.5, 0, (x, y), (200, 130), (379, 50), (204, 132), (toX, toY))));
+        Assert.True(Strayed(Filled(20, 30, 390, 280), Lines(Filled(20, 30, 390, 280), 4, 255, (x, y), (160, 110), (90, 250), (164, 112), (toX, toY))));
+        // Shapes and selections, outlined or filled, large or flat, a right triangle whose long side is the line included.
+        foreach (var endY in new[] { toY, y + 60, y + 30, y + 17, y + 8, y })
+        {
+            foreach (var thick in new[] { 0.5, 2.5, 4 })
+            {
+                Assert.False(Strayed(Blank(), Lines(Blank(), thick, 0, (x, y), (toX, y), (toX, endY), (x, endY), (x, y)), endY), $"rectangle to {endY}, {thick}");
+                Assert.False(Strayed(Blank(), Lines(Blank(), thick, 0, (x, y), (x, endY), (toX, endY), (x, y)), endY), $"triangle to {endY}, {thick}");
+                Assert.False(Strayed(Blank(), Ellipse(thick, endY), endY), $"ellipse to {endY}, {thick}");
+            }
+            Assert.False(Strayed(Blank(), Filled(x, y, toX, endY), endY), $"filled to {endY}");
+        }
+        // The tip of the brush, shown under the real pointer, is no line, near the stroke or far from it; a longer mark is.
+        foreach (var thick in new[] { 1.5, 4 })
+        {
+            Assert.False(Strayed(Lines(Blank(), thick, 0, (340, 220)), Lines(Lines(Blank(), thick, 0, (x, y), (toX, toY)), thick, 0, (120, 230))), $"tip, {thick}");
+            Assert.False(Strayed(Blank(), Lines(Lines(Blank(), thick, 0, (x, y), (toX, toY)), thick, 0, (150, 130 + (int)(2 * thick)))), $"tip beside, {thick}");
+            Assert.True(Strayed(Blank(), Lines(Lines(Blank(), thick, 0, (x, y), (toX, toY)), thick, 0, (120, 230), (160, 230))), $"line apart, {thick}");
+        }
+        // Drawn beside a shape still selected, or from its corner: its frame (white and grey dashes, one point thick, along its
+        // outline or around it) and its handles leave.
+        foreach (var outside in new[] { 0, 6 })
+        {
+            var shape = Lines(Blank(), 2, 0, (x, y), (x, 200), (220, 200), (220, y), (x, y));
+            var framed = (byte[])shape.Clone();
+            for (var at = -outside; at <= 160 + outside; at++)
+            {
+                var (dash, down) = ((byte)(at / 4 % 2 == 0 ? 255 : 80), Math.Min(y + at, 200 + outside));
+                foreach (var (column, row) in new[] { (x + at, y - outside), (x + at, 200 + outside), (x - outside, down), (220 + outside, down) }) Dot(framed, column, row, 0, dash);
+            }
+            foreach (var column in new[] { x - outside, 140, 220 + outside })
+                foreach (var row in new[] { y - outside, 130, 200 + outside })
+                    if ((column, row) != (140, 130)) { Dot(framed, column, row, 3, 80); Dot(framed, column, row, 2, 255); }
+            Assert.False(Strayed(framed, Lines((byte[])shape.Clone(), 1.5, 0, (x, y), (toX, toY))), $"from the corner, {outside}");
+            foreach (var thick in new[] { 0.5, 2 })
+                Assert.False(Pointer.Strayed(new bool[width * height], (framed, frame), (Lines((byte[])shape.Clone(), thick, 0, (x, 230), (toX, 230), (toX, 250), (x, 250), (x, 230)), frame), sheet, 500 + x, 530, 500 + toX, 550), $"flat shape below, {outside}, {thick}");
+            Assert.True(Strayed(framed, Lines((byte[])shape.Clone(), 1.5, 0, (x, y), (160, 110), (90, 250), (164, 112), (toX, toY))), $"astray, {outside}");
+        }
+        // The airbrush: specks along the line, and a few where it was pulled to.
+        byte[] Specks(byte[] picture, int column, int row) { foreach (var (across, down) in new[] { (-3, 1), (0, -2), (2, 3), (4, -1), (-1, 4) }) Dot(picture, column + across, row + down, 0, 60); return picture; }
+        var sprayed = Blank();
+        for (var at = 0; at <= 20; at++) Specks(sprayed, x + (toX - x) * at / 20, y + (toY - y) * at / 20);
+        Assert.False(Strayed(Blank(), sprayed));
+        Assert.True(Strayed(Blank(), Specks((byte[])sprayed.Clone(), 340, 220)));
+        // Outside the canvas (the ribbon, the status bar), nothing is the stroke's.
+        Assert.False(Strayed(Blank(), Lines(Lines(Blank(), 1.5, 0, (x, y), (toX, toY)), 2, 0, (20, 8), (380, 8))));
+        // What moved by itself before the gesture proves nothing against it either.
+        var away = Lines(Blank(), 1.5, 0, (x, y), (76, 68), (379, 50), (84, 72), (toX, toY));
+        var moving = new bool[width * height];
+        Pointer.MarkMoving(moving, Lines(Blank(), 1.5, 0, (x, y), (toX, toY)), away);
+        Assert.False(Pointer.Strayed(moving, (Blank(), frame), (away, frame), sheet, 500 + x, 300 + y, 500 + toX, 300 + toY));
+    }
+
     [Fact]
     public void A_drag_read_back_is_verified_and_an_unchanged_canvas_says_so()
     {
@@ -101,6 +199,10 @@ public unsafe partial class CanvasDragTests
         var unchanged = Judged("posted left button drag, " + Pointer.DragUnchanged, "none");
         Assert.Equal("sent-unconfirmed", (string?)unchanged["status"]);
         Assert.Contains("did not change", (string)unchanged["message"]!);
+        var strayed = Judged("posted left button drag, " + Pointer.DragStrayed, "sent");
+        Assert.Equal("sent-unconfirmed", (string?)strayed["status"]);
+        Assert.Contains("away from it", (string)strayed["message"]!);
+        Assert.Contains("Ctrl+Z", (string)strayed["message"]!);
         Assert.Equal("sent-unconfirmed", (string?)Judged("posted left button drag, part of the canvas changed", "sent")["status"]);
         // A postcondition given by the caller is always read.
         Assert.Null(McpServer.NativeResultWithoutProofRead(new JsonObject { ["kind"] = "drag", ["expect"] = new JsonObject() },
@@ -212,6 +314,13 @@ public unsafe partial class CanvasDragTests
         deaf = false;
         answer["drawnWhileBlinking"] = Drag(0.6, 0.45, 0.2, 0.75);
         blinks = false;
+        ticks = true;
+        _ = SetTimer(canvas, 2, 10, 0);
+        answer["uninterrupted"] = new JsonArray([.. Enumerable.Range(0, 3).Select(_ => { between = 0; var drag = Drag(0.2, 0.45, 0.6, 0.75); drag["between"] = between; return (JsonNode)drag; })]);
+        ticks = false;
+        strays = true;
+        answer["strayed"] = Drag(0.6, 0.45, 0.2, 0.75);
+        strays = false;
         JsonObject Click(nint window, double x, double y, string button, int count)
         {
             var area = Capture.Area(window)!.Value;
@@ -238,8 +347,8 @@ public unsafe partial class CanvasDragTests
     }
 
     // The canvas of the child process: draws the line of its held moves, kept and painted again like a real one.
-    static volatile bool deaf, blinks, lit;
-    static volatile int downs, ups, heldMoves;
+    static volatile bool deaf, blinks, lit, ticks, strays;
+    static volatile int downs, ups, heldMoves, between;
     static readonly List<(int X, int Y)> Stroke = [];
     static readonly List<int> told = [];
 
@@ -250,9 +359,10 @@ public unsafe partial class CanvasDragTests
         switch (message)
         {
             case 0x0201: downs++; if (!deaf) { Stroke.Clear(); Stroke.Add((x, y)); } return 0;
-            case 0x0200 when wParam == 1: heldMoves++; if (!deaf) { Stroke.Add((x, y)); _ = InvalidateRect(window, 0, false); } return 0;
+            case 0x0200 when wParam == 1: heldMoves++; if (!deaf) { if (strays && heldMoves == 3) Stroke.Add((460, 30)); Stroke.Add((x, y)); _ = InvalidateRect(window, 0, false); } return 0;
             case 0x0202: ups++; return 0;
             case 0x0114: told.Add((int)(wParam & 0xFFFF)); return 0;
+            case 0x0113 when wParam == 2: if (ticks && downs > ups) between++; return 0;
             case 0x0113 when blinks || lit: lit = blinks && !lit; _ = InvalidateRect(window, 0, true); return 0;
             case 0x000F when Stroke.Count > 1 || lit:
                 Paint paint;

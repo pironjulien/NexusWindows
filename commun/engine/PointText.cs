@@ -9,7 +9,9 @@ using System.Text.Json.Nodes;
 // aimed at by name was held (audit of 23/12/2026). The text drawn at the point is then judged like a button (a sentence is not
 // one), with the lines around it as its dialog. The window is read only when nothing published tells: a point on a named
 // button, a field, a row or a published text costs no reading, nor does a text the look read by OCR, just read again.
-//   - No text at the point (an icon, a drawing): the click goes, and the step says that nothing could be judged; in a
+//   - No text at the point: the window is read once more a moment later, as a capture may catch it half repainted, « Slide to
+//     pay » not drawn yet. A text found at the first reading costs no second one.
+//   - Still none (an icon, a drawing): the click goes, and the step says that nothing could be judged; in a
 //     small drawn dialog whose question deletes, sends or pays, it counts as the yes.
 //   - The window cannot be read now (blank or failed capture, OCR failing): refused unless confirm:true, except for a named
 //     element that has its own UI Automation gesture (invoke, toggle, select): it goes, with the same note.
@@ -87,7 +89,7 @@ static partial class McpServer
     // Gives the safeguards (step.pointText, judged by CheckGesture) the label of what the gesture presses, when neither its target
     // nor what contains it is that label. target: the element aimed at, null for a point (x, y, on the screen). read: the lines
     // the window draws, asked for only when nothing published tells.
-    internal static void JudgePressed(JsonObject step, JsonObject snapshot, JsonObject? target, double x, double y, Func<JsonArray> read)
+    internal static void JudgePressed(JsonObject step, JsonObject snapshot, JsonObject? target, double x, double y, Func<JsonArray?> read)
     {
         if (step["ocrTarget"] != null) return;
         if (Str(step, "kind") is "setValue" or "scroll") { JudgeReceivers(step, snapshot, target, null, read); return; } // Receivers.cs
@@ -113,9 +115,27 @@ static partial class McpServer
             return;
         }
         if (pressed != null && LabelInside(pressed, all) is { Length: > 0 } label) { Labelled(pressed, label); return; }
-        JudgePoint(step, snapshot, target != null && center == null ? [] : read(), (int)x, (int)y, pressed ?? target, pressed != null);
+        var within = pressed ?? target;
+        step["ocrAround"] = Around(ReadTwice(target != null && center == null ? null : read, lines =>
+        {
+            var label = DrawnLabel(snapshot, lines, (int)x, (int)y, within, pressed != null); step["pointText"] = label;
+            return Str(label, "name").Length > 0;
+        }));
     }
-    static JsonArray ReadDrawnText(SessionState state, JsonObject step, JsonObject snapshot, JsonObject? target)
+    internal const int SecondReadMs = 80;
+    // The window's lines given to a judgement, which says whether it found the text it needs; without it, those of a second
+    // reading. Returns the lines of both (what surrounds the text). read: null, or answers null, when nothing can be read there.
+    static JsonArray ReadTwice(Func<JsonArray?>? read, Func<JsonArray, bool> judge)
+    {
+        var lines = read?.Invoke();
+        if (judge(lines ?? []) || lines == null) return lines ?? [];
+        Thread.Sleep(SecondReadMs);
+        if (read!() is not { } again) return lines;
+        judge(again);
+        return [.. lines.Concat(again).OfType<JsonObject>().DistinctBy(line => Str(line, "text")).Select(line => (JsonNode)line.DeepClone())];
+    }
+    // Null when no text can be read at all: a second reading would not find more.
+    static JsonArray? ReadDrawnText(SessionState state, JsonObject step, JsonObject snapshot, JsonObject? target)
     {
         try
         {
@@ -123,21 +143,17 @@ static partial class McpServer
             var request = NativeRequest(state, "ocr"); request["path"] = Str(shot, "path"); request["words"] = true;
             var read = ObjectOf(ExecuteInternal(request));
             if (Str(read, "unavailable") is { Length: > 0 } why && !Bool(read, "missing")) throw new CaptureUnavailableException(why);
-            return read["lines"] as JsonArray ?? [];
+            return Bool(read, "missing") ? null : read["lines"] as JsonArray ?? [];
         }
         catch (Exception error) when (error is not (EmergencyStopException or JulienActiveException or ActionRefusedException))
         {
             var ownGesture = target != null && Str(target, "name").Trim().Length > 0 && PointGesture([target]) != null;
             if (!Bool(step, "confirm") && !ownGesture) throw new NativeConfirmationException($"What is drawn there cannot be read ({error.Message}), so it cannot be judged: nothing sent. Look again; confirm:true requires the user's explicit order for what this gesture does");
-            return [];
+            return null;
         }
     }
-    // within: the control pressed, or the element aimed at when there is none; only the text inside it counts.
-    static void JudgePoint(JsonObject step, JsonObject snapshot, JsonArray lines, int x, int y, JsonObject? within, bool control)
-    {
-        step["pointText"] = DrawnLabel(snapshot, lines, x, y, within, control); step["ocrAround"] = Around(lines);
-    }
     static JsonArray Around(JsonArray lines) => new(lines.OfType<JsonObject>().Select(line => (JsonNode)JsonValue.Create(Str(line, "text"))!).ToArray());
+    // within: the control pressed, or the element aimed at when there is none; only the text inside it counts.
     static JsonObject DrawnLabel(JsonObject snapshot, JsonArray lines, int x, int y, JsonObject? within, bool control)
     {
         var all = Elements(snapshot).OfType<JsonObject>().ToList(); var own = within == null ? [] : Str(within, "role") == "slider" ? [.. all.Where(e => Inside(e, within))] : Content(within, all); // the two sides of a slider's track are buttons (« Page right »)

@@ -54,6 +54,39 @@ public class PointTextTests
         Judge(Window(), Buttons("Cancel", "Send"), 320, 320); // a drawing far from any text
     }
 
+    // A capture may catch a window half repainted: « Slide to pay » read as no text and the gesture went out.
+    [Fact]
+    public void A_label_missing_from_the_first_reading_is_looked_for_in_a_second_one()
+    {
+        var reads = 0;
+        void Judged(string kind, JsonObject? pressed, params JsonArray[] readings)
+        {
+            reads = 0;
+            var window = pressed == null ? Window() : Window(pressed);
+            var step = new JsonObject { ["kind"] = kind }; if (kind == "key") step["key"] = "end";
+            var target = kind == "key" ? null : pressed;
+            JsonArray Next() => (JsonArray)readings[Math.Min(reads++, readings.Length - 1)].DeepClone();
+            if (kind == "key") McpServer.JudgeReceivers(step, window, null, null, Next);
+            else McpServer.JudgePressed(step, window, target, 320, 207, Next);
+            McpServer.CheckGestureForTest(new McpServer.SessionState("claude") { BoundWindow = (0, "", "", 0) }, step, window, target ?? window["elements"]!.AsArray()[^1]!.AsObject(), "App");
+        }
+        var slider = With(Element(1, "slider", "", 280, 190, 160, 40), "focused", true);
+        var button = Element(1, "button", "", 280, 190, 160, 40);
+        JsonArray Drawn(string first, string second) => [Line(203, (first, 290, 60), (second, 354, 60))];
+        foreach (var (kind, pressed) in new (string, JsonObject?)[] { ("drag", slider), ("setValue", slider), ("click", slider), ("key", slider), ("click", button), ("drag", null), ("click", null) })
+        {
+            var (first, second) = pressed == slider ? ("Slide to", "pay") : ("Pay", "now");
+            Assert.True(Record.Exception(() => Judged(kind, pressed, [], Drawn(first, second))) is McpServer.NativeConfirmationException, $"{kind} on {pressed?["role"]}");
+            Assert.Equal(2, reads);
+            Judged(kind, pressed, Drawn("Volume", "level")); // a text at once: one reading, no wait
+            Assert.Equal(1, reads);
+            Judged(kind, pressed, new JsonArray()); // an icon or a drawing: a second reading, no more
+            Assert.Equal(2, reads);
+        }
+        Judged("click", Element(1, "button", "Close", 280, 190, 160, 40), Drawn("Pay", "now")); // its name tells: no reading
+        Assert.Equal(0, reads);
+    }
+
     [Fact]
     public void A_yes_drawn_under_a_question_is_judged_on_it_even_when_its_own_text_cannot_be_read()
     {
