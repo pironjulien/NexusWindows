@@ -34,6 +34,12 @@ public unsafe partial class CanvasDragTests
         // A line pulled to another place and back is drawn along the drag too: never a clean success.
         Assert.True((string?)answer["strayed"]!["effect"] == "sent", log);
         Assert.EndsWith(Pointer.DragStrayed, (string)answer["strayed"]!["mechanism"]!);
+        // A hollow shape moved by its empty inside changes nothing along the drag: said moved, never « did not change ».
+        Assert.True((string?)answer["nudged"]!["effect"] == "applied", log);
+        Assert.EndsWith(Pointer.DragMoved, (string)answer["nudged"]!["mechanism"]!);
+        // And what changes elsewhere without being such a move is said to have changed.
+        Assert.True((string?)answer["elsewhereOnTheCanvas"]!["effect"] == "sent", log);
+        Assert.EndsWith(Pointer.DragPartly, (string)answer["elsewhereOnTheCanvas"]!["mechanism"]!);
         Assert.Contains("Paint's drawing canvas is not under both points", (string)answer["outside"]!["error"]!);
         Assert.Equal(0, (int)answer["outside"]!["downs"]!);
         Assert.Equal("applied", (string?)answer["slider"]!["effect"]);
@@ -92,8 +98,8 @@ public unsafe partial class CanvasDragTests
         Assert.Equal((false, false), Along(blank, blank, Picture((90, 70)), 510, 310, 550, 350)); // elsewhere
         Assert.Equal((false, false), Along(line, blank, line, 510, 310, 550, 350)); // blinking before the drag
         // A window read half repainted, back as it was at the next read, is no drawing; one that stays is.
-        Assert.Equal((false, false), Pointer.Stays(new bool[width * height], blank, line, blank, 510, 310, 550, 350));
-        Assert.Equal((true, true), Pointer.Stays(new bool[width * height], blank, line, line, 510, 310, 550, 350));
+        Assert.Equal((false, false), Pointer.DrawnAlong(Pointer.Unsteady(new bool[width * height], line, blank), blank, blank, 510, 310, 550, 350));
+        Assert.Equal((true, true), Pointer.DrawnAlong(Pointer.Unsteady(new bool[width * height], line, line), blank, line, 510, 310, 550, 350));
         var moved = blank; moved.Area.Left++;
         Assert.Equal((false, false), Along(blank, blank, moved, 510, 310, 550, 350));
     }
@@ -190,6 +196,85 @@ public unsafe partial class CanvasDragTests
         Assert.False(Pointer.Strayed(moving, (Blank(), frame), (away, frame), sheet, 500 + x, 300 + y, 500 + toX, 300 + toY));
     }
 
+    // What a drag moved is found again at its distance; a stroke, an eraser or a new shape is not, and a change away from the
+    // drag is seen wherever it is, the brush's tip under the real pointer aside.
+    [Fact]
+    public void A_moved_selection_is_told_from_a_drawing_and_any_change_on_the_canvas_is_seen()
+    {
+        const int width = 400, height = 300;
+        var frame = new Win32.Rect { Left = 500, Top = 300, Right = 500 + width, Bottom = 300 + height };
+        var sheet = new Win32.Rect { Left = 510, Top = 320, Right = 880, Bottom = 590 };
+        byte[] Blank() => [.. Enumerable.Repeat((byte)255, width * height * 4)];
+        void Dot(byte[] picture, int column, int row, int half, byte colour)
+        {
+            for (var j = row - half; j <= row + half; j++) if (j is >= 0 and < height) Array.Fill(picture, colour, (j * width + column - half) * 4, (2 * half + 1) * 4);
+        }
+        byte[] Draw(byte[] picture, int half, byte colour, int byX, int byY, params (int X, int Y)[] points)
+        {
+            foreach (var (from, to) in points.Zip(points.Skip(1)))
+                for (int i = 0, steps = Math.Max(1, Math.Max(Math.Abs(to.X - from.X), Math.Abs(to.Y - from.Y))); i <= steps; i++)
+                    Dot(picture, byX + from.X + (to.X - from.X) * i / steps, byY + from.Y + (to.Y - from.Y) * i / steps, half, colour);
+            return picture;
+        }
+        (int X, int Y)[] Box(int left, int top, int right, int bottom) => [(left, top), (right, top), (right, bottom), (left, bottom), (left, top)];
+        // The selection's frame: grey dashes in step with the screen, and handles that move with it.
+        byte[] Framed(byte[] picture, int left, int top, int right, int bottom)
+        {
+            for (var column = left; column <= right; column++) if (column / 4 % 2 == 0) { Dot(picture, column, top, 0, 80); Dot(picture, column, bottom, 0, 80); }
+            for (var row = top; row <= bottom; row++) if (row / 4 % 2 == 0) { Dot(picture, left, row, 0, 80); Dot(picture, right, row, 0, 80); }
+            foreach (var column in new[] { left, (left + right) / 2, right })
+                foreach (var row in new[] { top, (top + bottom) / 2, bottom })
+                    if ((column, row) != ((left + right) / 2, (top + bottom) / 2)) { Dot(picture, column, row, 3, 80); Dot(picture, column, row, 2, 255); }
+            return picture;
+        }
+        bool Moved(byte[] before, byte[] after, int byX, int byY) => Pointer.Moved(new bool[width * height], (before, frame), (after, frame), sheet, byX, byY);
+        bool Marked(byte[] before, byte[] after, params (int X, int Y)[] pointers) =>
+            Pointer.Marked(new bool[width * height], (before, frame), (after, frame), sheet, [.. pointers.Select(at => new Win32.Point { X = 500 + at.X, Y = 300 + at.Y })]);
+        bool Strayed(byte[] before, byte[] after, int x, int y, int toX, int toY) =>
+            Pointer.Strayed(new bool[width * height], (before, frame), (after, frame), sheet, 500 + x, 300 + y, 500 + toX, 300 + toY);
+
+        // The two reports of 27/12/2026: a hollow rectangle moved a short way by its inside, and a house moved along one of its
+        // own lines, which passed for a line astray.
+        var rectangle = Framed(Draw(Blank(), 2, 0, 0, 0, Box(60, 60, 200, 160)), 54, 54, 206, 166);
+        var nudged = Framed(Draw(Blank(), 2, 0, 30, 15, Box(60, 60, 200, 160)), 84, 69, 236, 181);
+        Assert.Equal((false, false), Pointer.DrawnAlong(new bool[width * height], (rectangle, frame), (nudged, frame), 620, 405, 650, 420));
+        Assert.True(Marked(rectangle, nudged));
+        Assert.True(Moved(rectangle, nudged, 30, 15));
+        (int X, int Y)[] house = [(60, 110), (160, 110), (160, 180), (60, 180), (60, 110), (110, 60), (160, 110)];
+        byte[] House(int byX, int byY) => Framed(Draw(Blank(), 2, 0, byX, byY, house), 50 + byX, 50 + byY, 170 + byX, 190 + byY);
+        Assert.True(Strayed(House(0, 0), House(100, 0), 70, 110, 170, 110)); // what the change alone looks like
+        foreach (var (byX, byY) in new[] { (100, 0), (60, -30), (20, 10), (0, 60), (150, 90) }) Assert.True(Moved(House(0, 0), House(byX, byY), byX, byY), $"house by {byX}, {byY}");
+        Assert.True(Moved(House(0, 0), House(61, 31), 60, 30)); // a zoomed canvas rounds
+        Assert.False(Moved(House(0, 0), House(100, 0), 60, 30)); // moved, but not where asked
+
+        // Strokes, astray or not, on blank paper or over a drawing, an eraser, a shape: nothing moved.
+        (int X, int Y)[] line = [(60, 60), (260, 160)], astray = [(60, 60), (76, 68), (379, 50), (84, 72), (260, 160)];
+        foreach (var points in new[] { line, astray, Box(60, 60, 260, 160) })
+            foreach (var half in new[] { 0, 2, 6 })
+                foreach (var colour in new byte[] { 0, 120, 255 })
+                    foreach (var before in new[] { Blank(), House(0, 0), Draw(Blank(), 60, 0, 0, 0, (90, 110), (300, 110)) })
+                        Assert.False(Moved(before, Draw((byte[])before.Clone(), half, colour, 0, 0, points), 200, 100), $"{points.Length} points, {half}, {colour}");
+        // A shape drawn from the corner of an equal one still selected: only the frame moved.
+        foreach (var half in new[] { 0, 2 })
+        {
+            var first = Draw(Blank(), half, 0, 0, 0, Box(60, 60, 140, 120));
+            var second = Draw((byte[])first.Clone(), half, 0, 80, 60, Box(60, 60, 140, 120));
+            Assert.False(Moved(Framed(first, 54, 54, 146, 126), Framed(second, 134, 114, 226, 186), 80, 60), $"staircase, {half}");
+        }
+
+        // An edge pulled by its handle moves with the drag too.
+        Assert.True(Moved(Draw(Blank(), 2, 0, 0, 0, Box(60, 60, 200, 160)), Draw(Blank(), 2, 0, 0, 0, Box(60, 60, 220, 160)), 20, 0));
+
+        // The brush's tip under the real pointer is no change of the drag's; the same mark elsewhere, or a longer one, is.
+        var tip = Draw(Blank(), 5, 0, 0, 0, (300, 200), (300, 200));
+        Assert.False(Marked(Blank(), Blank()));
+        Assert.False(Marked(Blank(), tip, (302, 199)));
+        Assert.False(Marked(tip, Blank(), (20, 40), (302, 199))); // it left
+        Assert.True(Marked(Blank(), tip, (330, 200)));
+        Assert.True(Marked(Blank(), Draw(tip, 1, 0, 0, 0, (300, 200), (360, 200)), (300, 200)));
+        Assert.False(Marked(Blank(), Draw(Blank(), 2, 0, 0, 0, (20, 8), (380, 8)))); // the ribbon
+    }
+
     [Fact]
     public void A_drag_read_back_is_verified_and_an_unchanged_canvas_says_so()
     {
@@ -202,8 +287,15 @@ public unsafe partial class CanvasDragTests
         var strayed = Judged("posted left button drag, " + Pointer.DragStrayed, "sent");
         Assert.Equal("sent-unconfirmed", (string?)strayed["status"]);
         Assert.Contains("away from it", (string)strayed["message"]!);
-        Assert.Contains("Ctrl+Z", (string)strayed["message"]!);
-        Assert.Equal("sent-unconfirmed", (string?)Judged("posted left button drag, part of the canvas changed", "sent")["status"]);
+        // A selection moved may look the same: the sentence names it, and Undo only for a wrong result.
+        Assert.Contains("normal if the drag moved or resized a selection or a shape", (string)strayed["message"]!);
+        Assert.Contains("only if it is wrong, Undo (Ctrl+Z)", (string)strayed["message"]!);
+        var partly = Judged("posted left button drag, " + Pointer.DragPartly, "sent");
+        Assert.Equal("sent-unconfirmed", (string?)partly["status"]);
+        Assert.Contains("The canvas changed, but not all along the drag", (string)partly["message"]!);
+        var moved = Judged("posted left button drag, " + Pointer.DragMoved, "applied");
+        Assert.Equal("verified", (string?)moved["status"]);
+        Assert.Contains("moved what it held", (string)moved["message"]!);
         // A postcondition given by the caller is always read.
         Assert.Null(McpServer.NativeResultWithoutProofRead(new JsonObject { ["kind"] = "drag", ["expect"] = new JsonObject() },
             new JsonObject { ["mechanism"] = Pointer.DragReadBack, ["effect"] = "applied" }, null));
@@ -256,7 +348,7 @@ public unsafe partial class CanvasDragTests
     public void Child_on_the_other_desktop()
     {
         if (Environment.GetEnvironmentVariable(ChildVariable) is not { Length: > 0 } report) return;
-        nint root = 0, canvas = 0, slider = 0, other = 0;
+        nint root = 0, canvas = 0, slider = 0, other = 0, boxes = 0;
         uint thread = 0;
         using var ready = new ManualResetEventSlim();
         var owner = new Thread(() =>
@@ -278,13 +370,20 @@ public unsafe partial class CanvasDragTests
             _ = CreateWindowExW(0, "Microsoft.UI.Content.DesktopChildSiteBridge", "", 0x50000000u, 240, 0, 240, 50, root, 4, instance, 0);
             other = CreateWindowExW(0, "NexusOtherApp", "Other", 0x00CF0000u, 700, 100, 500, 400, 0, 0, instance, 0);
             _ = CreateWindowExW(0, "Microsoft.UI.Content.DesktopChildSiteBridge", "", 0x50000000u, 0, 0, 480, 360, other, 1, instance, 0);
+            // A window in the screen's own pixels, as Paint is: Windows does not stretch it, and what moves in it stays the same.
+            var context = Win32.SetThreadDpiAwarenessContext(-4);
+            boxes = CreateWindowExW(0, "MSPaintApp", "Boxes - Paint", 0x00CF0000u, 100, 550, 520, 400, 0, 0, instance, 0);
+            boxCanvas = CreateWindowExW(0, "Afx:Nexus:8", "", 0x50000000u, 0, 0, 480, 300, CreateWindowExW(0, "MSPaintView", "", 0x50000000u, 0, 50, 480, 300, boxes, 1, instance, 0), 2, instance, 0);
+            if (context != 0) _ = Win32.SetThreadDpiAwarenessContext(context);
             _ = SetTimer(canvas, 1, 500, 0);
             _ = ShowWindow(root, 4 /* SW_SHOWNOACTIVATE */);
             _ = ShowWindow(other, 4);
+            _ = ShowWindow(boxes, 4);
             ready.Set();
             while (GetMessageW(out var message, 0, 0, 0) > 0) _ = DispatchMessageW(ref message);
             _ = DestroyWindow(root);
             _ = DestroyWindow(other);
+            _ = DestroyWindow(boxes);
         });
         owner.Start();
         ready.Wait(TestContext.Current.CancellationToken);
@@ -321,6 +420,11 @@ public unsafe partial class CanvasDragTests
         strays = true;
         answer["strayed"] = Drag(0.6, 0.45, 0.2, 0.75);
         strays = false;
+        var place = Capture.Area(boxes)!.Value;
+        JsonObject Nudge() => Attempt(() => Pointer.Act(boxes, "drag", place.Left + 200, place.Top + 220, [place.Left, place.Top, place.Width, place.Height], "left", 1, 0, 0, () => { }, place.Left + 230, place.Top + 235));
+        answer["nudged"] = Nudge();
+        slips = true;
+        answer["elsewhereOnTheCanvas"] = Nudge();
         JsonObject Click(nint window, double x, double y, string button, int count)
         {
             var area = Capture.Area(window)!.Value;
@@ -347,7 +451,11 @@ public unsafe partial class CanvasDragTests
     }
 
     // The canvas of the child process: draws the line of its held moves, kept and painted again like a real one.
-    static volatile bool deaf, blinks, lit, ticks, strays;
+    static volatile bool deaf, blinks, lit, ticks, strays, slips;
+    // A hollow shape still selected: a drag moves it, or somewhere else when it slips.
+    static volatile nint boxCanvas;
+    static (int Left, int Top, int Right, int Bottom) box = (60, 40, 380, 250);
+    static (int X, int Y) held;
     static volatile int downs, ups, heldMoves, between;
     static readonly List<(int X, int Y)> Stroke = [];
     static readonly List<int> told = [];
@@ -358,16 +466,30 @@ public unsafe partial class CanvasDragTests
         var (x, y) = ((int)(short)(lParam & 0xFFFF), (int)(short)(lParam >> 16 & 0xFFFF));
         switch (message)
         {
+            case 0x0201 when window == boxCanvas: downs++; held = (x, y); return 0;
+            case 0x0202 when window == boxCanvas:
+                ups++;
+                if (slips) (x, y) = (held.X + 3 * (x - held.X), held.Y);
+                box = (box.Left + x - held.X, box.Top + y - held.Y, box.Right + x - held.X, box.Bottom + y - held.Y);
+                _ = InvalidateRect(window, 0, true);
+                return 0;
             case 0x0201: downs++; if (!deaf) { Stroke.Clear(); Stroke.Add((x, y)); } return 0;
-            case 0x0200 when wParam == 1: heldMoves++; if (!deaf) { if (strays && heldMoves == 3) Stroke.Add((460, 30)); Stroke.Add((x, y)); _ = InvalidateRect(window, 0, false); } return 0;
+            case 0x0200 when wParam == 1: heldMoves++; if (!deaf && window != boxCanvas) { if (strays && heldMoves == 3) Stroke.Add((460, 30)); Stroke.Add((x, y)); _ = InvalidateRect(window, 0, false); } return 0;
             case 0x0202: ups++; return 0;
             case 0x0114: told.Add((int)(wParam & 0xFFFF)); return 0;
             case 0x0113 when wParam == 2: if (ticks && downs > ups) between++; return 0;
             case 0x0113 when blinks || lit: lit = blinks && !lit; _ = InvalidateRect(window, 0, true); return 0;
-            case 0x000F when Stroke.Count > 1 || lit:
+            case 0x000F when Stroke.Count > 1 || lit || window == boxCanvas:
                 Paint paint;
                 var dc = BeginPaint(window, &paint);
                 for (var column = 0; lit && column < 1000; column += 10) { _ = MoveToEx(dc, column, 0, 0); _ = LineTo(dc, column, 1000); }
+                if (window == boxCanvas)
+                {
+                    _ = MoveToEx(dc, box.Left, box.Top, 0);
+                    foreach (var (toX, toY) in new[] { (box.Right, box.Top), (box.Right, box.Bottom), (box.Left, box.Bottom), (box.Left, box.Top) }) _ = LineTo(dc, toX, toY);
+                    _ = EndPaint(window, &paint);
+                    return 0;
+                }
                 if (Stroke.Count > 0) _ = MoveToEx(dc, Stroke[0].X, Stroke[0].Y, 0);
                 foreach (var (toX, toY) in Stroke) _ = LineTo(dc, toX, toY);
                 _ = EndPaint(window, &paint);

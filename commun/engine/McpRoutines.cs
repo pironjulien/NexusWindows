@@ -15,6 +15,8 @@ static partial class McpServer
         if (!string.IsNullOrWhiteSpace(custom)) return Path.GetFullPath(custom);
         return Path.Combine(CommonHome, "state", agent);
     }
+    [GeneratedRegex(@"\A[0-9]+\s*[,;]\s*[0-9]+\s*px\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex PixelPair();
     internal static string StructureNative(JsonObject snapshot)
     {
         var a = new JsonArray();
@@ -22,6 +24,9 @@ static partial class McpServer
         {
             var role = Str(e, "role");
             var name = Str(e, "name");
+            // The pointer's place on Paint's canvas, « 325, 139px » in its status bar, shown only while the real mouse is over it:
+            // it came or went between look and act, and a drag was refused (27/12/2026).
+            if (role == "text" && Str(e, "automationId").Length == 0 && PixelPair().IsMatch(name)) continue;
             if (role == "tab" && !string.IsNullOrEmpty(name))
             {
                 // Chromium appends this localized AX metric, including decimal values below 100 units.

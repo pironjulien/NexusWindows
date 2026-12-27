@@ -745,7 +745,11 @@ static partial class McpServer
         if (Str(step, "kind") == "drag" && Str(outcome, "mechanism").EndsWith(Pointer.DragReadBack, StringComparison.Ordinal))
             return StepResult("verified", "✓", true, true, "The canvas changed along the drag and was read back.", outcome);
         if (Str(step, "kind") == "drag" && Str(outcome, "mechanism").EndsWith(Pointer.DragStrayed, StringComparison.Ordinal))
-            return StepResult("sent-unconfirmed", "~", null, false, "The canvas changed along the drag, but also away from it: a movement of the real mouse may have pulled the line astray. Look at it; Undo (Ctrl+Z) takes the drag back.", outcome);
+            return StepResult("sent-unconfirmed", "~", null, false, "The canvas changed along the drag, but also away from it. That is normal if the drag moved or resized a selection or a shape; a line may have been pulled astray by a movement of the real mouse. Look at it; only if it is wrong, Undo (Ctrl+Z) takes the drag back.", outcome);
+        if (Str(step, "kind") == "drag" && Str(outcome, "mechanism").EndsWith(Pointer.DragMoved, StringComparison.Ordinal))
+            return StepResult("verified", "✓", true, true, "The drag moved what it held (a selection, a shape or one of its edges), read back at its new place.", outcome);
+        if (Str(step, "kind") == "drag" && Str(outcome, "mechanism").EndsWith(Pointer.DragPartly, StringComparison.Ordinal))
+            return StepResult("sent-unconfirmed", "~", null, false, "The canvas changed, but not all along the drag: look at it before another gesture, the drag may have done what was asked.", outcome);
         if (Str(step, "kind") == "drag" && Str(outcome, "mechanism").EndsWith(Pointer.DragUnchanged, StringComparison.Ordinal))
             return StepResult("sent-unconfirmed", "~", null, false, "The drag was sent and the canvas did not change: check the chosen tool and colour before another gesture.", outcome);
         // An acknowledged click is still read once after the gesture (its dialog may have closed: that is proof), then « ~ ».

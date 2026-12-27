@@ -339,7 +339,8 @@ static partial class Pointer
     // canvas at once. Windows hands a thread its posted messages before the mouse's own, so a move of the real pointer over the
     // canvas waits for the release. With 5 ms between the moves it came in between, and the line went to the real pointer and back
     // (Paint 11.2302, 27/12/2026, pointer moving over the canvas: 10 strokes in 10, none since).
-    // Read back on its pixels: « applied » only when they changed all along the drag, and for a stroke nowhere else.
+    // Read back on its pixels: « applied » only when they changed all along the drag, and for a stroke nowhere else, or when
+    // what left its place is found again at the drag's distance (a selection or a shape moved).
     static Outcome CanvasDrag(nint window, int x, int y, int toX, int toY, Action started)
     {
         if (OwnedPopupAt(window, x, y) != 0 || OwnedPopupAt(window, toX, toY) != 0)
@@ -403,38 +404,52 @@ static partial class Pointer
         while (true)
         {
             Thread.Sleep(80);
+            (read, seen, along, strayed) = (false, false, false, false); // the latest reading alone answers
             // The canvas holds the mouse until it has handled the release: before that, the stroke may not be whole.
-            if (!Holds(thread, canvas) && Capture.Pixels(window) is { } now)
+            if (!Holds(thread, canvas) && Capture.Pixels(window) is { } now && SameFrame(reference.Before, now))
             {
-                (read, strayed) = (true, false);
-                (var any, along) = DrawnAlong(reference.Moving, reference.Before, now, x, y, toX, toY);
-                if (any)
+                read = true;
+                // The tip of the brush, which Paint shows under the real pointer, is no effect of the drag.
+                List<Win32.Point> pointers = [.. reference.Pointers, .. RealPointer()];
+                var (any, _) = DrawnAlong(reference.Moving, reference.Before, now, x, y, toX, toY);
+                if (any || Marked(reference.Moving, reference.Before, now, sheet, pointers))
                 {
                     // A drawing stays: a window captured half repainted (background erased, an older stroke not drawn again yet)
                     // passed for one, a ✓ on a canvas that drew nothing (26/12/2026, 1 in 22 under load).
                     Thread.Sleep(80);
-                    (any, along) = (false, false);
-                    if (Capture.Pixels(window) is { } again && again.Pixels.Length == now.Pixels.Length)
+                    read = false;
+                    if (Capture.Pixels(window) is { } again && SameFrame(reference.Before, again))
                     {
-                        (any, along) = Stays(reference.Moving, reference.Before, now, again, x, y, toX, toY);
+                        read = true;
+                        pointers.AddRange(RealPointer());
+                        var unsteady = Unsteady(reference.Moving, now, again);
+                        if (Moved(unsteady, reference.Before, again, sheet, toX - x, toY - y)) return new("background:messages", $"{posted}, {DragMoved}", "applied");
+                        (any, along) = DrawnAlong(unsteady, reference.Before, again, x, y, toX, toY);
                         strayed = along && Strayed(reference.Moving, reference.Before, again, sheet, x, y, toX, toY);
                         // A line astray stays too: seen once only, it may be a window half repainted, read again.
                         along &= !strayed || Strayed(reference.Moving, reference.Before, now, sheet, x, y, toX, toY);
+                        seen = any || Marked(unsteady, reference.Before, again, sheet, pointers);
                     }
                 }
                 if (along) break;
-                seen = any;
             }
             if (clock.ElapsedMilliseconds >= 1000) { along = false; break; }
         }
         if (strayed) return new("background:messages", $"{posted}, {DragStrayed}", "sent");
         if (along) return new("background:messages", $"{posted}, {DragReadBack}", "applied");
         if (!read) return new("background:messages", posted + ", the canvas could not be read", "sent");
-        return seen ? new("background:messages", posted + ", part of the canvas changed", "sent") : new("background:messages", $"{posted}, {DragUnchanged}", "none");
+        return seen ? new("background:messages", $"{posted}, {DragPartly}", "sent") : new("background:messages", $"{posted}, {DragUnchanged}", "none");
     }
     internal const string DragReadBack = "canvas read back changed along the drag";
+    internal const string DragMoved = "canvas read back with what the drag held moved by it";
     internal const string DragStrayed = "canvas read back changed along the drag and away from it";
+    internal const string DragPartly = "canvas read back changed, not all along the drag";
     internal const string DragUnchanged = "canvas read back unchanged";
+
+    // A window moved or resized since the first reading cannot be compared with it: not read, rather than « unchanged ».
+    static bool SameFrame((byte[] Pixels, Win32.Rect Area) one, (byte[] Pixels, Win32.Rect Area) other) =>
+        one.Pixels.Length == other.Pixels.Length && one.Area.Left == other.Area.Left && one.Area.Top == other.Area.Top && one.Area.Width == other.Area.Width;
+    static Win32.Point[] RealPointer() => Win32.GetCursorPos(out var at) ? [at] : [];
 
     static bool Holds(uint thread, nint window)
     {
@@ -445,8 +460,9 @@ static partial class Pointer
     // The window before the gesture, and its pixels that move by themselves (a blinking caret, the marching outline of a
     // selection), which prove nothing: read over more than half a blink, the time a caret stays shown or hidden (530 ms
     // unless the user changed it, 1200 at most). Two reads in a row missed it (26/12/2026: ✓ on a canvas that drew nothing).
-    static ((byte[] Pixels, Win32.Rect Area) Before, bool[] Moving)? ReadStill(nint window)
+    static ((byte[] Pixels, Win32.Rect Area) Before, bool[] Moving, Win32.Point[] Pointers)? ReadStill(nint window)
     {
+        var pointer = RealPointer();
         if (Capture.Pixels(window) is not { } last) return null;
         var moving = new bool[last.Pixels.Length / 4];
         var watch = GetCaretBlinkTime() is > 0 and <= 1200 and var half ? Math.Max(700, half + 200) : 700;
@@ -459,7 +475,7 @@ static partial class Pointer
             MarkMoving(moving, last.Pixels, now.Pixels);
             last = now;
         }
-        return (last, moving);
+        return (last, moving, [.. pointer, .. RealPointer()]);
     }
     [LibraryImport("user32.dll")] private static partial uint GetCaretBlinkTime();
     // Marks the pixels that differ between two reads.
@@ -469,12 +485,104 @@ static partial class Pointer
     }
     static bool SamePixel(byte[] one, byte[] other, int i) => one[i] == other[i] && one[i + 1] == other[i + 1] && one[i + 2] == other[i + 2];
 
-    // What changed (DrawnAlong) in both of two reads made one after the other, and the same way.
-    internal static (bool Any, bool Along) Stays(bool[] moving, (byte[] Pixels, Win32.Rect Area) before, (byte[] Pixels, Win32.Rect Area) one, (byte[] Pixels, Win32.Rect Area) other, int x, int y, int toX, int toY)
+    // The pixels that moved by themselves before the gesture, and those that differ between two reads made after it, one after
+    // the other: for these two reads only, a stroke still being drawn is steady at the next ones.
+    internal static bool[] Unsteady(bool[] moving, (byte[] Pixels, Win32.Rect Area) one, (byte[] Pixels, Win32.Rect Area) other)
     {
-        var unsteady = (bool[])moving.Clone(); // for these two reads only: a stroke still being drawn is steady at the next ones
+        var unsteady = (bool[])moving.Clone();
         MarkMoving(unsteady, one.Pixels, other.Pixels);
-        return DrawnAlong(unsteady, before, other, x, y, toX, toY);
+        return unsteady;
+    }
+
+    // The pixels of the canvas (sheet, on the screen) that changed, by their place in the window's image.
+    static HashSet<int> ChangedPixels(bool[] moving, (byte[] Pixels, Win32.Rect Area) before, (byte[] Pixels, Win32.Rect Area) after, Win32.Rect zone)
+    {
+        var changed = new HashSet<int>();
+        var frame = before.Area;
+        if (moving.Length * 4 != before.Pixels.Length || !SameFrame(before, after)) return changed;
+        for (var row = zone.Top - frame.Top; row < zone.Bottom - frame.Top; row++)
+            for (var column = zone.Left - frame.Left; column < zone.Right - frame.Left; column++)
+                if (row * frame.Width + column is var pixel && !moving[pixel] && !SamePixel(after.Pixels, before.Pixels, pixel * 4)) changed.Add(pixel);
+        return changed;
+    }
+
+    // Takes one group of touching pixels out of a set, and says how far it reaches.
+    static (int Left, int Top, int Right, int Bottom) TakeMark(HashSet<int> pixels, int first, int width)
+    {
+        pixels.Remove(first);
+        var next = new Stack<int>([first]);
+        int minX = int.MaxValue, minY = int.MaxValue, maxX = 0, maxY = 0;
+        while (next.TryPop(out var pixel))
+        {
+            var (row, column) = Math.DivRem(pixel, width);
+            (minX, maxX, minY, maxY) = (Math.Min(minX, column), Math.Max(maxX, column), Math.Min(minY, row), Math.Max(maxY, row));
+            for (var down = -1; down <= 1; down++)
+                for (var across = -1; across <= 1; across++)
+                    if (column + across >= 0 && column + across < width && pixels.Remove(pixel + down * width + across)) next.Push(pixel + down * width + across);
+        }
+        return (minX, minY, maxX, maxY);
+    }
+
+    // Whether anything changed on the canvas, wherever it is: a hollow shape moved a short way by its empty inside changes
+    // nothing along the drag, and « the canvas did not change » was false (Paint 11.2302, 27/12/2026). Left out: a mark
+    // around a place of the real pointer, the brush's tip that Paint shows there.
+    internal static bool Marked(bool[] moving, (byte[] Pixels, Win32.Rect Area) before, (byte[] Pixels, Win32.Rect Area) after, Win32.Rect sheet, IReadOnlyCollection<Win32.Point> pointers)
+    {
+        var changed = ChangedPixels(moving, before, after, sheet.Intersect(before.Area));
+        while (changed.Count > 0)
+        {
+            var (left, top, right, bottom) = TakeMark(changed, changed.First(), before.Area.Width);
+            double middleX = before.Area.Left + (left + right) / 2.0, middleY = before.Area.Top + (top + bottom) / 2.0;
+            if (!pointers.Any(at => Math.Abs(at.X - middleX) <= 6 + (right - left) / 4.0 && Math.Abs(at.Y - middleY) <= 6 + (bottom - top) / 4.0)) return true;
+        }
+        return false;
+    }
+
+    // Whether the drag moved a selection, a shape or one of its edges (a handle pulled): at least half of what changed left a
+    // place and is found again, the same, at the drag's distance (two pixels more or less, for a zoomed canvas). A stroke or an
+    // eraser has nothing of the kind. Measured in Paint 11.2302 (27/12/2026): 4 % at most on 304 strokes, erasures and new
+    // shapes, 61 % at least on 58 moves of a shape or a drawing, 28 to 100 % on 27 moves of an empty selection, whose dashes
+    // stay in step with the screen instead of moving with it. A shape drawn from the corner of an equal one still selected
+    // looks like a move of its frame (42 %), but the first one's drawing stays behind.
+    internal static bool Moved(bool[] moving, (byte[] Pixels, Win32.Rect Area) before, (byte[] Pixels, Win32.Rect Area) after, Win32.Rect sheet, int byX, int byY)
+    {
+        var frame = before.Area;
+        var zone = sheet.Intersect(frame);
+        if (zone.Empty) return false;
+        var changed = ChangedPixels(moving, before, after, zone);
+        if (changed.Count < 20) return false;
+        int Colour(byte[] pixels, int pixel) => pixels[pixel * 4] | pixels[pixel * 4 + 1] << 8 | pixels[pixel * 4 + 2] << 16;
+        bool Inside(int column, int row) => column >= zone.Left - frame.Left && column < zone.Right - frame.Left && row >= zone.Top - frame.Top && row < zone.Bottom - frame.Top;
+        var differs = new bool[moving.Length];
+        foreach (var pixel in changed) differs[pixel] = true;
+        foreach (var (offX, offY) in from across in Enumerable.Range(-2, 5) from down in Enumerable.Range(-2, 5) orderby Math.Abs(across) + Math.Abs(down) select (across, down))
+        {
+            int stepX = byX + offX, stepY = byY + offY;
+            if (stepX == 0 && stepY == 0) continue;
+            var left = new List<int>();
+            foreach (var pixel in changed)
+            {
+                var (row, column) = Math.DivRem(pixel, frame.Width);
+                var there = (row + stepY) * frame.Width + column + stepX;
+                if (!Inside(column + stepX, row + stepY) || !differs[there] || Colour(before.Pixels, pixel) != Colour(after.Pixels, there)) continue;
+                left.Add(pixel);
+            }
+            if (2 * left.Count < 0.5 * changed.Count) continue;
+            if (left.Concat(left.Select(pixel => pixel + stepY * frame.Width + stepX)).Distinct().Count() < 0.5 * changed.Count) continue;
+            // What stayed behind in the place that was left, though nothing the same could have come there.
+            var ground = left.CountBy(pixel => Colour(after.Pixels, pixel)).MaxBy(c => c.Value).Key;
+            int minX = left.Min(p => p % frame.Width), maxX = left.Max(p => p % frame.Width), minY = left.Min(p => p / frame.Width), maxY = left.Max(p => p / frame.Width);
+            var stayed = 0;
+            for (var row = minY; row <= maxY; row++)
+                for (var column = minX; column <= maxX; column++)
+                {
+                    var pixel = row * frame.Width + column;
+                    if (moving[pixel] || differs[pixel] || Colour(before.Pixels, pixel) is var colour && colour == ground) continue;
+                    if (!Inside(column - stepX, row - stepY) || Colour(before.Pixels, pixel - stepY * frame.Width - stepX) != colour) stayed++;
+                }
+            if (stayed <= 0.1 * left.Count) return true;
+        }
+        return false;
     }
 
     // Whether pixels that were still before the gesture changed in the drag's rectangle (a stroke's thickness around it), and
@@ -482,8 +590,7 @@ static partial class Pointer
     internal static (bool Any, bool Along) DrawnAlong(bool[] moving, (byte[] Pixels, Win32.Rect Area) before, (byte[] Pixels, Win32.Rect Area) after, int x, int y, int toX, int toY)
     {
         var frame = before.Area;
-        if (moving.Length * 4 != before.Pixels.Length || after.Pixels.Length != before.Pixels.Length ||
-            after.Area.Left != frame.Left || after.Area.Top != frame.Top || after.Area.Width != frame.Width) return (false, false);
+        if (moving.Length * 4 != before.Pixels.Length || !SameFrame(before, after)) return (false, false);
         const int around = 6;
         int left = Math.Max(0, Math.Min(x, toX) - around - frame.Left), right = Math.Min(frame.Width - 1, Math.Max(x, toX) + around - frame.Left);
         int top = Math.Max(0, Math.Min(y, toY) - around - frame.Top), bottom = Math.Min(frame.Height - 1, Math.Max(y, toY) + around - frame.Top);
@@ -576,17 +683,8 @@ static partial class Pointer
         if (reaches.Count < 0.75 * points && drawn < 0.25 * length * (2 * reached + 1)) return off.Count > 3; // specks (a flat shape is hollow too, but whole)
         foreach (var first in off.ToArray())
         {
-            if (!off.Remove(first)) continue; // part of a mark already seen
-            var next = new Stack<int>([first]);
-            int minX = int.MaxValue, minY = int.MaxValue, maxX = 0, maxY = 0;
-            while (next.TryPop(out var pixel))
-            {
-                var (row, column) = Math.DivRem(pixel, frame.Width);
-                (minX, maxX, minY, maxY) = (Math.Min(minX, column), Math.Max(maxX, column), Math.Min(minY, row), Math.Max(maxY, row));
-                for (var down = -1; down <= 1; down++)
-                    for (var across = -1; across <= 1; across++)
-                        if (column + across >= 0 && column + across < frame.Width && off.Remove(pixel + down * frame.Width + across)) next.Push(pixel + down * frame.Width + across);
-            }
+            if (!off.Contains(first)) continue; // part of a mark already seen
+            var (minX, minY, maxX, maxY) = TakeMark(off, first, frame.Width);
             if (Math.Max(maxX - minX, maxY - minY) > thick) return true;
         }
         return false;

@@ -14,10 +14,14 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 ### Added
 - `drag` in the background on Paint's drawing canvas: strokes, shapes, selections, and the canvas's own handles, with the
   pointer, the keyboard and the foreground untouched. The canvas is read back: ✓ only when it changed all along the drag
-  and stayed so, where nothing was blinking or moving by itself before it, otherwise `~`, with a sentence when nothing
-  changed. The whole gesture is posted at once, so that a move of the real mouse over the canvas waits for its end instead
-  of pulling the line to the pointer and back. A stroke that still left its path is `~`, and the answer says that the
-  canvas changed away from it and that Undo (Ctrl+Z) takes the drag back. It holds for Paint up to its versions whose
+  and stayed so, where nothing was blinking or moving by itself before it, or when what the drag held (a selection, a
+  shape, one of its edges) left its place and is found again at the drag's distance. Otherwise `~`, with a sentence that
+  tells a canvas where nothing changed from one that changed, but not all along the drag. The whole gesture is posted at
+  once, so that a move of the real mouse over the canvas waits for its end instead of pulling the line to the pointer and
+  back. A change along the drag and away from it, such as a stroke that still left its path, is `~`: the answer names both
+  causes, a selection or a shape moved or resized and a line pulled astray, and Undo (Ctrl+Z) only for a wrong result. The
+  pointer's place that Paint's status bar shows while the mouse is over the canvas no longer refuses a drag with
+  « Interface structure changed » when it comes or goes between `look` and `act`. It holds for Paint up to its versions whose
   canvas is a WinUI surface (11.2302 draws, 11.2609 ignores posted input), where the drag is still refused before
   anything is sent, like drags in other applications.
 - `setValue` on a slider (WPF, Windows Forms, Win32, and any that publishes a writable position): the number it takes, read

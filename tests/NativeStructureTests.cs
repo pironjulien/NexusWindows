@@ -40,6 +40,23 @@ public class NativeStructureTests
         Assert.NotEqual(Digest(Snapshot("Package", "combobox")), Digest(Snapshot("Package" + metric, "combobox")));
     }
 
+    // Paint's status bar shows the pointer's place on the canvas only while the mouse is over it.
+    [Fact]
+    public void The_pointers_place_in_paints_status_bar_is_no_structure()
+    {
+        JsonObject Window(params (string Name, string Id, string Role)[] added) => new()
+        {
+            ["elements"] = new JsonArray([.. added.Prepend(("768 × 480px", "CanvasSizeTextBlock", "text")).Select(e => (JsonNode)new JsonObject { ["role"] = e.Item3, ["name"] = e.Item1, ["automationId"] = e.Item2, ["depth"] = 1 })])
+        };
+        var without = Digest(Window());
+        Assert.Equal(without, Digest(Window(("325, 139px", "", "text"))));
+        Assert.Equal(without, Digest(Window(("5; 1204 px", "", "text"))));
+        Assert.NotEqual(without, Digest(Window(("325, 139px", "Place", "text"))));
+        Assert.NotEqual(without, Digest(Window(("325, 139px", "", "button"))));
+        Assert.NotEqual(without, Digest(Window(("Saved at 325, 139px", "", "text"))));
+        Assert.NotEqual(without, Digest(Window(("325, 139", "", "text"))));
+    }
+
     [Theory]
     [InlineData(" - Utilisation de la mémoire - 140 Mo - Documentation")]
     [InlineData(" - Memory usage - 140 MB - Documentation")]
