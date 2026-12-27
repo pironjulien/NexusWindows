@@ -749,7 +749,7 @@ static partial class McpServer
         if (Str(step, "kind") == "drag" && Str(outcome, "mechanism").EndsWith(Pointer.DragMoved, StringComparison.Ordinal))
             return StepResult("verified", "✓", true, true, "The drag moved what it held (a selection, a shape or one of its edges), read back at its new place.", outcome);
         if (Str(step, "kind") == "drag" && Str(outcome, "mechanism").EndsWith(Pointer.DragPartly, StringComparison.Ordinal))
-            return StepResult("sent-unconfirmed", "~", null, false, "The canvas changed, but not all along the drag: look at it before another gesture, the drag may have done what was asked.", outcome);
+            return StepResult("sent-unconfirmed", "~", null, false, "The canvas changed, but not all along the drag. Look at it before another gesture: the drag may have done what was asked, or only the brush's tip that Paint shows under the moving mouse was seen.", outcome);
         if (Str(step, "kind") == "drag" && Str(outcome, "mechanism").EndsWith(Pointer.DragUnchanged, StringComparison.Ordinal))
             return StepResult("sent-unconfirmed", "~", null, false, "The drag was sent and the canvas did not change: check the chosen tool and colour before another gesture.", outcome);
         // An acknowledged click is still read once after the gesture (its dialog may have closed: that is proof), then « ~ ».
