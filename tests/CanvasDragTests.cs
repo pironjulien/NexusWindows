@@ -240,6 +240,15 @@ public unsafe partial class CanvasDragTests
         Assert.Equal((false, false), Pointer.DrawnAlong(new bool[width * height], (rectangle, frame), (nudged, frame), 620, 405, 650, 420));
         Assert.True(Marked(rectangle, nudged));
         Assert.True(Moved(rectangle, nudged, 30, 15));
+        // Moved around the real pointer, its two outlines are one mark that passed for the brush's tip: « did not change », 7 times
+        // in 7. The same in a smaller one, off its centre.
+        foreach (var (right, bottom, byX, byY) in new[] { (200, 160, 30, 15), (160, 120, 20, 12) })
+        {
+            byte[] was = Draw(Blank(), 2, 0, 0, 0, Box(60, 60, right, bottom)), now = Draw(Blank(), 2, 0, byX, byY, Box(60, 60, right, bottom));
+            int middleX = (60 + right + byX) / 2, middleY = (60 + bottom + byY) / 2;
+            foreach (var at in new[] { (middleX, middleY), (middleX - 10, middleY - 6), (middleX + 20, middleY + 5) }) Assert.True(Marked(was, now, at), $"{right} x {bottom}, pointer at {at}");
+            Assert.True(Moved(was, now, byX, byY));
+        }
         (int X, int Y)[] house = [(60, 110), (160, 110), (160, 180), (60, 180), (60, 110), (110, 60), (160, 110)];
         byte[] House(int byX, int byY) => Framed(Draw(Blank(), 2, 0, byX, byY, house), 50 + byX, 50 + byY, 170 + byX, 190 + byY);
         Assert.True(Strayed(House(0, 0), House(100, 0), 70, 110, 170, 110)); // what the change alone looks like

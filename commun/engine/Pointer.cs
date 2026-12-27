@@ -412,7 +412,7 @@ static partial class Pointer
                 // The tip of the brush, which Paint shows under the real pointer, is no effect of the drag.
                 List<Win32.Point> pointers = [.. reference.Pointers, .. RealPointer()];
                 var (any, _) = DrawnAlong(reference.Moving, reference.Before, now, x, y, toX, toY);
-                if (any || Marked(reference.Moving, reference.Before, now, sheet, pointers))
+                if (any || Marked(reference.Moving, reference.Before, now, sheet, [])) // the pointer's mark too: a shape around it may have moved
                 {
                     // A drawing stays: a window captured half repainted (background erased, an older stroke not drawn again yet)
                     // passed for one, a ✓ on a canvas that drew nothing (26/12/2026, 1 in 22 under load).
@@ -423,12 +423,15 @@ static partial class Pointer
                         read = true;
                         pointers.AddRange(RealPointer());
                         var unsteady = Unsteady(reference.Moving, now, again);
-                        if (Moved(unsteady, reference.Before, again, sheet, toX - x, toY - y)) return new("background:messages", $"{posted}, {DragMoved}", "applied");
+                        var moved = Moved(unsteady, reference.Before, again, sheet, toX - x, toY - y);
+                        var marked = Marked(unsteady, reference.Before, again, sheet, pointers);
+                        // Something as small as a brush's tip and around the pointer: seen, but the tip itself may have followed the mouse.
+                        if (moved && marked) return new("background:messages", $"{posted}, {DragMoved}", "applied");
                         (any, along) = DrawnAlong(unsteady, reference.Before, again, x, y, toX, toY);
                         strayed = along && Strayed(reference.Moving, reference.Before, again, sheet, x, y, toX, toY);
                         // A line astray stays too: seen once only, it may be a window half repainted, read again.
                         along &= !strayed || Strayed(reference.Moving, reference.Before, now, sheet, x, y, toX, toY);
-                        seen = any || Marked(unsteady, reference.Before, again, sheet, pointers);
+                        seen = any || moved || marked;
                     }
                 }
                 if (along) break;
@@ -525,7 +528,9 @@ static partial class Pointer
 
     // Whether anything changed on the canvas, wherever it is: a hollow shape moved a short way by its empty inside changes
     // nothing along the drag, and « the canvas did not change » was false (Paint 11.2302, 27/12/2026). Left out: a mark
-    // around a place of the real pointer, the brush's tip that Paint shows there.
+    // around a place of the real pointer, the brush's tip that Paint shows there, no larger than a tip: a hollow shape moved
+    // around the pointer passed for one (Paint 11.2302, 27/12/2026).
+    const int LargestTip = 64;
     internal static bool Marked(bool[] moving, (byte[] Pixels, Win32.Rect Area) before, (byte[] Pixels, Win32.Rect Area) after, Win32.Rect sheet, IReadOnlyCollection<Win32.Point> pointers)
     {
         var changed = ChangedPixels(moving, before, after, sheet.Intersect(before.Area));
@@ -533,7 +538,7 @@ static partial class Pointer
         {
             var (left, top, right, bottom) = TakeMark(changed, changed.First(), before.Area.Width);
             double middleX = before.Area.Left + (left + right) / 2.0, middleY = before.Area.Top + (top + bottom) / 2.0;
-            if (!pointers.Any(at => Math.Abs(at.X - middleX) <= 6 + (right - left) / 4.0 && Math.Abs(at.Y - middleY) <= 6 + (bottom - top) / 4.0)) return true;
+            if (Math.Max(right - left, bottom - top) >= LargestTip || !pointers.Any(at => Math.Abs(at.X - middleX) <= 6 + (right - left) / 4.0 && Math.Abs(at.Y - middleY) <= 6 + (bottom - top) / 4.0)) return true;
         }
         return false;
     }
