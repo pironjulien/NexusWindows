@@ -555,7 +555,7 @@ static partial class Pointer
         bool Inside(int column, int row) => column >= zone.Left - frame.Left && column < zone.Right - frame.Left && row >= zone.Top - frame.Top && row < zone.Bottom - frame.Top;
         var differs = new bool[moving.Length];
         foreach (var pixel in changed) differs[pixel] = true;
-        foreach (var (offX, offY) in from across in Enumerable.Range(-2, 5) from down in Enumerable.Range(-2, 5) orderby Math.Abs(across) + Math.Abs(down) select (across, down))
+        foreach (var (offX, offY) in Enumerable.Range(0, 25).Select(i => (X: i % 5 - 2, Y: i / 5 - 2)).OrderBy(off => Math.Abs(off.X) + Math.Abs(off.Y)))
         {
             int stepX = byX + offX, stepY = byY + offY;
             if (stepX == 0 && stepY == 0) continue;
