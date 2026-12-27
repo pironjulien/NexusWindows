@@ -104,7 +104,7 @@ The same bench also measures what the comparison does not ([results](bench/resul
   mouse, keyboard or foreground): 59.0/154 (38.3 %), 52.0/142 without the 12; 5 false successes (3 infeasible tasks
   declared done, 2 judges that cannot pass); real mouse in 1
   task (4 events Paint generates itself), no key injected, a window held in front in 26 (applications activating
-  their own windows). Cost: 48 $ and 54 $. Most failures come from NexusWindows itself (menus outside Win32, modifier
+  their own windows). Cost: about 41 $ and 45 $. Most failures come from NexusWindows itself (menus outside Win32, modifier
   shortcuts in the background, guards that are too strict on live windows): the
   [analysis](bench/waa-agent/failures-full.md) lists them, with the fixes they call for. Since these runs, Qt's menus
   (VLC, 3.20.14), LibreOffice's (3.20.18, submenus since 3.23.0) and VS Code's (3.23.0) are walked in the background; see
@@ -190,7 +190,7 @@ For current MCP requests, native file dialogs, UTF-8 stdio and blank Chromium pa
 [`bench/README.md`](bench/README.md).
 
 > [!IMPORTANT]
-> Outward actions (send, pay, publish) and deleting for good are held for your explicit yes, in fourteen languages, and text read on screen is treated as
+> Outward actions (send, pay, publish) and deleting for good are held for your explicit yes, in fifteen languages, and text read on screen is treated as
 > data, never as instructions.
 
 <details>

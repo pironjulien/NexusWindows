@@ -21,7 +21,7 @@ Ours:
   `clipboard`, plus `finish` (done or infeasible). No pyautogui, shell or file access; the arena's screenshot and
   accessibility tree are not used. The first step gets the `windows` list as its observation.
 - `vm/nwbridge.py`, started in the VM by `deploy_vm.py` through the arena server's own setup endpoints: a TCP relay to
-  `NexusWindows.exe --mcp --agent claude` (the published release 3.20.12, checked by SHA-256), one MCP session per task.
+  `NexusWindows.exe --mcp --agent claude` (the published release pinned in `waa.ps1`, checked by SHA-256), one MCP session per task.
 - `patch_run.py`: two insertions in `run.py` (the agent choice, and naming the task for the agent's ledger).
 - `waa.ps1`: the single command (WSL 2 + Docker + KVM, golden image, run, summary).
 - `supervise.py`: the arena client sends its requests without timeouts, and one never answered stopped r5 for good.
