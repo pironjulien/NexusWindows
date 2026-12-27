@@ -242,8 +242,9 @@ with the file name.
   `WM_ACTIVATE` are sent to that window only (Chromium takes its activation state from these messages; Windows does
   not change the foreground), DOM focus is set with MSAA `accSelect(SELFLAG_TAKEFOCUS)` and read back, characters go
   as `WM_CHAR`, and the deactivation is *posted* so it is processed after them. The page receives trusted `keydown`
-  and `input` events. One caveat was measured: an app the user has not pressed a key or clicked since it started may
-  use its launch-time foreground right, so its first simulated activation waits until that right is gone (see below). Apps started with `launch(devtools=true)` are driven through the DevTools protocol instead. A web page
+  and `input` events. One caveat was measured: when no key was pressed and nothing clicked since an app started, it may
+  still hold the right to come in front that Windows gave it at its launch. Its first simulated activation then goes
+  under Windows' foreground lock, or is refused when Windows does not grant that lock (see below). Apps started with `launch(devtools=true)` are driven through the DevTools protocol instead. A web page
   embedded in another application (WebView2, such as the Feedback Hub) has no Chromium window of its own to activate:
   its text fields are written through UI Automation Value (`setValue`, and `typeText` appended to the current value),
   read back.
@@ -319,10 +320,12 @@ In a Chromium or Electron app (Edge, Chrome, Electron apps), typing and keys go 
 messages; the user's window stays in front). Windows gives some applications the right to come in front once when they
 start, and a process that still has it would use it at its first activation. Windows takes that right back as soon as
 the user presses a key or clicks, anywhere: from then on, and in an application NexusWindows' own `launch` started while
-the user worked elsewhere, the first input goes like the next ones, without asking. Otherwise it is refused before
-anything is sent: the answer says which background route works now (`instead`: set the value, click the button, menu
-item or highlighted palette entry instead of Enter; none for a choice in a drop-down list), that the same step will go
-once the user has pressed a key or clicked (`later`), and gives the same `handOff.ask` as a last resort. What UI
+the user worked elsewhere, the first input goes like the next ones, without asking. Otherwise it goes
+under Windows' own foreground lock (no application can put itself in front while it is held) when Windows grants it to
+NexusWindows, and is refused before anything is sent when it does not: the answer then says which background route works
+now (`instead`: set the value, click the button, menu item or highlighted palette entry instead of Enter; none for a
+choice in a drop-down list), that the same step will go once the user has pressed a key or clicked (`later`), and gives
+the same `handOff.ask` as a last resort. What UI
 Automation does directly (a field's value, invoke, toggle, selection, expand, a menu the page draws) needs no activation
 and never asks. An item of a browser's own menu (Edge's Settings) does bring the browser in front, so it waits for the
 user's yes: open the page by its address, as soon as a key can go.

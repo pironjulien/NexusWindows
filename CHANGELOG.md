@@ -62,7 +62,8 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
   asking as soon as it cannot bring the app in front: the user has pressed a key or clicked, anywhere, since the app
   started, or NexusWindows' `launch` started it while the user worked in another application. It was always refused once
   per process. Measured on Edge, Chrome and an Electron app: only an app started without any key or click since comes in
-  front at its first input, and there it is still refused.
+  front at its first input. There the input goes under Windows' own foreground lock when Windows grants it to
+  NexusWindows, and is refused otherwise.
 - That refusal, now rare, says what works in the background right away (`instead`: set the value, click the button, the
   menu item or the highlighted entry of a palette instead of Enter; nothing for a choice in a drop-down list, where no
   other route worked) and that the same step will go once the user has pressed a key or clicked (`later`); asking the user
