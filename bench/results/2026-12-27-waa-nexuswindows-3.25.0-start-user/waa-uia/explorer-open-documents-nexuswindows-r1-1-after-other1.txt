@@ -1,0 +1,7 @@
+Window "" id=
+  TitleBar "" id=TitleBar
+    MenuBar "Barre de menus système" id=SystemMenuBar
+      MenuItem "Système" id=Item 1
+    Button "Réduire" id=Minimize
+    Button "Agrandir" id=Maximize
+    Button "Fermer" id=Close

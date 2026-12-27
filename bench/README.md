@@ -6,7 +6,7 @@ foreground.
 
 | Tool | Version | Started as |
 |---|---|---|
-| [NexusWindows](https://github.com/pironjulien/NexusWindows) | 3.20.0 (`NexusWindows-win-x64.zip` of the release); later versions, up to 3.23.4, measured from the package built locally (`-NexusZip`, SHA-256 in `local-nexuswindows.json`) | `engine\NexusWindows.exe --mcp --agent claude` |
+| [NexusWindows](https://github.com/pironjulien/NexusWindows) | 3.20.0 (`NexusWindows-win-x64.zip` of the release); later versions, up to 3.23.4, measured from the package built locally, 3.25.0 from its release (`-NexusZip`, SHA-256 in `local-nexuswindows.json`) | `engine\NexusWindows.exe --mcp --agent claude` |
 | [Cua Driver](https://github.com/trycua/cua) (cua-driver-rs) | 0.76.3 (`cua-driver-rs-0.76.3-windows-x86_64-binary.zip`, 16/12/2026; 0.73.7 before) | `cua-driver.exe mcp` |
 | [Windows-MCP](https://github.com/CursorTouch/Windows-MCP) | 0.9.1 (PyPI, Python 3.14.8, dependencies locked in `windows-mcp.lock`, resolved as of 16/12/2026) | `python -I -m windows_mcp serve` |
 
@@ -19,7 +19,12 @@ truly held, median 532 ms; 0.73.7: 50/60) and [Windows-MCP 0.9.1](results/2026-1
 (51/60, 3 false successes, 55 mouse, 15 key, 56 foreground, 55 truly held, median 1309 ms; 55/60 before, Settings
 now 0/5: its `App` switch fails to bring Settings forward); WindowsAgentArena below.
 
-Latest NexusWindows run: [`results/2026-12-22-nexuswindows-3.23.4/summary.md`](results/2026-12-22-nexuswindows-3.23.4/summary.md)
+Latest NexusWindows run: [`results/2026-12-27-nexuswindows-3.25.0/summary.md`](results/2026-12-27-nexuswindows-3.25.0/summary.md)
+(the release of 3.25.0: 60/60, 0 mouse, 0 key, 0 foreground, median 279 ms, 20 uncertain claims against 0 false success;
+[WindowsAgentArena](results/2026-12-27-waa-nexuswindows-3.25.0-start-user/summary.md), the user typing first: 90/105, Edge
+apart 90/90, 0 false success, 0 mouse, 0 key, 0 truly held. The 15 Edge trials now count foreground events: since 3.25.0 a first
+input to a Chromium window goes under Windows' own foreground lock, and the user's window never lost activation).
+Before it, [`results/2026-12-22-nexuswindows-3.23.4/summary.md`](results/2026-12-22-nexuswindows-3.23.4/summary.md)
 (3.23.4, after a change in how WPF submenus open: 60/60, 0 mouse, 0 key, 0 foreground, median 296 ms, 20 uncertain claims
 against 0 false success). Before it, the gate of 3.23.2:
 [`results/2026-12-22-nexuswindows-3.23.2/summary.md`](results/2026-12-22-nexuswindows-3.23.2/summary.md)

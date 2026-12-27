@@ -1,0 +1,5 @@
+Pane "Hôte contextuel" id=
+  Pane "" id=
+    Window "Fenêtre contextuelle" id=
+      ToolTip "En savoir plus" id=
+        Text "En savoir plus" id=
