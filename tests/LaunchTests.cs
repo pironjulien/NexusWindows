@@ -304,6 +304,19 @@ public class LaunchTests
     }
 
     [Fact]
+    public void An_address_goes_through_the_checks_of_what_it_opens()
+    {
+        var r = Compat(new object[] {
+            new { app = "steam://exit" }, new { app = "STEAM://shutdown/" }, new { app = "steam://open/library" },
+            new { app = @"shell:AppsFolder\Microsoft.Fixture_123!App" }, new { app = @"shell:appsfolder\Fixture.KeePass_123!App" }, new { app = "shell:Downloads" } });
+        Assert.Matches("closing", r[0]!["refused"].S()); Assert.Matches("closing", r[1]!["refused"].S());
+        Assert.Equal("uri", r[2]!["kind"].S());
+        Assert.Equal("packaged", r[3]!["kind"].S()); Assert.Equal("Microsoft.Fixture_123!App", r[3]!["target"].S());
+        Assert.Matches("shared garde-fous", r[4]!["refused"].S());
+        Assert.Equal("uri", r[5]!["kind"].S());
+    }
+
+    [Fact]
     public void Claude_launch_resolves_complete_friendly_names_before_command_line_splitting_and_preserves_shortcuts()
     {
         using var b = new Bench();

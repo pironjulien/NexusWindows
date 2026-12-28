@@ -34,12 +34,12 @@ static partial class McpServer
         }
         public void Dispose() { claudeDomScope = previous; }
     }
-    static ClaudeDevtoolsLease? ClaudeLease(SessionState state)
+    internal static ClaudeDevtoolsLease? ClaudeLease(SessionState state)
     {
         if (state.Agent != GardeFous.CurrentAgent || state.BoundWindow == null || !ClaudeOwnedLaunches.TryGetValue(state, out var bag)) return null;
         lock (bag.Sync)
         {
-            var matches = bag.Items.Where(l => l.Includes(state.BoundWindow.Value.Id)).ToList();
+            var matches = bag.Items.Where(l => !l.Ended && l.Includes(state.BoundWindow.Value.Id)).ToList();
             if (matches.Count > 1) throw new ActionRefusedException("Ambiguous registered DevTools launch; nothing sent");
             return matches.SingleOrDefault();
         }

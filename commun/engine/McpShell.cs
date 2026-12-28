@@ -49,12 +49,13 @@ static partial class McpServer
             // is sent back behind once the act is over, unless the user acted meanwhile (the loan is returned, their
             // newer action wins). Menus the steps opened stay usable until then.
             var front = Win32.GetForegroundWindow(); var input = Win32.Probe().LastInput;
+            var birth = state.CurrentObservation is { } looked ? Str(ObjectOf(looked), "processStartedUtc") : null; // of the window acted on: ActNative refuses any other
             var background = FinishLegacyAct(state, args, ActNative(state, args, modern));
             if (state.BoundWindow is { } bound && Win32.GetForegroundWindow() is var now && now != front && now != 0 && front != 0
-                && Win32.ProcessOf(now) == Win32.ProcessOf((nint)bound.Id))
+                && ForegroundReturn.AfterClosing((nint)bound.Id, (uint)bound.Pid, birth) is var left && Win32.ProcessOf(now) == Win32.ProcessOf(left))
             {
                 using var token = ForegroundToken.TryAcquire("background act foreground give-back");
-                if (token != null && background["structuredContent"] is JsonObject data) data["foregroundReturned"] = ForegroundReturn.GiveBack(front, (nint)bound.Id, input);
+                if (token != null && background["structuredContent"] is JsonObject data) data["foregroundReturned"] = ForegroundReturn.GiveBack(front, left, input);
             }
             if (firstActivation != null && background["structuredContent"] is JsonObject done) done["firstActivation"] = firstActivation;
             return background;

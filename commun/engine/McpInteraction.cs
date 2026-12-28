@@ -156,7 +156,9 @@ static partial class McpServer
                 if (!OwnsShellWindow(front)) return front == noted ? "not-taken" : "kept-by-user";
                 return ForegroundReturn.GiveBack(noted, front, sameProcess: true);
             }
-            return targetIdentity is { } target && StillMatches(target) ? ForegroundReturn.GiveBack(noted, target.Window) : "none";
+            if (targetIdentity is not { } target) return "none";
+            if (!Win32.IsWindow(target.Window)) return ForegroundReturn.GiveBack(noted, ForegroundReturn.AfterClosing(target.Window, target.Pid, target.Started));
+            return StillMatches(target) ? ForegroundReturn.GiveBack(noted, target.Window) : "none";
         }
         public void Dispose()
         {

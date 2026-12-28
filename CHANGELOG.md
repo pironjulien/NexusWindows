@@ -36,6 +36,18 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
   line dozens of times.
 - `get.ps1 -Remove` run again after a first run with a session open finishes the removal; it failed each time.
 - Two sessions of the same AI writing in the journal at the same moment no longer lose a line.
+- A dialog closed by its own gesture in front (Escape, Enter, OK): your window comes back in front; the application's main
+  window stayed there.
+- `launch`: an address that closes Steam (`steam://exit`) is refused like the same argument, and `shell:AppsFolder\...` goes
+  through the checks of the application it opens. The journal says when a launch took the foreground.
+- After `launch(app="steam", devtools=true)`, quitting or restarting Steam no longer refuses every other window until the end
+  of the session.
+- A `look` that fails (unknown routine, image impossible to save) no longer hides the changes from the next
+  `look(show="changes")`, nor counts a routine as reviewed.
+- In a window with few elements (canvas, game), the same batch sent again blindly is refused the first time too.
+- `act(foreground=true)`: a text without a target goes to the field already in use, no longer to a field named by a later step.
+- Routines: one learned again after a failure runs at once, and two sessions of the same AI reading the routines of the same
+  application at the same moment wait for each other instead of failing.
 
 ## [3.25.2] - 2026-12-28
 

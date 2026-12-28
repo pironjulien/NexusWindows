@@ -324,7 +324,7 @@ static partial class McpServer
         finally { BoundObservationIdentity = previous; }
     }
     // `fresh`: the window just read by the act's settle, shown as it is instead of reading it once more.
-    static JsonObject ObserveCompatibleNative(SessionState state, JsonObject args, bool modern, (long Id, string App, string Title, long Pid)? expected = null, string? expectedBirth = null, JsonObject? fresh = null)
+    internal static JsonObject ObserveCompatibleNative(SessionState state, JsonObject args, bool modern, (long Id, string App, string Title, long Pid)? expected = null, string? expectedBirth = null, JsonObject? fresh = null)
     {
         args = args.DeepClone().AsObject();
         var screen = Str(args, "window").Trim().ToLowerInvariant();
@@ -441,6 +441,13 @@ static partial class McpServer
             rendered = TableLines(table);
             listed.Clear();
         }
+        // What can still fail comes before the look is remembered as told: after an error the AI saw nothing of it.
+        var routines = new NativeRoutineMemory(state.Agent, target.App); routines.Sync(); var saved = routines.List();
+        var routineInfo = Str(args, "routine_info");
+        var routineEntry = routineInfo.Length > 0 ? routines.Read(routineInfo) ?? throw new InvalidOperationException("Routine not found") : null;
+        var bytes = shot != null && wantsImage ? File.ReadAllBytes(Str(shot, "path")) : null;
+        string? output = null;
+        if (bytes != null && args["output_path"] != null) { output = ExportPath(Str(args, "output_path"), Str(shot, "path")); Directory.CreateDirectory(Path.GetDirectoryName(output)!); File.Copy(Str(shot, "path"), output, true); }
         // Indices displayed by an earlier look stay usable after a "changes" look that lists only what moved.
         // A narrowed look (query, within) adds what it lists to what the previous looks showed, instead of hiding it (05/11:
         // "This index was not displayed" for a button listed by the full look just before). Each #N still carries its
@@ -460,8 +467,7 @@ static partial class McpServer
         if (!narrowed && !changed) memory.Listed = true;
         memory.Shown = changed || narrowed ? memory.Shown.Where(allLines.ContainsKey).Concat(table != null ? [within] : show is "none" or "image" or "text" ? [] : lines.Keys).ToHashSet() : listed.Select(e => (int)Number(e, "index")).ToHashSet();
         if (shot?["marks"]?["drawn"] is JsonArray drawn && wantsImage) foreach (var shown in drawn) memory.Shown.Add(shown!.GetValue<int>());
-        var routines = new NativeRoutineMemory(state.Agent, target.App); routines.Sync();
-        var data = snapshot.DeepClone().AsObject(); data["observation"] = id; data["window"] = target.Id; data["hwnd"] = target.Id; data["title"] = target.Title; data["routines"] = routines.List();
+        var data = snapshot.DeepClone().AsObject(); data["observation"] = id; data["window"] = target.Id; data["hwnd"] = target.Id; data["title"] = target.Title; data["routines"] = saved;
         // The data of the look, sent whole with format="json" only (McpServer.ForWire): the full tree and document text
         // (~25,000 tokens on a long web page, Chrome Web Store dashboard, 31/10) only with detail="full" or show="text"; an
         // image or a filtered look carries only the elements it lists and a short summary.
@@ -484,7 +490,7 @@ static partial class McpServer
             + (candidates.Count - movedOnly.Count > listed.Count ? $"; {candidates.Count - movedOnly.Count - listed.Count} more: narrow with query, within or max_elements" : "")
             + (skeleton && within < 0 && query.Length == 0 && candidates.Count - movedOnly.Count > listed.Count && Regions(snapshot, parents) is { Count: > 0 } regions ? "; regions (look within=N): " + string.Join(", ", regions) : "")
             + (show == "text" || Str(args, "detail") == "full" ? "" : "; full tree and document text with detail=\"full\"") + ".";
-        var routineInfo = Str(args, "routine_info"); if (routineInfo.Length > 0) { var entry = routines.Read(routineInfo) ?? throw new InvalidOperationException("Routine not found"); data["routineDefinition"] = entry.DeepClone(); state.ReviewedRoutines[ReviewKey(target.App, routineInfo)] = RoutineStamp(entry); }
+        if (routineEntry != null) data["routineDefinition"] = routineEntry.DeepClone();
         var text = $"window {target.Id} \"{target.Title}\" · observation {id}\n" + string.Join('\n', rendered);
         if (show is not ("none" or "image" or "text")) text += "\n" + Str(data, "summary");
         // What only the JSON answer said (format="json" still gives it whole).
@@ -497,7 +503,7 @@ static partial class McpServer
             text += (Bool(read, "document_truncated") ? "\n(document text truncated: scroll the document to read further)" : "")
                 + "\n" + (Str(read, "focused_element") is { Length: > 0 } source ? "text of the focused element: " + source : "no focused element: focus the document to read its text") + ".";
         if (snapshot["storeContentReady"] is JsonValue ready && ready.TryGetValue<bool>(out var loaded) && !loaded) text += "\nThis Store app was suspended and is still loading: its content may be incomplete, look again.";
-        if (data["routines"] is JsonArray { Count: > 0 } saved) text += "\nroutines: " + saved.ToJsonString(JsonOut);
+        if (saved.Count > 0) text += "\nroutines: " + saved.ToJsonString(JsonOut);
         if (data["routineDefinition"] is JsonObject definition) text += "\nroutine " + routineInfo + ": " + definition.ToJsonString(JsonOut);
         if (minimized) text += "\nWindow minimized: list only; restore explicitly before requesting an image.";
         if (Str(snapshot, "publication") == "background-unreadable")
@@ -519,17 +525,17 @@ static partial class McpServer
         else if (Str(snapshot, "publication") == "read-in-front") text += "\nRead in front with the user's agreement (foreground:true): the browser was in front for one read and the user's window was given back; the page stays readable in the background.";
         var note = state.Accords.Read($"window {target.Id} \"{target.Title}\"", text); if (note.Length > 0) text += "\n" + note;
         var content = new JsonArray(TextBlock(text));
-        if (shot != null && wantsImage)
+        if (bytes != null)
         {
-            var bytes = File.ReadAllBytes(Str(shot, "path"));
-            if (args["output_path"] != null) { var output = ExportPath(Str(args, "output_path"), Str(shot, "path")); Directory.CreateDirectory(Path.GetDirectoryName(output)!); File.Copy(Str(shot, "path"), output, true); data["output_path"] = output; content.Add(EngineJson.Node(TextBlock("image saved to " + output))); }
+            if (output != null) { data["output_path"] = output; content.Add(EngineJson.Node(TextBlock("image saved to " + output))); }
             var areaKey = (args["region"] ?? args["zoom"])?.ToJsonString() ?? "full";
-            var print = Routines.Digest(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)) + shot["frame"]!.ToJsonString());
+            var print = Routines.Digest(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)) + shot!["frame"]!.ToJsonString());
             data["image"] = shotId; data["capture"] = shot.DeepClone();
             if (!modern && show != "image" && memory.Sent.TryGetValue(areaKey, out var oldPrint) && oldPrint == print) content.Add(EngineJson.Node(TextBlock($"Image unchanged: same pixels and frame, now {shotId} (its screenshotId for points); show=image resends it.")));
             else { content.Add(EngineJson.Node(TextBlock($"image {shotId}; {shot.ToJsonString(JsonOut)}"))); content.Add(EngineJson.Node(new JsonObject { ["type"] = "image", ["data"] = Convert.ToBase64String(bytes), ["mimeType"] = Str(shot, "mimeType") })); memory.Sent[areaKey] = print; }
         }
         if (Str(args, "format") == "json") content[0] = TextBlock(data); // last: with the image and its saved path
+        if (routineEntry != null) state.ReviewedRoutines[ReviewKey(target.App, routineInfo)] = RoutineStamp(routineEntry);
         state.CurrentObservation = EngineJson.SerializeToElement(snapshot); state.CurrentObservationId = id; state.ObservedAt = DateTimeOffset.UtcNow;
         return new JsonObject { ["content"] = content, ["structuredContent"] = data };
     }

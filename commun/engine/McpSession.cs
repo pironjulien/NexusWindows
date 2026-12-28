@@ -1493,6 +1493,7 @@ static partial class McpServer
         if (state.Interaction == null) NativeMcpGuard.RequirePause(); EmergencyStop.ThrowIfStopped();
         using var presence = state.Interaction == null ? NativeMcpGuard.PhysicalScope() : null;
         var noted = Win32.GetForegroundWindow();
+        var bound = state.BoundWindow!.Value; var birth = Program.ProcessStartedUtc((uint)bound.Pid);
         JsonObject result; string returned; var entered = false;
         try
         {
@@ -1521,7 +1522,8 @@ static partial class McpServer
             Program.InputStarted = true;
             throw new AfterInputException("Physical input stopped after focusing the field; inspect before deciding anything else: " + e.Message, e);
         }
-        finally { returned = state.Interaction != null ? "held-for-interaction" : NativeMcpGuard.UserResumed ? "kept-by-user" : ForegroundReturn.GiveBack(noted, (nint)state.BoundWindow!.Value.Id); }
+        finally { returned = state.Interaction != null ? "held-for-interaction" : NativeMcpGuard.UserResumed ? "kept-by-user"
+            : ForegroundReturn.GiveBack(noted, ForegroundReturn.AfterClosing((nint)bound.Id, (uint)bound.Pid, birth)); }
         result["foregroundReturned"] = returned;
         return result;
     }

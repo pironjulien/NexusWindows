@@ -23,8 +23,8 @@ static partial class McpServer
     static readonly object ClaudeAppsLock = new();
     static List<ClaudeStartApp>? claudeApps;
     static DateTimeOffset claudeAppsAt;
-    static readonly ConditionalWeakTable<SessionState, ClaudeLaunchLeases> ClaudeOwnedLaunches = new();
-    sealed class ClaudeLaunchLeases { public readonly object Sync = new(); public readonly List<ClaudeDevtoolsLease> Items = []; }
+    internal static readonly ConditionalWeakTable<SessionState, ClaudeLaunchLeases> ClaudeOwnedLaunches = new();
+    internal sealed class ClaudeLaunchLeases { public readonly object Sync = new(); public readonly List<ClaudeDevtoolsLease> Items = []; }
 
     [LibraryImport("shlwapi.dll", StringMarshalling = StringMarshalling.Utf16)] private static partial int AssocQueryStringW(uint flags, uint kind, string association, string? extra, [Out] char[]? output, ref uint length);
     [LibraryImport("shell32.dll")] private static partial int SHGetKnownFolderPath(in Guid folder, uint flags, nint token, out nint path);
@@ -176,15 +176,19 @@ static partial class McpServer
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
     }
+    const string AppsFolder = @"shell:AppsFolder\";
     internal static ClaudeLaunchPlan PlanClaudeLaunch(string raw, string args, bool devtools, bool restart, IReadOnlyList<ClaudeStartApp>? catalogue = null)
     {
         raw = ClaudeExpandPath(raw); args = args.Trim();
         if (raw.Length == 0) throw new ActionRefusedException("Nothing to launch");
         if (raw.StartsWith('"') && raw.EndsWith('"') && (File.Exists(raw[1..^1]) || Directory.Exists(raw[1..^1]))) raw = raw[1..^1];
+        // Explorer's address of a Start menu application is that application, with its checks, not a link.
+        if (raw.Length > AppsFolder.Length && raw.StartsWith(AppsFolder, StringComparison.OrdinalIgnoreCase)) raw = raw[AppsFolder.Length..];
         var scheme = Regex.Match(raw, @"^([a-z][a-z0-9+.-]+):", RegexOptions.IgnoreCase);
         if (scheme.Success && !File.Exists(raw) && !Directory.Exists(raw))
         {
             if (args.Length > 0 || devtools || restart) throw new ActionRefusedException("Opening an address takes no args, devtools or restart");
+            if (scheme.Groups[1].Value.Equals("steam", StringComparison.OrdinalIgnoreCase) && Steam.ArgsProblem(raw) is { } closing) throw new ActionRefusedException(closing);
             return new("uri", raw, "", null, null, scheme.Groups[1].Value.ToLowerInvariant(), false, false, []);
         }
         if ((Directory.Exists(raw) || File.Exists(raw)) && !raw.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && !ClaudePe(raw))
@@ -216,7 +220,7 @@ static partial class McpServer
                 ClaudeCheckAppId(start.Id, start.Name, args, devtools);
                 if (start.Id.Contains('!')) return new("packaged", start.Id, args, null, start.Id, start.Name, false, false, []);
                 if (File.Exists(target)) ClaudeCheckExecutable(target, "", false);
-                return new("shortcut", @"shell:AppsFolder\" + start.Id, "", File.Exists(target) && target.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? Path.GetFullPath(target) : null, start.Id, start.Name, false, false,
+                return new("shortcut", AppsFolder + start.Id, "", File.Exists(target) && target.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? Path.GetFullPath(target) : null, start.Id, start.Name, false, false,
                     args.Length > 0 ? ["Arguments ignored: an existing Start menu shortcut is launched with its own arguments."] : []);
             }
         }
@@ -229,7 +233,7 @@ static partial class McpServer
         {
             ClaudeCheckAppId(own.Id, own.Name, "", false);
             ClaudeCheckExecutable(exe, "", false);
-            return new("shortcut", @"shell:AppsFolder\" + own.Id, "", exe, own.Id, own.Name, false, false, []);
+            return new("shortcut", AppsFolder + own.Id, "", exe, own.Id, own.Name, false, false, []);
         }
         if (exe == null && raw.Contains('!') && !raw.Contains('\\') && !raw.Contains('/'))
         {
@@ -381,7 +385,7 @@ static partial class McpServer
                 var result = ObjectOf(ExecuteInternal(request));
                 if (plan.Kind == "steam" && plan.Devtools) RegisterClaudeSteamLease(state, result, plan.Executable!);
                 var response = ClaudeFinishLaunchGuarded(state, result, show, modern, watch);
-                JournalAction(state, plan.Name, "launch", Bool(result, "opened") ? "verified" : "unknown", "native:" + plan.Kind, timer.ElapsedMilliseconds, false, null);
+                JournalAction(state, plan.Name, "launch", Bool(result, "opened") ? "verified" : "unknown", "native:" + plan.Kind, timer.ElapsedMilliseconds, watch.LastTakenMs >= 0, null);
                 return response;
             }
             finally { ReturnForeground(); }
@@ -530,7 +534,7 @@ static partial class McpServer
         try
         {
             var response = ClaudeFinishLaunchGuarded(state, data, show, modern, watch);
-            JournalAction(state, plan.Kind is "document" or "folder" ? null : plan.Name, "launch", verified ? "verified" : "unknown", "native:" + plan.Kind, clock.ElapsedMilliseconds, false, null);
+            JournalAction(state, plan.Kind is "document" or "folder" ? null : plan.Name, "launch", verified ? "verified" : "unknown", "native:" + plan.Kind, clock.ElapsedMilliseconds, watch.LastTakenMs >= 0, null);
             return response;
         }
         finally { ReturnForeground(); }
@@ -635,7 +639,7 @@ static partial class McpServer
                 // The launch was dispatched and its window attributed: an observation that fails afterwards (a window still
                 // animating has no attested frame for its image, Microsoft Store 01/12/2026) is reported with the launch,
                 // never as a launch error that would invite a second launch.
-                catch (Exception error) when (error is not EmergencyStopException && error is (InvalidOperationException or System.ComponentModel.Win32Exception or ActionRefusedException or COMException or ArgumentException))
+                catch (Exception error) when (error is not EmergencyStopException && error is (InvalidOperationException or System.ComponentModel.Win32Exception or ActionRefusedException or COMException or ArgumentException or IOException or UnauthorizedAccessException))
                 {
                     content.Add(EngineJson.Node(TextBlock("Application launched, observation unavailable (look again): " + error.Message)));
                     data["observationError"] = error.Message;
@@ -670,7 +674,7 @@ static partial class McpServer
         var listeners = Steam.Listeners().Where(l => l.Port == port).ToList();
         return listeners.Count > 0 && listeners.All(l => l.Pid == pid && l.Address is "127.0.0.1" or "::1");
     }
-    sealed class ClaudeSteamIdentity(string executable, List<(Process Process, long Birth)> roots)
+    internal sealed class ClaudeSteamIdentity(string executable, List<(Process Process, long Birth)> roots)
     {
         public string Executable { get; } = executable;
         public List<(Process Process, long Birth)> Roots { get; } = roots;
@@ -719,8 +723,8 @@ static partial class McpServer
             var bag = ClaudeOwnedLaunches.GetValue(state, _ => new ClaudeLaunchLeases());
             lock (bag.Sync)
             {
-                // Reusing this same genuine Steam session refreshes its one registration, not an additional grant.
-                foreach (var previous in bag.Items.Where(l => l.OwnSession && l.Process.Id == lease.Process.Id && l.Port == lease.Port).ToList())
+                // There is one genuine Steam session: registering it again, restarted or not, replaces its registration.
+                foreach (var previous in bag.Items.Where(l => l.OwnSession).ToList())
                 { bag.Items.Remove(previous); previous.ReleaseHandles(); }
                 bag.Items.Add(lease);
             }
@@ -729,11 +733,13 @@ static partial class McpServer
         }
         finally { owner?.Dispose(); foreach (var root in held) root.Process.Dispose(); }
     }
-    sealed class ClaudeDevtoolsLease(Process process, string executable, int port, string? profile, ClaudeSteamIdentity? steam = null)
+    internal sealed class ClaudeDevtoolsLease(Process process, string executable, int port, string? profile, ClaudeSteamIdentity? steam = null)
     {
         public Process Process { get; } = process;
         public int Port { get; } = port;
         public bool OwnSession => steam != null;
+        // Steam quit or restarted: this registration covers no window any more, and must not refuse the others.
+        public bool Ended => steam != null && steam.Roots.Any(root => root.Process.HasExited);
         readonly long birth = process.StartTime.ToUniversalTime().Ticks;
         readonly object sync = new();
         string? failure;
@@ -845,9 +851,9 @@ static partial class McpServer
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { }
     }
-    static void GuardClaudeDevtools(SessionState state)
+    internal static void GuardClaudeDevtools(SessionState state)
     {
         if (state.BoundWindow == null || !ClaudeOwnedLaunches.TryGetValue(state, out var bag)) return;
-        lock (bag.Sync) foreach (var lease in bag.Items) if (lease.Includes(state.BoundWindow.Value.Id)) lease.Check();
+        lock (bag.Sync) foreach (var lease in bag.Items) if (!lease.Ended && lease.Includes(state.BoundWindow.Value.Id)) lease.Check();
     }
 }

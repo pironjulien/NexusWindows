@@ -82,17 +82,24 @@ static partial class McpServer
         }
         return start;
     }
-    static void CheckStructureSinceLook(SessionState state, JsonObject args)
+    internal static void CheckStructureSinceLook(SessionState state, JsonObject args)
     {
         if (state.CurrentObservation == null) throw new ActionRefusedException("Look at the named window before acting");
         args = RoutineCompatibilityArgs(args);
         var observed = ObjectOf(state.CurrentObservation.Value);
         var steps = new JsonArray();
-        if (args["routine"] == null && args["steps"] is JsonArray raw)
-            foreach (var step in raw) steps.Add(EngineJson.Node(NormalizeStep(state, observed, step!.AsObject(), allowFutureTarget: true, actForeground: Bool(args, "foreground"))));
+        // Only a check: ActNative normalizes the same steps again, and a text without a target must still go to the field
+        // retained before this batch, not to one a later step names.
+        var retained = state.RetainedFocus;
+        try
+        {
+            if (args["routine"] == null && args["steps"] is JsonArray raw)
+                foreach (var step in raw) steps.Add(EngineJson.Node(NormalizeStep(state, observed, step!.AsObject(), allowFutureTarget: true, actForeground: Bool(args, "foreground"))));
+        }
+        finally { state.RetainedFocus = retained; }
         ValidateNativeObservation(observed, InspectNative(state), args, steps);
     }
-    static JsonObject ActNative(SessionState state, JsonObject args, bool modern, bool structureCheckedBeforeLease = false)
+    internal static JsonObject ActNative(SessionState state, JsonObject args, bool modern, bool structureCheckedBeforeLease = false)
     {
         args = RoutineCompatibilityArgs(args);
         var operation = Str(args, "operation", "run");
@@ -111,7 +118,11 @@ static partial class McpServer
             JsonObject data;
             if (operation == "list") data = new JsonObject { ["operation"] = operation, ["routines"] = memory.List() };
             else if (operation == "sync") data = memory.Sync();
-            else if (operation == "forget") data = new JsonObject { ["forgotten"] = memory.Forget(Str(args, "routine")) };
+            else if (operation == "forget")
+            {
+                data = new JsonObject { ["forgotten"] = memory.Forget(Str(args, "routine")) };
+                ForgetReview(state, ReviewKey(named.App, Str(args, "routine")));
+            }
             else
             {
                 if (state.CurrentObservation == null || DateTimeOffset.UtcNow - state.ObservedAt > TimeSpan.FromSeconds(60)) throw new ActionRefusedException("Inspect needs a fresh look");
@@ -343,8 +354,11 @@ static partial class McpServer
         try
         {
             if (remember != null && definition != null)
+            {
                 memory.Save(remember, new JsonObject { ["steps"] = definition.DeepClone(), ["anchors"] = anchors.DeepClone(), ["revision"] = Str(start, "revision"), ["structureHash"] = StructureNative(start),
                     ["coverage"] = transitions > 0 ? "verified" : "not-exercised", ["verifiedTransitions"] = transitions });
+                ForgetReview(state, ReviewKey(named.App, remember));
+            }
             if (routine != null)
             {
                 if (entryForRun != null && Bool(entryForRun["migration"], "requiresAnchors")) memory.EstablishAnchors(routine, anchors, Str(start, "revision"), StructureNative(start));
@@ -368,7 +382,9 @@ static partial class McpServer
         var known = Dialogs(observed).Select(e => e["runtimeId"]!.ToJsonString()).ToHashSet(StringComparer.Ordinal);
         return Dialogs(current).FirstOrDefault(e => !known.Contains(e["runtimeId"]!.ToJsonString())) is { } opened ? Str(opened, "name") : null;
     }
-    static string ReviewKey(string app, string routine) => Routines.ApplicationKey(app) + "|" + routine;
+    internal static string ReviewKey(string app, string routine) => Routines.ApplicationKey(app) + "|" + routine;
+    // A routine learned again or forgotten: what this session knew of the previous one no longer applies.
+    static void ForgetReview(SessionState state, string key) { state.FailedRoutines.Remove(key); state.ReviewedRoutines.Remove(key); }
     internal static void NoteUnreadablePoint(JsonObject stepResult, JsonObject step, JsonObject before)
     {
         if (Str(stepResult, "status") == "sent-unconfirmed" && Str(step, "kind") == "click" && step["selector"] == null &&
@@ -675,9 +691,19 @@ static partial class McpServer
             }
             finally { if (File.Exists(tmp)) File.Delete(tmp); }
         }
+        // Another session of this profile reads the same application's routines for a few milliseconds: waited for, 1 s at most.
+        FileStream OpenLock()
+        {
+            var clock = Stopwatch.StartNew();
+            while (true)
+            {
+                try { return new FileStream(file + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
+                catch (IOException error) when ((error.HResult & 0xFFFF) == 32 /* ERROR_SHARING_VIOLATION */ && clock.ElapsedMilliseconds < 1000) { Thread.Sleep(20); }
+            }
+        }
         T Locked<T>(Func<T> work)
         {
-            Directory.CreateDirectory(root); using var stream = new FileStream(file + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+            Directory.CreateDirectory(root); using var stream = OpenLock();
             return work();
         }
         public JsonObject? Read(string name) => Locked(() => (Load(file)["routines"]![Routines.ValidateRoutineName(name)] as JsonObject)?.DeepClone().AsObject());

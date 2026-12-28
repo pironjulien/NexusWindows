@@ -74,14 +74,15 @@ static partial class McpServer
 
     // What the window shows: size, then each element's role, name, value and states with its place in the window (a
     // window moved on the desktop is not a change; a scrolled list is). Focus alone is not a change. A window whose tree
-    // is too poor to tell (fewer than 6 elements: canvas, game) adds the hash of its pixels.
+    // is too poor to tell (fewer than 6 elements: canvas, game) adds the hash of its pixels. Texts read by OCR are left
+    // out: a look adds them, the reading before a repeat does not.
     internal static string RepeatStateDigest(JsonObject snapshot, Func<string>? pixels = null)
     {
         var frame = snapshot["frame"] as JsonObject;
         double left = Number(frame, "left"), top = Number(frame, "top");
         var text = new StringBuilder().Append(Number(frame, "width")).Append('x').Append(Number(frame, "height")).Append('\n');
-        var elements = snapshot["elements"] as JsonArray ?? [];
-        foreach (var e in elements.OfType<JsonObject>())
+        var elements = (snapshot["elements"] as JsonArray ?? []).OfType<JsonObject>().Where(e => !Bool(e, "ocr")).ToList();
+        foreach (var e in elements)
         {
             var line = new JsonArray();
             foreach (var key in new[] { "role", "name", "automationId", "value", "checked", "selected", "expanded", "disabled", "toggled" }) line.Add(e[key]?.DeepClone());

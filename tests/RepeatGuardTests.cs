@@ -113,5 +113,10 @@ public sealed class RepeatGuardTests
         var poor = Snapshot(elements: 2);
         Assert.NotEqual(McpServer.RepeatStateDigest(poor, () => "image 1"), McpServer.RepeatStateDigest(poor, () => "image 2"));
         Assert.Equal(McpServer.RepeatStateDigest(poor, () => "image 1"), McpServer.RepeatStateDigest(poor, () => "image 1"));
+        // The texts a look adds by OCR are not in the reading before a repeat: neither a change nor a rich tree.
+        var read = Snapshot(elements: 2);
+        for (var i = 2; i < 9; i++) read["elements"]!.AsArray().Add(JsonNode.Parse($$"""{"index":{{i}},"role":"text","name":"Level {{i}}","ocr":true,"bounds":[110,{{100 + i * 20}},80,20]}"""));
+        Assert.Equal(McpServer.RepeatStateDigest(poor, () => "image 1"), McpServer.RepeatStateDigest(read, () => "image 1"));
+        Assert.NotEqual(McpServer.RepeatStateDigest(poor, () => "image 1"), McpServer.RepeatStateDigest(read, () => "image 2"));
     }
 }
