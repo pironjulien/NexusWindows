@@ -11,6 +11,8 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.25.1] - 2026-12-28
+
 ### Fixed
 - `scroll` by more than 273 notches at once goes the way it was asked. A wheel message holds its amount on 16 bits: 274 notches
   down turned the wheel up, in the background, in a Tk window and with the real mouse. A long wheel is now several messages.
@@ -2034,7 +2036,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.25.0...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.25.1...HEAD
+[3.25.1]: https://github.com/pironjulien/NexusWindows/compare/v3.25.0...v3.25.1
 [3.25.0]: https://github.com/pironjulien/NexusWindows/compare/v3.24.0...v3.25.0
 [3.24.0]: https://github.com/pironjulien/NexusWindows/compare/v3.23.8...v3.24.0
 [3.23.8]: https://github.com/pironjulien/NexusWindows/compare/v3.23.7...v3.23.8
