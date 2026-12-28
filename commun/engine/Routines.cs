@@ -1,7 +1,6 @@
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -13,7 +12,6 @@ static class Routines
 {
     static readonly Regex ParamRegex = new(@"\{\{\s*([\p{L}_][\p{L}\p{N}_]*)\s*\}\}", RegexOptions.Compiled | RegexOptions.CultureInvariant);
     static readonly Regex NameRegex = new(@"^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,59}$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
-    static readonly Regex HashRegex = new(@"^[a-f0-9]{64}$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     static readonly Dictionary<string, string[]> AllowedStepFields = new(StringComparer.Ordinal)
     {
@@ -28,22 +26,6 @@ static class Routines
         ["wait"] = ["seconds"],
         ["focus"] = ["selector"],
         ["hover"] = ["selector"],
-    };
-
-    static readonly HashSet<string> NamedRoles = new(StringComparer.Ordinal)
-    {
-        "button", "tab", "menuitem", "checkbox", "radio", "combobox", "link", "treeitem", "listitem",
-    };
-
-    static readonly HashSet<string> StructureNamedRoles = new(StringComparer.Ordinal)
-    {
-        "button", "tab", "menuitem", "checkbox", "radio", "combobox",
-    };
-
-    static readonly JsonSerializerOptions WriteJsonOptions = new()
-    {
-        WriteIndented = true,
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
     public static string Digest(string value) =>
@@ -266,25 +248,5 @@ static class Routines
             return node.DeepClone();
         }
         return Fill(templates)!.AsArray();
-    }
-
-    public static string StructureHash(IReadOnlyList<Node> nodes)
-    {
-        using var stream = new MemoryStream();
-        using (var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }))
-        {
-            writer.WriteStartArray();
-            foreach (var n in nodes)
-            {
-                writer.WriteStartArray();
-                writer.WriteNumberValue(n.Depth * 2);
-                writer.WriteStringValue(n.Role);
-                writer.WriteStringValue(n.AutomationId);
-                writer.WriteStringValue(StructureNamedRoles.Contains(n.Role) ? n.Name : "");
-                writer.WriteEndArray();
-            }
-            writer.WriteEndArray();
-        }
-        return Convert.ToHexString(SHA256.HashData(stream.ToArray())).ToLowerInvariant();
     }
 }

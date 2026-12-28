@@ -262,8 +262,8 @@ static partial class Pointer
             var vertical = deltaY != 0;
             var scroller = (deltaY == 0) != (deltaX == 0) ? WheelScroller(target, window, vertical) : 0;
             var before = scroller != 0 ? ScrollPosition(scroller, vertical) : null;
-            if (deltaY != 0) Post(WM_MOUSEWHEEL, (nint)((deltaY & 0xFFFF) << 16), Lparam(x, y));
-            if (deltaX != 0) Post(WM_MOUSEHWHEEL, (nint)((deltaX & 0xFFFF) << 16), Lparam(x, y));
+            foreach (var part in ScrollPlan.Messages(deltaY)) Post(WM_MOUSEWHEEL, (nint)((part & 0xFFFF) << 16), Lparam(x, y));
+            foreach (var part in ScrollPlan.Messages(deltaX)) Post(WM_MOUSEHWHEEL, (nint)((part & 0xFFFF) << 16), Lparam(x, y));
             var message = vertical ? "WM_MOUSEWHEEL" : "WM_MOUSEHWHEEL";
             if (before is not { } from) return new("background:messages", message + " (screen point)", "sent");
             var after = from;

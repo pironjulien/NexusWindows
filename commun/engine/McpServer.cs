@@ -364,7 +364,6 @@ static partial class McpServer
         public Dictionary<long, List<string>> LookLines { get; } = new();
         // Batches sent and not yet followed by an explicit look of their window (McpRepeatGuard.cs).
         public RepeatGuard Repeats { get; } = new();
-        readonly Dictionary<string, (string Print, string Id)> sentImages = new(StringComparer.Ordinal);
         int observationCounter;
 
         public SessionState(string agent)
@@ -377,23 +376,6 @@ static partial class McpServer
             var n = ++observationCounter;
             var rand = Convert.ToHexString(RandomNumberGenerator.GetBytes(4)).ToLowerInvariant();
             return $"obs-{n}-{rand}";
-        }
-
-        public bool IsDuplicateImage(long windowId, bool zoom, string print, out string lastId)
-        {
-            var key = $"{windowId}|{(zoom ? "zoom" : "full")}";
-            if (sentImages.TryGetValue(key, out var prev) && prev.Print == print)
-            {
-                lastId = prev.Id;
-                return true;
-            }
-            lastId = "";
-            return false;
-        }
-
-        public void RecordSentImage(long windowId, bool zoom, string print, string id)
-        {
-            sentImages[$"{windowId}|{(zoom ? "zoom" : "full")}"] = (print, id);
         }
     }
 

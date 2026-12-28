@@ -11,6 +11,10 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+### Fixed
+- `scroll` by more than 273 notches at once goes the way it was asked. A wheel message holds its amount on 16 bits: 274 notches
+  down turned the wheel up, in the background, in a Tk window and with the real mouse. A long wheel is now several messages.
+
 ## [3.25.0] - 2026-12-27
 
 ### Added

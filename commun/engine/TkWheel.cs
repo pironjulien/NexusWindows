@@ -120,8 +120,11 @@ static partial class TkWheel
             if (InFront(top)) throw new BackgroundNotApplicableException("The Tk window was brought forward meanwhile"); // only Alt+Tab reaches it outside
             started();
             var lp = (nint)((((long)y & 0xFFFF) << 16) | ((long)(x + dx) & 0xFFFF));
-            Win32.Post(expected, deltaY != 0 ? WM_MOUSEWHEEL : WM_MOUSEHWHEEL, (nint)(((deltaY != 0 ? deltaY : deltaX) & 0xFFFF) << 16), lp);
-            posted = true;
+            foreach (var part in ScrollPlan.Messages(deltaY != 0 ? deltaY : deltaX))
+            {
+                Win32.Post(expected, deltaY != 0 ? WM_MOUSEWHEEL : WM_MOUSEHWHEEL, (nint)((part & 0xFFFF) << 16), lp);
+                posted = true;
+            }
             Thread.Sleep(HoldMs);
         }
         catch (Exception error) { failure = error; }

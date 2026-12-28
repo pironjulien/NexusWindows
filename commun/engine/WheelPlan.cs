@@ -16,6 +16,21 @@ readonly record struct ScrollPlan(bool Vertical, bool Forward, int Notches)
         return new(vertical, vertical ? delta < 0 : delta > 0, Math.Clamp(Math.Abs(delta) / 120, 1, 50));
     }
 
+    // A wheel message holds its amount on 16 signed bits: at 274 notches, one message turned the wheel the other way
+    // (28/12/2026). A longer wheel is several messages of 273 notches at most, 100 messages at most (any end is reached).
+    const int LongestMessage = 273 * 120, MostMessages = 100;
+    public static List<int> Messages(int delta)
+    {
+        var parts = new List<int>();
+        while (delta != 0 && parts.Count < MostMessages)
+        {
+            var part = Math.Clamp(delta, -LongestMessage, LongestMessage);
+            parts.Add(part);
+            delta -= part;
+        }
+        return parts;
+    }
+
     // REAL end only (Codex's review: 99.9 % of a 100,000 px content still leaves 100 px).
     public bool AtEnd(double percent) => Forward ? percent >= 100 : percent <= 0;
 

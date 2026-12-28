@@ -26,7 +26,6 @@ static class GardeFous
     internal sealed record CompiledPolicy(
         string Key,
         Dictionary<string, List<BlockRule>> AgentRules,
-        string[] PasswordPrefixes,
         Regex? ConfirmRegex,
         Regex? OutwardRegex,
         List<ContextRule> Contexts,
@@ -177,8 +176,6 @@ static class GardeFous
             agentRules[agent] = list;
         }
 
-        var pwPrefixes = allRules.TryGetValue("gestionnaires_mots_de_passe", out var pwRule) ? pwRule.Prefixes : [];
-
         var confirmation = root.GetProperty("confirmation");
         var motifs = confirmation.GetProperty("motifs").EnumerateArray().Select(x => x.GetString() ?? throw new InvalidDataException("Invalid motif")).ToList();
         foreach (var m in motifs) _ = new Regex(m, RegexOptions.CultureInvariant);
@@ -247,7 +244,6 @@ static class GardeFous
         var compiled = new CompiledPolicy(
             key,
             agentRules,
-            pwPrefixes,
             confirmRegex,
             outwardRegex,
             contexts,
@@ -309,13 +305,6 @@ static class GardeFous
                 return $"{rule.Reason} ({proc})";
         }
         return "";
-    }
-
-    public static bool IsPasswordManager(string? processName, string? policyFile = null)
-    {
-        var policy = Load(policyFile);
-        var proc = (processName ?? "").Trim().ToLowerInvariant();
-        return proc.Length > 0 && policy.PasswordPrefixes.Any(proc.StartsWith);
     }
 
     static bool IsInvisible(char ch)

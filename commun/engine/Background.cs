@@ -910,7 +910,6 @@ static partial class Program
     internal static bool SessionFinishesWatches;
     sealed record PendingWatch(ForegroundToken Token, Task<(bool Taken, string? GiveBack)> Watch);
     [ThreadStatic] static PendingWatch? pending;
-    internal static bool WatchPending => pending != null;
     // Waits for the end of the watch a posted gesture left running (what is left of its 300 ms), then releases the token
     // on this thread; null when there is none. Called after the step's proof, and at the end of every call.
     internal static (bool Taken, string? GiveBack)? FinishPostedWatch()

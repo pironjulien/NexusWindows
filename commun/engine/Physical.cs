@@ -256,8 +256,8 @@ static partial class Physical
                     Guard(window, x, y);
                     var (deltaY, deltaX) = (Int("deltaY"), Int("deltaX"));
                     var events = new List<Input> { At(0, x, y) };
-                    if (deltaY != 0) events.Add(At(MOUSEEVENTF_WHEEL, x, y, deltaY)); // Windows sign (negative = down), like "point"
-                    if (deltaX != 0) events.Add(At(MOUSEEVENTF_HWHEEL, x, y, deltaX));
+                    foreach (var part in ScrollPlan.Messages(deltaY)) events.Add(At(MOUSEEVENTF_WHEEL, x, y, part)); // Windows sign (negative = down), like "point"
+                    foreach (var part in ScrollPlan.Messages(deltaX)) events.Add(At(MOUSEEVENTF_HWHEEL, x, y, part));
                     Send(started, [.. events]);
                     moved = true;
                     mechanism = "SendInput wheel";

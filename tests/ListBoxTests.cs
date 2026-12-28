@@ -107,9 +107,13 @@ public class ListBoxTests
                     new { kind = "select", target = list, option = "Item 30", fallback = false },
                     new { kind = "scroll", target = list, scrollY = 3, fallback = false },
                     new { kind = "select", target = list, option = "item 2", fallback = false },
+                    new { kind = "scroll", target = list, scrollY = -50, fallback = false },
+                    // From the very top, a wheel turned the wrong way moves nothing (300 notches overflowed one message).
+                    new { kind = "scroll", target = list, scrollY = 300, fallback = false },
+                    new { kind = "scroll", target = list, scrollY = -50, fallback = false }, // back to the top for the next agent
                 } } }));
                 var steps = reply["steps"]!.AsArray().OfType<JsonObject>().ToList();
-                Assert.True(steps.Count == 3, $"{agent} {kind}: {reply.ToJsonString()}");
+                Assert.True(steps.Count == 6, $"{agent} {kind}: {reply.ToJsonString()}");
                 Assert.All(steps, step =>
                 {
                     Assert.True(step["status"]!.GetValue<string>() == "verified", $"{agent} {kind}: {step.ToJsonString()}");

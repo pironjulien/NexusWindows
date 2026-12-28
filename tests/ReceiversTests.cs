@@ -23,8 +23,11 @@ public class ReceiversTests
         Assert.SkipWhen(Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true", "Live windows: run on a desktop (test.ps1).");
         var answer = OtherDesktop.Run(typeof(ReceiversTests), child, variable).AsObject();
         var wrong = new List<string>();
+        var asleep = DisplayState.IsOff();
         foreach (var (id, given) in answer)
         {
+            // Screens asleep: a drawn text has no pixels to read back by OCR (as in PointTextTests); the other gestures count.
+            if (asleep && id.Contains("(drawn)", StringComparison.Ordinal)) continue;
             var (mark, message, received) = (given!["mark"].S(), given["message"].S(), given["received"].S());
             var right = id.Split(' ')[0] switch
             {

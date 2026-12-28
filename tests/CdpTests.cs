@@ -89,6 +89,25 @@ public class CdpTests
         Assert.Matches("exactly one axis", none["error"].S());
     }
 
+    // A wheel message reads its amount on 16 signed bits: 274 notches down turned the wheel up.
+    [Theory]
+    [InlineData(-120)] [InlineData(-32760)] [InlineData(-32880)] [InlineData(-36000)] [InlineData(-983040)]
+    [InlineData(120)] [InlineData(32760)] [InlineData(32880)] [InlineData(36000)] [InlineData(983040)]
+    public void A_long_wheel_keeps_its_direction_and_its_amount(int delta)
+    {
+        var read = ScrollPlan.Messages(delta).Select(part => (int)(short)(((part & 0xFFFF) << 16) >> 16)).ToList(); // as the window reads it
+        Assert.All(read, part => Assert.Equal(Math.Sign(delta), Math.Sign(part)));
+        Assert.Equal(delta, read.Sum());
+    }
+
+    [Fact]
+    public void A_wheel_without_end_stays_bounded_and_none_sends_nothing()
+    {
+        Assert.Empty(ScrollPlan.Messages(0));
+        Assert.All(ScrollPlan.Messages(int.MinValue), part => Assert.Equal(-32760, part));
+        Assert.Equal(100, ScrollPlan.Messages(int.MaxValue).Count);
+    }
+
     [Fact]
     public void Scroll_container_under_the_point_smallest_area_deepest_when_equal_otherwise_ambiguous()
     {
