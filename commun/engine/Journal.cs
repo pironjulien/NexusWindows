@@ -159,8 +159,14 @@ static class Journal
             Directory.CreateDirectory(dir);
             var file = Path.Combine(dir, $"{ts:yyyy-MM}.jsonl");
             // One writer at a time in this process: a foreground watch's line (McpRoutines.JournalDialogWatch) is written
-            // from another thread, and two appends at once lost one of them.
-            lock (WriteLock) File.AppendAllText(file, EngineJson.Serialize(line, JsonOptions) + "\n", new UTF8Encoding(false));
+            // from another thread, and two appends at once lost one of them. Another session's engine writes the same file:
+            // its append, which shares nothing, is waited out.
+            lock (WriteLock)
+                for (var attempt = 1; ; attempt++)
+                {
+                    try { File.AppendAllText(file, EngineJson.Serialize(line, JsonOptions) + "\n", new UTF8Encoding(false)); break; }
+                    catch (IOException) when (attempt < 5) { Thread.Sleep(20); }
+                }
         }
         catch
         {

@@ -125,7 +125,8 @@ static partial class Elevated
     {
         lock (Gate)
         {
-            var live = connection is { Alive: true } c ? c : connection = Connection.Open();
+            if (connection is { Alive: false }) { connection.Dispose(); connection = null; } // ended by itself after its idle time: nothing was sent to it
+            var live = connection ??= Connection.Open();
             try { return live.Call(request); }
             catch (Exception error) when (error is IOException or ObjectDisposedException or TimeoutException)
             {
@@ -135,6 +136,10 @@ static partial class Elevated
             }
         }
     }
+
+    // IsConnected alone stays true after the client's exit, until a read or a write fails.
+    internal static bool ClientAlive(NamedPipeServerStream pipe) =>
+        pipe.IsConnected && PeekNamedPipe(pipe.SafePipeHandle, 0, 0, 0, 0, 0);
 
     sealed class Connection : IDisposable
     {
@@ -148,7 +153,7 @@ static partial class Elevated
             reader = new StreamReader(pipe, new UTF8Encoding(false), false, 65536, leaveOpen: true);
             writer = new StreamWriter(pipe, new UTF8Encoding(false), 65536, leaveOpen: true) { AutoFlush = true, NewLine = "\n" };
         }
-        public bool Alive => pipe.IsConnected;
+        public bool Alive => ClientAlive(pipe);
 
         public static Connection Open()
         {
@@ -227,6 +232,9 @@ static partial class Elevated
     [LibraryImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool ProcessIdToSessionId(uint pid, out uint session);
+    [LibraryImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool PeekNamedPipe(Microsoft.Win32.SafeHandles.SafePipeHandle pipe, nint buffer, uint size, nint read, nint available, nint left);
     [LibraryImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool GetNamedPipeClientProcessId(nint pipe, out uint pid);

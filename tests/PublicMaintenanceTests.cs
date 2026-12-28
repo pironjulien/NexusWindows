@@ -192,7 +192,7 @@ public sealed class PublicMaintenanceTests
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
         })!;
-        try
+        async Task RunRemove()
         {
             var start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe"))
             {
@@ -206,12 +206,23 @@ public sealed class PublicMaintenanceTests
             var error = process.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
             await process.WaitForExitAsync(TestContext.Current.CancellationToken);
             Assert.True(process.ExitCode == 0, await error + await output);
+            Assert.Contains("NEXUS_PACK_RESULT", await output);
+        }
+        try
+        {
+            await RunRemove();
             Assert.False(session.HasExited);
             foreach (var file in new[] { "NexusWindows.exe", "garde-fous.json", "runtime.json" }) Assert.True(File.Exists(Path.Combine(used, file)), file);
             Assert.False(Directory.Exists(unused));
             Assert.False(File.Exists(Path.Combine(home, "installation.json")));
         }
         finally { session.Kill(); session.WaitForExit(5_000); }
+        // The second run, once the session has ended, finishes the removal. The real launcher, still running at the first
+        // one, stayed without its installation.json: it can no longer start an engine (exit code 3).
+        foreach (var file in new[] { "NexusWindows.exe", "NexusWindows.dll", "NexusWindows.runtimeconfig.json", "NexusWindows.deps.json" })
+            File.Copy(Path.Combine(AppContext.BaseDirectory, file), Path.Combine(home, file), true);
+        await RunRemove();
+        Assert.Empty(Directory.GetFileSystemEntries(home));
     }
 
     // NexusFree 1.3.3's failure (07/11): its update renamed the running single-file engine aside and wrote the new

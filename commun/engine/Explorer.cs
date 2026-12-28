@@ -150,7 +150,7 @@ static partial class Explorer
     internal static bool PasteDue(string windowClass, string role, string name, string label) =>
         windowClass == "CabinetWClass" && role == "button" && label.Length > 0 && name == label;
 
-    internal static unsafe Outcome? TryPaste(nint window, string role, string name, Action inputStarted)
+    internal static Outcome? TryPaste(nint window, string role, string name, Action inputStarted)
     {
         if (!PasteDue(Win32.ClassName(window), role, name, PasteLabel())) return null;
         var drop = Clipboard.FileDrop();
@@ -169,18 +169,26 @@ static partial class Explorer
                 || folder.StartsWith(file.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)) return null;
             targets.Add((file, to));
         }
-        var from = string.Concat(clip.Files.Select(f => f + "\0")) + "\0";
-        var into = folder + "\0\0";
         inputStarted();
+        return ShellPaste(targets, folder, clip.Cut);
+    }
+
+    internal static unsafe Outcome ShellPaste(List<(string From, string To)> targets, string folder, bool cut)
+    {
+        var from = string.Concat(targets.Select(p => p.From + "\0")) + "\0";
+        var into = folder + "\0\0";
+        bool aborted;
         int result;
         fixed (char* f = from) fixed (char* t = into)
         {
-            var operation = new FileOp { Func = clip.Cut ? 1u : 2u, From = f, To = t, Flags = 0x0004 | 0x0010 | 0x0040 | 0x0200 | 0x0400 }; // FO_MOVE/FO_COPY; SILENT, NOCONFIRMATION, ALLOWUNDO, NOCONFIRMMKDIR, NOERRORUI
+            var operation = new FileOp { Func = cut ? 1u : 2u, From = f, To = t, Flags = 0x0004 | 0x0010 | 0x0040 | 0x0200 | 0x0400 }; // FO_MOVE/FO_COPY; SILENT, NOCONFIRMATION, ALLOWUNDO, NOCONFIRMMKDIR, NOERRORUI
             result = SHFileOperation(&operation);
+            aborted = operation.Aborted != 0;
         }
-        var arrived = targets.All(p => File.Exists(p.To) || Directory.Exists(p.To)) && (!clip.Cut || targets.All(p => !File.Exists(p.From) && !Directory.Exists(p.From)));
-        if (result != 0 && !arrived) throw new InvalidOperationException($"The shell's file operation failed ({result}); outcome unknown, look before anything else");
-        return new Outcome("background:shell", $"SHFileOperation {(clip.Cut ? "move" : "copy")} of {targets.Count} item(s) into the folder shown (Paste)", arrived ? "applied" : "sent");
+        var arrived = targets.All(p => File.Exists(p.To) || Directory.Exists(p.To)) && (!cut || targets.All(p => !File.Exists(p.From) && !Directory.Exists(p.From)));
+        // A folder copied in part is there too (its first locked file stops the copy): its presence never hides a failure.
+        if (result != 0 || aborted) throw new InvalidOperationException($"The shell's file operation failed ({result}{(aborted ? ", aborted" : "")}); it may be partial: compare the source and the destination before anything else; outcome unknown");
+        return new Outcome("background:shell", $"SHFileOperation {(cut ? "move" : "copy")} of {targets.Count} item(s) into the folder shown (Paste)", arrived ? "applied" : "sent");
     }
 
     // A folder of the list opened (double click) by the shell: invoked through UI Automation, File Explorer brought

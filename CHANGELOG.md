@@ -25,6 +25,17 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 - `look(window="screen")` is no longer refused because a password manager is open but minimized.
 - Pages opened with `launch(devtools=true)`: Shift+Enter, Shift+letter and Shift+Space write their character, `type` works in
   email and number fields, and `select` picks the option asked for when two options share the same value.
+- Pasting in File Explorer: a folder copied only in part (a locked file stops the copy) was reported as done. It is now a
+  failure that asks to compare the source and the destination.
+- `select`: an option out of view is found in a list that is already open (it was « absent from the list »), and a list the
+  engine opened is closed again when the choice fails, for example when two options have the same name.
+- A key that needs your agreement in a Chromium or Electron application is answered as such, nothing sent; it was reported
+  as perhaps already sent. A key goes in the background to a Tk window in front when nobody is at the keyboard.
+- Administrator windows: the first step after ten minutes without any no longer fails with « outcome unknown ».
+- `launch` says whether the last window that came in front was given back, not only the first, and no longer repeats the same
+  line dozens of times.
+- `get.ps1 -Remove` run again after a first run with a session open finishes the removal; it failed each time.
+- Two sessions of the same AI writing in the journal at the same moment no longer lose a line.
 
 ## [3.25.2] - 2026-12-28
 

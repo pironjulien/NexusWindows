@@ -79,6 +79,18 @@ static partial class JournalSelfTests
                 Assert(deferred.GetProperty("ms").GetInt64() == 0, "negative duration clamped to 0");
             }
             finally { foreach (var d in docs) d.Dispose(); }
+
+            // Another session's engine is appending to the same file: the line waits for it instead of being lost. Several
+            // rounds: only a very late release (a loaded PC) may still lose one.
+            var shared = Path.Combine(tmp, "windows", "codex", "2026-11.jsonl");
+            for (var round = 0; round < 5; round++)
+            {
+                var other = new FileStream(shared, FileMode.Append, FileAccess.Write, FileShare.Read);
+                using var release = new Timer(_ => other.Dispose(), null, 20, Timeout.Infinite);
+                WriteEntry("codex", McpServer.Version, "sess-3", "notepad.exe", "click", "verified", null, 1, false, null, ts.AddMonths(1));
+                other.Dispose();
+            }
+            Assert(File.ReadAllLines(shared, Encoding.UTF8).Length > 0, "a line written while another engine appends is kept");
         }
         finally
         {

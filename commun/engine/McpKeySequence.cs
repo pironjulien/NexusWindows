@@ -368,7 +368,8 @@ static partial class McpServer
             }
             catch (Exception error)
             {
-                var input = attempted() || error is AfterInputException;
+                // An agreement is asked before the first event of the combination: an earlier activation message is not a key.
+                var input = error is not NativeConfirmationException && (attempted() || error is AfterInputException);
                 var result = NoteForegroundOfFailure(RoutineFailure(error, completed > 0 || input));
                 result["message"] = $"{completed} earlier combination(s) delivered. Current combination {(input ? "may have been sent" : "not sent")}: " + error.Message;
                 if (error is NativeConfirmationException) result["authorizationRequired"] = true;

@@ -53,10 +53,10 @@ static partial class ImageEncoding
     {
         Start();
         nint bitmap = 0, stream = 0;
+        fixed (byte* scan = bgra) // GDI+ keeps this pointer, without a copy, until GdipDisposeImage
         try
         {
-            fixed (byte* scan = bgra)
-                Check(GdipCreateBitmapFromScan0(width, height, width * 4, PixelFormat32bppRGB, (nint)scan, out bitmap), "GdipCreateBitmapFromScan0");
+            Check(GdipCreateBitmapFromScan0(width, height, width * 4, PixelFormat32bppRGB, (nint)scan, out bitmap), "GdipCreateBitmapFromScan0");
             Marshal.ThrowExceptionForHR(CreateStreamOnHGlobal(0, true, out stream));
             long value = Math.Clamp(quality, 1, 100);
             var parameters = new EncoderParameters { Count = 1, Parameter = new EncoderParameter { Guid = QualityParameter, NumberOfValues = 1, Type = 4 /* long */, Value = (nint)(&value) } };

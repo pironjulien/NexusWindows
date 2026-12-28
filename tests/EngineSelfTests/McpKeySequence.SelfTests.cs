@@ -45,6 +45,9 @@ static partial class McpServerSelfTests
         Check(sends.SequenceEqual(new[] { "ctrl+a", "delete" }) && Number(partial["keySequence"], "delivered") == 1 && Str(partial, "mark") == "~", "partial current delivery preserves prefix and stops without retry");
         var denied = ExecuteKeySequence(new[] { "ctrl+a", "enter" }, key => key == "enter" ? throw new NativeConfirmationException("fresh accord required") : Sent(), () => false, () => throw new Exception("must not prove"));
         Check(Bool(denied, "authorizationRequired") && Number(denied["keySequence"], "delivered") == 1 && Str(denied, "mark") == "~" && Str(denied, "message").Contains("Current combination not sent"), "outward refusal reports the already delivered prefix");
+        // The Chromium activation has already gone when the agreement is asked: it is not the key.
+        var activated = ExecuteKeySequence(new[] { "enter" }, _ => throw new NativeConfirmationException("fresh accord required"), () => true, () => throw new Exception("must not prove"));
+        Check(Str(activated, "status") == "confirmation-required" && Bool(activated, "authorizationRequired") && Str(activated, "message").Contains("Current combination not sent") && Str(activated["keySequence"]!["deliveries"]![0], "delivery") == "not-sent", "an agreement asked after the activation is a refusal, not an unknown outcome");
         var unproved = ExecuteKeySequence(plan, _ => Sent(), () => false, () => StepResult("unmet", "~", false, false, "global state absent"));
         Check(!Bool(unproved, "success") && Str(unproved, "mark") == "~" && Number(unproved["keySequence"], "delivered") == 2, "delivery never substitutes for global UI proof");
         var failedRead = ExecuteKeySequence(plan, _ => Sent(), () => false, () => throw new InvalidOperationException("readback"));

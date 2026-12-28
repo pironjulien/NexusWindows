@@ -159,17 +159,18 @@ static partial class Keys
         return (nint)lp;
     }
 
-    static bool InFront(uint thread) { var fg = Win32.GetForegroundWindow(); return fg != 0 && Win32.GetWindowThreadProcessId(fg, out _) == thread; }
+    // Test seams: InFront and UserIdleFor.
+    internal static Func<uint, bool> InFront { get; set; } = thread => { var fg = Win32.GetForegroundWindow(); return fg != 0 && Win32.GetWindowThreadProcessId(fg, out _) == thread; };
     internal const long ForegroundKeyIdleMs = 2000;
     // No physical input for that long: Raw Input when the guard reads it, otherwise GetLastInputInfo (which also counts
     // injected input, so it errs on the side of « active »).
-    internal static bool UserIdleFor(long ms)
+    internal static Func<long, bool> UserIdleFor { get; set; } = ms =>
     {
         if (NativeMcpGuard.PhysicalIdleMs is { } physical) return physical >= ms;
         var info = new Win32.LastInputInfo { Size = (uint)Marshal.SizeOf<Win32.LastInputInfo>() };
         if (!Win32.GetLastInputInfo(ref info)) return false;
         return unchecked((uint)Environment.TickCount - info.Time) >= ms;
-    }
+    };
 
     // Keyboard state simulated for the target thread only; on exit, only the simulated keys get their previous value back
     // (their PHYSICAL state if the user took the target meanwhile); unreadable: the whole previous state.
@@ -305,7 +306,7 @@ static partial class Keys
             throw new BackgroundNotApplicableException("Tk did not answer WM_SETFOCUS within 1 s: no key was sent");
         try
         {
-            if (InFront(thread)) throw new BackgroundNotApplicableException("The Tk window came to the foreground: no key was sent");
+            if (InFront(thread) && !UserIdleFor(ForegroundKeyIdleMs)) throw new BackgroundNotApplicableException("The Tk window is in the foreground and the user is active: no key was sent");
             return new("background:messages", PostCombo(window, Focused(), mods, vk, layout, started) + ", simulated focus", "sent");
         }
         finally

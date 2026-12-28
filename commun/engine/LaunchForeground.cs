@@ -17,10 +17,10 @@ sealed class LaunchForegroundWatch(nint noted, uint input)
     long lastTakenMs = -1;
     bool userActed;
     nint lastSeen;
+    string? lastGiveBack; // of the current take
 
     public string Returned => state;
     public long LastTakenMs => lastTakenMs;
-    public bool UserActed => userActed;
 
     // One look at the foreground: a window other than the user's is given back, once per take.
     public void Tick()
@@ -36,16 +36,29 @@ sealed class LaunchForegroundWatch(nint noted, uint input)
         }
         var front = probe.Foreground;
         if (front == 0 || front == user) { lastSeen = front; return; }
+        Taken(front);
+        GaveBack(ForegroundReturn.GiveBack(user, front, input, sameProcess: true));
+    }
+
+    internal void Taken(nint front)
+    {
         if (front != lastSeen)
         {
-            lastTakenMs = clock.ElapsedMilliseconds;
+            lastTakenMs = clock.ElapsedMilliseconds; lastGiveBack = null;
             events.Add((JsonNode)new JsonObject { ["ms"] = lastTakenMs, ["event"] = "taken", ["by"] = Describe(front) });
         }
         lastSeen = front;
-        var result = ForegroundReturn.GiveBack(user, front, input, sameProcess: true);
+    }
+
+    // The state is that of the last take; a give-back still impossible is tried again at each look, but said once.
+    internal void GaveBack(string result)
+    {
         if (result is "restored") { state = "restored"; lastSeen = user; }
         else if (result is "kept-by-user") { userActed = true; state = "kept-by-user"; }
-        else if (state is not "restored") state = result is "not-taken" ? "taken" : result;
+        else if (result is not "not-taken") state = result;
+        else if (state is not "restored") state = "taken"; // the user's window came back by itself
+        if (result == lastGiveBack) return;
+        lastGiveBack = result;
         events.Add((JsonNode)new JsonObject { ["ms"] = clock.ElapsedMilliseconds, ["event"] = "give back: " + result });
     }
 

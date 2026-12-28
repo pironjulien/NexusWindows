@@ -357,7 +357,7 @@ static partial class ChromiumInput
                 throw new BackgroundNotApplicableException("The user switched to the window: nothing was typed");
             return new(act(top, deadline), taken, giveBack);
         }
-        catch (Exception error) when (error is not (BackgroundNotApplicableException or EmergencyStopException or ActionRefusedException or JulienActiveException or AfterInputException))
+        catch (Exception error) when (error is not (BackgroundNotApplicableException or EmergencyStopException or ActionRefusedException or JulienActiveException or AfterInputException or McpServer.NativeConfirmationException))
         {
             // Before the first character (focus, delay, read): nothing was typed.
             throw new BackgroundNotApplicableException($"Chromium input impossible before typing ({error.GetType().Name}: {error.Message}): nothing was typed");

@@ -479,16 +479,16 @@ static partial class ComWorker
     static Outcome SelectOption(nint window, nint container, string option, bool combo, bool suggestion)
     {
         var expand = ComUia.Pattern(container, ComUia.ExpandCollapsePatternId);
+        var opened = false;
         try
         {
             nint item;
             try { item = FindOption(container, option, allowAbsent: true); }
             catch (BackgroundNotApplicableException error) { error.Data["beforeInput"] = true; throw; } // nothing expanded yet
-            var opened = false;
             // A virtualized list (WPF ListBox, XAML ListView) publishes only the items on screen: the option is found by
             // its exact name through ItemContainer, then realized (#14: "Option is absent from the list" for an item
-            // scrolled out of view).
-            var realized = item == 0 && expand == 0;
+            // scrolled out of view). The same for a list already open, by the user or an earlier step.
+            var realized = item == 0 && (expand == 0 || ComUia.ReadInt(expand, 5) is 1 or 2);
             if (realized) item = RealizedOption(container, option);
             if (item == 0)
             {
@@ -508,21 +508,22 @@ static partial class ComWorker
                     try { item = RealizedOption(container, option); realized = true; }
                     catch (BackgroundNotApplicableException) { item = 0; }
                 }
-                if (item == 0)
-                {
-                    Close(container, new Outcome(Uia, "ExpandCollapse", "sent"));
-                    throw new InvalidOperationException("Option did not appear after expanding the list (list collapsed again); outcome unknown");
-                }
+                if (item == 0) throw new InvalidOperationException("Option did not appear after expanding the list");
             }
             try
             {
-                Outcome selected;
-                try { selected = suggestion ? Click(window, item, [], ["invoke", "select"]) : WithPattern(item, ComUia.SelectionItemPatternId, Select, () => throw Before("Option is not selectable")); }
-                catch (BackgroundNotApplicableException error) when (opened) { throw new InvalidOperationException(error.Message + " (list was expanded; outcome unknown)"); }
+                var selected = suggestion ? Click(window, item, [], ["invoke", "select"]) : WithPattern(item, ComUia.SelectionItemPatternId, Select, () => throw Before("Option is not selectable"));
                 selected = selected with { Mechanism = (opened ? "ExpandCollapse+" : realized ? "ItemContainer+VirtualizedItem.Realize+" : "") + selected.Mechanism };
                 return combo || opened ? Close(container, selected) : selected;
             }
             finally { ComUia.Release(item); }
+        }
+        catch (Exception error) when (opened && error is not EmergencyStopException)
+        {
+            // Whatever failed since we expanded it (namesakes, a refused selection): never left open above the user's windows.
+            var closed = false;
+            try { closed = Close(container, new Outcome(Uia, "ExpandCollapse", "applied")).Effect == "applied"; } catch (Exception) { }
+            throw new InvalidOperationException($"{error.Message} ({(closed ? "list collapsed again" : "the list may still be open")}); outcome unknown", error);
         }
         finally { ComUia.Release(expand); }
     }

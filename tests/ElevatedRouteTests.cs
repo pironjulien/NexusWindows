@@ -1,6 +1,7 @@
 // Elevated windows (Elevated.cs): which requests go to the elevated helper, how its answers come back, and what the agent
 // is told when the route is not available. No helper is started and no window is touched here; the live route is
 // measured by the bench (bench/README.md, suite elevated) in a disposable Windows Sandbox.
+using System.IO.Pipes;
 using System.Text.Json;
 
 namespace NexusWindows.Tests;
@@ -50,6 +51,21 @@ public sealed class ElevatedRouteTests : IDisposable
         Assert.Contains("runs as administrator", error.Message);
         Assert.Contains("NexusFree is not installed", error.Message);
         Assert.Contains("Nothing was sent", error.Message);
+    }
+
+    // The helper ends by itself after its idle time: the next request opens another one, instead of an « outcome unknown ».
+    [Fact]
+    public void A_helper_that_has_ended_is_seen_before_anything_is_sent_to_it()
+    {
+        var name = "NexusWindows.Test." + Guid.NewGuid().ToString("N");
+        using var pipe = new NamedPipeServerStream(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+        using (var client = new NamedPipeClientStream(".", name, PipeDirection.InOut))
+        {
+            client.Connect(5000); pipe.WaitForConnection();
+            Assert.True(Elevated.ClientAlive(pipe));
+        }
+        Assert.True(pipe.IsConnected); // what the engine trusted
+        Assert.False(Elevated.ClientAlive(pipe));
     }
 
     [Fact]

@@ -258,8 +258,12 @@ function Install-NexusWindows {
 
 function Remove-NexusWindows {
     if (-not (Test-Path -LiteralPath $Stable)) { Say 'NexusWindows is not installed.'; return [pscustomobject]@{ Code = 0; Result = @('NEXUS_PACK_RESULT NexusWindows=absent') } }
-    $removed = Invoke-Register @('--register', 'all', '--remove')
-    if ($removed.Code) { return $removed }
+    # Without installation.json, an earlier -Remove already removed the declarations and left only files in use: the
+    # launcher, which needs that file, could no longer run.
+    if (Test-Path -LiteralPath (Join-Path $Home_ 'installation.json') -PathType Leaf) {
+        $removed = Invoke-Register @('--register', 'all', '--remove')
+        if ($removed.Code) { return $removed }
+    } else { $removed = [pscustomobject]@{ Code = 0; Result = @('NEXUS_PACK_RESULT NexusWindows=removed') } }
     # Files still used by a running session stay until the next run; everything else goes. An engine version goes
     # executable first: Windows refuses to delete it while a session runs it, and the version then stays complete.
     # Deleted in directory order, it lost runtime.json and its policy under the running engine, and a later
