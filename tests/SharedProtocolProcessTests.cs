@@ -228,6 +228,7 @@ public class SharedProtocolProcessTests
                 Assert.True(holder.NextJson()["ok"]!.GetValue<bool>());
                 var clock = Stopwatch.StartNew();
                 Assert.Null(ForegroundToken.TryAcquire("watcher"));
+                Assert.Equal("token-busy", ForegroundReturn.GiveBackIfFree("after a click", 0, 0, 0)); // nor a click already done
                 Assert.True(clock.ElapsedMilliseconds < 1000, "a watcher never waits");
                 holder.CloseInput();
                 Assert.Equal(0, holder.Exit());

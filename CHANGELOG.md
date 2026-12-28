@@ -11,6 +11,21 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+### Fixed
+- Typing, a key, a click in a field or a choice in a list no longer brings a minimized Chromium or Electron application in
+  front of you. The step is refused before anything is sent and says to restore the window first, which puts it back behind
+  the others.
+- When a background gesture fails after its window came in front, the answer and the journal say so (`foregroundTaken`,
+  `foregroundReturned`); they said the foreground had not moved.
+- A button click already done is no longer reported as « action deferred » when another AI holds the foreground token.
+- `setValue` writes in the message field of applications such as Antigravity (a rich editor published as a combo box) once
+  typing can go in the background; it changed nothing there. A refused first typing no longer advises it for such a field.
+- LibreOffice menus: the images read to find an item are no longer written to the temporary folder, where nothing removed
+  them; those left by earlier versions are cleaned at start. A menu not painted yet is no longer read as the window behind it.
+- `look(window="screen")` is no longer refused because a password manager is open but minimized.
+- Pages opened with `launch(devtools=true)`: Shift+Enter, Shift+letter and Shift+Space write their character, `type` works in
+  email and number fields, and `select` picks the option asked for when two options share the same value.
+
 ## [3.25.2] - 2026-12-28
 
 ### Fixed

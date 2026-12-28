@@ -178,6 +178,13 @@ static class ForegroundReturn
         // queue, which could reactivate the old window after the token and after the user's choice (Codex's review, 21/10).
         return Win32.GetForegroundWindow() is var now && now != 0 && Win32.ProcessOf(now) != targetPid && now != noted ? "kept-by-user" : "refused";
     }
+    // The give-back that follows a gesture already sent: never a wait nor an error of its own, which would report as deferred
+    // a gesture that was done. « token-busy »: a peer holds the token, the foreground is left as it is.
+    public static string GiveBackIfFree(string purpose, nint noted, nint target, uint input)
+    {
+        using var token = ForegroundToken.HeldByThisThread ? null : ForegroundToken.TryAcquire(purpose);
+        return ForegroundToken.HeldByThisThread ? GiveBack(noted, target, input) : "token-busy";
+    }
     static bool Wait(nint window, int ms, Func<bool>? stop = null)
     {
         var clock = Stopwatch.StartNew();

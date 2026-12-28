@@ -75,6 +75,14 @@ public class LaunchRightTests
         Assert.StartsWith("Later, without asking: this very step goes in the background by itself", next);
         Assert.True(next.IndexOf("pressed a key", StringComparison.Ordinal) < next.IndexOf(HandOff.Ask(), StringComparison.Ordinal), next);
     }
+    // Antigravity's message field, a rich editor published as a combobox, ignores setValue (27/12/2026).
+    [Fact]
+    public void A_refused_first_text_in_a_rich_editor_does_not_advise_setValue()
+    {
+        var refusal = ChromiumInput.FirstInputRefused("append multiline text", richEditor: true);
+        Assert.DoesNotContain("setValue", refusal.Message);
+        Assert.Contains("goes in the background by itself once the user has pressed a key or clicked", refusal.Later!);
+    }
     static string Next(JsonObject failed) =>
         McpServer.BatchResponse(new McpServer.SessionState("claude"), new JsonArray(failed), 1, 0, "failed", null)["structuredContent"]!["next"]!.GetValue<string>();
 

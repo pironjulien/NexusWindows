@@ -74,6 +74,17 @@ public class AgentPaceTests
         Assert.Equal("Bonjour", ChromiumInput.WithoutPlaceholder("Bonjour", "Travaillez avec Codex"));
     }
 
+    // Antigravity's message field ignores UI Automation's SetValue: setValue types there, when typing can go.
+    [Theory]
+    [InlineData("combobox", true, true, true, true)]
+    [InlineData("combobox", true, true, false, false)] // the typing would be refused: SetValue, which needs no activation
+    [InlineData("combobox", true, false, true, false)] // the browser's own address bar
+    [InlineData("combobox", false, true, true, false)] // a <select>
+    [InlineData("edit", true, true, true, false)]
+    [InlineData("document", true, true, true, false)]
+    public void SetValue_types_in_a_pages_rich_editor_only(string role, bool text, bool inPage, bool canType, bool typed) =>
+        Assert.Equal(typed, ChromiumInput.SetByTyping(Element(role, text), inPage, () => canType));
+
     [Fact]
     public void Editing_keys_leave_the_background_and_command_keys_stay()
     {

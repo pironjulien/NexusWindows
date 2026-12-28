@@ -182,6 +182,9 @@ public class ChromiumTests
         Assert.Equal("\r", r[3]!["text"].S()); Assert.Equal("+", r[4]!["text"].S()); Assert.Equal(2, r[5]!["modifiers"].I());
         Assert.Equal("Control", r[6]!["key"].S()); Assert.Equal("é", r[7]!["text"].S());
         foreach (var result in r.Skip(8)) Assert.NotNull(result!["error"]);
+        // With Shift, the character of Enter, a letter and the space is known; a digit's or a sign's depends on the layout.
+        var shifted = Claude(new[] { "shift+enter", "shift+a", "shift+space", "shift+1", "shift+tab", "shift+f5", "ctrl+enter", "ctrl+shift+a" }).AsArray();
+        Assert.Equal(["\r", "A", " ", null, null, null, null, null], shifted.Select(k => k!["text"]?.GetValue<string>()));
         Assert.Equal(Enumerable.Range(112, 24), Claude(Enumerable.Range(1, 24).Select(i => $"f{i}").ToArray()).AsArray().Select(k => k!["vk"].I()));
     }
 
@@ -216,6 +219,7 @@ public class ChromiumTests
         var engine = new Engine(options => options.TimeoutInterval(TimeSpan.FromSeconds(30)));
         engine.SetValue("focusEditable", scripts["focusEditable"].S());
         engine.SetValue("selectBody", scripts["select"].S());
+        engine.SetValue("appendBody", scripts["append"].S());
         const string harness = """
             var failures = [];
             function expect(label, ok) { if (!ok) failures.push(label); }
@@ -243,13 +247,24 @@ public class ChromiumTests
             var Event = function (type) { this.type = type; };
             function apply(options) {
               var events = [];
-              var element = { tagName: 'SELECT', isConnected: true, disabled: false, value: 'old', options: options,
+              options.forEach(function (o, i) { o.index = i; });
+              var element = { tagName: 'SELECT', isConnected: true, disabled: false, chosen: null, options: options,
+                get value() { return this.chosen ? this.chosen.value : 'old'; },
+                set value(v) { this.chosen = options.filter(function (o) { return o.value === v; })[0] || null; },
+                set selectedIndex(i) { this.chosen = options[i] || null; },
+                get selectedOptions() { return this.chosen ? [this.chosen] : []; },
                 dispatchEvent: function (e) { events.push(e.type); } };
               var fn = run('(function(){' + selectBody + '})');
-              return JSON.stringify({ ok: fn.call(element), value: element.value, events: events });
+              return JSON.stringify({ ok: fn.call(element), value: element.value, events: events, text: element.chosen ? element.chosen.text : undefined });
             }
+            // Two options of one value: the one asked for, not the first of that value.
+            expect('select same value', JSON.parse(apply([{ text: 'Choisir', value: '' }, { text: 'Bleu', value: '' }])).text === 'Bleu');
+            // Append: an email or number field refuses setSelectionRange, the End key is then asked for.
+            var append = run('(function(){' + appendBody + '})'), caret = null;
+            expect('append text', append.call({ value: 'abc', setSelectionRange: function (a, b) { caret = [a, b]; } }) === true && caret[0] === 3 && caret[1] === 3);
+            expect('append email', append.call({ value: 'a@b', setSelectionRange: function () { throw new Error('InvalidStateError'); } }) === 'end-key');
             expect('select exact', apply([{ text: 'Bleu ciel', value: 'sky' }, { text: ' BLEU ', value: 'blue' }])
-              === JSON.stringify({ ok: true, value: 'blue', events: ['input', 'change'] }));
+              === JSON.stringify({ ok: true, value: 'blue', events: ['input', 'change'], text: ' BLEU ' }));
             [[{ text: 'Bleu ciel', value: 'sky' }], [{ text: 'Bleu', value: 'a' }, { text: 'bleu', value: 'b' }],
              [{ text: 'Bleu', value: 'a', disabled: true }], [{ text: 'Bleu', value: 'a', parentElement: { disabled: true } }]]
               .forEach(function (options, i) {

@@ -49,6 +49,7 @@ static partial class ChromiumInput
         var top = Top(window);
         if (!SupportsSimulatedActivation(Win32.ClassName(top))) return "not chromium";
         if (Top(Win32.GetForegroundWindow()) == top) return "in front";
+        if (Win32.IsIconic(top)) return "minimized"; // Run refuses it
         if (!Agreed.Add(Win32.ProcessOf(top)) && Primed.Contains(Win32.ProcessOf(top))) return "already";
         // Nothing left to use up: no activation for its own sake.
         if (Primed.Contains(Win32.ProcessOf(top)) || LaunchRight.None(Win32.ProcessOf(top))) { Primed.Add(Win32.ProcessOf(top)); return "done"; }
@@ -92,12 +93,15 @@ static partial class ChromiumInput
     // agent of the WindowsAgentArena rehearsal of 26/12/2026 went round VS Code's palette, menus and a relaunch). A select
     // names no other route: on a native list, expand then a click on the option, and setValue, changed nothing (lab of
     // 26/12/2026, 3 of 3 and 2 of 2).
-    internal static ForegroundNeededException FirstInputRefused(string purpose) => new(
+    // A page's rich editor (role combobox) ignores UI Automation's SetValue: setValue is no other route there (27/12/2026,
+    // Antigravity's message field: this refusal advised it, and nothing was written).
+    internal static ForegroundNeededException FirstInputRefused(string purpose, bool richEditor = false) => new(
         "nobody has pressed a key or clicked since this application started, so Windows would let its first background input bring it in front", briefLease: false,
         instead: purpose switch
         {
             "keys" => "instead of a key, click what it would trigger (the button, link, menu item, or the highlighted item of a list or palette instead of Enter), or run it with menu when the window has a menu bar",
             "select" => null,
+            _ when richEditor => null,
             "focus" => "no click is needed to write in a field: setValue writes it directly",
             _ => "setValue writes the field directly (the whole value)",
         },
@@ -112,6 +116,15 @@ static partial class ChromiumInput
     internal static void Prime(uint pid) => Primed.Add(pid);
     /// <summary>Whether this process already had its first simulated activation in this engine session.</summary>
     internal static bool PrimedProcess(uint pid) => Primed.Contains(pid);
+    /// <summary>Whether text can be typed in this window now without a refusal: in front, or a simulated activation may go.</summary>
+    internal static bool CanTypeNow(nint window)
+    {
+        var top = Top(window); var pid = Win32.ProcessOf(top);
+        return InForeground(top) || !Win32.IsIconic(top) && (Primed.Contains(pid) || LaunchRight.None(pid));
+    }
+    /// <summary>Whether setValue is typed: a page's editable combobox, when typing can go. Never the browser's own fields: the
+    /// address bar completes what is typed, and Enter would then open another address.</summary>
+    internal static bool SetByTyping(Node target, bool inPage, Func<bool> canType) => target.Role == "combobox" && target.HasText && inPage && canType();
 
     public readonly record struct Result(Outcome Outcome, bool Taken, string? GiveBack);
 
@@ -284,6 +297,9 @@ static partial class ChromiumInput
             throw new BackgroundNotApplicableException("Not a top-level Chromium window: simulated activation not applicable");
         if (Top(Win32.GetForegroundWindow()) == top)
             throw new BackgroundNotApplicableException("The window is in the foreground: simulated activation not needed");
+        // A minimized window restores itself in front when it is told it is active (6 of 6 on Antigravity, 26-27/12/2026).
+        if (Win32.IsIconic(top))
+            throw new ActionRefusedException("Window is minimized: window(action=restore) puts it back behind the others without activating it, then look again; nothing was sent");
         using var token = ForegroundToken.Acquire("Chromium simulated activation (" + purpose + ")");
         var deadline = Environment.TickCount64 + (budget ?? Budget);
         var pid = Win32.ProcessOf(top);
@@ -304,7 +320,7 @@ static partial class ChromiumInput
         IDisposable? taking = null;
         var route = DecideFirstInput(!first, firstActivationAgreed, () => LaunchRight.None(pid), () => (taking = LaunchRight.Hold()) != null);
         using var hold = taking;
-        if (route == FirstInput.Refused) throw FirstInputRefused(purpose);
+        if (route == FirstInput.Refused) throw FirstInputRefused(purpose, richEditor: target?.Role == "combobox");
         var noted = Win32.GetForegroundWindow();
         var input = Win32.Probe().LastInput;
         var taken = false;
@@ -354,9 +370,9 @@ static partial class ChromiumInput
                 try { Win32.Post(top, WM_ACTIVATE, 0 /* WA_INACTIVE */, 0); Win32.Post(top, WM_NCACTIVATE, 0, 0); } catch (InvalidOperationException) { }
                 Thread.Sleep(30);
             }
-            else if (Win32.Probe().LastInput == input)
+            else
             {
-                taken = true;
+                taken = true; // kept by the user when they acted meanwhile (GiveBack)
                 giveBack = ForegroundReturn.GiveBack(noted, window, input);
             }
             LastTaken = taken;
@@ -364,7 +380,8 @@ static partial class ChromiumInput
         }
     }
 
-    // Taking and giving back the foreground of the last path (read by RunAction, after an error too).
+    // Taking and giving back the foreground of the last path (read by RunAction, and after an error by
+    // McpServer.NoteForegroundOfFailure).
     [ThreadStatic] public static bool LastTaken;
     [ThreadStatic] public static string? LastGiveBack;
 

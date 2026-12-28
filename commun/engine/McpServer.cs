@@ -933,6 +933,8 @@ static partial class McpServer
         WriteStatusFile(normalizedAgent);
         var captures = Path.Combine(NativeStateRoot(normalizedAgent), "captures");
         CaptureRetention.Prune(captures); // server start; then after each capture and at a clean stop
+        // Until 3.25.2, reading a LibreOffice menu left images of the document there, which nothing removed.
+        CaptureRetention.Prune(Path.Combine(Path.GetTempPath(), "NexusWindows", "drawn-menu"));
         PruneDebugLogs(Path.Combine(NativeStateRoot(normalizedAgent), "logs")); // call records older than 30 days
         // Earlier versions an AI session kept at the last installation (InstalledVersions.cs): in the background, at most
         // once an hour, only from the installed version; never delays nor fails this start.

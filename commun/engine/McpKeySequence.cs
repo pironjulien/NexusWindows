@@ -369,7 +369,7 @@ static partial class McpServer
             catch (Exception error)
             {
                 var input = attempted() || error is AfterInputException;
-                var result = RoutineFailure(error, completed > 0 || input);
+                var result = NoteForegroundOfFailure(RoutineFailure(error, completed > 0 || input));
                 result["message"] = $"{completed} earlier combination(s) delivered. Current combination {(input ? "may have been sent" : "not sent")}: " + error.Message;
                 if (error is NativeConfirmationException) result["authorizationRequired"] = true;
                 if (error is ForegroundNeededException needed) needed.WriteTo(result);

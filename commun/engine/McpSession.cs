@@ -930,6 +930,14 @@ static partial class McpServer
         if (fields.Count != 1 || Bool(fields[0], "password") || Str(fields[0], "value").Trim().Length == 0) return null;
         return "Text appended after the field's existing text; to replace it, type with replace:true or use set";
     }
+    // A background gesture that failed after its input has no outcome to say that its window came in front: what the engine
+    // noted (ChromiumInput) says it, in the answer and in the journal.
+    internal static JsonObject NoteForegroundOfFailure(JsonObject result)
+    {
+        if (!ChromiumInput.LastTaken && ChromiumInput.LastGiveBack is null) return result;
+        result["foregroundTaken"] = ChromiumInput.LastTaken; result["foregroundReturned"] = ChromiumInput.LastGiveBack;
+        return result;
+    }
     internal static JsonObject StepResult(string status, string mark, bool? verified, bool success, string? message, JsonObject? outcome = null) => new()
     {
         ["status"] = status, ["mark"] = mark, ["verified"] = verified, ["success"] = success,
@@ -1257,6 +1265,7 @@ static partial class McpServer
     {
         state.ReadAfterInput = null;
         Program.FinishPostedWatch(); // a previous gesture's watch, if its step ended without finishing it
+        ChromiumInput.LastTaken = false; ChromiumInput.LastGiveBack = null; // read after an error too: never a previous gesture's
 
         state.Interaction?.Check();
         GuardClaudeDevtools(state);
@@ -1396,7 +1405,7 @@ static partial class McpServer
         }
         catch (Exception e) when (Program.InputStarted)
         {
-            return ProveNative(state, step, snapshot, null, e.Message);
+            return NoteForegroundOfFailure(ProveNative(state, step, snapshot, null, e.Message));
         }
         if (kind is "click" or "setValue" or "typeText" && target != null && Str(target, "role") is "edit" or "document") state.RetainedFocus = SelectorOf(target);
         if (webClick && step["expect"] == null && Str(outcome, "technique") == "background:uia" && WebClickChangedNothing(state, snapshot) is { } unchanged)

@@ -160,9 +160,7 @@ static partial class Capture
     // shows (LibreOffice's menu bar and menus expose nothing to UI Automation). Null when no text can be read.
     internal static (List<Ocr.Line> Lines, Win32.Rect Area)? ReadText(nint hwnd)
     {
-        Window(hwnd, Path.Combine(Path.GetTempPath(), "NexusWindows", "drawn-menu"));
-        (string Path, byte[] Pixels, Win32.Rect Area) last;
-        lock (LastGate) { if (Last is not { } l) return null; last = l; }
+        if (Pixels(hwnd) is not { } last) return null;
         // A menu's small text is read twice as large (« Rows » missed, « Eormula to Value » read, lab of 22/12/2026).
         var by = last.Area.Width <= 800 && last.Area.Height <= 1400 && last.Pixels.Length >= last.Area.Width * last.Area.Height * 4 ? 2 : 1;
         var (lines, unavailable, _) = by == 1 ? Ocr.Read(last.Pixels, last.Area.Width, last.Area.Height) : Ocr.Read(Enlarged(last.Pixels, last.Area.Width, last.Area.Height), last.Area.Width * 2, last.Area.Height * 2);
@@ -193,9 +191,7 @@ static partial class Capture
     // no pixel has the menu's own background, the colour most of its pixels share.
     internal static bool RowHighlighted(nint hwnd, int y)
     {
-        Window(hwnd, Path.Combine(Path.GetTempPath(), "NexusWindows", "drawn-menu"));
-        (string Path, byte[] Pixels, Win32.Rect Area) last;
-        lock (LastGate) { if (Last is not { } l) return false; last = l; }
+        if (Pixels(hwnd) is not { } last) return false;
         return RowHighlighted(last.Pixels, last.Area.Width, last.Area.Height, y - last.Area.Top);
     }
     // The window's pixels now (its whole frame, physical pixels), to compare before and after a gesture; null when it cannot be read.
@@ -205,11 +201,11 @@ static partial class Capture
         catch (Exception error) when (error is CaptureUnavailableException or WinRtException) { return null; }
         lock (LastGate) return Last is { } l ? (l.Pixels, l.Area) : null;
     }
-    // What a menu shows now, to see a posted arrow take effect.
-    internal static int Fingerprint(nint hwnd)
+    // What a menu shows now, to see a posted arrow take effect; null when it cannot be read.
+    internal static int? Fingerprint(nint hwnd)
     {
-        Window(hwnd, Path.Combine(Path.GetTempPath(), "NexusWindows", "drawn-menu"));
-        lock (LastGate) { if (Last is not { } l) return 0; var hash = new HashCode(); hash.AddBytes(l.Pixels); return hash.ToHashCode(); }
+        if (Pixels(hwnd) is not { } last) return null;
+        var hash = new HashCode(); hash.AddBytes(last.Pixels); return hash.ToHashCode();
     }
     internal static bool RowHighlighted(byte[] pixels, int width, int height, int row)
     {

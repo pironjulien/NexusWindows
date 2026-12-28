@@ -48,7 +48,8 @@ static partial class Cdp
             else if (last == "+") { code = "Equal"; vk = 187; }
         }
         else throw new ActionRefusedException("Unknown DevTools key: " + last);
-        var character = mods == 0 && key == "Enter" ? "\r" : mods == 0 && key.EnumerateRunes().Count() == 1 ? key : null;
+        // With Shift, only Enter, a letter and the space have a character known here: the others depend on the keyboard layout.
+        var character = mods is 0 or 8 && key == "Enter" ? "\r" : mods == 0 && key.EnumerateRunes().Count() == 1 || mods == 8 && key is [' '] or [>= 'A' and <= 'Z'] ? key : null;
         return new(key, code, vk, mods, character);
     }
 
@@ -172,8 +173,10 @@ static partial class Cdp
         "if(el.type==='password'||el.disabled||el.readOnly)return null;el.focus({preventScroll:true});" + DeepActive +
         "if(a!==el)return null;if(el.isContentEditable){const r=el.getRootNode(),s=(r.getSelection&&r.getSelection())||document.getSelection();if(!s||!s.anchorNode||!el.contains(s.anchorNode))return null;}return el;})()";
     internal const string SelectAllBody = "if(this.select)this.select();else{const r=this.getRootNode(),s=(r.getSelection&&r.getSelection())||document.getSelection();if(!s)return false;const range=document.createRange();range.selectNodeContents(this);s.removeAllRanges();s.addRange(range);}return true;";
-    internal const string AppendBody = "if(this.setSelectionRange)this.setSelectionRange(this.value.length,this.value.length);else if(this.isContentEditable){const r=this.getRootNode(),s=(r.getSelection&&r.getSelection())||document.getSelection();if(!s)return false;const range=document.createRange();range.selectNodeContents(this);range.collapse(false);s.removeAllRanges();s.addRange(range);}return true;";
-    internal static string SelectMutation(string option) => "if(!this.isConnected||this.disabled||this.tagName!=='SELECT')return false;const wanted=" + Literal(option.Trim().ToLowerInvariant()) + ";const hits=[...this.options].filter(o=>o.text.trim().toLowerCase()===wanted);if(hits.length!==1||hits[0].disabled||hits[0].parentElement?.disabled)return false;this.value=hits[0].value;this.dispatchEvent(new Event('input',{bubbles:true}));this.dispatchEvent(new Event('change',{bubbles:true}));return true;";
+    // HTML refuses setSelectionRange on an email or number field: the caret goes to the end by the End key then (AtEndByKey).
+    internal const string AtEndByKey = "end-key";
+    internal const string AppendBody = "if(this.setSelectionRange){try{this.setSelectionRange(this.value.length,this.value.length);}catch(e){return '" + AtEndByKey + "';}}else if(this.isContentEditable){const r=this.getRootNode(),s=(r.getSelection&&r.getSelection())||document.getSelection();if(!s)return false;const range=document.createRange();range.selectNodeContents(this);range.collapse(false);s.removeAllRanges();s.addRange(range);}return true;";
+    internal static string SelectMutation(string option) => "if(!this.isConnected||this.disabled||this.tagName!=='SELECT')return false;const wanted=" + Literal(option.Trim().ToLowerInvariant()) + ";const hits=[...this.options].filter(o=>o.text.trim().toLowerCase()===wanted);if(hits.length!==1||hits[0].disabled||hits[0].parentElement?.disabled)return false;this.selectedIndex=hits[0].index;if(this.selectedOptions[0]!==hits[0])return false;this.dispatchEvent(new Event('input',{bubbles:true}));this.dispatchEvent(new Event('change',{bubbles:true}));return true;";
 
     internal static void DispatchDomKey(DomKey key, Action<object, Action?> send, Func<bool> sent, Action<object> cleanup, Action validate)
     {
@@ -272,7 +275,13 @@ static partial class Cdp
                 {
                     // 'type' into a document or a retained field appends; use the DOM caret, never UIA Value (which skips editor events).
                     guard(); Validate(); prepared = true; Program.InputStarted = true;
-                    if (!True(Function(session, pinned.ObjectId, AppendBody))) throw new ActionRefusedException("DOM append caret could not be proved; no text sent");
+                    var caret = Function(session, pinned.ObjectId, AppendBody);
+                    if (StringValue(caret) == AtEndByKey)
+                    {
+                        Send("Input.dispatchKeyEvent", new CdpClaudeInputPixelsJson2(type: "rawKeyDown", key: "End", code: "End", windowsVirtualKeyCode: 35), Validate);
+                        Send("Input.dispatchKeyEvent", new CdpClaudeInputPixelsJson2(type: "keyUp", key: "End", code: "End", windowsVirtualKeyCode: 35));
+                    }
+                    else if (!True(caret)) throw new ActionRefusedException("DOM append caret could not be proved; no text sent");
                 }
                 if (text.Length > 0) Send("Input.insertText", new CdpClaudeInputPixelsJson(text: text), Validate);
                 else if (op == "setValue" || replaceText)

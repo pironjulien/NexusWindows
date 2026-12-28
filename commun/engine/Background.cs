@@ -212,8 +212,10 @@ static partial class Program
         // Chromium text bound to the DOM focus, read back packet by packet (banc of 01/11: the only route that writes a rich
         // editor; the other one reported a false success). Typing takes it for the three profiles, line breaks included
         // (each Enter is checked by NativeTextSubmitScope). setValue goes to UIA SetValue, which writes a field where this
-        // route failed (banc of 01/11).
-        if (ChromiumInput.IsChromium(window) && !ComUia.IsSynthetic(target.RuntimeId) && ChromiumInput.TextTarget(target) && op == "typeText")
+        // route failed (banc of 01/11), except in a page's rich editor (role combobox), which ignores it (10 of 11 from 14 to
+        // 27/12/2026 in Antigravity's message field, where typing works).
+        if (ChromiumInput.IsChromium(window) && !ComUia.IsSynthetic(target.RuntimeId) && ChromiumInput.TextTarget(target) &&
+            (op == "typeText" || op == "setValue" && ChromiumInput.SetByTyping(target, PageMenu.InPage(target, nodes), () => ChromiumInput.CanTypeNow(window))))
         {
             int? quiet = request.TryGetProperty("quietMs", out var q) && q.ValueKind == JsonValueKind.Number ? q.GetInt32() : null;
             InputStarted = false;
@@ -480,9 +482,8 @@ static partial class Program
         var now = Win32.GetForegroundWindow();
         if (now != before.Foreground && now != 0 && before.Foreground != 0 && Win32.ProcessOf(now) == Win32.ProcessOf(root) && Win32.ProcessOf(before.Foreground) != Win32.ProcessOf(root))
         {
-            using var token = ForegroundToken.Acquire("give back after a button click");
             ChromiumInput.LastTaken = true;
-            ChromiumInput.LastGiveBack = ForegroundReturn.GiveBack(before.Foreground, root, before.LastInput);
+            ChromiumInput.LastGiveBack = ForegroundReturn.GiveBackIfFree("give back after a button click", before.Foreground, root, before.LastInput);
         }
         return new(Messages, handled ? CommandHandled : "BN_CLICKED", handled ? "applied" : "sent");
     }

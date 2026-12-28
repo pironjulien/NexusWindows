@@ -48,6 +48,7 @@ static class DrawnMenu
         var segments = path.Split('>', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (segments.Length == 0) throw new InvalidOperationException("Invalid menu path");
         if (!Win32.IsWindowEnabled(window)) throw new ActionRefusedException("Window is disabled (a modal dialog may be open)");
+        if (Win32.IsIconic(window)) throw new ActionRefusedException("Window is minimized, its drawn menus cannot be read: window(action=restore) puts it back without activating it; nothing was sent");
         var pid = Win32.ProcessOf(window);
         // VCL keeps its frame enabled under its own modal dialogs: a click on the menu bar then opens nothing (lab of
         // 18/12/2026, « Append Sheet » open). Refused before any input, naming the dialog to answer first.
@@ -144,10 +145,10 @@ static class DrawnMenu
             if (Capture.RowHighlighted(popup, y)) return true;
             // One Down at a time, seen before the next: a second one posted to a busy application would land after the
             // look and move the highlight to the item below.
-            var drawn = Capture.Fingerprint(popup);
+            if (Capture.Fingerprint(popup) is not { } drawn) return false; // unreadable: no key whose effect could not be seen
             Keys.PostPlainKey(popup, 0x28);
             var clock = System.Diagnostics.Stopwatch.StartNew(); var moved = false;
-            while (!moved && clock.ElapsedMilliseconds < HighlightWaitMs) { Thread.Sleep(20); moved = Open(popup) && Capture.Fingerprint(popup) != drawn; }
+            while (!moved && clock.ElapsedMilliseconds < HighlightWaitMs) { Thread.Sleep(20); moved = Open(popup) && Capture.Fingerprint(popup) is { } shown && shown != drawn; }
             if (!moved) return Open(popup) && Capture.RowHighlighted(popup, y);
         }
         return false;

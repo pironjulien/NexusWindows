@@ -43,6 +43,8 @@ static partial class Capture
         }
         finally { if (dc != 0) Win32.DeleteDC(dc); if (screen != 0) _ = Win32.ReleaseDC(0, screen); }
     }
+    // A minimized window has no pixel in the image; a merely covered one stays judged (it may show before the capture).
+    internal static bool MayShow(nint hwnd) => Win32.IsWindowVisible(hwnd) && !Win32.IsIconic(hwnd) && !Win32.IsCloaked(hwnd);
     static void CheckDesktopCapture()
     {
         var desktop = OpenInputDesktop(0, false, 1 /* DESKTOP_READOBJECTS */);
@@ -57,7 +59,7 @@ static partial class Capture
         string? refusal = null;
         Win32.EnumWindows((hwnd, _) =>
         {
-            if (!Win32.IsWindowVisible(hwnd) || Win32.IsCloaked(hwnd)) return true;
+            if (!MayShow(hwnd)) return true;
             var pid = Win32.ProcessOf(hwnd);
             try
             {
