@@ -1,7 +1,8 @@
 using System.Runtime.InteropServices;
 
 // The user's PHYSICAL input (keyboard, buttons, wheel and mouse moves), told apart from injected input: Raw Input gives
-// the source device, injected input (Sky's SendInput, UIA SetFocus...) has none (null hDevice). Invisible message
+// the source device, injected input (Sky's SendInput, UIA SetFocus...) has none (null hDevice). The moves of a precision
+// touchpad may have none either (RAWINPUTHEADER): its own reports, which nothing injects, are listened to. Invisible message
 // window in RIDEV_INPUTSINK: no hook, no latency in the input chain, no key content read or kept; only the moment.
 // Events limited to one per 100 ms.
 // Fallback: GetLastInputInfo (injected input included), polled every 100 ms; the session then sets aside the events
@@ -35,7 +36,8 @@ static unsafe partial class Presence
     [LibraryImport("kernel32.dll", StringMarshalling = StringMarshalling.Utf16)] private static partial nint GetModuleHandleW(string? name);
 
     const uint WM_INPUT = 0x00FF, RID_INPUT = 0x10000003, RIDEV_INPUTSINK = 0x100;
-    const uint RIM_TYPEMOUSE = 0, RIM_TYPEKEYBOARD = 1;
+    const uint RID_HEADER = 0x10000005;
+    const uint RIM_TYPEMOUSE = 0, RIM_TYPEKEYBOARD = 1, RIM_TYPEHID = 2;
     const ushort RI_KEY_BREAK = 1, RI_MOUSE_DOWN = 0x1 | 0x4 | 0x10 | 0x40 | 0x100; // left, right, middle, X1, X2 down
     static readonly nint HWND_MESSAGE = -3;
     static Action<object>? emit;
@@ -85,6 +87,13 @@ static unsafe partial class Presence
                 new RawInputDevice { UsagePage = 0x01, Usage = 0x02, Flags = RIDEV_INPUTSINK, Target = hwnd }, // mouse
             };
             registered = hwnd != 0 && RegisterRawInputDevices(devices, 2, (uint)Marshal.SizeOf<RawInputDevice>());
+            var touch = new[]
+            {
+                new RawInputDevice { UsagePage = 0x0D, Usage = 0x05, Flags = RIDEV_INPUTSINK, Target = hwnd }, // touchpad
+                new RawInputDevice { UsagePage = 0x0D, Usage = 0x04, Flags = RIDEV_INPUTSINK, Target = hwnd }, // touch screen
+            };
+            // Apart: refused, it leaves the keyboard and the mouse registered.
+            if (registered) RegisterRawInputDevices(touch, 2, (uint)Marshal.SizeOf<RawInputDevice>());
         }
         catch (Exception) { registered = false; }
         if (!registered) { Poll(); return; }
@@ -99,6 +108,9 @@ static unsafe partial class Presence
             var header = (uint)(8 + 2 * IntPtr.Size); // dwType, dwSize, hDevice, wParam
             var buffer = new byte[64];
             var size = (uint)buffer.Length;
+            // The header alone first: a touch report is longer than the buffer, and nothing of it is read.
+            if (GetRawInputData(lparam, RID_HEADER, buffer, ref size, header) == header && BitConverter.ToUInt32(buffer, 0) == RIM_TYPEHID) { Signal("touch"); return DefWindowProcW(hwnd, msg, wparam, lparam); }
+            size = (uint)buffer.Length;
             var got = GetRawInputData(lparam, RID_INPUT, buffer, ref size, header);
             if (got != uint.MaxValue && got >= header)
             {

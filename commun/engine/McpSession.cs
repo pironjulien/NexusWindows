@@ -242,7 +242,7 @@ static partial class McpServer
         if (target is JsonObject selector) return UniqueNative(snapshot, selector);
         var name = target.ToString();
         if (Regex.IsMatch(name, @"^\s*\d+\s*$") && Elements(snapshot).OfType<JsonObject>().Any(e => Str(e, "name") == name.Trim())) throw new ActionRefusedException("Numeric target is ambiguous: use #N for an index or name:N for its visible name");
-        if (int.TryParse(name.Trim('#', '[', ']'), out var index))
+        if (IsLegacyIndex(target) && int.TryParse(name.Trim('#', '[', ']'), out var index)) // digits only: « +10 » is a button's name
             return Elements(snapshot).OfType<JsonObject>().SingleOrDefault(e => Number(e, "index", -1) == index) ?? throw new ActionRefusedException("Element index absent from current observation");
         // An index beyond any int (#99999999999) is an index no look showed, not a name (found by McpToolArgumentFuzzTests).
         if (Regex.IsMatch(name, @"^\s*(?:#|\[)?\d+\]?\s*$")) throw new ActionRefusedException("Element index absent from current observation");
@@ -428,12 +428,12 @@ static partial class McpServer
         var replaceField = original["replace"] is JsonValue replaceValue && replaceValue.TryGetValue<bool>(out var replaceWanted) && replaceWanted;
         // kind skips the older form's translation: a check beside it would be dropped without a word, so it is refused.
         if (original["kind"] != null && original["check"] != null) throw new InvalidOperationException("check belongs to the older do form; with kind, prove the step with expect");
-        var step = LegacyStep(original); step.Remove("observedIdentity"); step.Remove("focusedText"); step.Remove("indexAsPoint"); step.Remove("ocrTarget"); step.Remove("ocrAround"); step.Remove("pointText"); step.Remove("pointOver"); step.Remove("drawnOn"); step.Remove("wheelAt"); step.Remove("focusWindow"); step.Remove("observedDestination"); step.Remove("placeOnly"); step.Remove("futureIntent"); step.Remove("checkTo"); step.Remove("focusPoint"); step.Remove("clearCount");
+        var step = LegacyStep(original); step.Remove("observedIdentity"); step.Remove("focusedText"); step.Remove("indexAsPoint"); step.Remove("ocrTarget"); step.Remove("ocrAround"); step.Remove("pointText"); step.Remove("pointOver"); step.Remove("drawnOn"); step.Remove("wheelAt"); step.Remove("focusWindow"); step.Remove("observedDestination"); step.Remove("placeOnly"); step.Remove("futureIntent"); step.Remove("checkTo"); step.Remove("focusPoint"); step.Remove("clearCount"); step.Remove("afterTab"); step.Remove("appends");
         var action = Str(step, "kind", Str(step, "do", Str(step, "action", "")));
         if (action.Length == 0) throw new InvalidOperationException("Every step needs action or kind");
         var kind = StepKind(action);
         step["kind"] = kind; step.Remove("do");
-        if (kind == "key") step["key"] = NormalizeKeySequence(Str(step, "key"));
+        if (kind == "key") { step["key"] = NormalizeKeySequence(Str(step, "key")); if (state.RetainedFocus != null && PressesTab(step)) state.FocusMovedByTab = true; }
         if (action is not ("secondary")) step.Remove("action");
         if (step["target"] is JsonArray at && at.Count == 2)
         { step["point"] = new JsonObject { ["x"] = at[0]!.DeepClone(), ["y"] = at[1]!.DeepClone() }; step.Remove("target"); }
@@ -459,7 +459,7 @@ static partial class McpServer
                 }
                 else selector = SelectorOf(target);
                 if (Bool(target, "ocr") && kind is not ("click" or "hover" or "drag")) throw new ActionRefusedException("OCR text is a pointer target only; it exposes no editable or selection control");
-                if (int.TryParse(step["target"]!.ToString().Trim('#', '[', ']'), out _))
+                if (IsLegacyIndex(step["target"]))
                 {
                     if (!LookMemory(state, state.BoundWindow!.Value.Id).Shown.Contains((int)Number(target, "index"))) throw new ActionRefusedException("This index was not displayed in the previous look");
                     if (!Bool(target, "ocr") && !placeOnly)
@@ -491,7 +491,7 @@ static partial class McpServer
             // « Notifications » card, the switch is on the page an earlier step opens): the switch is looked for when the
             // step comes, never the card clicked instead (WindowsAgentArena suite of 14/12/2026).
             if (allowFutureTarget && action is "check" or "uncheck" && target is not null && target["checked"] == null && Str(target, "role") != "radio"
-                && step["target"] is JsonValue named && !int.TryParse(named.ToString().Trim('#', '[', ']'), out _))
+                && step["target"] is JsonValue && !IsLegacyIndex(step["target"]))
             {
                 selector = new JsonObject { ["name"] = Str(target, "name") }; target = null; step.Remove("observedIdentity");
             }
@@ -500,7 +500,7 @@ static partial class McpServer
             if (action is "check" or "uncheck") step["futureIntent"] = "toggle";
             else if (kind == "select") step["futureIntent"] = "select";
         }
-        else if (kind == "typeText" && state.RetainedFocus != null) { selector = state.RetainedFocus.DeepClone().AsObject(); target = UniqueNative(snapshot, selector); }
+        else if (kind == "typeText" && state.RetainedFocus != null && !state.FocusMovedByTab) { selector = state.RetainedFocus.DeepClone().AsObject(); target = UniqueNative(snapshot, selector); }
         if (!actForeground && !Bool(step, "foreground") && state.BoundWindow is { } menuWindow && Win32.ClassName((nint)menuWindow.Id).StartsWith("Chrome_WidgetWin", StringComparison.Ordinal) &&
             !ChromiumInput.HasChromiumContent((nint)menuWindow.Id) && // its menus are walked in the background (PageMenu.cs)
             DrawnMenuRefusal(snapshot, kind, action, target, placeOnly) is { } drawnMenu)
@@ -519,6 +519,7 @@ static partial class McpServer
             {
                 if (kind == "setValue") throw new InvalidOperationException("A value needs a named field (setValue replaces a field's content); type the text to send it to the keyboard focus");
                 step["focusedText"] = true;
+                if (state.FocusMovedByTab) step["afterTab"] = true; // AimAtFocusedField
             }
             if (Bool(target, "password")) throw new GuardRailException("Password controls require the dedicated supported workflow");
             var text = action == "clear" ? "" : Str(step, kind == "setValue" ? "value" : "text", Str(step, "text"));
@@ -562,6 +563,7 @@ static partial class McpServer
                 };
                 step["expect"] = SuggestionsClosed(snapshot, step, target) is { } closed ? closed
                     : new JsonObject { ["selector"] = selector!.DeepClone(), ["field"] = field, ["equals"] = wanted };
+                if (kind == "typeText" && !Bool(step, "replace")) step["appends"] = true;
             }
         }
         if (action is "check" or "uncheck" && target != null && target["checked"] == null) throw new ActionRefusedException("Target exposes no checked state");
@@ -1270,7 +1272,11 @@ static partial class McpServer
         state.Interaction?.Check();
         GuardClaudeDevtools(state);
         var kind = Str(step, "kind");
-        if (TryPerformKeySequence(state, step, snapshot, physicalAllowed) is { } keySequence) return keySequence;
+        if (TryPerformKeySequence(state, step, snapshot, physicalAllowed) is { } keySequence)
+        {
+            if (state.RetainedFocus != null && PressesTab(step) && (keySequence["keySequence"]?["deliveries"] as JsonArray ?? []).Any(d => Str(d, "delivery") != "not-sent")) state.FocusMovedByTab = true;
+            return keySequence;
+        }
         if (kind == "typeText" && Bool(step, "focusedText") && step["focus"] == null && step["selector"] == null) return PerformFocusedText(state, step, snapshot);
         using var cdpScope = ClaudeDevtoolsScope(state, step, snapshot);
         var selector = step["selector"] as JsonObject ?? step["focus"] as JsonObject;
@@ -1280,6 +1286,8 @@ static partial class McpServer
         if (Bool(target, "password")) throw new GuardRailException("Password controls are refused; no input sent");
         if (kind is "setValue" or "typeText" && target != null && Str(target, "role") is not ("edit" or "document" or "combobox") && !(kind == "setValue" && Str(target, "role") == "slider"))
             throw new ActionRefusedException("Text input requires an editable field; no input sent");
+        // The expect deduced from an added text follows what the field holds now: an earlier step of the batch may have changed it.
+        if (Bool(step, "appends") && target != null && step["expect"] is JsonObject added) added["equals"] = HeldText(target) + Str(step, "text");
         using var textSubmit = kind is ("setValue" or "typeText") && target != null && Str(step, "text", Str(step, "value")).IndexOfAny(['\r', '\n']) >= 0
             ? new NativeTextSubmitScope(state, step, snapshot, target) : null;
         if (kind == "scroll")
@@ -1485,6 +1493,9 @@ static partial class McpServer
         }
         catch (Exception error) when (error is not EmergencyStopException) { return null; }
     }
+    // The click that focuses the field puts the caret under it: a replacement selects everything, an added text goes to the end.
+    // Never End in a combo box, where it picks the last item (FocusedText.cs).
+    internal static string? KeyBeforePhysicalText(string action, string role) => action == "replaceText" ? "ctrl+a" : role is "edit" or "document" ? "ctrl+end" : null;
     static JsonObject PhysicalNative(SessionState state, JsonObject request)
     {
         state.Interaction?.Check();
@@ -1503,11 +1514,15 @@ static partial class McpServer
                 var click = request.DeepClone().AsObject(); click["action"] = "click"; click.Remove("text"); click.Remove("value");
                 ExecuteInternal(click); entered = Program.InputStarted;
                 var read = InspectNative(state);
-                if (!Bool(UniqueNative(read, focus), "focused")) throw new InvalidOperationException("The target field did not acquire focus; no text sent");
+                var field = UniqueNative(read, focus);
+                if (!Bool(field, "focused")) throw new InvalidOperationException("The target field did not acquire focus; no text sent");
                 foreach (var key in new[] { "selector", "runtimeId", "nativeWindow", "ancestry" }) request.Remove(key);
+                if (KeyBeforePhysicalText(action, Str(field, "role")) is { } first)
+                {
+                    var place = request.DeepClone().AsObject(); place["action"] = "key"; place["key"] = first; ExecuteInternal(place); entered |= Program.InputStarted;
+                }
                 if (action == "replaceText")
                 {
-                    var selectAll = request.DeepClone().AsObject(); selectAll["action"] = "key"; selectAll["key"] = "ctrl+a"; ExecuteInternal(selectAll); entered |= Program.InputStarted;
                     request["text"] = Str(request, "value");
                     request["action"] = Str(request, "value").Length > 0 ? "type" : "key";
                     if (Str(request, "value").Length == 0) request["key"] = "backspace";

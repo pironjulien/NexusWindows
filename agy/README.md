@@ -126,7 +126,7 @@ Tool descriptions, server instructions, tool and parameter names and tool replie
 - **Background first, even with `foreground=True`**: a `box_2d` or (x, y) target is mapped to the element under the
   point in the window's own UI Automation tree (covered windows included) and handled like a label target; a click on
   a text field *retains* it, so `type` without target, `ctrl+a`, `ctrl+v` and erase keys become background writes
-  read back; plain keys are posted (`WM_KEYDOWN`/`WM_KEYUP`) in Win32, WinForms and WPF. Real mouse and keyboard only
+  read back (after a Tab, `type` without target goes to the field that then holds the focus); plain keys are posted (`WM_KEYDOWN`/`WM_KEYUP`) in Win32, WinForms and WPF. Real mouse and keyboard only
   as a fallback with `foreground=True`; otherwise an explicit refusal (`needs_foreground`) and nothing is sent. One
   exception: a key the application ignores when posted (WPF Ctrl+K) goes by the real keyboard in a brief foreground
   lease once the user pauses, their window given back at once (1.2 to 1.4 s in front on the 9 November 2026 bench, 3.17.11);

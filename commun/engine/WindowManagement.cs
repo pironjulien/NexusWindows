@@ -6,7 +6,7 @@ using System.Text.Json;
 // the application and the HWND. A single command, then reads: never a new command on timeout.
 static partial class WindowManagement
 {
-    const uint NoSize = 0x0001, NoMove = 0x0002, NoZOrder = 0x0004, NoActivate = 0x0010;
+    const uint NoSize = 0x0001, NoMove = 0x0002, NoZOrder = 0x0004, NoActivate = 0x0010, Async = 0x4000;
     const int ShowNoActivate = 4, MinimizeNoActivate = 7, Maximize = 3;
     const int ReadbackTimeoutMs = 3000; // Same budget as WM_CLOSE in Program: asynchronous command, reads only.
     [StructLayout(LayoutKind.Sequential)] struct Placement
@@ -107,19 +107,20 @@ static partial class WindowManagement
             throw new ActionRefusedException("Window placement is unavailable; nothing was sent");
         EmergencyStop.ThrowIfStopped();
         started();
+        // Never waits for the window's own thread: a frozen application held the call, and the shared token with it.
         bool accepted;
         switch (plan.Action)
         {
             case "restore":
-                placement.Show = ShowNoActivate;
+                placement.Show = ShowNoActivate; placement.Flags |= 0x0004 /* WPF_ASYNCWINDOWPLACEMENT */;
                 accepted = SetWindowPlacement(hwnd, placement);
-                if (accepted) accepted = SetWindowPos(hwnd, 1 /* HWND_BOTTOM */, 0, 0, 0, 0, NoMove | NoSize | NoActivate);
+                if (accepted) accepted = SetWindowPos(hwnd, 1 /* HWND_BOTTOM */, 0, 0, 0, 0, NoMove | NoSize | NoActivate | Async);
                 break;
             case "minimize": accepted = ShowWindowAsync(hwnd, MinimizeNoActivate); break;
             case "maximize": accepted = ShowWindowAsync(hwnd, Maximize); break;
-            case "bottom": accepted = SetWindowPos(hwnd, 1, 0, 0, 0, 0, NoMove | NoSize | NoActivate); break;
-            case "move": accepted = SetWindowPos(hwnd, 0, plan.X!.Value, plan.Y!.Value, 0, 0, NoSize | NoZOrder | NoActivate); break;
-            case "resize": accepted = SetWindowPos(hwnd, 0, 0, 0, plan.Width!.Value, plan.Height!.Value, NoMove | NoZOrder | NoActivate); break;
+            case "bottom": accepted = SetWindowPos(hwnd, 1, 0, 0, 0, 0, NoMove | NoSize | NoActivate | Async); break;
+            case "move": accepted = SetWindowPos(hwnd, 0, plan.X!.Value, plan.Y!.Value, 0, 0, NoSize | NoZOrder | NoActivate | Async); break;
+            case "resize": accepted = SetWindowPos(hwnd, 0, 0, 0, plan.Width!.Value, plan.Height!.Value, NoMove | NoZOrder | NoActivate | Async); break;
             default:
                 Physical.Activate(hwnd, () => { });
                 accepted = true;

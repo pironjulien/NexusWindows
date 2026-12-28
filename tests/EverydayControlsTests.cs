@@ -195,6 +195,52 @@ public class EverydayControlsTests
         OtherDesktop.WriteReport(report, new JsonObject { ["wrong"] = wrong, ["done"] = done });
     }
 
+    const string BatchVariable = "NEXUS_TEST_EVERYDAY_BATCHES";
+    [Fact]
+    public void Each_text_of_a_batch_is_judged_on_the_field_as_it_is_then_and_follows_a_tab()
+    {
+        Assert.SkipWhen(Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true", "Live windows: run on a desktop (test.ps1).");
+        var report = OtherDesktop.Run(typeof(EverydayControlsTests), nameof(Batches_on_the_other_desktop), BatchVariable);
+        Assert.True(report["failed"] is null, report.ToJsonString());
+        Assert.True(report["cleared"].S() == "✓✓✓", report.ToJsonString());
+        Assert.True(report["twice"].S() == "✓✓✓", report.ToJsonString());
+        Assert.True(report["tabbed"].S() == "✓~✓", report.ToJsonString());
+        Assert.True(report["next act"].S() == "✓", report.ToJsonString());
+    }
+
+    // Does nothing in a normal run: only the test above starts it, on its own desktop.
+    [Fact]
+    public void Batches_on_the_other_desktop()
+    {
+        if (Environment.GetEnvironmentVariable(BatchVariable) is not { Length: > 0 } report) return;
+        var result = new JsonObject();
+        try
+        {
+            using var lab = new Lab("powershell.exe", "tab_fields_lab.ps1");
+            using var server = new McpStdioTests.Server(["--mcp", "--agent", "claude"]);
+            server.Rpc("initialize", new { protocolVersion = "2025-06-18", capabilities = new { }, clientInfo = new { name = "everyday-batches-test", version = "1" } });
+            var window = lab.Windows["form"]!.GetValue<long>();
+            void Act(string name, string told, params object[] steps)
+            {
+                server.Rpc("tools/call", new { name = "look", arguments = new { window } });
+                lab.Clear();
+                var reply = SelfTest.Data(server.Rpc("tools/call", new { name = "act", arguments = new { window, steps, fallback = false } }));
+                for (var clock = Stopwatch.StartNew(); !lab.Told().Contains(told) && clock.ElapsedMilliseconds < 2000; Thread.Sleep(20)) { }
+                var marks = string.Concat((reply["steps"] as JsonArray ?? []).Select(s => s!["mark"].S()));
+                result[name] = lab.Told().LastOrDefault() == told ? marks : $"{marks} {reply.ToJsonString()} told: {string.Join(" | ", lab.Told())}";
+            }
+            var clear = new Dictionary<string, object> { ["do"] = "clear", ["target"] = "edit:Last" };
+            var zero = new { kind = "typeText", target = "edit:Last", text = "0" };
+            Act("cleared", "Last=7", new { kind = "setValue", target = "edit:Last", value = "12" }, clear, new { kind = "typeText", target = "edit:Last", text = "7" });
+            Act("twice", "Last=00", clear, zero, zero);
+            Act("tabbed", "Last=0034", new { kind = "typeText", target = "edit:First", text = "Anna" }, new { kind = "key", key = "tab" }, new { kind = "typeText", text = "34" });
+            // The field reached by the Tab is now the one in use.
+            Act("next act", "Last=00345", new { kind = "typeText", text = "5" });
+        }
+        catch (Exception e) { result["failed"] = e.ToString(); }
+        OtherDesktop.WriteReport(report, result);
+    }
+
     [Fact]
     public void A_box_with_three_states_is_toggled_until_it_is_right_and_never_on_a_state_not_read_back()
     {

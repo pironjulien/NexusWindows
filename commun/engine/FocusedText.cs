@@ -39,6 +39,42 @@ static partial class McpServer
             throw new InvalidOperationException("The field did not answer the End key that puts the text at its end: its click was sent, no text sent; outcome unknown");
     }
 
+    internal static bool PressesTab(JsonObject step) => Str(step, "key").Split(' ').Any(key => key == "tab" || key.EndsWith("+tab", StringComparison.Ordinal));
+
+    // A text without a target after a Tab goes to the field that holds the focus when its turn comes: it went on into the
+    // field typed before the Tab. Without a field published there, the keyboard focus takes it (PerformFocusedText).
+    static JsonObject AimAtFocusedField(SessionState state, JsonObject step, JsonObject snapshot)
+    {
+        if (!step.Remove("afterTab")) return snapshot;
+        var left = state.RetainedFocus;
+        JsonObject? field;
+        for (var clock = System.Diagnostics.Stopwatch.StartNew(); ; snapshot = InspectNative(state))
+        {
+            var focus = ReadKeyFocus(state, snapshot, new JsonObject { ["kind"] = "key" }, requireReady: true, devtools: false);
+            field = FocusedField(snapshot, focus);
+            // A posted Tab may not be handled yet; in an editor that keeps it, the focus stays where it was.
+            if (clock.ElapsedMilliseconds >= 300 || field == null || left == null || !(FindNative(snapshot, left) is { Count: 1 } one && ReferenceEquals(one[0], field))) break;
+            EmergencyStop.ThrowIfStopped(); Thread.Sleep(50);
+        }
+        if (field == null || UnstableRuntimeIds((nint)state.BoundWindow!.Value.Id)) return snapshot;
+        step.Remove("focusedText");
+        step["focus"] = SelectorOf(field); step["observedIdentity"] = ElementIdentity(snapshot, field);
+        if (step["expect"] == null && HasStableSelector(field))
+        {
+            step["expect"] = new JsonObject { ["selector"] = SelectorOf(field), ["field"] = "value", ["equals"] = Str(step, "text") };
+            if (!Bool(step, "replace")) step["appends"] = true;
+        }
+        return snapshot;
+    }
+    // The text field of a keyboard focus read by ReadKeyFocus: the element that reports it, else the one whose window holds it.
+    internal static JsonObject? FocusedField(JsonObject snapshot, JsonObject focus)
+    {
+        var elements = Elements(snapshot).OfType<JsonObject>().Where(e => !Bool(e, "ocr") && e["runtimeId"] is JsonArray { Count: > 0 }).ToList();
+        var holder = focus["element"] is JsonObject element ? elements.Where(e => JsonNode.DeepEquals(e["runtimeId"], element["runtimeId"])).ToList()
+            : Bool(focus, "assumed") || Number(focus, "nativeWindow") == 0 ? [] : elements.Where(e => Number(e, "nativeWindow") == Number(focus, "nativeWindow")).ToList();
+        return holder is [var one] && Str(one, "role") is "edit" or "document" or "combobox" ? one : null;
+    }
+
     static JsonObject PerformFocusedText(SessionState state, JsonObject step, JsonObject snapshot)
     {
         // A field of a Qt window (McpSession.AsPointOfUnstableControl): its click first, so that it holds the focus.

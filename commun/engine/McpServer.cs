@@ -350,7 +350,9 @@ static partial class McpServer
         // (McpRoutines): the key sequence then reads the window once, at its entry guard, and goes straight to the
         // physical keyboard, since the background was already refused before any input.
         public bool BriefKey { get; set; }
-        public JsonObject? RetainedFocus { get; set; }
+        // The last field aimed at, where a text without a target goes on, until a Tab moves the focus to another one.
+        public JsonObject? RetainedFocus { get; set { field = value; FocusMovedByTab = false; } }
+        public bool FocusMovedByTab { get; set; }
         // The bound window as the last proof read it after the act's last input, and when (Stopwatch ticks); cleared before
         // every gesture. The act's final observation starts its settle from it instead of reading the window again.
         public (JsonObject Snapshot, long Ticks)? ReadAfterInput { get; set; }

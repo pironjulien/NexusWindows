@@ -37,12 +37,15 @@ static partial class Physical
     [LibraryImport("user32.dll")] private static partial nint GetKeyboardLayout(uint thread);
     [LibraryImport("dwmapi.dll")] private static partial int DwmGetWindowAttribute(nint hwnd, int attribute, out Win32.Rect rect, int size);
 
-    static readonly Dictionary<string, (uint Down, uint Up)> Buttons = new()
+    // SendInput names the physical buttons, which Windows then swaps for a left-handed user: swapped here first, so that
+    // the application receives the button asked for. Null: no such button.
+    internal static (uint Down, uint Up)? Button(string name, bool swapped) => name switch
     {
-        ["left"] = (MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP),
-        ["right"] = (MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP),
-        ["middle"] = (MOUSEEVENTF_MIDDLEDOWN, MOUSEEVENTF_MIDDLEUP),
+        "left" or "right" => (name == "left") != swapped ? (MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP) : (MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP),
+        "middle" => (MOUSEEVENTF_MIDDLEDOWN, MOUSEEVENTF_MIDDLEUP),
+        _ => null,
     };
+    static bool ButtonsSwapped => GetSystemMetrics(23 /* SM_SWAPBUTTON */) != 0;
 
     internal static bool SupportsRelocation(string action) => action is "click" or "move" or "wheel";
 
@@ -197,7 +200,7 @@ static partial class Physical
         var (x, y) = (Int("x"), Int("y"));
         // Checks before any input: known button, parsable key, non-empty text.
         var button = Str("button", "left");
-        if (action == "click" && !Buttons.ContainsKey(button)) throw new InvalidOperationException("Invalid mouse button");
+        if (action == "click" && Button(button, false) is null) throw new InvalidOperationException("Invalid mouse button");
         (List<int> Mods, int Vk) combo = ([], 0);
         if (action == "key") combo = Keys.ParseFor(Str("key", ""), GetKeyboardLayout(Win32.GetWindowThreadProcessId(window, out _)));
         var text = Str("text", "");
@@ -233,7 +236,7 @@ static partial class Physical
                 case "click":
                 {
                     Guard(window, x, y);
-                    var (down, up) = Buttons[button];
+                    var (down, up) = Button(button, ButtonsSwapped)!.Value;
                     var count = Math.Clamp(Int("count"), 1, 2);
                     var events = new List<Input> { At(0, x, y) };
                     for (var i = 0; i < count; i++) { events.Add(At(down, x, y)); events.Add(At(up, x, y)); }
@@ -267,9 +270,10 @@ static partial class Physical
                 {
                     Guard(window, x, y);
                     var (tx, ty) = (Int("toX"), Int("toY"));
+                    var (down, up) = Button("left", ButtonsSwapped)!.Value;
                     try
                     {
-                        Send(started, At(0, x, y), At(MOUSEEVENTF_LEFTDOWN, x, y));
+                        Send(started, At(0, x, y), At(down, x, y));
                         moved = true;
                         const int Steps = 12;
                         for (var i = 1; i <= Steps; i++)
@@ -279,7 +283,7 @@ static partial class Physical
                             Send(started, At(0, x + (tx - x) * i / Steps, y + (ty - y) * i / Steps));
                         }
                     }
-                    finally { if (moved) Send(started, Mouse(MOUSEEVENTF_LEFTUP)); }
+                    finally { if (moved) Send(started, Mouse(up)); }
                     mechanism = "SendInput drag";
                     break;
                 }

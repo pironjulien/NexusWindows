@@ -252,7 +252,7 @@ modes must stay authorized. See the [approval example](../commun/mcp-cookbook.md
 ### The user's presence (Raw Input)
 
 A long-lived `--stop-guard` process registers Raw Input (`RIDEV_INPUTSINK`, message-only window, no hook). It reports
-only the instant of each physical keyboard or mouse input, never its content. Injected input has no source
+only the instant of each physical keyboard, mouse, touchpad or touch screen input, never its content. Injected input has no source
 device and is ignored. Before any physical input the engine waits for 1.618 s without
 user input (at most 8 s, otherwise the action is deferred and nothing is sent), then types in chunks of at most
 48 graphemes and stops (`interrupted`, never resent) if the user takes the keyboard or mouse back. Without Raw

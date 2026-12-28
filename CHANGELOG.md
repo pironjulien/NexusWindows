@@ -48,6 +48,17 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 - `act(foreground=true)`: a text without a target goes to the field already in use, no longer to a field named by a later step.
 - Routines: one learned again after a failure runs at once, and two sessions of the same AI reading the routines of the same
   application at the same moment wait for each other instead of failing.
+- A button named « +10 » or « +1 » is the one clicked, no longer the element that carries that number.
+- Several texts in one batch: each is judged on what its field holds at that moment. A field cleared then typed into was
+  answered `~` and stopped the batch, and the same text typed twice was sent only once, answered as done.
+- After a Tab, a text without a target goes to the field that now holds the focus, in the same batch or the next one, and
+  the answer names it; it was added to the field typed before the Tab.
+- `typeText` with the real keyboard (`foreground:true`) adds its text at the end of the field, no longer in the middle.
+- With the mouse buttons swapped in Windows (left-handed), real clicks and drags use the button asked for.
+- Routines: `check`, `uncheck` and `select` aimed at by name can be saved, and a parameter may carry an accent (`{{prénom}}`).
+- An application that no longer responds does not block `window` restore, bottom, move and resize any more, nor the other AIs
+  with it; the answer is `sent-unconfirmed`. `launch` gives up after about six seconds when Windows Explorer is frozen.
+- A finger on a precision touchpad or a touch screen counts as you using the PC, like the mouse and the keyboard.
 
 ## [3.25.2] - 2026-12-28
 

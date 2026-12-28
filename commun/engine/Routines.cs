@@ -11,15 +11,16 @@ using System.Text.RegularExpressions;
 static class Routines
 {
     static readonly Regex ParamRegex = new(@"\{\{\s*([\p{L}_][\p{L}\p{N}_]*)\s*\}\}", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+    static readonly JsonSerializerOptions Unescaped = new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
     static readonly Regex NameRegex = new(@"^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,59}$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     static readonly Dictionary<string, string[]> AllowedStepFields = new(StringComparer.Ordinal)
     {
-        ["click"] = ["selector", "button", "count"],
+        ["click"] = ["selector", "button", "count", "futureIntent", "checkTo"],
         ["setValue"] = ["selector", "value"],
         ["typeText"] = ["focus", "text", "replace"],
         ["key"] = ["key"],
-        ["select"] = ["selector", "option"],
+        ["select"] = ["selector", "option", "futureIntent"],
         ["menu"] = ["path"],
         ["secondary"] = ["selector", "action"],
         ["scroll"] = ["selector", "scrollX", "scrollY"],
@@ -49,7 +50,7 @@ static class Routines
     public static List<string> ParametersIn(JsonNode? node)
     {
         if (node == null) return [];
-        var raw = node.ToJsonString();
+        var raw = node.ToJsonString(Unescaped); // the default escapes the accents a name may carry
         return ParamRegex.Matches(raw).Select(m => m.Groups[1].Value).ToList();
     }
 
@@ -132,6 +133,7 @@ static class Routines
             var step = orig.DeepClone().AsObject();
             step.Remove("confirm");
             step.Remove("accord");
+            step.Remove("appends");
             if (step["expect"] is JsonObject onDisk) FileExpectation.Unstamp(onDisk);
             var kind = step["kind"]?.GetValue<string>() ?? "";
             if (!AllowedStepFields.TryGetValue(kind, out var kindFields))

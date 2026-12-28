@@ -27,7 +27,7 @@ static unsafe partial class UserApplication
     // what the engine starts).
     public static string Start(ProcessStartInfo info, Action started, int show = 1 /* SW_SHOWNORMAL */) => Start(info, started, show, GetShellWindow() != 0);
 
-    internal static string Start(ProcessStartInfo info, Action started, int show, bool explorer)
+    internal static string Start(ProcessStartInfo info, Action started, int show, bool explorer, Func<ShellDispatch>? desktop = null, int preparationMs = PendingMs)
     {
         if (string.IsNullOrWhiteSpace(info.FileName)) throw new UserApplicationUnavailableException("An application target is required; nothing was launched");
         if (info.ArgumentList.Count != 0 || info.RedirectStandardInput || info.RedirectStandardOutput || info.RedirectStandardError)
@@ -43,13 +43,14 @@ static unsafe partial class UserApplication
         // access denied...) blocks the call until someone answers it, and a launch held the shared foreground token
         // with it. The call runs on its own thread; the caller watches for a box of Explorer titled with the target.
         ShellDispatch? application = null; Exception? failure = null;
-        using var ready = new ManualResetEventSlim(); using var go = new ManualResetEventSlim(); using var done = new ManualResetEventSlim();
+        // Not disposed here: the broker's thread may outlive this call, and still uses them.
+        var ready = new ManualResetEventSlim(); var go = new ManualResetEventSlim(); var done = new ManualResetEventSlim();
         var dispatched = false;
         var broker = new Thread(() =>
         {
             try
             {
-                try { application = DesktopApplication(); }
+                try { application = (desktop ?? DesktopApplication)(); }
                 catch (Exception error) { failure = new UserApplicationUnavailableException("The interactive Explorer launch broker is unavailable; nothing was launched", error); return; }
                 finally { ready.Set(); }
                 go.Wait();
@@ -60,7 +61,18 @@ static unsafe partial class UserApplication
             finally { application?.Dispose(); done.Set(); }
         }) { IsBackground = true, Name = "Explorer launch broker" };
         broker.Start();
-        ready.Wait();
+        // The preparation asks Explorer's desktop thread: frozen, it never answers. Past the delay the broker is let go,
+        // launches nothing and ends by itself.
+        var waited = Stopwatch.StartNew();
+        try
+        {
+            while (!ready.Wait(50))
+            {
+                EmergencyStop.ThrowIfStopped();
+                if (waited.ElapsedMilliseconds >= preparationMs) throw new UserApplicationUnavailableException("Windows Explorer does not respond; nothing was launched");
+            }
+        }
+        catch { go.Set(); throw; }
         if (failure != null) throw failure;
         GetWindowThreadProcessId(GetShellWindow(), out var shellPid);
         var boxes = ExplorerBoxes(shellPid, target);

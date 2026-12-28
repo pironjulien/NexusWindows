@@ -90,13 +90,13 @@ static partial class McpServer
         var steps = new JsonArray();
         // Only a check: ActNative normalizes the same steps again, and a text without a target must still go to the field
         // retained before this batch, not to one a later step names.
-        var retained = state.RetainedFocus;
+        var retained = state.RetainedFocus; var moved = state.FocusMovedByTab;
         try
         {
             if (args["routine"] == null && args["steps"] is JsonArray raw)
                 foreach (var step in raw) steps.Add(EngineJson.Node(NormalizeStep(state, observed, step!.AsObject(), allowFutureTarget: true, actForeground: Bool(args, "foreground"))));
         }
-        finally { state.RetainedFocus = retained; }
+        finally { state.RetainedFocus = retained; state.FocusMovedByTab = moved; }
         ValidateNativeObservation(observed, InspectNative(state), args, steps);
     }
     internal static JsonObject ActNative(SessionState state, JsonObject args, bool modern, bool structureCheckedBeforeLease = false)
@@ -182,8 +182,9 @@ static partial class McpServer
             {
                 if (args["steps"] is not JsonArray raw || raw.Count == 0) throw new InvalidOperationException("act needs a nonempty steps array");
                 // Normalize/validate the entire definition before any input.
-                steps = new JsonArray();
-                foreach (var n in raw) steps.Add(EngineJson.Node(NormalizeStep(state, observed, n as JsonObject ?? throw new InvalidOperationException("Invalid step"), allowFutureTarget: true, actForeground: Bool(args, "foreground"))));
+                steps = new JsonArray(); var moved = state.FocusMovedByTab;
+                try { foreach (var n in raw) steps.Add(EngineJson.Node(NormalizeStep(state, observed, n as JsonObject ?? throw new InvalidOperationException("Invalid step"), allowFutureTarget: true, actForeground: Bool(args, "foreground")))); }
+                finally { state.FocusMovedByTab = moved; } // a Tab counts once sent
                 if (remember != null)
                 {
                     if (!RoutineLearningAllowed(args)) throw new ActionRefusedException("Saving a routine requires staticUI:true");
@@ -257,6 +258,8 @@ static partial class McpServer
                 EmergencyStop.ThrowIfStopped(); state.Interaction?.Check();
                 var before = RoutineStepSnapshot(start, step, operation, routine, remember, i, next, interaction != null, () => InspectNative(state));
                 if (Str(before, "processStartedUtc") != Str(start, "processStartedUtc") || Str(before, "revision") != Str(start, "revision")) throw new ActionRefusedException("Application identity changed during batch");
+                var afterTab = Bool(step, "afterTab");
+                before = AimAtFocusedField(state, step, before);
                 var found = before;
                 before = PrepareNativeTarget(state, step, before, () => preparationInputAttempted = true);
                 if (Str(before, "processStartedUtc") != Str(start, "processStartedUtc") || Str(before, "revision") != Str(start, "revision")) throw new ActionRefusedException("Application identity changed while preparing the target; no primary action sent");
@@ -292,6 +295,8 @@ static partial class McpServer
                 // they took). Still « ~ », with what is true and how to check it, never a ✓ or a ✗ after input.
                 NoteUnreadablePoint(stepResult, step, before);
                 NoteUnjudgedPoint(stepResult, step);
+                if (afterTab && step["focus"] is JsonObject typed)
+                    stepResult["message"] = string.Join("; ", new[] { $"Typed in the field that holds the focus after Tab (\"{Str(typed, "name")}\")", Str(stepResult, "message") }.Where(part => part.Length > 0));
                 if (stepFirst != null) stepResult["firstActivation"] = stepFirst;
             }
             catch (Exception e) { stepResult = RoutineFailure(e, preparationInputAttempted || Program.InputStarted); alreadyTrue = e.Message == AlreadyTrueRefusal && !preparationInputAttempted && !Program.InputStarted; }
@@ -407,7 +412,7 @@ static partial class McpServer
         // again before any input and go to that field.
         Str(step, "kind") == "click" && (step["selector"] as JsonObject)?["role"]?.ToString() is "edit" or "document" && Str(result, "technique").Length > 0 &&
         next is JsonObject afterClick && Str(afterClick, "kind", Str(afterClick, "do", Str(afterClick, "action", ""))) == "key" && !NamesOwnTarget(afterClick) ||
-        Str(step, "kind") == "key" && next is JsonObject following && Str(following, "kind", Str(following, "do", Str(following, "action", ""))) == "key" &&
+        Str(step, "kind") == "key" && next is JsonObject following && (Str(following, "kind", Str(following, "do", Str(following, "action", ""))) == "key" || Bool(following, "afterTab")) &&
         result["keySequence"] is JsonObject sequence && Number(sequence, "delivered") == Number(sequence, "total") && Number(sequence, "total") > 0 &&
         (sequence["deliveries"] as JsonArray ?? new()).OfType<JsonObject>().All(d => Str(d, "delivery") == "confirmed");
     internal static bool PointOfLatestImage(JsonNode? step) => step is JsonObject s && (s["point"] != null || s["target"] is JsonArray || s["x"] != null || s["box_2d"] != null) && !Bool(s, "indexAsPoint") && !Bool(s, "placeOnly") && !NamesOwnTarget(s) || step is JsonObject t && t["target"] is JsonValue v && v.TryGetValue<string>(out var text) && Regex.IsMatch(text, @"^-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?$");
