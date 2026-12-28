@@ -467,18 +467,56 @@ static partial class Pointer
     {
         var pointer = RealPointer();
         if (Capture.Pixels(window) is not { } last) return null;
-        var moving = new bool[last.Pixels.Length / 4];
-        var watch = GetCaretBlinkTime() is > 0 and <= 1200 and var half ? Math.Max(700, half + 200) : 700;
+        var blink = GetCaretBlinkTime() is > 0 and <= 1200 and var half ? (int)half : 530;
         var clock = System.Diagnostics.Stopwatch.StartNew();
-        while (clock.ElapsedMilliseconds < watch)
+        var reading = new StillReading(last.Pixels, clock.ElapsedMilliseconds, blink / 2);
+        // One reading more when the last one differed: alone, it does not say whether it is the window or a passing state.
+        while (clock.ElapsedMilliseconds < Math.Max(700, blink + 200) || reading.Doubtful)
         {
             EmergencyStop.ThrowIfStopped();
             Thread.Sleep(60);
             if (Capture.Pixels(window) is not { } now || now.Pixels.Length != last.Pixels.Length) return null;
-            MarkMoving(moving, last.Pixels, now.Pixels);
+            reading.Add(now.Pixels, clock.ElapsedMilliseconds);
             last = now;
         }
-        return (last, moving, [.. pointer, .. RealPointer()]);
+        return ((reading.Last, last.Area), reading.Moving, [.. pointer, .. RealPointer()]);
+    }
+
+    // The readings of a window at rest, one after the other, and its pixels that move by themselves. A window captured half
+    // repainted, once, then the same as before, moves nothing by itself: its whole shape was set aside for the drag, and a shape
+    // moved as asked was said « not all along the drag » (28/12/2026, 1 in 372 under load). Passed over once only, and only when
+    // shorter than any blink: what comes back is a caret or a selection's outline.
+    internal sealed class StillReading(byte[] first, long at, int shortest)
+    {
+        byte[]? odd; // the last reading, when it differs from the one before it: judged by the next one
+        long lastAt = at;
+        bool passed;
+        public byte[] Last { get; private set; } = first;
+        public bool[] Moving { get; } = new bool[first.Length / 4];
+        public bool Doubtful => odd is not null;
+
+        public void Add(byte[] now, long at)
+        {
+            if (odd is null)
+            {
+                if (Same(Last, now)) (Last, lastAt) = (now, at);
+                else odd = now;
+                return;
+            }
+            if (!passed && at - lastAt <= shortest && Same(Last, now)) passed = true;
+            else
+            {
+                MarkMoving(Moving, Last, odd);
+                MarkMoving(Moving, odd, now);
+            }
+            (odd, Last, lastAt) = (null, now, at);
+        }
+
+        bool Same(byte[] one, byte[] other)
+        {
+            for (var pixel = 0; pixel < Moving.Length; pixel++) if (!Moving[pixel] && !SamePixel(one, other, pixel * 4)) return false;
+            return true;
+        }
     }
     [LibraryImport("user32.dll")] private static partial uint GetCaretBlinkTime();
     // Marks the pixels that differ between two reads.

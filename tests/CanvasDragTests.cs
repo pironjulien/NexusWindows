@@ -72,6 +72,31 @@ public unsafe partial class CanvasDragTests
     [InlineData("DirectUIHWND", false)]
     public void A_xaml_surface_in_a_classic_window_ignores_posted_clicks(string window, bool ignored) => Assert.Equal(ignored, Pointer.XamlSurface(window));
 
+    // A window captured once half repainted while it is at rest (28/12/2026, under load) had its whole shape set aside as
+    // moving by itself: moved as asked, it was said « not all along the drag ». What blinks or marches still is.
+    [Fact]
+    public void A_single_half_repainted_reading_before_the_drag_is_no_movement()
+    {
+        static byte[] Row(params int[] lit) { var pixels = new byte[40]; foreach (var i in lit) pixels[i * 4] = 255; return pixels; }
+        static (string Moving, bool Doubtful, byte[] Last) Read(int every, params byte[][] readings)
+        {
+            var still = new Pointer.StillReading(readings[0], 0, 265);
+            for (var i = 1; i < readings.Length; i++) still.Add(readings[i], i * every);
+            return (string.Concat(still.Moving.Select(moves => moves ? '1' : '0')), still.Doubtful, still.Last);
+        }
+        const string none = "0000000000", shape = "0011100000";
+        byte[] whole = Row(2, 3, 4), torn = Row();
+        Assert.Equal((none, false, whole), Read(90, whole, whole, torn, whole, whole));
+        Assert.True(Read(90, whole, whole, torn).Doubtful); // the last one read: one more says which it is
+        Assert.Equal((shape, false, torn), Read(90, whole, whole, torn, torn)); // it stayed
+        Assert.Equal((shape, false, whole), Read(90, whole, torn, whole, torn, whole)); // it came back: it blinks
+        Assert.Equal(shape, Read(200, whole, whole, torn, whole).Moving); // as long as a blink may last
+        Assert.Equal("0111000000", Read(90, Row(1), Row(2), Row(3)).Moving); // it marches
+        // A shape repainted badly once beside a caret: only the caret moves by itself.
+        byte[] Caret(byte[] picture) { var with = (byte[])picture.Clone(); with[9 * 4] = 255; return with; }
+        Assert.Equal("0000000001", Read(90, whole, Caret(whole), Caret(whole), Caret(torn), Caret(whole), whole).Moving);
+    }
+
     // Changed pixels prove a drag only when they reach over it, and only where nothing moved by itself before it.
     [Fact]
     public void The_canvas_proves_a_drag_only_where_it_changed_along_it()

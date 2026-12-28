@@ -11,6 +11,11 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+### Fixed
+- `drag` on Paint's canvas: a shape moved as asked could be answered `~` « The canvas changed, but not all along the drag »
+  when the window had been captured once half repainted just before the gesture, on a busy PC. A single passing reading no
+  longer sets the shape aside; a caret or a selection's outline, which come back, still are.
+
 ## [3.25.1] - 2026-12-28
 
 ### Fixed
