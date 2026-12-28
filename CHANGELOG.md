@@ -2177,8 +2177,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 [3.16.27]: https://github.com/pironjulien/NexusWindows/compare/v3.16.26...v3.16.27
 [3.16.26]: https://github.com/pironjulien/NexusWindows/compare/v3.16.25...v3.16.26
 [3.16.25]: https://github.com/pironjulien/NexusWindows/compare/v3.16.24...v3.16.25
-[3.16.24]: https://github.com/pironjulien/NexusWindows/compare/v3.16.23-dev.66...v3.16.24
-[3.16.23]: https://github.com/pironjulien/NexusWindows/compare/v3.16.22...v3.16.23-dev.66
+[3.16.24]: https://github.com/pironjulien/NexusWindows/compare/174c7ccb50c7f0e34b85c4b6df8f7d6aa2b40b37...v3.16.24
+[3.16.23]: https://github.com/pironjulien/NexusWindows/compare/v3.16.22...174c7ccb50c7f0e34b85c4b6df8f7d6aa2b40b37
 [3.16.22]: https://github.com/pironjulien/NexusWindows/compare/v3.16.21...v3.16.22
 [3.16.21]: https://github.com/pironjulien/NexusWindows/compare/v3.16.20...v3.16.21
 [3.16.20]: https://github.com/pironjulien/NexusWindows/compare/v3.16.19...v3.16.20
