@@ -296,7 +296,7 @@ static partial class McpServer
                 NoteUnreadablePoint(stepResult, step, before);
                 NoteUnjudgedPoint(stepResult, step);
                 if (afterTab && step["focus"] is JsonObject typed)
-                    stepResult["message"] = string.Join("; ", new[] { $"Typed in the field that holds the focus after Tab (\"{Str(typed, "name")}\")", Str(stepResult, "message") }.Where(part => part.Length > 0));
+                    stepResult["message"] = string.Join("; ", new[] { $"Field aimed at, the one that holds the focus after Tab: \"{Str(typed, "name")}\"", Str(stepResult, "message") }.Where(part => part.Length > 0));
                 if (stepFirst != null) stepResult["firstActivation"] = stepFirst;
             }
             catch (Exception e) { stepResult = RoutineFailure(e, preparationInputAttempted || Program.InputStarted); alreadyTrue = e.Message == AlreadyTrueRefusal && !preparationInputAttempted && !Program.InputStarted; }
