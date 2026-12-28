@@ -418,7 +418,7 @@
                   },
                   "newFileIn": {
                     "type": "string",
-                    "description": "Absolute folder where the gesture creates a new file (Download): holds once a new complete file is there"
+                    "description": "Absolute folder where the gesture creates a new file (Download): holds once a complete file with a name that was not there appears (an existing file rewritten: file)"
                   }
                 }
               },

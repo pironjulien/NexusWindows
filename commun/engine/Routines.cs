@@ -132,6 +132,7 @@ static class Routines
             var step = orig.DeepClone().AsObject();
             step.Remove("confirm");
             step.Remove("accord");
+            if (step["expect"] is JsonObject onDisk) FileExpectation.Unstamp(onDisk);
             var kind = step["kind"]?.GetValue<string>() ?? "";
             if (!AllowedStepFields.TryGetValue(kind, out var kindFields))
                 throw new InvalidOperationException($"Step {i}: only semantic routine steps can be saved");

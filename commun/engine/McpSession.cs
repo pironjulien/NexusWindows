@@ -846,10 +846,15 @@ static partial class McpServer
     // Nor on a slider, whose value is a number (« 62.50 » is 62.5), not a text.
     internal static bool SpacesDiffer(JsonObject snapshot, JsonObject step, JsonObject? target)
     {
-        if (Str(step, "kind") is not ("setValue" or "typeText") || target == null || Str(target, "role") == "slider" || step["expect"] is not JsonObject expect || Str(expect, "field") != "value" || Bool(target, "valueTruncated") ||
-            !JsonNode.DeepEquals(expect["selector"], step["selector"] ?? step["focus"]) || expect["equals"] is not JsonValue wanted || !wanted.TryGetValue<string>(out var text) || InWebPage(snapshot, target)) return false;
-        return !SameLines(HeldText(target), text);
+        if (Str(step, "kind") is not ("setValue" or "typeText") || target == null || Str(target, "role") == "slider" || step["expect"] is not JsonObject expect || Bool(target, "valueTruncated") || InWebPage(snapshot, target)) return false;
+        bool OfField(JsonNode? selector) => JsonNode.DeepEquals(selector, step["selector"] ?? step["focus"]) ||
+            selector is JsonObject named && FindNative(snapshot, named) is { Count: 1 } one && one[0]["index"] is { } index && JsonNode.DeepEquals(index, target["index"]);
+        return ValuesWanted(expect, OfField).Any(text => !SameLines(HeldText(target), text));
     }
+    // The texts an expect names for the value of the field it is written on, alone or among several conditions (all).
+    static IEnumerable<string> ValuesWanted(JsonObject expect, Func<JsonNode?, bool> ofField) =>
+        expect["all"] is JsonArray all ? all.OfType<JsonObject>().SelectMany(e => ValuesWanted(e, ofField))
+        : Str(expect, "field") == "value" && ofField(expect["selector"]) && expect["equals"] is JsonValue wanted && wanted.TryGetValue<string>(out var text) ? [text] : [];
     // What a field holds. A native rich text field publishes one line break more than it holds, at its end: a text typed
     // after « a b » was then expected after « a b\n » (« ~ » although it was there). Its window gives the text itself.
     static string HeldText(JsonObject? target)

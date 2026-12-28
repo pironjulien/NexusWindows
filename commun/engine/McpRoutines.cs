@@ -182,6 +182,7 @@ static partial class McpServer
                 else if (args["params"] != null) throw new InvalidOperationException("params applies only to routine learning or replay");
             }
         }
+        foreach (var step in steps.OfType<JsonObject>()) FileExpectation.StampStep(step);
         // README: a routine replayed after an update of its application says so (the replay still re-verifies every step).
         var appNote = entryForRun != null && Str(entryForRun, "revision").Length > 0 && Str(entryForRun, "revision") != Str(start, "revision")
             ? "Application updated since the routine was saved" : null;
@@ -231,6 +232,7 @@ static partial class McpServer
             var step = steps[i]!.DeepClone().AsObject();
             // Never retain an authorization inside a saved definition or continuation.
             step.Remove("confirm"); step.Remove("accord");
+            FileExpectation.StampStep(step);
             var authorization = (args["authorizations"] as JsonObject)?[i.ToString(System.Globalization.CultureInfo.InvariantCulture)] as JsonObject;
             if (authorization != null) { step["confirm"] = Bool(authorization, "confirm"); step["accord"] = Str(authorization, "accord"); }
             else if (operation == "run" && routine == null) { step["confirm"] = Bool(steps[i], "confirm", Bool(args, "confirm")); step["accord"] = Str(steps[i], "accord", Str(args, "accord")); }

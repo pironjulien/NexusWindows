@@ -16,9 +16,11 @@ public sealed class ClipboardLoanTests
         public uint Sequence = 1;
         public int OpenFailures, PutFailures;
         public bool Unkeepable;
+        public Action? WhileOpening, AfterClosing; // the user copying at that very moment, once
+        static void Once(ref Action? action) { var now = action; action = null; now?.Invoke(); }
         public Clipboard.Os Os => new(
-            Open: () => { if (OpenFailures > 0) { OpenFailures--; throw new InvalidOperationException("held"); } },
-            Close: () => Sequence++,
+            Open: () => { if (OpenFailures > 0) { OpenFailures--; throw new InvalidOperationException("held"); } Once(ref WhileOpening); },
+            Close: () => { Sequence++; Once(ref AfterClosing); },
             Empty: () => { Content = []; Sequence++; return true; },
             Put: (format, bytes) => { if (PutFailures > 0) { PutFailures--; throw new InvalidOperationException("refused"); } Content.Add((format, bytes)); Sequence++; },
             Sequence: () => Sequence,
@@ -71,7 +73,9 @@ public sealed class ClipboardLoanTests
     public void Content_that_cannot_be_set_aside_is_left_in_the_clipboard()
     {
         var clipboard = new Fake { Unkeepable = true };
-        Assert.Throws<GuardRailException>(() => Clipboard.Write("task", clipboard.Os));
+        var read = 0;
+        Assert.Throws<GuardRailException>(() => Clipboard.Write("task", clipboard.Os with { Text = () => { read++; return "secret"; } }));
+        Assert.Equal(0, read); // refused: the content is not even read
         Assert.Equal("user", clipboard.Text);
         Assert.False(Clipboard.Lending);
     }
@@ -85,5 +89,37 @@ public sealed class ClipboardLoanTests
         Assert.Equal("kept-newer-copy", Status(Clipboard.Restore(clipboard.Os)));
         Assert.Equal("newer", clipboard.Text);
         Assert.False(Clipboard.Lending);
+    }
+
+    [Fact]
+    public void A_copy_made_while_the_give_back_waits_for_the_clipboard_wins()
+    {
+        var clipboard = new Fake();
+        Clipboard.Write("task", clipboard.Os);
+        clipboard.WhileOpening = () => { clipboard.Content = [(UnicodeText, Bytes("newer"))]; clipboard.Sequence++; };
+        Assert.Equal("kept-newer-copy", Status(Clipboard.Restore(clipboard.Os)));
+        Assert.Equal("newer", clipboard.Text);
+        Assert.False(Clipboard.Lending);
+    }
+
+    [Fact]
+    public void A_copy_made_while_a_second_write_waits_for_the_clipboard_is_the_one_given_back()
+    {
+        var clipboard = new Fake();
+        Clipboard.Write("task", clipboard.Os);
+        clipboard.WhileOpening = () => { clipboard.Content = [(UnicodeText, Bytes("newer"))]; clipboard.Sequence++; };
+        Assert.Equal("verified", Status(Clipboard.Write("task again", clipboard.Os)));
+        Assert.Equal("given-back", Status(Clipboard.Restore(clipboard.Os)));
+        Assert.Equal("newer", clipboard.Text);
+    }
+
+    [Fact]
+    public void A_copy_made_right_after_the_task_closed_the_clipboard_is_not_taken_for_the_tasks_own()
+    {
+        var clipboard = new Fake();
+        clipboard.AfterClosing = () => { clipboard.Content = [(UnicodeText, Bytes("newer"))]; clipboard.Sequence++; };
+        Clipboard.Write("task", clipboard.Os);
+        Assert.Equal("kept-newer-copy", Status(Clipboard.Restore(clipboard.Os)));
+        Assert.Equal("newer", clipboard.Text);
     }
 }

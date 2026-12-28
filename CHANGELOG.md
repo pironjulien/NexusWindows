@@ -11,10 +11,21 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.25.2] - 2026-12-28
+
 ### Fixed
 - `drag` on Paint's canvas: a shape moved as asked could be answered `~` « The canvas changed, but not all along the drag »
   when the window had been captured once half repainted just before the gesture, on a busy PC. A single passing reading no
   longer sets the shape aside; a caret or a selection's outline, which come back, still are.
+- Clipboard: a copy you make at the very moment the engine writes its text, or gives your content back, is kept. The engine
+  looked for a newer copy, then waited for the clipboard (half a second at most), and emptied it with what you had copied
+  meanwhile; it now looks once it holds the clipboard.
+- Saved routines with `expect:{file}` or `expect:{newFileIn}` replay as learned: the state of the disk on the day they were
+  learned was saved with them, so the next save was refused as already done, or a wait held too early. In a batch, each
+  gesture is now judged on the disk as it begins, a file written by an earlier step proving nothing of it.
+- `expect:{newFileIn}` holds for a file whose name was not in the folder, no longer for an existing file another application
+  rewrites while a download fails (for a file written over, `expect:{file}`). A file moved there with old dates now counts.
+- A set that only turns a space into a line break is done, and read back, when its `expect` lists several conditions (`all`) too.
 
 ## [3.25.1] - 2026-12-28
 
@@ -2041,7 +2052,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.25.1...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.25.2...HEAD
+[3.25.2]: https://github.com/pironjulien/NexusWindows/compare/v3.25.1...v3.25.2
 [3.25.1]: https://github.com/pironjulien/NexusWindows/compare/v3.25.0...v3.25.1
 [3.25.0]: https://github.com/pironjulien/NexusWindows/compare/v3.24.0...v3.25.0
 [3.24.0]: https://github.com/pironjulien/NexusWindows/compare/v3.23.8...v3.24.0

@@ -41,7 +41,7 @@ static partial class Clipboard
     static readonly HashSet<uint> NotMemory = [2, 3, 9, 14, 0x80, 0x82, 0x83, 0x8E];
     public const int LendMs = 61_800;
     static readonly object Gate = new();
-    static List<(uint Format, byte[] Bytes)>? lent; static uint lentSequence; static Timer? giveBack;
+    static List<(uint Format, byte[] Bytes)>? lent; static uint lentSequence; static string? lentText; static Timer? giveBack;
 
     static readonly uint Exclude = RegisterClipboardFormatW("ExcludeClipboardContentFromMonitorProcessing");
     static readonly uint History = RegisterClipboardFormatW("CanIncludeInClipboardHistory");
@@ -156,12 +156,12 @@ static partial class Clipboard
         EmergencyStop.ThrowIfStopped();
         lock (Gate)
         {
-            // A lend still running keeps the user's original content, never the task's own earlier text.
-            if (lent != null && os.Sequence() != lentSequence) { lent = null; giveBack?.Dispose(); giveBack = null; }
             var verified = false; var written = false;
             os.Open();
             try
             {
+                // A lend still running keeps the user's original content, never the task's own earlier text.
+                if (lent != null && CopiedSince(os)) { lent = null; giveBack?.Dispose(); giveBack = null; }
                 if (lent == null)
                 {
                     if (os.Private())
@@ -177,6 +177,7 @@ static partial class Clipboard
             }
             finally
             {
+                lentText = lent != null ? os.Text() : null; // refused: private content is not even read
                 os.Close();
                 // Read after closing: closing the clipboard advances its sequence (live test of 31/10 took the task's own
                 // write for a newer copy and kept the user's content aside).
@@ -202,6 +203,11 @@ static partial class Clipboard
         return present > 0 && kept.Count == 0 ? null : kept;
     }
 
+    // Whether someone copied since the loan. Read while the clipboard is open, when nobody else can write: the wait for it can
+    // last half a second, and a copy made meanwhile was emptied with the task's text (28/12/2026). The text is compared too:
+    // the loan's sequence is read after closing, so a copy made in between carries that very number.
+    static bool CopiedSince(Os os) => os.Sequence() != lentSequence || os.Text() != lentText;
+
     // Gives the user's content back, unless someone copied after the task's text (their newer copy wins). The loan is
     // closed only once everything is back: a clipboard held by another application, or a refused format, keeps it and
     // arms another try (it was dropped at the first failure, and the user's content with it).
@@ -213,21 +219,21 @@ static partial class Clipboard
         {
             giveBack?.Dispose(); giveBack = null;
             if (lent == null) return new JsonObject { ["status"] = "nothing-lent" };
-            if (os.Sequence() != lentSequence)
-            {
-                lent = null;
-                return new JsonObject { ["status"] = "kept-newer-copy", ["note"] = "The clipboard changed after the task's text; that newer content stays." };
-            }
             var opened = false;
             try
             {
                 os.Open(); opened = true;
                 try
                 {
+                    if (CopiedSince(os))
+                    {
+                        lent = null; lentText = null;
+                        return new JsonObject { ["status"] = "kept-newer-copy", ["note"] = "The clipboard changed after the task's text; that newer content stays." };
+                    }
                     if (!os.Empty()) throw new InvalidOperationException("The clipboard could not be emptied; the user's content was not given back");
                     foreach (var (format, bytes) in lent) os.Put(format, bytes);
                 }
-                finally { os.Close(); }
+                finally { if (lent != null) lentText = os.Text(); os.Close(); }
             }
             catch
             {
@@ -236,7 +242,7 @@ static partial class Clipboard
                 if (retries++ < MaxRetries) Arm(os, RetryMs);
                 throw;
             }
-            var count = lent.Count; lent = null;
+            var count = lent.Count; lent = null; lentText = null;
             return new JsonObject { ["status"] = "given-back", ["formats"] = count };
         }
     }
