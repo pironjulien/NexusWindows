@@ -69,6 +69,7 @@ static partial class ChromiumInput
         }
         catch (BackgroundNotApplicableException error) { return Primed.Contains(Win32.ProcessOf(top)) ? "done (" + error.Message + ")" : "refused: " + error.Message; }
         catch (JulienActiveException error) { return "deferred: " + error.Message; }
+        catch (ActionRefusedException) when (Win32.IsIconic(top)) { return "minimized"; } // since the check above
         return Primed.Contains(Win32.ProcessOf(top)) ? "done" : "not done";
     }
     /// <summary>The hand-off before an item of a browser's own menu that opens a page (Edge's « Paramètres »): the browser
@@ -298,8 +299,7 @@ static partial class ChromiumInput
         if (Top(Win32.GetForegroundWindow()) == top)
             throw new BackgroundNotApplicableException("The window is in the foreground: simulated activation not needed");
         // A minimized window restores itself in front when it is told it is active (6 of 6 on Antigravity, 26-27/12/2026).
-        if (Win32.IsIconic(top))
-            throw new ActionRefusedException("Window is minimized: window(action=restore) puts it back behind the others without activating it, then look again; nothing was sent");
+        RefuseMinimized(top);
         using var token = ForegroundToken.Acquire("Chromium simulated activation (" + purpose + ")");
         var deadline = Environment.TickCount64 + (budget ?? Budget);
         var pid = Win32.ProcessOf(top);
@@ -333,6 +333,7 @@ static partial class ChromiumInput
         }
         try
         {
+            RefuseMinimized(top); // again: the token may have been waited for (8 s), and the user may have minimized it meanwhile
             started?.Invoke();
             activated = true; // preconditions, token, pause and STOP passed: the first activation message leaves
             Activate(top);
@@ -347,6 +348,7 @@ static partial class ChromiumInput
                     taken = true;
                     giveBack = ForegroundReturn.GiveBack(noted, window, input);
                     if (giveBack != "restored") throw new BackgroundNotApplicableException($"First activation took the foreground ({giveBack}): nothing was typed");
+                    RefuseMinimized(top, "nothing was typed");
                     Activate(top);
                     TakeTargetFocus();
                 }
@@ -384,6 +386,12 @@ static partial class ChromiumInput
     // McpServer.NoteForegroundOfFailure).
     [ThreadStatic] public static bool LastTaken;
     [ThreadStatic] public static string? LastGiveBack;
+
+    static void RefuseMinimized(nint top, string untouched = "nothing was sent")
+    {
+        if (Win32.IsIconic(top))
+            throw new ActionRefusedException("Window is minimized: window(action=restore) puts it back behind the others without activating it, then look again; " + untouched);
+    }
 
     static void Activate(nint top)
     {

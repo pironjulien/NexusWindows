@@ -162,10 +162,30 @@ public sealed class PublicMaintenanceTests
         Assert.Empty(Directory.GetDirectories(home, "stage-*"));
     }
 
+    static async Task<string> RunRemove(string profile)
+    {
+        var start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe"))
+        {
+            UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true,
+        };
+        foreach (var arg in new[] { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(TestEnvironment.RepositoryRoot, "get.ps1"), "-Remove" }) start.ArgumentList.Add(arg);
+        start.Environment["NEXUS_WINDOWS_PROFILE"] = profile;
+        start.Environment["NEXUS_PACK"] = "1";
+        using var process = Process.Start(start)!;
+        var output = process.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
+        var error = process.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
+        await process.WaitForExitAsync(TestContext.Current.CancellationToken);
+        Assert.True(process.ExitCode == 0, await error + await output);
+        Assert.Contains("NEXUS_PACK_RESULT", await output);
+        return await output;
+    }
+
     // -Remove while a session still runs an engine version: that version stays whole (it was deleted file by file
     // around the running executable, runtime.json and the policy first), and everything unused goes.
-    [Fact]
-    public async Task Remove_keeps_a_running_engine_version_whole_and_deletes_the_rest()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Remove_keeps_a_running_engine_version_whole_and_deletes_the_rest(bool launcherStays)
     {
         var root = Path.Combine(TestEnvironment.SharedHome, "remove-" + Guid.NewGuid().ToString("N"));
         var profile = Path.Combine(root, "profile");
@@ -192,25 +212,9 @@ public sealed class PublicMaintenanceTests
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
         })!;
-        async Task RunRemove()
-        {
-            var start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe"))
-            {
-                UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true,
-            };
-            foreach (var arg in new[] { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(TestEnvironment.RepositoryRoot, "get.ps1"), "-Remove" }) start.ArgumentList.Add(arg);
-            start.Environment["NEXUS_WINDOWS_PROFILE"] = profile;
-            start.Environment["NEXUS_PACK"] = "1";
-            using var process = Process.Start(start)!;
-            var output = process.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
-            var error = process.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
-            await process.WaitForExitAsync(TestContext.Current.CancellationToken);
-            Assert.True(process.ExitCode == 0, await error + await output);
-            Assert.Contains("NEXUS_PACK_RESULT", await output);
-        }
         try
         {
-            await RunRemove();
+            await RunRemove(profile);
             Assert.False(session.HasExited);
             foreach (var file in new[] { "NexusWindows.exe", "garde-fous.json", "runtime.json" }) Assert.True(File.Exists(Path.Combine(used, file)), file);
             Assert.False(Directory.Exists(unused));
@@ -218,10 +222,35 @@ public sealed class PublicMaintenanceTests
         }
         finally { session.Kill(); session.WaitForExit(5_000); }
         // The second run, once the session has ended, finishes the removal. The real launcher, still running at the first
-        // one, stayed without its installation.json: it can no longer start an engine (exit code 3).
-        foreach (var file in new[] { "NexusWindows.exe", "NexusWindows.dll", "NexusWindows.runtimeconfig.json", "NexusWindows.deps.json" })
+        // one, stayed without its installation.json: it can no longer start an engine (exit code 3). A launcher that was not
+        // running is already gone: only the version is left.
+        if (launcherStays) foreach (var file in new[] { "NexusWindows.exe", "NexusWindows.dll", "NexusWindows.runtimeconfig.json", "NexusWindows.deps.json" })
             File.Copy(Path.Combine(AppContext.BaseDirectory, file), Path.Combine(home, file), true);
-        await RunRemove();
+        else Assert.Equal([Path.Combine(home, "native")], Directory.GetFileSystemEntries(home));
+        Assert.Contains("NexusWindows=removed", await RunRemove(profile));
+        Assert.Empty(Directory.GetFileSystemEntries(home));
+        Assert.Contains("NexusWindows=absent", await RunRemove(profile));
+    }
+
+    // The launcher deleted by hand or by an antivirus: the installed engine removes the declarations, never left behind.
+    [Fact]
+    public async Task Remove_without_the_launcher_still_removes_the_declarations()
+    {
+        var root = Path.Combine(TestEnvironment.SharedHome, "remove-" + Guid.NewGuid().ToString("N"));
+        var profile = Path.Combine(root, "profile");
+        var home = Path.Combine(profile, ".nexus", "nexus-windows");
+        var version = Directory.CreateDirectory(Path.Combine(home, "native", new string('a', 64))).FullName;
+        var engine = Path.Combine(version, "NexusWindows.exe");
+        File.WriteAllText(Path.Combine(home, "installation.json"), new JsonObject { ["NativeExecutable"] = engine }.ToJsonString());
+        File.Copy(SelfTest.Engine, engine);
+        foreach (var file in new[] { "NexusWindows.Engine.dll", "NexusWindows.Engine.runtimeconfig.json", "NexusWindows.Engine.deps.json" })
+            File.Copy(Path.Combine(AppContext.BaseDirectory, file), Path.Combine(version, file));
+        File.Copy(Path.Combine(TestEnvironment.RepositoryRoot, "commun", "garde-fous.json"), Path.Combine(version, "garde-fous.json"));
+        var codex = Path.Combine(profile, ".codex", "config.toml");
+        Directory.CreateDirectory(Path.GetDirectoryName(codex)!);
+        File.WriteAllText(codex, $"[mcp_servers.nexus-windows]\ncommand = '{Path.Combine(home, "NexusWindows.exe")}'\nargs = [\"--mcp\", \"--agent\", \"codex\"]\n");
+        Assert.Contains("NEXUS_PACK_RESULT", await RunRemove(profile));
+        Assert.DoesNotContain("nexus-windows", File.ReadAllText(codex));
         Assert.Empty(Directory.GetFileSystemEntries(home));
     }
 

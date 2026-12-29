@@ -95,6 +95,7 @@ static partial class ChromiumReveal
         using (token)
         {
             EmergencyStop.ThrowIfStopped();
+            if (Win32.IsIconic(hwnd)) return false; // minimized by the user while the token was waited for: never restored
             var noted = Win32.GetForegroundWindow();
             var input = Win32.Probe().LastInput;
             var previous = Win32.GetWindow(hwnd, GW_HWNDPREV);

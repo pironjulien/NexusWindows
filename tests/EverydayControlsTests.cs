@@ -206,6 +206,7 @@ public class EverydayControlsTests
         Assert.True(report["twice"].S() == "✓✓✓", report.ToJsonString());
         Assert.True(report["tabbed"].S() == "✓~✓", report.ToJsonString());
         Assert.True(report["next act"].S() == "✓", report.ToJsonString());
+        Assert.True(report["learned"].S() == "✓✓✓" && report["replayed"].S() == "✓✓✓", report.ToJsonString());
     }
 
     // Does nothing in a normal run: only the test above starts it, on its own desktop.
@@ -220,11 +221,12 @@ public class EverydayControlsTests
             using var server = new McpStdioTests.Server(["--mcp", "--agent", "claude"]);
             server.Rpc("initialize", new { protocolVersion = "2025-06-18", capabilities = new { }, clientInfo = new { name = "everyday-batches-test", version = "1" } });
             var window = lab.Windows["form"]!.GetValue<long>();
-            void Act(string name, string told, params object[] steps)
+            void Act(string name, string told, params object[] steps) => Send(name, told, new { window, steps, fallback = false });
+            void Send(string name, string told, object arguments)
             {
                 server.Rpc("tools/call", new { name = "look", arguments = new { window } });
                 lab.Clear();
-                var reply = SelfTest.Data(server.Rpc("tools/call", new { name = "act", arguments = new { window, steps, fallback = false } }));
+                var reply = SelfTest.Data(server.Rpc("tools/call", new { name = "act", arguments }));
                 for (var clock = Stopwatch.StartNew(); !lab.Told().Contains(told) && clock.ElapsedMilliseconds < 2000; Thread.Sleep(20)) { }
                 var marks = string.Concat((reply["steps"] as JsonArray ?? []).Select(s => s!["mark"].S()));
                 result[name] = lab.Told().LastOrDefault() == told ? marks : $"{marks} {reply.ToJsonString()} told: {string.Join(" | ", lab.Told())}";
@@ -236,6 +238,10 @@ public class EverydayControlsTests
             Act("tabbed", "Last=0034", new { kind = "typeText", target = "edit:First", text = "Anna" }, new { kind = "key", key = "tab" }, new { kind = "typeText", text = "34" });
             // The field reached by the Tab is now the one in use.
             Act("next act", "Last=00345", new { kind = "typeText", text = "5" });
+            // A routine that adds two texts to one field: learned, then replayed.
+            var added = new { kind = "typeText", target = "edit:Last", text = "{{a}}" };
+            Send("learned", "Last=AB", new { window, steps = new object[] { clear, added, new { kind = "typeText", target = "edit:Last", text = "{{b}}" } }, remember = "two", @params = new { a = "A", b = "B" }, fallback = false });
+            Send("replayed", "Last=CD", new { window, routine = "two", @params = new { a = "C", b = "D" }, fallback = false });
         }
         catch (Exception e) { result["failed"] = e.ToString(); }
         OtherDesktop.WriteReport(report, result);

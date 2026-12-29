@@ -1263,6 +1263,11 @@ static partial class McpServer
         var parts = (step["expect"] is JsonObject expect ? expect["all"] is JsonArray all ? all.OfType<JsonObject>() : [expect] : []).ToList();
         return parts.Any(e => Str(e, "field") == "selected") ? null : parts.Where(e => Str(e, "field") == "checked" && JsonNode.DeepEquals(e["selector"], step["selector"])).Select(e => e["equals"] is JsonValue v && v.TryGetValue<bool>(out var b) ? (bool?)b : null).FirstOrDefault();
     }
+    internal static JsonObject? CurrentExpectation(JsonObject step, JsonObject? target)
+    {
+        if (Bool(step, "appends") && target != null && step["expect"] is JsonObject added) added["equals"] = HeldText(target) + Str(step, "text");
+        return step["expect"] as JsonObject;
+    }
     static JsonObject PerformNative(SessionState state, JsonObject step, JsonObject snapshot, bool physicalAllowed)
     {
         state.ReadAfterInput = null;
@@ -1274,7 +1279,7 @@ static partial class McpServer
         var kind = Str(step, "kind");
         if (TryPerformKeySequence(state, step, snapshot, physicalAllowed) is { } keySequence)
         {
-            if (state.RetainedFocus != null && PressesTab(step) && (keySequence["keySequence"]?["deliveries"] as JsonArray ?? []).Any(d => Str(d, "delivery") != "not-sent")) state.FocusMovedByTab = true;
+            if (state.RetainedFocus != null && SentTab(step, keySequence)) state.FocusMovedByTab = true;
             return keySequence;
         }
         if (kind == "typeText" && Bool(step, "focusedText") && step["focus"] == null && step["selector"] == null) return PerformFocusedText(state, step, snapshot);
@@ -1287,7 +1292,7 @@ static partial class McpServer
         if (kind is "setValue" or "typeText" && target != null && Str(target, "role") is not ("edit" or "document" or "combobox") && !(kind == "setValue" && Str(target, "role") == "slider"))
             throw new ActionRefusedException("Text input requires an editable field; no input sent");
         // The expect deduced from an added text follows what the field holds now: an earlier step of the batch may have changed it.
-        if (Bool(step, "appends") && target != null && step["expect"] is JsonObject added) added["equals"] = HeldText(target) + Str(step, "text");
+        CurrentExpectation(step, target);
         using var textSubmit = kind is ("setValue" or "typeText") && target != null && Str(step, "text", Str(step, "value")).IndexOfAny(['\r', '\n']) >= 0
             ? new NativeTextSubmitScope(state, step, snapshot, target) : null;
         if (kind == "scroll")

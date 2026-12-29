@@ -107,7 +107,45 @@ public class TargetsRoutinesAndFrozenAppsTests
         Assert.False(McpServer.CheckWanted(replayed[1]!.AsObject(), null));
         Assert.Equal("select", replayed[2]!["futureIntent"].S());
         Assert.Equal("hello", replayed[3]!["expect"]!["equals"].S());
-        Assert.Null(saved[3]!["appends"]); // the engine's own mark is not saved
+    }
+
+    // Two texts added to the same field: the second one was judged on its own text alone, at the learning and at each replay.
+    [Fact]
+    public void A_routine_keeps_what_its_added_texts_expect()
+    {
+        JsonObject Window(string held) => Step("""
+        {"elements":[
+          {"index":0,"role":"window","name":"Form","runtimeId":[1],"ancestors":[]},
+          {"index":1,"role":"edit","name":"Note","runtimeId":[1,1],"ancestors":[0]}
+        ]}
+        """) is var window && (window["elements"]![1]!["value"] = held) != null ? window : window;
+        var state = new McpServer.SessionState("claude") { BoundWindow = (1, "process:form.exe", "Form", 2) };
+        JsonObject Normal(string json, string held) => McpServer.NormalizeStep(state, Window(held), Step(json));
+        // What the field held at the learning is not saved.
+        var saved = Routines.PrepareRoutineSteps(new JsonArray(Normal("""{"kind":"typeText","target":"Note","text":"{{a}}"}""", "private"), Normal("""{"kind":"typeText","target":"Note","text":"{{b}}"}""", "private")));
+        Assert.DoesNotContain("private", saved.ToJsonString());
+        var replayed = Routines.ExpandRoutine(Routines.PrepareRoutineSteps(saved), new Dictionary<string, string> { ["a"] = "A", ["b"] = "B" });
+        Assert.Equal("A", McpServer.CurrentExpectation(replayed[0]!.AsObject(), Window("")["elements"]![1]!.AsObject())!["equals"].S());
+        Assert.Equal("AB", McpServer.CurrentExpectation(replayed[1]!.AsObject(), Window("A")["elements"]![1]!.AsObject())!["equals"].S());
+        // An expect given by the AI stays exact.
+        var own = Routines.PrepareRoutineSteps(new JsonArray(Normal("""{"kind":"typeText","target":"Note","text":"{{b}}","expect":{"selector":{"role":"edit","name":"Note"},"field":"value","equals":"{{a}}{{b}}"}}""", "")));
+        Assert.Null(own[0]!["appends"]);
+        Assert.Equal("AB", McpServer.CurrentExpectation(Routines.ExpandRoutine(own, new Dictionary<string, string> { ["a"] = "A", ["b"] = "B" })[0]!.AsObject(), Window("other")["elements"]![1]!.AsObject())!["equals"].S());
+        // A mark that is not the engine's own never makes an exact check follow the field.
+        own[0]!["appends"] = true; own[0]!["replace"] = true;
+        Assert.Throws<InvalidOperationException>(() => Routines.PrepareRoutineSteps(own));
+    }
+
+    [Fact]
+    public void Only_a_tab_that_was_sent_leaves_the_field()
+    {
+        var step = Step("""{"kind":"key","key":"right tab"}""");
+        JsonObject Send(int refusedAt) { var sent = 0; return McpServer.ExecuteKeySequence(["right", "tab"], _ => sent++ == refusedAt ? throw new ActionRefusedException("refused") : new JsonObject { ["ok"] = true, ["effect"] = "sent", ["technique"] = "background:messages" }, () => false, () => McpServer.StepResult("unknown", "~", null, false, "sent")); }
+        var stopped = Send(1);
+        Assert.Equal(1, stopped["keySequence"]!["delivered"].I());
+        Assert.False(McpServer.SentTab(step, stopped));
+        Assert.False(McpServer.SentTab(step, Send(0)));
+        Assert.True(McpServer.SentTab(step, Send(-1)));
     }
 
     // Explorer's desktop thread frozen: its automation never answers, and the launch waited for it without end.

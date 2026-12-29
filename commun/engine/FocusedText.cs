@@ -39,7 +39,14 @@ static partial class McpServer
             throw new InvalidOperationException("The field did not answer the End key that puts the text at its end: its click was sent, no text sent; outcome unknown");
     }
 
-    internal static bool PressesTab(JsonObject step) => Str(step, "key").Split(' ').Any(key => key == "tab" || key.EndsWith("+tab", StringComparison.Ordinal));
+    static bool IsTab(string key) => key == "tab" || key.EndsWith("+tab", StringComparison.Ordinal);
+    internal static bool PressesTab(JsonObject step) => Str(step, "key").Split(' ').Any(IsTab);
+    // The Tab itself was sent, not only the keys before it in the sequence.
+    internal static bool SentTab(JsonObject step, JsonObject result)
+    {
+        var keys = Str(step, "key").Split(' ');
+        return (result["keySequence"]?["deliveries"] as JsonArray ?? []).Any(d => Str(d, "delivery") != "not-sent" && IsTab(keys[(int)Number(d, "index")]));
+    }
 
     // A text without a target after a Tab goes to the field that holds the focus when its turn comes: it went on into the
     // field typed before the Tab. Without a field published there, the keyboard focus takes it (PerformFocusedText).

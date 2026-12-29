@@ -257,11 +257,17 @@ function Install-NexusWindows {
 }
 
 function Remove-NexusWindows {
-    if (-not (Test-Path -LiteralPath $Stable)) { Say 'NexusWindows is not installed.'; return [pscustomobject]@{ Code = 0; Result = @('NEXUS_PACK_RESULT NexusWindows=absent') } }
+    $manifest = Join-Path $Home_ 'installation.json'
+    # An earlier -Remove may have removed the launcher and left only an engine version in use.
+    $leftovers = @(Get-ChildItem -LiteralPath $Home_ -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -in 'native', 'installation.json' -or $_.Name -like 'NexusWindows.exe.old-*' })
+    if (-not (Test-Path -LiteralPath $Stable) -and -not $leftovers) { Say 'NexusWindows is not installed.'; return [pscustomobject]@{ Code = 0; Result = @('NEXUS_PACK_RESULT NexusWindows=absent') } }
     # Without installation.json, an earlier -Remove already removed the declarations and left only files in use: the
     # launcher, which needs that file, could no longer run.
-    if (Test-Path -LiteralPath (Join-Path $Home_ 'installation.json') -PathType Leaf) {
-        $removed = Invoke-Register @('--register', 'all', '--remove')
+    # Without the launcher, the installed engine removes the declarations itself.
+    $registrar = $Stable
+    if (-not (Test-Path -LiteralPath $Stable) -and (Test-Path -LiteralPath $manifest -PathType Leaf)) { $registrar = [string](Get-Content -LiteralPath $manifest -Raw -Encoding UTF8 | ConvertFrom-Json).NativeExecutable }
+    if ((Test-Path -LiteralPath $manifest -PathType Leaf) -and $registrar -and (Test-Path -LiteralPath $registrar -PathType Leaf)) {
+        $removed = Invoke-Register @('--register', 'all', '--remove') $registrar
         if ($removed.Code) { return $removed }
     } else { $removed = [pscustomobject]@{ Code = 0; Result = @('NEXUS_PACK_RESULT NexusWindows=removed') } }
     # Files still used by a running session stay until the next run; everything else goes. An engine version goes

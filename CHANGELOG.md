@@ -14,7 +14,7 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 ### Fixed
 - Typing, a key, a click in a field or a choice in a list no longer brings a minimized Chromium or Electron application in
   front of you. The step is refused before anything is sent and says to restore the window first, which puts it back behind
-  the others.
+  the others; the same when you minimize it while the engine waits for another AI to finish.
 - When a background gesture fails after its window came in front, the answer and the journal say so (`foregroundTaken`,
   `foregroundReturned`); they said the foreground had not moved.
 - A button click already done is no longer reported as « action deferred » when another AI holds the foreground token.
@@ -34,7 +34,9 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 - Administrator windows: the first step after ten minutes without any no longer fails with « outcome unknown ».
 - `launch` says whether the last window that came in front was given back, not only the first, and no longer repeats the same
   line dozens of times.
-- `get.ps1 -Remove` run again after a first run with a session open finishes the removal; it failed each time.
+- `get.ps1 -Remove` run again after a first run with a session open finishes the removal; it failed each time, or
+  answered « not installed » with an engine version left on disk. When the launcher is missing, the installed engine removes
+  the declarations.
 - Two sessions of the same AI writing in the journal at the same moment no longer lose a line.
 - A dialog closed by its own gesture in front (Escape, Enter, OK): your window comes back in front; the application's main
   window stayed there.
@@ -43,7 +45,7 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 - After `launch(app="steam", devtools=true)`, quitting or restarting Steam no longer refuses every other window until the end
   of the session.
 - A `look` that fails (unknown routine, image impossible to save) no longer hides the changes from the next
-  `look(show="changes")`, nor counts a routine as reviewed.
+  `look(show="changes")`, nor counts a routine as reviewed, nor replaces the image that points are read in.
 - In a window with few elements (canvas, game), the same batch sent again blindly is refused the first time too.
 - `act(foreground=true)`: a text without a target goes to the field already in use, no longer to a field named by a later step.
 - Routines: one learned again after a failure runs at once, and two sessions of the same AI reading the routines of the same
@@ -52,10 +54,12 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 - Several texts in one batch: each is judged on what its field holds at that moment. A field cleared then typed into was
   answered `~` and stopped the batch, and the same text typed twice was sent only once, answered as done.
 - After a Tab, a text without a target goes to the field that now holds the focus, in the same batch or the next one, and
-  the answer names it; it was added to the field typed before the Tab.
+  the answer names it; it was added to the field typed before the Tab. A Tab refused after other keys of its sequence changes
+  nothing.
 - `typeText` with the real keyboard (`foreground:true`) adds its text at the end of the field, no longer in the middle.
 - With the mouse buttons swapped in Windows (left-handed), real clicks and drags use the button asked for.
 - Routines: `check`, `uncheck` and `select` aimed at by name can be saved, and a parameter may carry an accent (`{{prénom}}`).
+  A text added to a field is judged on what the field holds then, at the learning and at each replay.
 - An application that no longer responds does not block `window` restore, bottom, move and resize any more, nor the other AIs
   with it; the answer is `sent-unconfirmed`. `launch` gives up after about six seconds when Windows Explorer is frozen.
 - A finger on a precision touchpad or a touch screen counts as you using the PC, like the mouse and the keyboard.

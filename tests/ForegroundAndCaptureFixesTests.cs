@@ -58,6 +58,56 @@ public class ForegroundAndCaptureFixesTests
         finally { DestroyWindow(window); UnregisterClassW(cls, instance); }
     }
 
+    [DllImport("user32.dll")] static extern int SetWindowLongW(nint window, int index, uint value);
+
+    // The user minimizes the window while the engine waits for another AI's gesture to end.
+    [Fact]
+    public async Task A_window_minimized_while_the_token_was_waited_for_is_never_activated()
+    {
+        const string cls = "Chrome_WidgetWin_NexusWaiting";
+        var instance = GetModuleHandleW(null);
+        var wc = new WndClass { WndProc = GetProcAddress(GetModuleHandleW("user32.dll"), "DefWindowProcW"), Instance = instance, ClassName = cls };
+        RegisterClassW(ref wc);
+        var shared = ForegroundToken.LockPath;
+        var path = Path.Combine(TestEnvironment.SharedHome, "foreground-" + Guid.NewGuid().ToString("N") + ".lock");
+        var started = false;
+        Exception? refusal = null;
+        using var asked = new ManualResetEventSlim();
+        try
+        {
+            ForegroundToken.LockPath = path; // never the PC's own
+            using var peer = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
+            peer.Lock(1L << 32, 1);
+            var ready = new TaskCompletionSource<nint>(TaskCreationOptions.RunContinuationsAsynchronously); using var minimize = new ManualResetEventSlim(); using var minimized = new ManualResetEventSlim(); using var done = new ManualResetEventSlim();
+            var owner = new Thread(() =>
+            {
+                var window = CreateWindowExW(0, cls, "NexusWindows hidden waiting test", WS_OVERLAPPEDWINDOW, 0, 0, 300, 200, 0, 0, instance, 0);
+                ready.SetResult(window);
+                minimize.Wait(); _ = SetWindowLongW(window, -16 /* GWL_STYLE */, WS_OVERLAPPEDWINDOW | WS_MINIMIZE); minimized.Set();
+                done.Wait(); DestroyWindow(window);
+            }) { IsBackground = true };
+            owner.Start();
+            var target = await ready.Task;
+            Assert.True(target != 0 && !Win32.IsIconic(target));
+            var act = new Thread(() =>
+            {
+                using var agreed = ChromiumInput.AgreeFirstActivation(true); // whatever launch right this process has
+                asked.Set();
+                refusal = Record.Exception(() => ChromiumInput.SendKeys(target, "ctrl+k", null, () => started = true));
+            }) { IsBackground = true };
+            act.Start(); asked.Wait(TestContext.Current.CancellationToken);
+            Assert.False(act.Join(400), "it did not wait for the token");
+            minimize.Set(); minimized.Wait(TestContext.Current.CancellationToken);
+            Assert.True(Win32.IsIconic(target));
+            peer.Unlock(1L << 32, 1);
+            Assert.True(act.Join(15_000));
+            done.Set(); Assert.True(owner.Join(5_000));
+        }
+        finally { ForegroundToken.LockPath = shared; UnregisterClassW(cls, instance); }
+        Assert.Contains("minimized", Assert.IsType<ActionRefusedException>(refusal).Message);
+        Assert.False(started);
+    }
+
     [Fact]
     public void A_gesture_that_fails_after_its_window_came_in_front_says_so()
     {

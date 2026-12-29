@@ -367,13 +367,7 @@ static partial class McpServer
             else shot = full;
         }
         var id = state.NextObservationId(); var shotId = "img-" + id;
-        if (shot != null && wantsImage)
-        {
-            // A full image takes points without an id; a region takes the points that carry its own screenshotId.
-            if (args["region"] == null) { state.Image = new NativeImage(shotId, target.Id, shot); memory.Image = shot.DeepClone().AsObject(); state.RegionImage = null; }
-            else state.RegionImage = new NativeImage(shotId, target.Id, shot);
-        }
-        var reference = memory.Image;
+        var reference = shot != null && wantsImage && args["region"] == null ? shot : memory.Image;
         if (reference == null && full != null) reference = full;
         if (reference?["windowFrame"] is JsonObject referenceFrame)
         {
@@ -448,6 +442,12 @@ static partial class McpServer
         var bytes = shot != null && wantsImage ? File.ReadAllBytes(Str(shot, "path")) : null;
         string? output = null;
         if (bytes != null && args["output_path"] != null) { output = ExportPath(Str(args, "output_path"), Str(shot, "path")); Directory.CreateDirectory(Path.GetDirectoryName(output)!); File.Copy(Str(shot, "path"), output, true); }
+        if (shot != null && wantsImage)
+        {
+            // A full image takes points without an id; a region takes the points that carry its own screenshotId.
+            if (args["region"] == null) { state.Image = new NativeImage(shotId, target.Id, shot); memory.Image = shot.DeepClone().AsObject(); state.RegionImage = null; }
+            else state.RegionImage = new NativeImage(shotId, target.Id, shot);
+        }
         // Indices displayed by an earlier look stay usable after a "changes" look that lists only what moved.
         // A narrowed look (query, within) adds what it lists to what the previous looks showed, instead of hiding it (05/11:
         // "This index was not displayed" for a button listed by the full look just before). Each #N still carries its

@@ -6,6 +6,8 @@ using System.Text.Json;
 sealed class ForegroundToken : IDisposable
 {
     const long Offset = 1L << 32;
+    // Shared by every Nexus tool of the PC; another file only in tests, which never hold the real one.
+    internal static string LockPath { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nexus", "foreground.lock");
     public const int WaitMs = 8000; // longest wait for the token
     readonly FileStream? stream;
     [ThreadStatic] static ForegroundToken? current;
@@ -27,7 +29,7 @@ sealed class ForegroundToken : IDisposable
         // Internal helpers share the same thread's live OS lease (interaction -> posted click/key).
         // No diagnostic file or request argument can grant this ownership.
         if (current is { released: false } owner) { owner.references++; return owner; }
-        var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nexus", "foreground.lock");
+        var path = LockPath;
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var stream = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
         var timer = Stopwatch.StartNew();
@@ -70,7 +72,7 @@ sealed class ForegroundToken : IDisposable
     internal static ForegroundToken? TryAcquire(string purpose)
     {
         if (current is { released: false }) return null;
-        var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nexus", "foreground.lock");
+        var path = LockPath;
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var stream = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
         try { stream.Lock(Offset, 1); }

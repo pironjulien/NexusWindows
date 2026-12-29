@@ -18,7 +18,7 @@ static class Routines
     {
         ["click"] = ["selector", "button", "count", "futureIntent", "checkTo"],
         ["setValue"] = ["selector", "value"],
-        ["typeText"] = ["focus", "text", "replace"],
+        ["typeText"] = ["focus", "text", "replace", "appends"],
         ["key"] = ["key"],
         ["select"] = ["selector", "option", "futureIntent"],
         ["menu"] = ["path"],
@@ -133,7 +133,6 @@ static class Routines
             var step = orig.DeepClone().AsObject();
             step.Remove("confirm");
             step.Remove("accord");
-            step.Remove("appends");
             if (step["expect"] is JsonObject onDisk) FileExpectation.Unstamp(onDisk);
             var kind = step["kind"]?.GetValue<string>() ?? "";
             if (!AllowedStepFields.TryGetValue(kind, out var kindFields))
@@ -168,6 +167,16 @@ static class Routines
                 step["expect"] = new JsonObject { ["selector"] = step["selector"]!.DeepClone(), ["field"] = "value", ["equals"] = step["option"]?.DeepClone() };
             if (step["expect"] == null && kind == "secondary" && step["action"]?.GetValue<string>() is { } actName && actName is "Expand" or "Collapse")
                 step["expect"] = new JsonObject { ["selector"] = step["selector"]!.DeepClone(), ["field"] = "expanded", ["equals"] = actName == "Expand" };
+
+            // The engine's own expect of an added text is what the field holds then, plus the text (PerformNative): saved as such,
+            // the text alone, never what the field held when the routine was learned.
+            if (step["appends"] != null)
+            {
+                if (step["appends"] is not JsonValue mark || !mark.TryGetValue<bool>(out var appends) || !appends || step["replace"] != null || step["expect"] is not JsonObject added ||
+                    added["field"]?.GetValue<string>() != "value" || !JsonNode.DeepEquals(added["selector"], step["focus"]))
+                    throw new InvalidOperationException($"Step {i}: appends goes only with the engine's own check of an added text");
+                added["equals"] = step["text"]?.DeepClone();
+            }
 
             ValidateExpectation(step["expect"] as JsonObject);
 

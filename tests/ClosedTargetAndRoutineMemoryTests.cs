@@ -128,6 +128,7 @@ public class ClosedTargetAndRoutineMemoryTests
         Assert.True(answer["learned"].S() == "success", all);
         Assert.True(answer["other"].S() == "success" && answer["failed"].S() is "failed" or "unverified", all);
         Assert.True(answer["saved"]!.GetValue<bool>() && !answer["unsaved"]!.GetValue<bool>(), all); // the image could be read: only its destination failed
+        Assert.True(answer["imageKept"].B() && answer["regionKept"].B(), all); // points still land in the image the AI saw
         Assert.True(answer["unreviewed"].S().Contains("needs review", StringComparison.Ordinal), all);
         Assert.True(answer["again"].S() == "success", all);
         Assert.True(answer["replayed"].S() == "success", all);
@@ -165,6 +166,15 @@ public class ClosedTargetAndRoutineMemoryTests
         var result = new JsonObject { ["learned"] = Act("Zone 5", "Zone 5"), ["other"] = Act("Zone 9", null), ["failed"] = Act(null, "Nowhere") };
         Look(Path.Combine(folder, "image.png")); result["saved"] = Directory.GetFiles(folder, "image.*").Length == 1;
         result["unsaved"] = Look(Path.Combine(file, "image.png"), routine: "zone")["result"]?["isError"]?.GetValue<bool>() != true;
+        // A zoom that could not be given back never becomes the image that points are read in.
+        var state = new McpServer.SessionState("claude");
+        void See(string json) { var look = JsonNode.Parse(json)!.AsObject(); look["window"] = lab.Window; if (look.Remove("fails")) look["output_path"] = Path.Combine(file, "image.png"); McpServer.ObserveCompatibleNative(state, look, false); }
+        See("""{"show":"image"}"""); See("""{"region":[0,0,100,100]}""");
+        var (image, region, basis) = (state.Image, state.RegionImage, McpServer.LookMemory(state, lab.Window).Image);
+        var zoomFailed = Record.Exception(() => See("""{"zoom":[0,0,500,500],"fails":true}""")) is IOException;
+        result["imageKept"] = zoomFailed && image != null && ReferenceEquals(image, state.Image) && ReferenceEquals(basis, McpServer.LookMemory(state, lab.Window).Image);
+        var regionFailed = Record.Exception(() => See("""{"region":[0,0,50,50],"routine_info":"absent"}""")) is InvalidOperationException;
+        result["regionKept"] = regionFailed && region != null && ReferenceEquals(region, state.RegionImage);
         result["unreviewed"] = Act(null, "Zone 5");
         result["again"] = Act("Zone 7", "Zone 7");
         Act("Zone 9", null);
