@@ -182,9 +182,9 @@ static partial class McpServer
             {
                 if (args["steps"] is not JsonArray raw || raw.Count == 0) throw new InvalidOperationException("act needs a nonempty steps array");
                 // Normalize/validate the entire definition before any input.
-                steps = new JsonArray(); var moved = state.FocusMovedByTab;
+                steps = new JsonArray(); var retained = state.RetainedFocus; var moved = state.FocusMovedByTab;
                 try { foreach (var n in raw) steps.Add(EngineJson.Node(NormalizeStep(state, observed, n as JsonObject ?? throw new InvalidOperationException("Invalid step"), allowFutureTarget: true, actForeground: Bool(args, "foreground")))); }
-                finally { state.FocusMovedByTab = moved; } // a Tab counts once sent
+                finally { state.RetainedFocus = retained; state.FocusMovedByTab = moved; } // a field or a Tab counts once used
                 if (remember != null)
                 {
                     if (!RoutineLearningAllowed(args)) throw new ActionRefusedException("Saving a routine requires staticUI:true");
