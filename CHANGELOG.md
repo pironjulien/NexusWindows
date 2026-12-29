@@ -11,6 +11,8 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.25.3] - 2026-12-29
+
 ### Fixed
 - Typing, a key, a click in a field or a choice in a list no longer brings a minimized Chromium or Electron application in
   front of you. The step is refused before anything is sent and says to restore the window first, which puts it back behind
@@ -2107,7 +2109,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.25.2...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.25.3...HEAD
+[3.25.3]: https://github.com/pironjulien/NexusWindows/compare/v3.25.2...v3.25.3
 [3.25.2]: https://github.com/pironjulien/NexusWindows/compare/v3.25.1...v3.25.2
 [3.25.1]: https://github.com/pironjulien/NexusWindows/compare/v3.25.0...v3.25.1
 [3.25.0]: https://github.com/pironjulien/NexusWindows/compare/v3.24.0...v3.25.0
