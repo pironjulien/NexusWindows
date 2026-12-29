@@ -420,7 +420,8 @@ of its own (updates come from running get.ps1 or NexusSystem again). DevTools co
   the NexusSystem app), and a short monthly journal (`journal\windows\codex\`: app executable name, action,
   technique, outcome, duration; never typed text, screen text, labels, titles or paths).
 - **Removing it**: run get.ps1 with `-Remove` (declarations removed, engine files deleted), then delete
-  `%USERPROFILE%\.nexus\journal\windows` if you want the journal gone too.
+  `%USERPROFILE%\.nexus\nexus-windows` (saved routines, logs, backups of your AI apps' files) and
+  `%USERPROFILE%\.nexus\journal\windows` (journal) if you want these gone too.
 
 Questions or concerns: open an issue on this repository.
 

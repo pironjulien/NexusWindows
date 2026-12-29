@@ -1268,6 +1268,12 @@ static partial class McpServer
         if (Bool(step, "appends") && target != null && step["expect"] is JsonObject added) added["equals"] = HeldText(target) + Str(step, "text");
         return step["expect"] as JsonObject;
     }
+    // The field a step was done on, or found already as asked, is the one a text without a target goes to next, in the same
+    // batch (NormalizeStep) as in the next call. A step refused before any input changes nothing.
+    static void RetainField(SessionState state, string kind, JsonObject? target)
+    {
+        if (kind is "click" or "setValue" or "typeText" && target != null && Str(target, "role") is "edit" or "document") state.RetainedFocus = SelectorOf(target);
+    }
     static JsonObject PerformNative(SessionState state, JsonObject step, JsonObject snapshot, bool physicalAllowed)
     {
         state.ReadAfterInput = null;
@@ -1329,7 +1335,11 @@ static partial class McpServer
         if (!Bool(step, "confirm")) foreach (var button in underPoint) CheckPermanentDeletion(step, snapshot, button, [button], new(null, false, []));
         if (step["expect"] is JsonObject expect && ExpectationHolds(state, snapshot, expect, ocr: true) && !SpacesDiffer(snapshot, step, target))
         {
-            if (kind == "wait" || AlreadyDone(expect)) return StepResult("already-satisfied", "=", false, true, "Exact state already satisfied; no input sent");
+            if (kind == "wait" || AlreadyDone(expect))
+            {
+                RetainField(state, kind, target);
+                return StepResult("already-satisfied", "=", false, true, "Exact state already satisfied; no input sent");
+            }
             throw new ActionRefusedException(AlreadyTrueRefusal);
         }
         if (kind == "wait")
@@ -1385,8 +1395,8 @@ static partial class McpServer
         {
             request["operation"] = "physical"; request["action"] = "click";
             try { outcome = PhysicalNative(state, request); outcome["realClick"] = "web page control with foreground allowed"; }
-            catch (Exception e) when (Program.InputStarted) { return ProveNative(state, step, snapshot, null, e.Message); }
-            if (kind is "click" && Str(target, "role") is "edit" or "document") state.RetainedFocus = SelectorOf(target!);
+            catch (Exception e) when (Program.InputStarted) { RetainField(state, kind, target); return ProveNative(state, step, snapshot, null, e.Message); }
+            RetainField(state, kind, target);
             return ProveNative(state, step, snapshot, outcome);
         }
         // The step reads the window back right after the gesture: the foreground watch that follows a background gesture
@@ -1418,9 +1428,10 @@ static partial class McpServer
         }
         catch (Exception e) when (Program.InputStarted)
         {
+            RetainField(state, kind, target);
             return NoteForegroundOfFailure(ProveNative(state, step, snapshot, null, e.Message));
         }
-        if (kind is "click" or "setValue" or "typeText" && target != null && Str(target, "role") is "edit" or "document") state.RetainedFocus = SelectorOf(target);
+        RetainField(state, kind, target);
         if (webClick && step["expect"] == null && Str(outcome, "technique") == "background:uia" && WebClickChangedNothing(state, snapshot) is { } unchanged)
             return FinishForegroundWatch(state, outcome, StepResult("sent-unconfirmed", "~", null, false, unchanged, outcome));
         if (qtMenuPid is { } menuPid)

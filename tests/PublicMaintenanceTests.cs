@@ -162,7 +162,7 @@ public sealed class PublicMaintenanceTests
         Assert.Empty(Directory.GetDirectories(home, "stage-*"));
     }
 
-    static async Task<string> RunRemove(string profile)
+    static async Task<string> RunRemove(string profile, int exitCode = 0)
     {
         var start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe"))
         {
@@ -175,9 +175,27 @@ public sealed class PublicMaintenanceTests
         var output = process.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
         var error = process.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
         await process.WaitForExitAsync(TestContext.Current.CancellationToken);
-        Assert.True(process.ExitCode == 0, await error + await output);
+        Assert.True(process.ExitCode == exitCode, await error + await output);
         Assert.Contains("NEXUS_PACK_RESULT", await output);
         return await output;
+    }
+
+    // What the user has beside the program: learned routines, logs, and the backups of the AI apps' files.
+    static Dictionary<string, string> UserFiles(string home)
+    {
+        var files = new Dictionary<string, string>
+        {
+            [Path.Combine(home, "state", "claude", "routines", "test-app.json")] = """{"routines":{"save":{"steps":[]}}}""",
+            [Path.Combine(home, "state", "codex", "logs", "test.jsonl")] = "{}",
+            [Path.Combine(home, "backups", "config.toml.test")] = "# before",
+        };
+        foreach (var (path, text) in files) { Directory.CreateDirectory(Path.GetDirectoryName(path)!); File.WriteAllText(path, text); }
+        return files;
+    }
+    static void AssertOnlyUserFiles(string home, Dictionary<string, string> files)
+    {
+        foreach (var (path, text) in files) Assert.True(File.Exists(path) && File.ReadAllText(path) == text, path);
+        Assert.Equal(["backups", "state"], Directory.GetFileSystemEntries(home).Select(Path.GetFileName).Order(StringComparer.Ordinal));
     }
 
     // -Remove while a session still runs an engine version: that version stays whole (it was deleted file by file
@@ -195,8 +213,8 @@ public sealed class PublicMaintenanceTests
         File.Copy(SelfTest.Engine, Path.Combine(home, "NexusWindows.exe"));
         foreach (var file in new[] { "NexusWindows.Engine.dll", "NexusWindows.Engine.runtimeconfig.json", "NexusWindows.Engine.deps.json" })
             File.Copy(Path.Combine(AppContext.BaseDirectory, file), Path.Combine(home, file));
-        File.Copy(Path.Combine(TestEnvironment.RepositoryRoot, "commun", "garde-fous.json"), Path.Combine(home, "garde-fous.json"));
         File.WriteAllText(Path.Combine(home, "installation.json"), "{\"previous\":true}");
+        var kept = UserFiles(home);
         string Version(char name)
         {
             var folder = Path.Combine(home, "native", new string(name, 64));
@@ -226,10 +244,11 @@ public sealed class PublicMaintenanceTests
         // running is already gone: only the version is left.
         if (launcherStays) foreach (var file in new[] { "NexusWindows.exe", "NexusWindows.dll", "NexusWindows.runtimeconfig.json", "NexusWindows.deps.json" })
             File.Copy(Path.Combine(AppContext.BaseDirectory, file), Path.Combine(home, file), true);
-        else Assert.Equal([Path.Combine(home, "native")], Directory.GetFileSystemEntries(home));
+        else Assert.Equal(["backups", "native", "state"], Directory.GetFileSystemEntries(home).Select(Path.GetFileName).Order(StringComparer.Ordinal));
         Assert.Contains("NexusWindows=removed", await RunRemove(profile));
-        Assert.Empty(Directory.GetFileSystemEntries(home));
+        AssertOnlyUserFiles(home, kept);
         Assert.Contains("NexusWindows=absent", await RunRemove(profile));
+        AssertOnlyUserFiles(home, kept);
     }
 
     // The launcher deleted by hand or by an antivirus: the installed engine removes the declarations, never left behind.
@@ -249,9 +268,33 @@ public sealed class PublicMaintenanceTests
         var codex = Path.Combine(profile, ".codex", "config.toml");
         Directory.CreateDirectory(Path.GetDirectoryName(codex)!);
         File.WriteAllText(codex, $"[mcp_servers.nexus-windows]\ncommand = '{Path.Combine(home, "NexusWindows.exe")}'\nargs = [\"--mcp\", \"--agent\", \"codex\"]\n");
+        var kept = UserFiles(home);
         Assert.Contains("NEXUS_PACK_RESULT", await RunRemove(profile));
         Assert.DoesNotContain("nexus-windows", File.ReadAllText(codex));
-        Assert.Empty(Directory.GetFileSystemEntries(home));
+        AssertOnlyUserFiles(home, kept);
+    }
+
+    // Nothing left that can remove the declarations: said as a failure, at each run, and nothing is deleted.
+    // The launcher alone cannot do it either.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Remove_without_an_engine_fails_and_keeps_what_is_there(bool launcherStays)
+    {
+        var profile = Path.Combine(TestEnvironment.SharedHome, "remove-" + Guid.NewGuid().ToString("N"), "profile");
+        var home = Path.Combine(profile, ".nexus", "nexus-windows");
+        Directory.CreateDirectory(home);
+        if (launcherStays) foreach (var file in new[] { "NexusWindows.exe", "NexusWindows.dll", "NexusWindows.runtimeconfig.json", "NexusWindows.deps.json" })
+            File.Copy(Path.Combine(AppContext.BaseDirectory, file), Path.Combine(home, file));
+        var manifest = Path.Combine(home, "installation.json");
+        File.WriteAllText(manifest, new JsonObject { ["NativeExecutable"] = Path.Combine(home, "native", new string('a', 64), "NexusWindows.exe") }.ToJsonString());
+        for (var run = 0; run < 2; run++)
+        {
+            var output = await RunRemove(profile, exitCode: 1);
+            Assert.Contains("NexusWindows=failed", output);
+            if (!launcherStays) Assert.Contains("may still be declared", output); // else the launcher says what it misses
+            Assert.True(File.Exists(manifest));
+        }
     }
 
     // NexusFree 1.3.3's failure (07/11): its update renamed the running single-file engine aside and wrote the new

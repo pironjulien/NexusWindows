@@ -36,7 +36,8 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
   line dozens of times.
 - `get.ps1 -Remove` run again after a first run with a session open finishes the removal; it failed each time, or
   answered « not installed » with an engine version left on disk. When the launcher is missing, the installed engine removes
-  the declarations.
+  the declarations; when the engine is missing too, the run fails and deletes nothing, instead of answering « removed ».
+- `get.ps1 -Remove` keeps your saved routines, your logs and the backups of your AI apps' files, as it said; it deleted them.
 - Two sessions of the same AI writing in the journal at the same moment no longer lose a line.
 - A dialog closed by its own gesture in front (Escape, Enter, OK): your window comes back in front; the application's main
   window stayed there.
@@ -56,6 +57,7 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 - After a Tab, a text without a target goes to the field that now holds the focus, in the same batch or the next one, and
   the answer names it; it was added to the field typed before the Tab. A Tab refused after other keys of its sequence changes
   nothing.
+- A text without a target goes to the last field used in the next `act` too when that field already held what was asked (`=`).
 - `typeText` with the real keyboard (`foreground:true`) adds its text at the end of the field, no longer in the middle.
 - With the mouse buttons swapped in Windows (left-handed), real clicks and drags use the button asked for.
 - Routines: `check`, `uncheck` and `select` aimed at by name can be saved, and a parameter may carry an accent (`{{prénom}}`).

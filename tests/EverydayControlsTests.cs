@@ -206,6 +206,10 @@ public class EverydayControlsTests
         Assert.True(report["twice"].S() == "✓✓✓", report.ToJsonString());
         Assert.True(report["tabbed"].S() == "✓~✓", report.ToJsonString());
         Assert.True(report["next act"].S() == "✓", report.ToJsonString());
+        // The field a step names is the one in use, whether that step had to write in it or not; a batch refused as a whole changes nothing.
+        Assert.True(report["same batch"].S() == "✓=✓", report.ToJsonString());
+        Assert.True(report["other field"].S() == "✓" && report["already so"].S() == "=" && report["after already so"].S() == "✓", report.ToJsonString());
+        Assert.True(report["refused batch"].S().StartsWith(" {", StringComparison.Ordinal) && report["after refused batch"].S() == "✓", report.ToJsonString());
         Assert.True(report["learned"].S() == "✓✓✓" && report["replayed"].S() == "✓✓✓", report.ToJsonString());
     }
 
@@ -221,13 +225,13 @@ public class EverydayControlsTests
             using var server = new McpStdioTests.Server(["--mcp", "--agent", "claude"]);
             server.Rpc("initialize", new { protocolVersion = "2025-06-18", capabilities = new { }, clientInfo = new { name = "everyday-batches-test", version = "1" } });
             var window = lab.Windows["form"]!.GetValue<long>();
-            void Act(string name, string told, params object[] steps) => Send(name, told, new { window, steps, fallback = false });
-            void Send(string name, string told, object arguments)
+            void Act(string name, string? told, params object[] steps) => Send(name, told, new { window, steps, fallback = false });
+            void Send(string name, string? told, object arguments)
             {
                 server.Rpc("tools/call", new { name = "look", arguments = new { window } });
                 lab.Clear();
                 var reply = SelfTest.Data(server.Rpc("tools/call", new { name = "act", arguments }));
-                for (var clock = Stopwatch.StartNew(); !lab.Told().Contains(told) && clock.ElapsedMilliseconds < 2000; Thread.Sleep(20)) { }
+                for (var clock = Stopwatch.StartNew(); (told == null || !lab.Told().Contains(told)) && clock.ElapsedMilliseconds < (told == null ? 300 : 2000); Thread.Sleep(20)) { }
                 var marks = string.Concat((reply["steps"] as JsonArray ?? []).Select(s => s!["mark"].S()));
                 result[name] = lab.Told().LastOrDefault() == told ? marks : $"{marks} {reply.ToJsonString()} told: {string.Join(" | ", lab.Told())}";
             }
@@ -238,6 +242,14 @@ public class EverydayControlsTests
             Act("tabbed", "Last=0034", new { kind = "typeText", target = "edit:First", text = "Anna" }, new { kind = "key", key = "tab" }, new { kind = "typeText", text = "34" });
             // The field reached by the Tab is now the one in use.
             Act("next act", "Last=00345", new { kind = "typeText", text = "5" });
+            object First(string text) => new { kind = "typeText", target = "edit:First", text };
+            object Same(string value) => new { kind = "setValue", target = "edit:Last", value };
+            Act("same batch", "Last=003456", First("a"), Same("00345"), new { kind = "typeText", text = "6" });
+            Act("other field", "First=Annaab", First("b"));
+            Act("already so", null, Same("003456"));
+            Act("after already so", "Last=0034567", new { kind = "typeText", text = "7" });
+            Act("refused batch", "refused", First("c"), new { kind = "setValue", value = "no field" });
+            Act("after refused batch", "Last=00345678", new { kind = "typeText", text = "8" });
             // A routine that adds two texts to one field: learned, then replayed.
             var added = new { kind = "typeText", target = "edit:Last", text = "{{a}}" };
             Send("learned", "Last=AB", new { window, steps = new object[] { clear, added, new { kind = "typeText", target = "edit:Last", text = "{{b}}" } }, remember = "two", @params = new { a = "A", b = "B" }, fallback = false });

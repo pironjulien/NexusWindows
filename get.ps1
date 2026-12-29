@@ -2,7 +2,8 @@
 # install (no Python, no Node.js, no .NET: the engine is self-contained). Attached to each release with SHA256SUMS.txt
 # and its build provenance; download it as a file, check its SHA-256, then run it as a file:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File .\get.ps1
-# Remove it (declarations removed, files deleted once no session uses them): the same with -Remove.
+# Remove it (declarations removed, files deleted once no session uses them; your routines, logs and the backups of the AI
+# apps' files stay): the same with -Remove.
 #
 # It downloads NexusWindows-win-x64.zip or NexusWindows-win-arm64.zip (this PC's architecture) from the latest
 # release, checks it against the release's SHA256SUMS.txt (its build provenance can be checked with
@@ -258,16 +259,23 @@ function Install-NexusWindows {
 
 function Remove-NexusWindows {
     $manifest = Join-Path $Home_ 'installation.json'
+    # Only what an installation puts there: everything else (state with the learned routines and the logs, backups) is the
+    # user's. installation.json first: without it, the next run knows that the declarations are already removed.
+    $installed = @(Get-ChildItem -LiteralPath $Home_ -Force -ErrorAction SilentlyContinue | Where-Object {
+        $_.Name -in 'native', 'build', 'launcher' -or $_.Name -like 'installation.json*' -or $_.Name -like 'NexusWindows.*' -or $_.Name -like 'stage-*' -or $_.Name -like '.prune-*'
+    } | Sort-Object { $_.Name -ne 'installation.json' })
     # An earlier -Remove may have removed the launcher and left only an engine version in use.
-    $leftovers = @(Get-ChildItem -LiteralPath $Home_ -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -in 'native', 'installation.json' -or $_.Name -like 'NexusWindows.exe.old-*' })
-    if (-not (Test-Path -LiteralPath $Stable) -and -not $leftovers) { Say 'NexusWindows is not installed.'; return [pscustomobject]@{ Code = 0; Result = @('NEXUS_PACK_RESULT NexusWindows=absent') } }
+    if (-not $installed) { Say 'NexusWindows is not installed.'; return [pscustomobject]@{ Code = 0; Result = @('NEXUS_PACK_RESULT NexusWindows=absent') } }
     # Without installation.json, an earlier -Remove already removed the declarations and left only files in use: the
     # launcher, which needs that file, could no longer run.
     # Without the launcher, the installed engine removes the declarations itself.
     $registrar = $Stable
     if (-not (Test-Path -LiteralPath $Stable) -and (Test-Path -LiteralPath $manifest -PathType Leaf)) { $registrar = [string](Get-Content -LiteralPath $manifest -Raw -Encoding UTF8 | ConvertFrom-Json).NativeExecutable }
-    if ((Test-Path -LiteralPath $manifest -PathType Leaf) -and $registrar -and (Test-Path -LiteralPath $registrar -PathType Leaf)) {
-        $removed = Invoke-Register @('--register', 'all', '--remove') $registrar
+    if (Test-Path -LiteralPath $manifest -PathType Leaf) {
+        $removed = if ($registrar -and (Test-Path -LiteralPath $registrar -PathType Leaf)) { Invoke-Register @('--register', 'all', '--remove') $registrar }
+        if (-not $removed -or ($removed.Code -and -not $removed.Result)) {
+            throw 'Not removed: no working launcher or engine is left, so NexusWindows may still be declared in your AI apps. Run get.ps1 without -Remove to put them back, then with -Remove.'
+        }
         if ($removed.Code) { return $removed }
     } else { $removed = [pscustomobject]@{ Code = 0; Result = @('NEXUS_PACK_RESULT NexusWindows=removed') } }
     # Files still used by a running session stay until the next run; everything else goes. An engine version goes
@@ -276,8 +284,8 @@ function Remove-NexusWindows {
     # installation was left with a folder that was neither usable nor replaced. (Renaming the folder aside first
     # protects nothing: Windows 11 renames a folder whose executable is running.)
     $versions = Join-Path $Home_ 'native'
-    $items = @(Get-ChildItem -LiteralPath $Home_ -Force | Where-Object { $_.FullName -ne $versions })
-    if (Test-Path -LiteralPath $versions -PathType Container) { $items = @(Get-ChildItem -LiteralPath $versions -Force) + $items }
+    $items = @($installed | Where-Object { $_.FullName -ne $versions })
+    if (Test-Path -LiteralPath $versions -PathType Container) { $items += @(Get-ChildItem -LiteralPath $versions -Force) }
     foreach ($item in $items) {
         try {
             $engine = Join-Path $item.FullName 'NexusWindows.exe'
@@ -286,7 +294,7 @@ function Remove-NexusWindows {
         } catch { Say "Still in use (removed later): $($item.Name)" Yellow }
     }
     if ((Test-Path -LiteralPath $versions -PathType Container) -and -not @(Get-ChildItem -LiteralPath $versions -Force).Count) { [IO.Directory]::Delete($versions) }
-    Say 'NexusWindows removed. Your routines and logs stay in %USERPROFILE%\.nexus.' Green
+    Say 'NexusWindows removed. Your routines, logs and the backups of your AI apps'' files stay in %USERPROFILE%\.nexus.' Green
     return $removed
 }
 
