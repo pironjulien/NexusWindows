@@ -127,6 +127,18 @@ public class ForegroundAndCaptureFixesTests
         finally { ChromiumInput.LastTaken = false; ChromiumInput.LastGiveBack = null; }
     }
 
+    [DllImport("user32.dll")] static extern bool RedrawWindow(nint window, nint area, nint region, uint flags);
+    [DllImport("dwmapi.dll")] static extern int DwmFlush();
+
+    // Windows composes a new window a moment after its creation: read at once, it is still black more than one time
+    // in two (measured on 30/12/2026: 1,124 windows out of 1,950). Drawn now, then composed.
+    static void WaitUntilComposed(nint window)
+    {
+        Assert.True(RedrawWindow(window, 0, 0, 0x0001 /* INVALIDATE */ | 0x0004 /* ERASE */ | 0x0100 /* UPDATENOW */ | 0x0400 /* FRAME */));
+        Win32.GdiFlush();
+        for (var frame = 0; frame < 2; frame++) _ = DwmFlush();
+    }
+
     const string ChildVariable = "NEXUS_FOREGROUND_CAPTURE_REPORT";
 
     // The windows of the next checks have to be shown: on a desktop of their own, never the user's.
@@ -159,6 +171,7 @@ public class ForegroundAndCaptureFixesTests
         var minimized = CreateWindowExW(0, "STATIC", "minimized", WS_OVERLAPPEDWINDOW | WS_VISIBLE | WS_MINIMIZE, 0, 0, 100, 100, 0, 0, 0, 0);
         try
         {
+            WaitUntilComposed(document);
             OtherDesktop.WriteReport(report, new JsonObject
             {
                 ["documentRead"] = Capture.Fingerprint(document) != null, ["unpaintedPrint"] = Capture.Fingerprint(unpainted) != null,
