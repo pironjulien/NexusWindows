@@ -11,6 +11,14 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.25.4] - 2026-12-30
+
+### Fixed
+- A click on a page's button that opens a menu or a panel is `✓` once the button reads open. Its state was read too early, before
+  the page published it, and the click came back `~`.
+- A click on such a button already open closes its menu, as a person's click does. It failed with « Operation is not valid due to
+  the current state of the object ».
+
 ## [3.25.3] - 2026-12-29
 
 ### Fixed
@@ -2109,7 +2117,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.25.3...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.25.4...HEAD
+[3.25.4]: https://github.com/pironjulien/NexusWindows/compare/v3.25.3...v3.25.4
 [3.25.3]: https://github.com/pironjulien/NexusWindows/compare/v3.25.2...v3.25.3
 [3.25.2]: https://github.com/pironjulien/NexusWindows/compare/v3.25.1...v3.25.2
 [3.25.1]: https://github.com/pironjulien/NexusWindows/compare/v3.25.0...v3.25.1

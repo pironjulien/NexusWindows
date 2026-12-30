@@ -342,15 +342,29 @@ static partial class ComWorker
         "browserDefault" => BrowserDefaultAction(window, element, runtimeId, openOnly: false),
         "browserExpand" => BrowserDefaultAction(window, element, runtimeId, openOnly: true),
         "select" => WithPattern<Outcome?>(element, ComUia.SelectionItemPatternId, p => Select(p), () => null),
-        // A button that only opens its popup (Edge's settings select-trigger, aria-haspopup): clicked means expanded.
-        "expand" => WithPattern<Outcome?>(element, ComUia.ExpandCollapsePatternId, p => { BeforeAct(); WithErrorCode(() => ComUia.CallSlot(p, 3)); return new(Uia, "ExpandCollapse.Expand" + OpensPopup, EffectAfterCall(ComUia.ReadInt(p, 5) is 1 or 2)); }, () => null),
+        "expand" => WithPattern<Outcome?>(element, ComUia.ExpandCollapsePatternId, p => ClickExpandable(() => ComUia.ReadInt(p, 5), slot => { BeforeAct(); WithErrorCode(() => ComUia.CallSlot(p, slot)); }), () => null),
         _ => null,
     });
     // A Chromium browser's own button pressed through its MSAA default action (ComUia.ChromiumDoDefaultAction). On one
     // that opens a popup (an extension's menu), its ExpandCollapse state is read back: expanded proves the popup opened.
     // Chrome shows an extension's menu once its page has loaded, so that proof is waited for longer than a native menu's.
     internal const int PopupOpenWaitMs = 2000;
-    internal const string OpensPopup = " (button opening its popup)";
+    internal const string OpensPopup = " (button opening its popup)", ClosesPopup = " (button closing its popup)";
+    // A button that only opens and closes its popup (Edge's settings select-trigger, aria-haspopup, aria-expanded): clicked
+    // means the other state. One already open is collapsed, as a person's click does: Expand on it is refused by Chromium
+    // (0x80131509), and the click failed. The page publishes its new state a moment after the call, hence the wait
+    // (30/12/2026: read at once, a menu that had opened was reported as unproven).
+    internal static Outcome ClickExpandable(Func<int> state, Action<int> call)
+    {
+        var open = state() is 1;
+        call(open ? 4 : 3);
+        for (var clock = Stopwatch.StartNew(); ; Thread.Sleep(20))
+        {
+            var reached = open ? state() is 0 : state() is 1 or 2;
+            if (reached || clock.ElapsedMilliseconds >= ExpandWaitMs)
+                return new(Uia, open ? "ExpandCollapse.Collapse" + ClosesPopup : "ExpandCollapse.Expand" + OpensPopup, EffectAfterCall(reached));
+        }
+    }
     // openOnly (an expand step): pressed only while the live state reads collapsed, so an open menu is never toggled shut.
     internal const string AlreadyOpen = "popup already open: nothing sent";
     static Outcome? BrowserDefaultAction(nint window, nint element, int[] runtimeId, bool openOnly)

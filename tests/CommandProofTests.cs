@@ -71,6 +71,22 @@ public class CommandProofTests
         }
     }
 
+    [Theory]
+    [InlineData(0, 1, 3, "applied", ComWorker.OpensPopup)]
+    [InlineData(0, 2, 3, "applied", ComWorker.OpensPopup)]
+    [InlineData(0, 0, 3, "sent", ComWorker.OpensPopup)]
+    [InlineData(1, 0, 4, "applied", ComWorker.ClosesPopup)]
+    [InlineData(1, 1, 4, "sent", ComWorker.ClosesPopup)]
+    public void A_button_with_a_popup_is_clicked_once_to_its_other_state(int before, int after, int slot, string effect, string kind)
+    {
+        var calls = new List<int>(); var reads = 0;
+        // The new state shows on the third read after the call only.
+        var outcome = ComWorker.ClickExpandable(() => calls.Count > 0 && ++reads >= 3 ? after : before, calls.Add);
+        Assert.Equal([slot], calls);
+        Assert.Equal(effect, outcome.Effect);
+        Assert.EndsWith(kind, outcome.Mechanism);
+    }
+
     // 16/12/2026 (WindowsAgentArena rehearsals): an Invoked event or a handled command says the control received the click,
     // not what the click did (Clock's search suggestion: ✓ « Invoked », no city added). They are « ~ » with their own
     // message; only a state read back (Toggle, SelectionItem) proves a click without expect.

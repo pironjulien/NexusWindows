@@ -40,7 +40,7 @@ public partial class ChromeExtensionMenuTests
     {
         readonly Process process;
         public readonly long Window;
-        public ChromiumLab(string chrome)
+        public ChromiumLab(string chrome, string page = "about:blank")
         {
             var profile = Path.Combine(TestEnvironment.SharedHome, "chromium-lab-" + Guid.NewGuid().ToString("N")[..8]);
             Directory.CreateDirectory(Path.Combine(profile, "Default"));
@@ -49,7 +49,7 @@ public partial class ChromeExtensionMenuTests
             var start = new ProcessStartInfo(chrome) { UseShellExecute = false, CreateNoWindow = true };
             foreach (var argument in new[] { "--user-data-dir=" + profile, "--load-extension=" + Extension,
                 "--no-first-run", "--no-default-browser-check", "--disable-sync", "--disable-features=CalculateNativeWinOcclusion", "--force-renderer-accessibility",
-                "--window-position=-32000,-32000", "--window-size=900,600", "about:blank" })
+                "--window-position=-32000,-32000", "--window-size=900,600", page })
                 start.ArgumentList.Add(argument);
             start.RedirectStandardError = true; // Chromium's own log lines, kept out of the test output
             process = Process.Start(start)!;
@@ -110,11 +110,11 @@ public partial class ChromeExtensionMenuTests
     static int IndexOf(JsonObject look, string name, string role) =>
         look["elements"]!.AsArray().First(e => e!["name"]?.GetValue<string>() == name && e["role"]!.GetValue<string>() == role)!["index"]!.GetValue<int>();
 
-    static (McpStdioTests.Server Server, ChromiumLab Lab) Start()
+    static (McpStdioTests.Server Server, ChromiumLab Lab) Start(string page = "about:blank")
     {
         var chrome = Chromium();
         Assert.SkipWhen(chrome is null, "No Chromium for testing (Playwright's) on this PC.");
-        var lab = new ChromiumLab(chrome!);
+        var lab = new ChromiumLab(chrome!, page);
         try
         {
             var server = new McpStdioTests.Server(["--mcp", "--agent", "claude"]);
@@ -169,6 +169,34 @@ public partial class ChromeExtensionMenuTests
         Assert.True(again["status"]!.GetValue<string>() is "verified" or "already-satisfied", again.ToJsonString());
         Assert.Equal(menu, still);
         if (watched) AssertSameForeground(foreground, lab);
+    }
+
+    // 30/12/2026: a page button that carries its own expanded state came back « ~ » although that state had changed, and a
+    // click on it once open failed (Expand refused, 0x80131509).
+    [Fact]
+    public void A_page_button_that_says_it_opened_proves_its_click_and_one_that_does_not_stays_unproven()
+    {
+        Assert.SkipWhen(Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true", "Live windows: run on a desktop (test.ps1).");
+        const string page = "data:text/html,<title>Lab</title><button aria-expanded=false onclick=\"this.ariaExpanded=this.ariaExpanded!='true'\">Opens</button>" +
+            "<button aria-expanded=false onclick=\"document.querySelector('p').textContent='changed'\">Mute</button><p>text</p>";
+        var (server, lab) = Start(page);
+        using var _s = server; using var _l = lab;
+        JsonObject Click(string name)
+        {
+            var look = Look(server, lab.Window, name);
+            var reply = Structured(server.Rpc("tools/call", new { name = "act", arguments = new
+            {
+                window = lab.Window, observation = look["observation"]!.GetValue<string>(), then = "none",
+                steps = new object[] { new { kind = "click", target = $"[{IndexOf(look, name, "button")}]", fallback = false } },
+            } }));
+            return (reply["steps"] as JsonArray)?[0] as JsonObject ?? throw new Xunit.Sdk.XunitException(reply.ToJsonString());
+        }
+        var opened = Click("Opens");
+        Assert.True(opened["status"]!.GetValue<string>() == "verified", opened.ToJsonString());
+        var closed = Click("Opens");
+        Assert.True(closed["status"]!.GetValue<string>() == "verified", closed.ToJsonString());
+        var mute = Click("Mute"); // the page changed, the button did not
+        Assert.True(mute["status"]!.GetValue<string>() == "sent-unconfirmed", mute.ToJsonString());
     }
 
     [Fact]
