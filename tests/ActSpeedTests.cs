@@ -149,10 +149,12 @@ public class ActSpeedTests
         };
         var slow = new List<string>();
         foreach (var (name, step, evt) in tasks)
-        for (var attempt = 1; attempt <= 3; attempt++)
+        for (int attempt = 1, i = 0; attempt <= 3; attempt++)
         {
             var looks = new List<long>(); var acts = new List<long>();
-            for (var i = 0; i < 7; i++)
+            // i goes on from one measure to the next: seven gestures end on the state of the first, and a second measure
+            // that started at 0 again asked for a state already there (« = », no input), a failure on every loaded PC.
+            for (var run = 0; run < 7; run++, i++)
             {
                 var seen = lab.Count(evt(i));
                 var clock = Stopwatch.StartNew();
