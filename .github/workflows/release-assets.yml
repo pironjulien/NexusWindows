@@ -97,7 +97,7 @@ jobs:
       contents: write
       id-token: write
       attestations: write
-    uses: pironjulien/NexusSystem/.github/workflows/product-dev-release.yml@7a8d2f3b46cc00d7539b862acf1bec6333edf7e6  # v1.12.27
+    uses: pironjulien/NexusSystem/.github/workflows/product-dev-release.yml@cb290536ee414cade8b580368504cbea37b77a74  # v1.12.29
     with:
       product: NexusWindows
       version: ${{ needs.build.outputs.version }}
@@ -112,7 +112,7 @@ jobs:
       actions: read  # the commit's checks, read before anything is published
       checks: read
       statuses: read
-    uses: pironjulien/NexusSystem/.github/workflows/product-promote.yml@7a8d2f3b46cc00d7539b862acf1bec6333edf7e6  # v1.12.27
+    uses: pironjulien/NexusSystem/.github/workflows/product-promote.yml@cb290536ee414cade8b580368504cbea37b77a74  # v1.12.29
     with:
       product: NexusWindows
       promote: ${{ inputs.promote || needs.dev.outputs.tag }}
