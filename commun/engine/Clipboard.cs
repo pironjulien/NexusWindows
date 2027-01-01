@@ -42,7 +42,7 @@ static partial class Clipboard
     static readonly HashSet<uint> NotMemory = [2, 3, 9, 14, 0x80, 0x82, 0x83, 0x8E];
     public const int LendMs = 61_800;
     static readonly object Gate = new();
-    static List<(uint Format, byte[] Bytes)>? lent; static uint lentSequence; static string? lentText; static Os? lentOs; static Timer? giveBack;
+    static List<(uint Format, byte[] Bytes)>? lent; static uint lentSequence; static string? lentText; static Os? lentOs; static object? lentOwner; static long lentUntil; static Timer? giveBack;
 
     static readonly uint Exclude = RegisterClipboardFormatW("ExcludeClipboardContentFromMonitorProcessing");
     static readonly uint History = RegisterClipboardFormatW("CanIncludeInClipboardHistory");
@@ -139,11 +139,27 @@ static partial class Clipboard
     static readonly Os Real = new(Open, () => CloseClipboard(), EmptyClipboard, Put, GetClipboardSequenceNumber, Keep, Text,
         () => IsClipboardFormatAvailable(Exclude) || Denied(History));
     internal static int RetryMs = 2_000;
+    internal static Func<long> Clock = () => Environment.TickCount64; // replaced in the tests
     const int MaxRetries = 10;
     static int retries;
     internal static bool Lending { get { lock (Gate) return lent != null; } }
-    /// <summary>The task's text while the clipboard is lent, null otherwise.</summary>
-    internal static string? LentText { get { lock (Gate) return lent != null ? lentText : null; } }
+    /// <summary>The task's text while the clipboard is lent to this conversation, null otherwise.</summary>
+    internal static string? LentText(object owner) { lock (Gate) return LentBy(owner) ? lentText : null; }
+    /// <summary>Whether this conversation (its SessionState) lent the clipboard its text.</summary>
+    internal static bool LentBy(object owner) { lock (Gate) return lent != null && lentOwner == owner; }
+    /// <summary>Another conversation of this server (McpConversations.cs) has its text in the clipboard: read, written over or
+    /// pasted, it would reach the wrong task; copied over, that task would paste the copy. A copy the user made since has
+    /// already ended that loan. Past its time, a loan whose give-back failed is tried once more instead: its own conversation
+    /// may be over, and the timer gives up after a few tries.</summary>
+    internal static void RequireNotLentElsewhere(object? owner)
+    {
+        lock (Gate)
+        {
+            if (lent == null || lentOwner == null || lentOwner == owner || lentOs!.Sequence() != lentSequence) return;
+            if (Overdue) try { Restore(lentOs); return; } catch (InvalidOperationException) { /* Still not given back: refused below. */ }
+            throw new ActionRefusedException("The clipboard holds the text of another conversation for a minute at most; nothing was read, written, copied or pasted. Try again then");
+        }
+    }
 
     static void Arm(Os os, int delay)
     {
@@ -151,14 +167,15 @@ static partial class Clipboard
         giveBack = new Timer(_ => { try { Restore(os); } catch { /* Restore keeps the loan and arms the next try itself. */ } }, null, delay, Timeout.Infinite);
     }
 
-    public static JsonObject Write(string text) => Write(text, Real);
+    public static JsonObject Write(string text, object owner) => Write(text, Real, owner);
 
-    internal static JsonObject Write(string text, Os os)
+    internal static JsonObject Write(string text, Os os, object? owner = null)
     {
         if (text.Length > MaxText) throw new ActionRefusedException($"Text longer than {MaxText} characters; nothing was written");
         EmergencyStop.ThrowIfStopped();
         lock (Gate)
         {
+            RequireNotLentElsewhere(owner);
             var verified = false; var written = false;
             os.Open();
             try
@@ -174,6 +191,7 @@ static partial class Clipboard
                     lent = os.Keep() ?? throw new GuardRailException("The user's clipboard holds content that cannot be set aside and given back; nothing was written");
                     lentOs = os;
                 }
+                lentOwner = owner; lentUntil = Clock() + LendMs;
                 if (!os.Empty()) throw new InvalidOperationException("The clipboard could not be emptied; nothing was written");
                 os.Put(CfUnicodeText, System.Text.Encoding.Unicode.GetBytes(text + "\0"));
                 verified = os.Text() == text;
@@ -217,7 +235,14 @@ static partial class Clipboard
     // arms another try (it was dropped at the first failure, and the user's content with it).
     public static JsonObject Restore() => Restore(Real);
     /// <summary>The same, once the task's text has been pasted; null when that text is no longer the one lent.</summary>
-    internal static JsonObject? RestorePasted(string text) { lock (Gate) return lent != null && lentText == text ? Restore(lentOs!) : null; }
+    internal static JsonObject? RestorePasted(string text, object owner) { lock (Gate) return Returnable(owner) && lentText == text ? Restore(lentOs!) : null; }
+    /// <summary>The end of this conversation's own loan; another conversation's goes on.</summary>
+    internal static JsonObject RestoreFor(object owner)
+    {
+        lock (Gate) return Returnable(owner) ? Restore(lentOs!) : new JsonObject { ["status"] = "nothing-lent" };
+    }
+    static bool Overdue => Clock() >= lentUntil;
+    static bool Returnable(object owner) => lent != null && (lentOwner == null || lentOwner == owner || Overdue);
 
     internal static JsonObject Restore(Os os)
     {
@@ -237,6 +262,7 @@ static partial class Clipboard
                         return new JsonObject { ["status"] = "kept-newer-copy", ["note"] = "The clipboard changed after the task's text; that newer content stays." };
                     }
                     if (!os.Empty()) throw new InvalidOperationException("The clipboard could not be emptied; the user's content was not given back");
+                    lentOwner = null; // the task's text is gone: no conversation waits for it, even if a format is refused below
                     foreach (var (format, bytes) in lent) os.Put(format, bytes);
                 }
                 finally { if (lent != null) lentText = os.Text(); os.Close(); }

@@ -34,8 +34,9 @@ static partial class ChromiumInput
     public static int TextBudget { get; set; } = McpTextBudget;
     static readonly HashSet<uint> Primed = new();
     // The processes the user agreed to let in front (foreground:true), apart from Primed: a first input that went without
-    // asking, because it could not take the foreground, is no yes for a browser's own menu item.
-    static readonly HashSet<uint> Agreed = new();
+    // asking, because it could not take the foreground, is no yes for a browser's own menu item. The set of the conversation
+    // whose call runs (McpServer.CallTool): a yes given in one conversation is none in another.
+    internal static HashSet<uint> Agreed { get; set; } = [];
     [ThreadStatic] static bool firstActivationAgreed;
     /// <summary>The user's yes (foreground:true) for the calls inside the scope: a first simulated activation may go.</summary>
     internal static IDisposable AgreeFirstActivation(bool agreed) { var was = firstActivationAgreed; firstActivationAgreed = agreed; return new Restore(() => firstActivationAgreed = was); }

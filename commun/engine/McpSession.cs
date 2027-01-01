@@ -1096,6 +1096,7 @@ static partial class McpServer
             foreach (var said in new[] { Str(slider, "name"), Str(slider, "description"), inside })
                 if (GestureLabels.SlidesTo(said) is { Length: > 0 } command) triggers.Add(new JsonObject { ["role"] = "button", ["name"] = command });
         }
+        if (kind is "click" or "menu" && triggers.Any(UsesClipboard)) Clipboard.RequireNotLentElsewhere(state);
         // Deleting for good (audit of 21/12/2026: Shift+Delete, then « Oui » on « Voulez-vous vraiment supprimer ce fichier de
         // façon permanente ? », went out without confirm; neither carries a word of the policy).
         if (!Bool(step, "confirm")) CheckPermanentDeletion(step, observation, target, triggers, receivers);

@@ -252,6 +252,118 @@ public sealed class ClipboardLoanTests
         Clipboard.Restore(clipboard.Os);
     }
 
+    // Codex and Antigravity share one server between their conversations (McpConversations.cs).
+    [Fact]
+    public void A_conversation_neither_reads_replaces_nor_ends_the_loan_of_another_one()
+    {
+        var clipboard = new Fake();
+        object mine = new McpServer.SessionState("codex"), theirs = new McpServer.SessionState("codex");
+        Clipboard.Write("mine", clipboard.Os, mine);
+        Assert.Throws<ActionRefusedException>(() => Clipboard.RequireNotLentElsewhere(theirs));
+        Assert.Throws<ActionRefusedException>(() => Clipboard.Write("theirs", clipboard.Os, theirs));
+        Assert.Equal("nothing-lent", Status(Clipboard.RestoreFor(theirs)));
+        Assert.Null(Clipboard.RestorePasted("mine", theirs));
+        Assert.Equal((null, "mine"), (Clipboard.LentText(theirs), Clipboard.LentText(mine)));
+        Assert.Equal("mine", clipboard.Text);
+        // Its own conversation goes on as before: written again, given back; then the clipboard is free for the other one.
+        Clipboard.RequireNotLentElsewhere(mine);
+        Assert.Equal("verified", Status(Clipboard.Write("mine again", clipboard.Os, mine)));
+        Assert.Equal("given-back", Status(Clipboard.RestoreFor(mine)));
+        Assert.Equal("user", clipboard.Text);
+        Clipboard.Write("theirs", clipboard.Os, theirs);
+        // A copy the user made since ends the loan: nobody waits for it.
+        clipboard.Content = [(UnicodeText, Bytes("newer"))]; clipboard.Sequence++;
+        Clipboard.RequireNotLentElsewhere(mine);
+        Assert.Equal("verified", Status(Clipboard.Write("mine", clipboard.Os, mine)));
+        Assert.Equal("given-back", Status(Clipboard.RestoreFor(mine)));
+        Assert.Equal("newer", clipboard.Text);
+    }
+
+    // A give-back that failed until no further try was armed left the other conversations refused for as long as it lasted.
+    [Fact]
+    public void Past_its_time_a_loan_that_could_not_be_given_back_is_ended_by_any_conversation()
+    {
+        object mine = new McpServer.SessionState("codex"), theirs = new McpServer.SessionState("codex");
+        var (clock, now) = (Clipboard.Clock, 0L);
+        Clipboard.Clock = () => now;
+        try
+        {
+            foreach (var ending in new[] { "write", "restore", "read or paste" })
+            {
+                var clipboard = new Fake();
+                Clipboard.Write("mine", clipboard.Os, mine);
+                now += Clipboard.LendMs;
+                clipboard.OpenFailures = int.MaxValue; // another application holds the clipboard for longer than every retry
+                for (var attempt = 0; attempt < 12; attempt++) Assert.Throws<InvalidOperationException>(() => Clipboard.Restore(clipboard.Os));
+                // Still impossible to give back: the text of the other conversation is still there.
+                Assert.Throws<ActionRefusedException>(() => Clipboard.Write("theirs", clipboard.Os, theirs));
+                Assert.Equal("mine", clipboard.Text);
+                clipboard.OpenFailures = 0;
+                if (ending == "write")
+                {
+                    Assert.Equal("verified", Status(Clipboard.Write("theirs", clipboard.Os, theirs)));
+                    Assert.Equal("theirs", Clipboard.LentText(theirs));
+                    Assert.Throws<ActionRefusedException>(() => Clipboard.RequireNotLentElsewhere(mine)); // a loan of its own, with its own minute
+                }
+                if (ending == "read or paste") Clipboard.RequireNotLentElsewhere(theirs); else Assert.Equal("given-back", Status(Clipboard.RestoreFor(theirs)));
+                Assert.Equal("user", clipboard.Text);
+                Assert.False(Clipboard.Lending);
+            }
+        }
+        finally { Clipboard.Clock = clock; }
+    }
+
+    [Fact]
+    public void A_give_back_refused_once_the_text_is_gone_holds_no_other_conversation()
+    {
+        var clipboard = new Fake();
+        object mine = new McpServer.SessionState("codex"), theirs = new McpServer.SessionState("codex");
+        Clipboard.Write("mine", clipboard.Os, mine);
+        clipboard.PutFailures = 1; // emptied, then a format of the user's refused
+        Assert.Throws<InvalidOperationException>(() => Clipboard.RestoreFor(mine));
+        Clipboard.RequireNotLentElsewhere(theirs);
+        Assert.Equal("verified", Status(Clipboard.Write("theirs", clipboard.Os, theirs)));
+        Assert.Throws<ActionRefusedException>(() => Clipboard.RequireNotLentElsewhere(mine));
+        Assert.Equal("given-back", Status(Clipboard.RestoreFor(theirs)));
+        Assert.Equal("user", clipboard.Text);
+    }
+
+    [Fact]
+    public void A_copy_or_paste_command_waits_for_the_loan_of_another_conversation()
+    {
+        var clipboard = new Fake();
+        McpServer.SessionState New() => new("codex") { BoundWindow = (0, "", "", 0) };
+        McpServer.SessionState mine = New(), theirs = New();
+        static JsonObject Element(int index, string role, string name) => new() { ["index"] = index, ["role"] = role, ["name"] = name, ["visible"] = true, ["ancestors"] = new JsonArray() };
+        static void Click(McpServer.SessionState state, string role, string name, string kind = "click")
+        {
+            var target = Element(1, role, name);
+            McpServer.CheckGestureForTest(state, new JsonObject { ["kind"] = kind }, new JsonObject { ["elements"] = new JsonArray(Element(0, "window", "App"), target) }, target, "App");
+        }
+        static void Menu(McpServer.SessionState state, string path) =>
+            McpServer.CheckGestureForTest(state, new JsonObject { ["kind"] = "menu", ["path"] = path }, new JsonObject { ["elements"] = new JsonArray(Element(0, "window", "App")) }, "App");
+        (string Role, string Name)[] commands = [("button", "Paste"), ("splitbutton", "Coller"), ("menuitem", "Paste Ctrl+V"), ("menuitem", "Coller sans mise en forme"), ("button", "Copy"), ("menuitem", "Couper\tCtrl+X"), ("button", Explorer.PasteLabel())];
+        Clipboard.Write("mine", clipboard.Os, mine);
+        try
+        {
+            foreach (var (role, name) in commands)
+            {
+                Assert.True(Record.Exception(() => Click(theirs, role, name)) is ActionRefusedException, name);
+                Click(mine, role, name);
+            }
+            foreach (var path in new[] { "Edit > Paste", "Édition > Copier" })
+            {
+                Assert.Throws<ActionRefusedException>(() => Menu(theirs, path));
+                Menu(mine, path);
+            }
+            // Neither another command, nor a name that only holds the word, nor a gesture that runs no command.
+            Click(theirs, "button", "Cutlery"); Click(theirs, "listitem", "Copy of the plan"); Click(theirs, "edit", "Paste"); Menu(theirs, "Edit > Find");
+            Click(theirs, "button", "Paste", "hover");
+        }
+        finally { Clipboard.RestoreFor(mine); }
+        foreach (var (role, name) in commands) Click(theirs, role, name); // nothing lent any more
+    }
+
     const string ChildVariable = "NEXUS_TEST_PASTED_LOAN";
     [Fact]
     public void An_act_gives_the_clipboard_back_once_its_paste_is_read_in_the_field()
@@ -265,7 +377,18 @@ public sealed class ClipboardLoanTests
         // Sent, but nothing of it in the field: the text may still be needed.
         Assert.True(report["ignored"]!["clipboard"].S() == "lent text" && report["ignored"]!["said"] is null, all);
         Assert.True(report["one of two"]!["clipboard"].S() == "lent text" && report["one of two"]!["said"] is null, all);
+        // The text of another conversation is never pasted for this one: nothing was sent, and its loan goes on.
+        // Nor copied over: its own Ctrl+V would then paste that copy.
+        foreach (var keys in Elsewhere)
+        {
+            var refused = report[keys]!;
+            Assert.True(refused["answer"]![0]!["mark"].S() == "✗" && refused["answer"]![0]!["keySequence"]?["delivered"]?.I() is null or 0, all);
+            Assert.EndsWith("The clipboard holds the text of another conversation for a minute at most; nothing was read, written, copied or pasted. Try again then", refused["answer"]![0]!["message"].S(), StringComparison.Ordinal);
+            Assert.Equal("lent text", refused["clipboard"].S());
+        }
     }
+
+    static readonly string[] Elsewhere = ["maj+insert ctrl+v", "ctrl+c", "ctrl+x", "ctrl+insert", "maj+suppr"];
 
     // Does nothing in a normal run: only the test above starts it, on its own desktop. The engine runs in this process, on
     // the simulated clipboard; the window's fields never read the real one.
@@ -280,10 +403,10 @@ public sealed class ClipboardLoanTests
             using var lab = new ActSpeedTests.SpeedLab("pasted_text_lab.ps1");
             var state = new McpServer.SessionState("claude");
             // "Takes" holds the focus at first; the Tab of the second act leaves it on "Ignores".
-            foreach (var (name, keys) in new[] { ("taken", "Ctrl+V"), ("one of two", "ctrl+v tab ctrl+v"), ("ignored", "ctrl+v") })
+            foreach (var (name, keys) in new[] { ("taken", "Ctrl+V"), ("one of two", "ctrl+v tab ctrl+v"), ("ignored", "ctrl+v") }.Concat(Elsewhere.Select(keys => (keys, keys))))
             {
                 var clipboard = new Fake();
-                Clipboard.Write("lent text", clipboard.Os);
+                Clipboard.Write("lent text", clipboard.Os, Elsewhere.Contains(name) ? new McpServer.SessionState("claude") : state);
                 var steps = new JsonArray(new JsonObject { ["kind"] = "key", ["key"] = keys });
                 var answer = McpServer.CallTool(state, "act", new JsonObject { ["window"] = lab.Window, ["fallback"] = false, ["steps"] = steps }, false);
                 report[name] = new JsonObject { ["clipboard"] = clipboard.Text, ["said"] = answer["structuredContent"]!["clipboard"]?["status"]?.DeepClone(), ["answer"] = answer["structuredContent"]!["steps"]?.DeepClone() };

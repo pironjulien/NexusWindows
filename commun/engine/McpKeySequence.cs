@@ -291,6 +291,7 @@ static partial class McpServer
         {
             Program.InputStarted = false;
             EmergencyStop.ThrowIfStopped(); state.Interaction?.Check(); GuardClaudeDevtools(state);
+            if (UsesClipboard(key)) Clipboard.RequireNotLentElsewhere(state);
             var single = step.DeepClone().AsObject(); single["key"] = key; single.Remove("expect");
             var before = brief ? snapshot : InspectNative(state); ValidateKeyContext(snapshot, before);
             var focus = brief ? null : ReadKeyFocus(state, before, single, requireReady: false, devtools);
@@ -312,7 +313,7 @@ static partial class McpServer
                     CheckGesture(state, single, current, null);
                 });
                 if (title != Win32.Title(window)) throw new ActionRefusedException("Keyboard context changed while authorizing; current combination not sent");
-                if (key == PasteChord) paste = LentPasteInto(current, currentFocus, state.PastesAsked > 0 ? Clipboard.LentText : null);
+                if (key == PasteChord) paste = LentPasteInto(current, currentFocus, state.PastesAsked > 0 ? Clipboard.LentText(state) : null);
             });
             var request = NativeRequest(state, "key"); request["key"] = key;
             // A single key's foreground watch runs during the step's proof (FinishForegroundWatch); in a sequence each key

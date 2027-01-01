@@ -7,6 +7,18 @@ using System.Text.Json.Nodes;
 static partial class McpServer
 {
     const string PasteChord = "ctrl+v";
+    // Every chord and command that pastes, copies or cuts, for a clipboard lent to another conversation
+    // (Clipboard.RequireNotLentElsewhere). Commands by their label: the shell's own Paste, in the display language, and the
+    // English and French words, alone or first (« Paste special », « Copier le lien »).
+    static bool UsesClipboard(string key) => NormalizeKeyChord(key) is PasteChord or "ctrl+shift+v" or "shift+ctrl+v" or "shift+insert" or "win+v"
+        or "ctrl+c" or "ctrl+shift+c" or "shift+ctrl+c" or "ctrl+insert" or "ctrl+x" or "shift+delete";
+    static readonly string[] ClipboardWords = ["paste", "coller", "copy", "copier", "cut", "couper"];
+    static bool UsesClipboard(JsonObject pressed)
+    {
+        if (GestureLabels.KindOf(pressed) is not (GestureLabels.Kind.Command or GestureLabels.Kind.Line or GestureLabels.Kind.Drawn)) return false;
+        var label = GardeFous.Plain(Str(pressed, "name"));
+        return ClipboardWords.Append(GardeFous.Plain(Explorer.PasteLabel())).Any(word => word.Length > 0 && (label == word || label.StartsWith(word + " ", StringComparison.Ordinal)));
+    }
     internal const string LoanEndedNote = "The pasted text was read back in its field: the clipboard holds the user's own content again. Write again before another paste.";
 
     /// <summary>A Ctrl+V sent while the clipboard was lent: the field it went to and how often that field already held the text.</summary>
@@ -74,7 +86,7 @@ static partial class McpServer
         if (pastes.Any(p => !p.Proven)) return;
         var text = pastes[0].Text; pastes.Clear();
         string status;
-        try { if (Clipboard.RestorePasted(text) is not { } returned) return; status = Str(returned, "status"); }
+        try { if (Clipboard.RestorePasted(text, state) is not { } returned) return; status = Str(returned, "status"); }
         catch (Exception error) when (error is not EmergencyStopException) { status = "giving-back"; } // held by another application: Restore tries again by itself
         data["clipboard"] = new JsonObject { ["status"] = status, ["note"] = LoanEndedNote };
         result["content"]!.AsArray().Add(EngineJson.Node(TextBlock(LoanEndedNote)));

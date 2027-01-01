@@ -12,7 +12,7 @@ using System.Text.Json.Nodes;
 // - applies the common guardrails (GardeFous.cs), logs every action (Journal.cs) and drives Windows in process through Program.Execute.
 static partial class McpServer
 {
-    public const string Version = "3.25.6";
+    public const string Version = "3.26.0";
     static readonly string[] ModernProtocolVersions = ["2026-07-28"];
     static readonly string[] LegacyProtocolVersions = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
     const string ProtocolVersionMeta = "io.modelcontextprotocol/protocolVersion";
@@ -333,6 +333,8 @@ static partial class McpServer
         public string Agent { get; }
         public string SessionId { get; } = Guid.NewGuid().ToString("N")[..12];
         public GardeFous.AccordsRegistry Accords { get; } = new();
+        // The processes the user agreed to let in front (ChromiumInput.Agreed).
+        internal HashSet<uint> AgreedInFront { get; } = [];
         (long Id, string App, string Title, long Pid)? boundWindow;
         public (long Id, string App, string Title, long Pid)? BoundWindow { get => boundWindow; set { boundWindow = value; if (value is { } bound) CallApp = bound.App; } }
         // App of the window the current call resolved, for its debug record (McpLogs.cs); reset at each call.
@@ -539,6 +541,7 @@ static partial class McpServer
     {
         GardeFous.CurrentAgent = state.Agent; // A tool payload never selects its agent/policy profile.
         if (args.ContainsKey("agent") || args.ContainsKey("profile") || args.ContainsKey("policyFile")) throw new ActionRefusedException("Agent profile and policy are fixed at startup; nothing was sent");
+        ChromiumInput.Agreed = state.AgreedInFront; // this conversation's own, never another one's
         if (state.Agent == "antigravity" && rawName == "computer_take_screenshot" && Bool(args, "full_screen")) { var screen = FullScreenNative(state, args); state.Repeats.Observed(0); return screen; }
         if (state.Agent == "antigravity") args = TranslateNativeAlias(rawName, args);
         var name = state.Agent == "antigravity" ? CanonicalNormalizeToolName(rawName) : rawName;
@@ -654,10 +657,10 @@ static partial class McpServer
             case "clipboard":
                 switch (Str(args, "action", "read"))
                 {
-                    case "read": return NativeResponse(Clipboard.Read());
-                    case "restore": return NativeResponse(Clipboard.Restore());
+                    case "read": Clipboard.RequireNotLentElsewhere(state); return NativeResponse(Clipboard.Read());
+                    case "restore": return NativeResponse(Clipboard.RestoreFor(state));
                     case "write" when args["text"] is JsonValue written:
-                        var copied = Clipboard.Write(written.GetValue<string>());
+                        var copied = Clipboard.Write(written.GetValue<string>(), state);
                         return new JsonObject { ["content"] = new JsonArray(TextBlock($"{(Bool(copied, "verified") ? "✓" : "~")} clipboard lent ({copied["length"]} characters); the user's content comes back once an act's Ctrl+V is read back in its field, with restore, or in 61.8 s")), ["structuredContent"] = copied };
                     default: throw new InvalidOperationException("clipboard: action read, write with text, or restore");
                 }
@@ -933,6 +936,7 @@ static partial class McpServer
         GardeFous.EnsureDefaultPolicy();
         EmergencyStop.Watch();
         var state = new SessionState(normalizedAgent);
+        var conversations = new Conversations(state);
         using var receipt = new RuntimeReceipt(normalizedAgent, state.SessionId);
         using var nativeGuard = NativeMcpGuard.Start(Version);
         WriteStatusFile(normalizedAgent);
@@ -970,7 +974,7 @@ static partial class McpServer
             RequestCancellation.Begin(RequestId(message));
             string? response;
             receipt.Write("busy");
-            try { response = ResponseLine(message, line => HandleMessage(state, line), state); }
+            try { response = ResponseLine(message, line => HandleMessage(conversations.For(line), line), state); }
             finally { RequestCancellation.End(); receipt.Write("idle"); }
             if (response != null)
             {

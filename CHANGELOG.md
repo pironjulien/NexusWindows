@@ -11,6 +11,21 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.26.0] - 2027-01-01
+
+### Fixed
+- Codex (since it shares one NexusWindows between its conversations and sub-agents) and Antigravity: each conversation now has its
+  own window, observation, current field and routines under review. They were shared: a `look` in one conversation made the next
+  `act` of another one refused, and an `act` that named no window could act on the window of another conversation. Claude Code
+  starts one NexusWindows per conversation: nothing changes there.
+- An agreement given in one conversation (a sending, a payment, an application allowed to come in front) is never valid in another
+  one.
+- Text lent to the clipboard by one conversation is no longer read, replaced, given back or pasted by another one, nor lost to its
+  copy or cut: the call is refused, nothing is sent, and it can be made again a minute later at most. This covers the `clipboard`
+  tool, the keyboard shortcuts, and the clicks and menu paths whose command starts with Paste, Copy or Cut, in English or French
+  (and Windows' own Paste label in the display language). A paste command under another name, or reached with the arrow keys and
+  Enter or a menu letter, is not recognised.
+
 ## [3.25.6] - 2027-01-01
 
 ### Changed
@@ -2145,7 +2160,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.25.6...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.26.0...HEAD
+[3.26.0]: https://github.com/pironjulien/NexusWindows/compare/v3.25.6...v3.26.0
 [3.25.6]: https://github.com/pironjulien/NexusWindows/compare/v3.25.5...v3.25.6
 [3.25.5]: https://github.com/pironjulien/NexusWindows/compare/v3.25.4...v3.25.5
 [3.25.4]: https://github.com/pironjulien/NexusWindows/compare/v3.25.3...v3.25.4
