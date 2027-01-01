@@ -60,8 +60,8 @@ if ($Mode -ne 'prepare' -and -not $Replay -and -not $KeyFile) { throw '-KeyFile:
 $Distro = 'Ubuntu-24.04'
 $WaaRepo = 'https://github.com/microsoft/WindowsAgentArena'
 $WaaCommit = 'eb220c4dcf64babefc1bfc287edda91ab04132ed'
-$NexusVersion = '3.25.6'
-$NexusSha256 = 'd1bd790a84c426d3406ae8fb8a809f5146f4f83477c86f8d2191495b3d7ae326'
+$NexusVersion = '3.26.0'
+$NexusSha256 = '8f20252ad96575e39afc3d196d00f047ca606d05ece756c1d9a77f6d731d854d'
 $IsoUrl = 'https://go.microsoft.com/fwlink/?LinkId=2382600&clcid=0x409&culture=en-us&country=us'
 $Root = '/root/waa'                      # in the WSL distro (ext4: fast bind mounts for the 30 GB disk)
 $Here = $PSScriptRoot
