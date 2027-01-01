@@ -594,7 +594,7 @@ static partial class McpServer
         Str(step, "kind") is "typeText" or "key" && Str(target, "role") is "edit" or "document" && Bool(target, "focused");
     internal static JsonObject PrepareNativeTarget(SessionState state, JsonObject step, JsonObject before, Action beforeInput)
     {
-        if (step["ocrTarget"] != null) return before;
+        if (step["ocrTarget"] != null || Str(step, "kind") == "wait") return before; // a wait sends nothing, not even a scroll
         var selector = step["selector"] as JsonObject ?? step["focus"] as JsonObject;
         if (selector == null) return before;
         // A shown index keeps its observed identity: an off-screen one (long web page) is scrolled into view like a named target.

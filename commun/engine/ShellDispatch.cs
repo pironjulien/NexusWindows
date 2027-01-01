@@ -4,7 +4,7 @@ using System.Runtime.InteropServices.Marshalling;
 // Late binding to the Windows shell's automation objects (Shell.Application, ShellWindows, Explorer views, AppsFolder
 // items) through IDispatch as a source-generated COM interface: the same by-name calls the C# `dynamic` binder made,
 // without the runtime binder or runtime callable wrappers, so the engine stays trimmable and Native AOT compatible.
-// A failed call raises a COMException carrying the HRESULT, as the runtime callable wrapper did.
+// A failed call raises the exception .NET gives its HRESULT, as the runtime callable wrapper did (ComWorker.Check).
 [GeneratedComInterface, Guid("00020400-0000-0000-C000-000000000046")]
 internal unsafe partial interface IDispatch
 {
@@ -65,14 +65,14 @@ sealed unsafe partial class ShellDispatch : IDisposable
     internal static ShellDispatch CreateShellWindows() => Create(ShellWindowsClass);
     static ShellDispatch Create(Guid clsid)
     {
-        Marshal.ThrowExceptionForHR(CoCreateInstance(in clsid, 0, 0x17, in DispatchInterface, out var instance));
+        ComWorker.Check(CoCreateInstance(in clsid, 0, 0x17, in DispatchInterface, out var instance));
         return new ShellDispatch(instance);
     }
 
     // An IDispatch, or any IUnknown that answers it, owned by the caller (not consumed).
     internal static ShellDispatch FromUnknown(nint unknown)
     {
-        Marshal.ThrowExceptionForHR(Marshal.QueryInterface(unknown, in DispatchInterface, out var instance));
+        ComWorker.Check(Marshal.QueryInterface(unknown, in DispatchInterface, out var instance));
         return new ShellDispatch(instance);
     }
 
@@ -112,7 +112,7 @@ sealed unsafe partial class ShellDispatch : IDisposable
     internal nint Query(in Guid iid)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        Marshal.ThrowExceptionForHR(Marshal.QueryInterface(pointer, in iid, out var result));
+        ComWorker.Check(Marshal.QueryInterface(pointer, in iid, out var result));
         return result;
     }
 
@@ -124,7 +124,7 @@ sealed unsafe partial class ShellDispatch : IDisposable
         {
             var names = stackalloc char*[1]; names[0] = text;
             var guid = Guid.Empty; // IID_NULL
-            Marshal.ThrowExceptionForHR(dispatch.GetIDsOfNames(&guid, names, 1, 0x0400 /* LOCALE_USER_DEFAULT */, &member));
+            ComWorker.Check(dispatch.GetIDsOfNames(&guid, names, 1, 0x0400 /* LOCALE_USER_DEFAULT */, &member));
         }
         var count = arguments.Length;
         // Arguments in reverse order (DISPPARAMS); a reference argument points at its own variant in `cells`.
@@ -153,7 +153,7 @@ sealed unsafe partial class ShellDispatch : IDisposable
             var parameters = new Parameters { Arguments = values, Count = (uint)count };
             var guid = Guid.Empty; // IID_NULL
             uint argumentError = 0;
-            Marshal.ThrowExceptionForHR(dispatch.Invoke(member, &guid, 0x0400, flags, &parameters, &result, 0, &argumentError));
+            ComWorker.Check(dispatch.Invoke(member, &guid, 0x0400, flags, &parameters, &result, 0, &argumentError));
             for (var i = 0; i < count; i++)
                 if (arguments[i] is Reference reference)
                     reference.Value = reference.Integer ? (int)cells[count - 1 - i].Value : FromVariant(ref cells[count - 1 - i]);

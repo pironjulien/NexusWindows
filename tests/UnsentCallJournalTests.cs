@@ -90,6 +90,7 @@ public class UnsentCallJournalTests
         { "stop", true, "arrêt", "Emergency stop" },
         { "index", true, "✗", "This index was not displayed in the previous look" },
         { "dispatched", true, "✗", "Launched window identity changed before its observation; launch was already disp" },
+        { "com", true, "✗", "COM error 0x80270254" },
         { "echo", false, "refus", "InvalidOperationException" },
     };
 
@@ -104,6 +105,7 @@ public class UnsentCallJournalTests
             "guard" => new GuardRailException("Blocked by the shared policy: \"Private label\""),
             "active" => new JulienActiveException(NativeMcpGuard.PauseRefusal(presenceKnown: true, launch: false)),
             "token" => new TimeoutException("Foreground token unavailable; action deferred. Holder: {\"owner\":\"other\"}"),
+            "com" => new COMException("displayed Private label", unchecked((int)0x80270254)),
             "stop" => new EmergencyStopException("Emergency stop requested by the user (Ctrl+Alt+Shift+Esc): no more actions"),
             _ => new InvalidOperationException("Could not use displayed Private label here"),
         };

@@ -39,7 +39,7 @@ static partial class McpServer
         if (System.Text.RegularExpressions.Regex.Match(message, "^(Target|Ambiguous target|Ambiguous field target) \"[^\"]*\"(:| )?\\s*(absent from current observation)?") is { Success: true } named)
             return named.Groups[3].Success ? "Target absent from current observation: look again (nothing was sent)" : named.Groups[1].Value + " (several elements match)";
         // Causes made of fixed words, class names and numbers only: kept whole, even when the call holds one of their words.
-        if (Regex.Match(message, @"^(Foreground refused by Windows, held by [A-Za-z0-9_.# -]+|Region outside current image, [0-9.,-]+ in [0-9.]+ x [0-9.]+|\d+ windows match)") is { Success: true } exact)
+        if (Regex.Match(message, @"^(Foreground refused by Windows, held by [A-Za-z0-9_.# -]+|Region outside current image, [0-9.,-]+ in [0-9.]+ x [0-9.]+|\d+ windows match|COM error 0x[0-9A-F]{8})") is { Success: true } exact)
             return exact.Value.TrimEnd();
         if (Regex.Match(message, "^(Expand|Collapse) outcome unknown, (COM error 0x[0-9A-F]{8})?") is { Success: true } transition)
         {
@@ -350,7 +350,7 @@ static partial class McpServer
                 TimeoutException when error.Message.StartsWith("Foreground token unavailable", StringComparison.Ordinal) => "deferred",
                 _ => "refused",
             };
-            var cause = DebugDiagnostic(error.Message, DiagnosticMode.Fresh, CallerValues(args));
+            var cause = DebugDiagnostic(ComWorker.ErrorText(error), DiagnosticMode.Fresh, CallerValues(args));
             JournalAction(state, CallApplication(state, args), RequestedAction(state.Agent, name, tool, args), status, null, milliseconds, false,
                 cause == null || cause == DiagnosticOmitted ? error.GetType().Name : cause);
         }
@@ -377,7 +377,7 @@ static partial class McpServer
     internal static string DebugException(Exception error, IReadOnlyCollection<string>? caller = null)
     {
         var type = error.GetType().Name;
-        var detail = DebugDiagnostic(error.Message, DiagnosticMode.Fresh, caller);
+        var detail = DebugDiagnostic(ComWorker.ErrorText(error), DiagnosticMode.Fresh, caller);
         return detail == null || detail == DiagnosticOmitted || detail == type ? type : type + ": " + detail;
     }
     // A batch that ran every gesture and whose last one was sent without an expect is the normal outcome of that

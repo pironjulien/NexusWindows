@@ -353,11 +353,37 @@ public class NativeObservationTests
     [InlineData("key")]
     [InlineData("menu")]
     [InlineData("drag")]
-    [InlineData("wait")]
     public void Nonsemantic_actions_keep_the_full_window_stability_requirement(string kind)
     {
         var observed = Snapshot();
         Refused(observed, ChangedChat(observed), Steps(new JsonObject { ["kind"] = kind }));
+    }
+
+    static JsonObject Wait() => new() { ["kind"] = "wait", ["expect"] = new JsonObject { ["text"] = "Ready" } };
+
+    // A wait sends nothing and is there for the window to change (usage logs of 31/12/2026: 23 lone waits refused).
+    [Fact]
+    public void Waits_alone_follow_a_window_that_changed_but_not_another_application()
+    {
+        var observed = Snapshot(); var current = ChangedChat(observed);
+        current["elements"]!.AsArray().Add(Element(9, "dialog", "Confirmation", "confirmation", 0, 0));
+        Assert.False(Validate(observed, current, Steps(Wait())));
+        Assert.False(Validate(observed, current, new JsonArray(Wait(), Wait())));
+        foreach (var (key, value) in new (string, JsonNode)[] { ("processId", 124), ("processStartedUtc", "2026-11-03T08:00:00Z"), ("revision", "app-version-B") })
+        {
+            var other = current.DeepClone().AsObject(); other[key] = value;
+            Refused(observed, other, Steps(Wait()));
+        }
+        Refused(observed, current, Steps(Wait()), new JsonObject { ["remember"] = "saved" });
+    }
+
+    [Fact]
+    public void A_gesture_beside_a_wait_keeps_the_full_window_guard()
+    {
+        var observed = Snapshot();
+        var click = Click(); click["observedIdentity"] = McpServer.ElementIdentity(observed, Node(observed, 3));
+        Refused(observed, ChangedChat(observed), new JsonArray(Wait(), click));
+        Refused(observed, ChangedChat(observed), new JsonArray(Wait(), new JsonObject { ["kind"] = "key", ["key"] = "enter" }));
     }
 
     [Theory]

@@ -25,6 +25,42 @@ public class RefusalCausesTests
         Assert.Equal("ActionRefusedException: Target absent from the current window", Logged(error, "current-gone"));
     }
 
+    // A launch logged on 30/12/2026 as « Unexpected HRESULT has been returned », without the code that tells its cause.
+    [Fact]
+    public void A_com_error_is_logged_with_its_code_wherever_it_was_raised()
+    {
+        var error = Assert.Throws<COMException>(() => Marshal.ThrowExceptionForHR(unchecked((int)0x80270254)));
+        Assert.Equal("COMException: COM error 0x80270254", Logged(error));
+        Assert.Equal("COMException: COM error 0x80270254", Logged(error, "com error", "unexpected hresult")); // no echo of the call
+        foreach (var sent in new[] { false, true })
+            Assert.StartsWith("COM error 0x80270254: ", McpServer.RoutineFailure(error, sent)["message"]!.GetValue<string>());
+        Assert.Equal("COM error 0x80270254: " + error.Message, ComWorker.ErrorText(new COMException(ComWorker.ErrorText(error), error.HResult))); // said once
+    }
+
+    // Access denied, invalid argument, no such interface...: .NET raises them under another type than COMException, which the
+    // callers catch. The type and the message stay, the code is recorded.
+    [Theory]
+    [InlineData(unchecked((int)0x80070005), typeof(UnauthorizedAccessException))]
+    [InlineData(unchecked((int)0x80070057), typeof(ArgumentException))]
+    [InlineData(unchecked((int)0x80004002), typeof(InvalidCastException))]
+    [InlineData(unchecked((int)0x80131509), typeof(InvalidOperationException))]
+    [InlineData(unchecked((int)0x80270254), typeof(COMException))]
+    public void A_com_error_keeps_its_type_and_is_logged_with_its_code(int code, Type type)
+    {
+        var text = "COM error 0x" + code.ToString("X8", System.Globalization.CultureInfo.InvariantCulture);
+        var interop = Assert.ThrowsAny<Exception>(() => Marshal.ThrowExceptionForHR(code));
+        var error = Assert.ThrowsAny<Exception>(() => ComUia.Check(code));
+        Assert.Equal(type, error.GetType()); Assert.Equal(interop.GetType(), error.GetType());
+        Assert.Equal(interop.Message, error.Message); Assert.Equal(interop.HResult, error.HResult);
+        Assert.Equal(type.Name + ": " + text, Logged(error));
+        Assert.StartsWith(text + ": ", McpServer.RoutineFailure(error, false)["message"]!.GetValue<string>());
+        // Out of the UI Automation process, only the text comes back.
+        Assert.StartsWith(text + ": ", ComWorker.Failure(error).message);
+        Assert.StartsWith(text + ": ", Assert.ThrowsAny<Exception>(() => ComBridge.BeforeRequest<int>(() => throw error)).Message);
+        ComUia.Check(0); ComUia.Check(1); // S_OK, S_FALSE
+        Assert.Equal("denied", ComWorker.ErrorText(new UnauthorizedAccessException("denied"))); // a file's refusal is no COM error
+    }
+
     [Theory]
     [InlineData("--profile-directory=Default", "A browser profile is never supplied by the model")]
     [InlineData("--remote-debugging-port=9222 --app-id=control-channel", "Launch switch opens a control channel")]

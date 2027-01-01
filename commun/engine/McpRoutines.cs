@@ -56,8 +56,9 @@ static partial class McpServer
         foreach (var key in new[] { "steps", "anchors", "revision", "structureHash", "saved", "coverage", "verifiedTransitions", "migration" }) definition[key] = entry[key]?.DeepClone();
         return Routines.Digest(definition.ToJsonString(JsonOut));
     }
-    static string AnchorNative(JsonObject snapshot, JsonObject step)
+    internal static string AnchorNative(JsonObject snapshot, JsonObject step)
     {
+        if (Str(step, "kind") == "wait") return Routines.Digest("wait"); // sends nothing: bound to no element, not even the focused one
         var selector = step["selector"] as JsonObject ?? step["focus"] as JsonObject;
         var e = selector != null ? StepTarget(snapshot, step, selector) : Elements(snapshot).OfType<JsonObject>().FirstOrDefault(e => Bool(e, "focused")) ?? Elements(snapshot).OfType<JsonObject>().First();
         JsonArray Shape(JsonObject node) => new(JsonValue.Create(Str(node, "role")), JsonValue.Create(Str(node, "automationId")),
@@ -66,6 +67,10 @@ static partial class McpServer
         foreach (var i in e["ancestors"] as JsonArray ?? new JsonArray()) chain.Add(EngineJson.Node(Shape(Elements(snapshot).OfType<JsonObject>().First(n => Number(n, "index", -1) == i!.GetValue<int>()))));
         return Routines.Digest(new JsonArray(Shape(e), chain).ToJsonString(JsonOut));
     }
+    // A step replayed on another element than the one it was saved on is refused. A wait acts on none: the anchor older
+    // versions saved for it was the element that had the focus by chance.
+    internal static bool AnchorHolds(JsonObject entry, int index, JsonObject step, string anchor) =>
+        Str(step, "kind") == "wait" || Bool(entry["migration"], "requiresAnchors") || (entry["anchors"] as JsonArray)?[index]?.GetValue<string>() == anchor;
     internal static JsonObject RoutineStepSnapshot(JsonObject start, JsonObject step, string operation, string? routine, string? remember,
         int index, int next, bool interactionOpened, Func<JsonObject> inspect)
     {
@@ -214,7 +219,7 @@ static partial class McpServer
         var physicalAllowed = RoutinePhysicalAllowed(state.Agent, args);
         if (RoutineBoolean(args, "interaction", false) && !physicalAllowed) throw new GuardRailException("An interaction requires permission for foreground input; nothing sent");
         using var interaction = RoutineBoolean(args, "interaction", false) && state.Interaction == null ? NativeInteraction.Begin(state, steps) : null;
-        var completedThisCall = 0;
+        var completedThisCall = 0; var unproven = false; // an unconfirmed gesture that no wait has proved since
         for (var i = next; i < steps.Count; i++)
         {
             if (completedThisCall > 0 && timer.ElapsedMilliseconds >= budget)
@@ -265,7 +270,8 @@ static partial class McpServer
                 if (Str(before, "processStartedUtc") != Str(start, "processStartedUtc") || Str(before, "revision") != Str(start, "revision")) throw new ActionRefusedException("Application identity changed while preparing the target; no primary action sent");
                 // The batch's opening read stands for this check when the step went on from it untouched (its first step, no
                 // preparation and no input since): it was validated against the look a moment ago, by the same function.
-                if (localTargetContext && !(ReferenceEquals(before, start) && !preparationInputAttempted && !Program.InputStarted))
+                // A wait sends nothing: the previous step's target may be gone, or a dialog open, as it expects.
+                if (localTargetContext && Str(step, "kind") != "wait" && !(ReferenceEquals(before, start) && !preparationInputAttempted && !Program.InputStarted))
                 {
                     // Recheck the local action context after activation/materialization and immediately before the
                     // primary gesture. A live sibling may change; a local selection, field or modal may not.
@@ -279,7 +285,7 @@ static partial class McpServer
                 }
                 var anchor = AnchorNative(before, step);
                 stepBefore = before;
-                if (entryForRun != null && !Bool(entryForRun["migration"], "requiresAnchors") && (entryForRun["anchors"] as JsonArray)?[i]?.GetValue<string>() != anchor) throw new ActionRefusedException("Routine target/context changed; look and inspect before an explicit new run");
+                if (entryForRun != null && !AnchorHolds(entryForRun, i, step, anchor)) throw new ActionRefusedException("Routine target/context changed; look and inspect before an explicit new run");
                 if (anchors.Count <= i) anchors.Add(EngineJson.Node(anchor));
                 // foreground on a step allows its physical fallback like foreground on the batch (05/11: it was ignored
                 // without a word); fallback:false still forbids it.
@@ -336,9 +342,11 @@ static partial class McpServer
             // A point of the latest image goes on too (3.20.13): it is the place the agent chose on the screen it saw, guarded
             // by that image's id before input (full runs of 16-17/12/2026: date pickers, wizards and canvas apps cost one call
             // per click, Calculator 28b9 spent its 15 steps on two dates).
+            // A wait with an expect goes on as well: it sends nothing and reads what the step did; unmet, it stops the batch.
             if (Str(stepResult, "status") == "sent-unconfirmed" && routine == null && remember == null && i + 1 < steps.Count &&
-                (NamesOwnTarget(steps[i + 1]) || KeyFollowsDeliveredKey(step, stepResult, steps[i + 1]) || PointOfLatestImage(steps[i + 1])))
+                (NamesOwnTarget(steps[i + 1]) || WaitsForExpectation(steps[i + 1]) || KeyFollowsDeliveredKey(step, stepResult, steps[i + 1]) || PointOfLatestImage(steps[i + 1])))
             {
+                unproven = true;
                 completedThisCall++;
                 continue;
             }
@@ -354,6 +362,15 @@ static partial class McpServer
                 return BatchResponse(state, results, steps.Count, i, Str(stepResult, "mark") == "~" ? "unverified" : "failed", null, appNote);
             }
             completedThisCall++;
+            // A wait whose expect already held, or a mere delay, says nothing of the unconfirmed gesture before it: what may not
+            // follow that gesture directly (a key, a text at the focus) may not follow such a wait either.
+            unproven &= Str(step, "kind") == "wait" && Str(stepResult, "status") != "verified";
+            if (unproven && i + 1 < steps.Count && !NamesOwnTarget(steps[i + 1]) && !WaitsForExpectation(steps[i + 1]) && !PointOfLatestImage(steps[i + 1]))
+            {
+                state.Pending = null;
+                results[^1]!["message"] = Str(stepResult, "message") + "; it does not prove the gesture before it, so the next step, which names no target, was not sent";
+                return BatchResponse(state, results, steps.Count, i + 1, "unverified", null, appNote);
+            }
         }
         string? persistenceError = null;
         try
@@ -486,18 +503,18 @@ static partial class McpServer
     }
     internal static JsonObject RoutineFailure(Exception error, bool inputAttempted)
     {
-        JsonObject result;
+        JsonObject result; var message = ComWorker.ErrorText(error);
         if (inputAttempted || error is AfterInputException)
-            result = StepResult(error is EmergencyStopException or JulienActiveException ? "interrupted" : "unknown", "~", null, false, error.Message);
+            result = StepResult(error is EmergencyStopException or JulienActiveException ? "interrupted" : "unknown", "~", null, false, message);
         else result = error switch
         {
-            NativeConfirmationException => StepResult("confirmation-required", "✗", false, false, error.Message),
-            EmergencyStopException => StepResult("stopped", "✗", false, false, error.Message),
-            JulienActiveException => StepResult("deferred", "✗", false, false, error.Message),
+            NativeConfirmationException => StepResult("confirmation-required", "✗", false, false, message),
+            EmergencyStopException => StepResult("stopped", "✗", false, false, message),
+            JulienActiveException => StepResult("deferred", "✗", false, false, message),
             // Only a guard rail is a refusal (journal `refus`); target not found, window gone, invalid argument or a
             // disabled element failed before any input (journal `✗`, shared FORMAT.md).
-            GuardRailException or ForegroundNeededException => StepResult("refused", "✗", null, false, error.Message),
-            _ => StepResult("failed", "✗", null, false, error.Message),
+            GuardRailException or ForegroundNeededException => StepResult("refused", "✗", null, false, message),
+            _ => StepResult("failed", "✗", null, false, message),
         };
         if (!inputAttempted && error is ForegroundNeededException needed) needed.WriteTo(result);
         return NativeFailureAttempts(result, error);

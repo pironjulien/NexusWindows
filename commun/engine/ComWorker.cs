@@ -39,7 +39,7 @@ static partial class ComWorker
     // Named *Json so the shape check of the test suite requires its source-generated metadata: without it the worker
     // died serializing its own failure and every refused click became "worker exited; outcome unknown" (08/11, Gemini).
     internal sealed record WorkerFailureJson(bool ok, string error, string message, bool beforeInput);
-    internal static WorkerFailureJson Failure(Exception error) => new(false, error.GetType().Name, error.Message, !Acted);
+    internal static WorkerFailureJson Failure(Exception error) => new(false, error.GetType().Name, ErrorText(error), !Acted);
     static void BeforeAct()
     {
         try { EmergencyStop.ThrowIfStopped(); }
@@ -451,9 +451,23 @@ static partial class ComWorker
     internal static void WithErrorCode(Action call)
     {
         try { call(); }
-        catch (COMException error) { throw new COMException($"COM error 0x{error.HResult:X8}: {error.Message}", error.HResult); }
+        catch (COMException error) { throw new COMException(ErrorText(error), error.HResult); }
         catch (Exception error) { throw new InvalidOperationException($"COM error 0x{error.HResult:X8}: {error.Message}", error); }
     }
+    // The check of every COM call. .NET gives some codes a type of their own (E_ACCESSDENIED: UnauthorizedAccessException),
+    // which the callers catch: the type and the message stay, and the code goes with the exception for ErrorText.
+    internal static void Check(int code)
+    {
+        if (code >= 0) return;
+        var error = Marshal.GetExceptionForHR(code)!;
+        error.Data[ComCode] = code;
+        throw error;
+    }
+    const string ComCode = "comError";
+    // An exception's message, a COM error's with its code.
+    internal static string ErrorText(Exception error) =>
+        (error.Data[ComCode] as int? ?? (error is COMException ? error.HResult : null)) is { } code && !error.Message.Contains("COM error 0x", StringComparison.Ordinal)
+            ? $"COM error 0x{code:X8}: {error.Message}" : error.Message;
     internal static string EffectAfterCall(bool reached) => reached ? "applied" : "sent";
     internal static Outcome ChooseExpandCollapse(string action, bool invokeFallback, Func<Outcome?> expand, Func<Outcome?> invoke)
     {
@@ -672,7 +686,7 @@ static partial class ComBridge
     internal static T BeforeRequest<T>(Func<T> prepare)
     {
         try { return prepare(); }
-        catch (Exception error) { throw ReplyError(error.GetType().Name, error.Message, true); }
+        catch (Exception error) { throw ReplyError(error.GetType().Name, ComWorker.ErrorText(error), true); }
     }
     // Phase attested by the worker: a failure to get/read the pattern before the call allows another path.
     // A firm refusal and STOP keep their nature. After the call, any failure is terminal, even if it carried an old

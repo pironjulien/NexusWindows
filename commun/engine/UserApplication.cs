@@ -18,7 +18,7 @@ static unsafe partial class UserApplication
     [LibraryImport("user32.dll")] internal static partial nint GetShellWindow();
     [LibraryImport("user32.dll")] private static partial uint GetWindowThreadProcessId(nint hwnd, out uint pid);
     static nint* Table(nint value) => *(nint**)value;
-    static void Check(int result) { if (result < 0) Marshal.ThrowExceptionForHR(result); }
+    static void Check(int result) => ComWorker.Check(result);
     static void Release(nint value) { if (value != 0) Marshal.Release(value); }
 
     // Startup preparation performs no launch. Callers set their unknown-outcome marker only at `started`.

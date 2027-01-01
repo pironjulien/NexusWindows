@@ -193,14 +193,14 @@ static partial class McpServer
         if (ValidateNativeTargetContext(observed, current, args, steps)) return true;
         if (StructureNative(observed) == StructureNative(current)) return false;
         if (EveryStepOnItsOwnHandle(observed, current, args, steps)) return false;
-        if (EveryStepResolvesAgain(observed, current, args, steps)) return false;
+        if (EveryStepResolvesAgain(observed, current, args, steps) || OnlyWaits(args, steps)) return false;
         throw new ActionRefusedException("Interface structure changed in the observed target/context; observe again before input");
     }
 
     // The window changed somewhere since the look (a live region, a list that refreshed), but every step of the batch still
     // finds what it means: a target bound to its identity is found again with it, a named target is found once and is the
     // element the look showed under that name, a key or a text without target goes to the keyboard focus (read again
-    // before input), a point comes from the latest image (its own guard), a wait sends nothing. The window's dialogs must
+    // before input), a point comes from the latest image (its own guard). The window's dialogs must
     // be the look's. Full runs of 16-17/12/2026: « Interface structure changed » refused acts in some thirty tasks while
     // the agent thought (Edge, Chrome, Calc, Writer, VLC), each refusal costing one of the 15 steps.
     static bool EveryStepResolvesAgain(JsonObject observed, JsonObject current, JsonObject args, JsonArray steps)
@@ -223,4 +223,8 @@ static partial class McpServer
         return true;
     }
 
+    // A wait sends nothing and is there for the window to change. A batch that also holds a gesture keeps the whole guard: the
+    // window may change again during the wait, and nothing would compare the gesture's context with the look.
+    static bool OnlyWaits(JsonObject args, JsonArray steps) =>
+        Str(args, "operation", "run") == "run" && args["routine"] == null && args["remember"] == null && steps.Count > 0 && steps.All(s => s is JsonObject step && Str(step, "kind") == "wait");
 }

@@ -421,6 +421,10 @@ static partial class McpServer
             : " No command list of this window can be opened in the background.";
         return message + " With the user's agreement, foreground:true clicks it with the real mouse.";
     }
+    // A wait with a condition of its own, and one that says what it is for (that condition or a duration): neither looks for
+    // the element it names. One with neither is about that element, which must still be there.
+    internal static bool WaitsForExpectation(JsonNode? step) => step is JsonObject s && Str(s, "kind") == "wait" && (s["expect"] ?? s["text"]) != null;
+    internal static bool WaitNeedsNoElement(JsonObject step) => WaitsForExpectation(step) || Str(step, "kind") == "wait" && Number(step, "seconds") > 0;
     internal static bool UnstableRuntimeIds(nint window) => Win32.ClassName(window) is var cls && cls.StartsWith("Qt", StringComparison.Ordinal) && cls.Contains("QWindow", StringComparison.Ordinal);
     internal static JsonObject NormalizeStep(SessionState state, JsonObject snapshot, JsonObject original, bool allowFutureTarget = false, bool actForeground = false)
     {
@@ -462,7 +466,9 @@ static partial class McpServer
                 if (IsLegacyIndex(step["target"]))
                 {
                     if (!LookMemory(state, state.BoundWindow!.Value.Id).Shown.Contains((int)Number(target, "index"))) throw new ActionRefusedException("This index was not displayed in the previous look");
-                    if (!Bool(target, "ocr") && !placeOnly)
+                    // A wait that says what it is for does not need the element, which may be gone by then.
+                    if (WaitNeedsNoElement(step)) { }
+                    else if (!Bool(target, "ocr") && !placeOnly)
                     {
                         if (target["runtimeId"] is not JsonArray runtime || runtime.Count == 0 || UnstableRuntimeIds((nint)state.BoundWindow!.Value.Id))
                         {
@@ -505,6 +511,8 @@ static partial class McpServer
             !ChromiumInput.HasChromiumContent((nint)menuWindow.Id) && // its menus are walked in the background (PageMenu.cs)
             DrawnMenuRefusal(snapshot, kind, action, target, placeOnly) is { } drawnMenu)
             throw new ActionRefusedException(drawnMenu);
+        // A wait is judged on its expect alone, whatever becomes of the element it names.
+        if (WaitsForExpectation(step)) { selector = null; step.Remove("selector"); step.Remove("focus"); step.Remove("observedIdentity"); }
         if (selector != null)
         {
             step[kind == "typeText" ? "focus" : "selector"] = selector.DeepClone();
@@ -825,7 +833,7 @@ static partial class McpServer
         }
         catch (Exception e) when (inputEverSent)
         {
-            return StepResult(e is EmergencyStopException or JulienActiveException ? "interrupted" : "unknown", "~", null, false, error ?? e.Message, outcome);
+            return StepResult(e is EmergencyStopException or JulienActiveException ? "interrupted" : "unknown", "~", null, false, error ?? ComWorker.ErrorText(e), outcome);
         }
     }
     // A click on OK (or Cancel, Close, Yes...) closes its dialog: the window read back afterwards no longer exists. Until
@@ -1291,7 +1299,7 @@ static partial class McpServer
         }
         if (kind == "typeText" && Bool(step, "focusedText") && step["focus"] == null && step["selector"] == null) return PerformFocusedText(state, step, snapshot);
         using var cdpScope = ClaudeDevtoolsScope(state, step, snapshot);
-        var selector = step["selector"] as JsonObject ?? step["focus"] as JsonObject;
+        var selector = WaitNeedsNoElement(step) ? null : step["selector"] as JsonObject ?? step["focus"] as JsonObject;
         var target = selector != null ? StepTarget(snapshot, step, selector) : null;
         var semanticTarget = target;
         if (step["ocrTarget"] is JsonObject ocrTarget) ValidateCurrentOcr(state, snapshot, ocrTarget);
@@ -1396,7 +1404,7 @@ static partial class McpServer
         {
             request["operation"] = "physical"; request["action"] = "click";
             try { outcome = PhysicalNative(state, request); outcome["realClick"] = "web page control with foreground allowed"; }
-            catch (Exception e) when (Program.InputStarted) { RetainField(state, kind, target); return ProveNative(state, step, snapshot, null, e.Message); }
+            catch (Exception e) when (Program.InputStarted) { RetainField(state, kind, target); return ProveNative(state, step, snapshot, null, ComWorker.ErrorText(e)); }
             RetainField(state, kind, target);
             return ProveNative(state, step, snapshot, outcome);
         }
@@ -1430,7 +1438,7 @@ static partial class McpServer
         catch (Exception e) when (Program.InputStarted)
         {
             RetainField(state, kind, target);
-            return NoteForegroundOfFailure(ProveNative(state, step, snapshot, null, e.Message));
+            return NoteForegroundOfFailure(ProveNative(state, step, snapshot, null, ComWorker.ErrorText(e)));
         }
         RetainField(state, kind, target);
         if (webClick && step["expect"] == null && Str(outcome, "technique") == "background:uia" && WebClickChangedNothing(state, snapshot) is { } unchanged)

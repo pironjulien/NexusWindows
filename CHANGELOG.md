@@ -11,6 +11,22 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.25.5] - 2027-01-01
+
+### Fixed
+- A `wait` sent alone is no longer refused because the window changed since the last `look`: that change is what it waits for.
+  After a click in the same batch, it no longer fails because the element clicked is gone or a dialog opened. It is judged on its
+  `expect` (or its `seconds`), whatever became of the element it names, and never scrolls to that element. A `wait` with neither
+  still needs the element it names. A batch that also holds a gesture keeps all its checks.
+- A `wait` with an `expect` now runs after a click sent without one, even when it names no element: the batch stopped at the
+  click. If the `expect` is not met, the batch stops there; if it already held, or for a mere delay, a key or a text without a target
+  of its own is not sent after it.
+- A saved routine with a `wait` is no longer refused when replayed because another element has the focus.
+- A step or a call that fails on a Windows (COM) error is recorded with its code (`COM error 0x…`) in the logs and the journal,
+  also for « access denied » and the other errors .NET reports under a type of their own. An application that Windows could not
+  activate says it in its answer. Only a generic text was left, which did not tell the cause. An error quoted inside another
+  message keeps that message.
+
 ## [3.25.4] - 2026-12-30
 
 ### Fixed
@@ -2117,7 +2133,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.25.4...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.25.5...HEAD
+[3.25.5]: https://github.com/pironjulien/NexusWindows/compare/v3.25.4...v3.25.5
 [3.25.4]: https://github.com/pironjulien/NexusWindows/compare/v3.25.3...v3.25.4
 [3.25.3]: https://github.com/pironjulien/NexusWindows/compare/v3.25.2...v3.25.3
 [3.25.2]: https://github.com/pironjulien/NexusWindows/compare/v3.25.1...v3.25.2

@@ -52,6 +52,7 @@ public class LaunchTests
         // called through the source-generated interface, and refuses it without starting anything.
         var error = Assert.Throws<COMException>(() => McpServer.ClaudeActivate("Nexus.Tests.NotRegistered_0000000000000!App", ""));
         Assert.Equal(unchecked((int)0x80073CF1), error.HResult); // ERROR_INSTALL_PACKAGE_NOT_FOUND, from ActivateApplication
+        Assert.StartsWith("COM error 0x80073CF1: ", error.Message);
     }
 
     [Fact]

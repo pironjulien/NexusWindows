@@ -106,7 +106,7 @@ unsafe sealed partial class ComUia
         return request;
     }
 
-    public static void Check(int hr) { if (hr < 0) Marshal.ThrowExceptionForHR(hr); }
+    public static void Check(int hr) { if (hr < 0) ComWorker.Check(hr); }
     static nint* Vt(nint unknown) => *(nint**)unknown;
     public static void Release(nint unknown) { if (unknown != 0) ((delegate* unmanaged[Stdcall]<nint, uint>)Vt(unknown)[2])(unknown); }
 

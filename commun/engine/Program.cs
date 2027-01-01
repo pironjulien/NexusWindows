@@ -139,7 +139,7 @@ static partial class Program
         {
             // inputStarted: an input may have left before the error (Codex's review of 24/10); the client makes it
             // terminal (unknown outcome, accord consumed, no fallback), whatever the type of the exception.
-            result = new ProgramProcessRequestJson(ok: false, error: error.GetType().Name, message: error.Message, inputStarted: InputStarted);
+            result = new ProgramProcessRequestJson(ok: false, error: error.GetType().Name, message: ComWorker.ErrorText(error), inputStarted: InputStarted);
             code = 1;
         }
         if (server) Write(new ProgramProcessRequestJson2(requestId: requestId, result: result)); else Write(result);

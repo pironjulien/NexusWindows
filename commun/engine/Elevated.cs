@@ -431,7 +431,7 @@ static partial class Elevated
         }
         catch (Exception error)
         {
-            return new JsonObject { ["requestId"] = id, ["ok"] = false, ["inputStarted"] = Program.InputStarted, ["error"] = error.GetType().Name, ["message"] = error.Message }.ToJsonString();
+            return new JsonObject { ["requestId"] = id, ["ok"] = false, ["inputStarted"] = Program.InputStarted, ["error"] = error.GetType().Name, ["message"] = ComWorker.ErrorText(error) }.ToJsonString();
         }
     }
 }

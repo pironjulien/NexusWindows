@@ -314,12 +314,14 @@ static partial class McpServer
     }
     internal static uint ClaudeActivate(string id, string arguments, string? document = null)
     {
+        // The system's text for an unknown code is the same for all of them: the message starts with the code.
+        static void Check(int code) => ComWorker.WithErrorCode(() => Marshal.ThrowExceptionForHR(code));
         object? instance = null; nint unknown = 0, item = 0, items = 0;
         try
         {
             // ApplicationActivationManager, CLSCTX_SERVER (in-process, local or remote server), as Activator did.
             var clsid = new Guid("45BA127D-10A8-46EA-8AB7-56EA9078943C"); var iid = typeof(IClaudeActivationManager).GUID;
-            Marshal.ThrowExceptionForHR(CoCreateInstance(in clsid, 0, 0x17, in iid, out unknown));
+            Check(CoCreateInstance(in clsid, 0, 0x17, in iid, out unknown));
             instance = new StrategyBasedComWrappers().GetOrCreateObjectForComInstance(unknown, CreateObjectFlags.UniqueInstance);
             var manager = (IClaudeActivationManager)instance;
             int hr; uint pid;
@@ -327,11 +329,11 @@ static partial class McpServer
             else
             {
                 var itemId = new Guid("43826D1E-E718-42EE-BC55-A1E261C37BFE"); var arrayId = new Guid("B63EA76D-1F85-456F-A19C-48159EFA858B");
-                Marshal.ThrowExceptionForHR(SHCreateItemFromParsingName(document, 0, in itemId, out item));
-                Marshal.ThrowExceptionForHR(SHCreateShellItemArrayFromShellItem(item, in arrayId, out items));
+                Check(SHCreateItemFromParsingName(document, 0, in itemId, out item));
+                Check(SHCreateShellItemArrayFromShellItem(item, in arrayId, out items));
                 Program.InputStarted = true; hr = manager.ActivateForFile(id, items, "open", out pid);
             }
-            if (hr < 0) Marshal.ThrowExceptionForHR(hr);
+            Check(hr);
             return pid;
         }
         finally { if (items != 0) Marshal.Release(items); if (item != 0) Marshal.Release(item); (instance as ComObject)?.FinalRelease(); if (unknown != 0) Marshal.Release(unknown); }
