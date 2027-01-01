@@ -96,9 +96,12 @@ code or create a second client for an ordinary task. A step is `kind` + its fiel
    masked) without opening anything on screen. The taskbar and its system icons (network, volume, clock, hidden
    icons) are `look(window="taskbar")`.
 7. Clipboard: `clipboard()` reads the copied text (security codes masked), file paths and whether an image is there;
-   `clipboard(action="write", text="...")` borrows it, read back: the user's content is kept aside and comes back on
-   its own after 61.8 s, or at once with `clipboard(action="restore")` once pasted; a copy the user makes meanwhile is
-   kept. Private content (password manager) is never read, and a write is refused while it is there.
+   `clipboard(action="write", text="...")` borrows it, read back: the user's content is kept aside and comes back as
+   soon as an `act` read the text back in the field its Ctrl+V pasted into: its answer says so (`clipboard`), write
+   again before another paste. End that `act` on the paste: a click, menu or other key after it (Tab aside) keeps the
+   loan. Pasted another way, or no `clipboard` in the answer: `clipboard(action="restore")` once pasted; 61.8 s is only
+   the fallback. A copy the user makes meanwhile is kept. Private content (password manager) is never read, and a write
+   is refused while it is there.
 
 ## What the server does on its own
 - Picks the safe technique per app: Win32 messages, UI Automation for WinForms/WPF/UWP/WinUI, simulated activation

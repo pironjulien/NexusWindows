@@ -166,7 +166,8 @@ Tool descriptions, server instructions, tool and parameter names and tool replie
   preserves token matching/expiry and does not whitelist update buttons. Existing public extension updates retain
   their authorized package, visibility and review/automatic-publication mode; see the [approval cookbook](../commun/mcp-cookbook.md#one-user-approval-for-one-complete-operation).
 - **Clipboard**: never used on its own; only the `clipboard` tool writes to it, as a loan: the user's content is set
-  aside format by format and given back after 61.8 s or on `restore` (never if they copied something meanwhile).
+  aside format by format and given back once an `act`'s Ctrl+V is read back in its field, on `restore`, or after 61.8 s
+  at the latest (never if they copied something meanwhile).
 - **Agent at work**: while an action runs (`act`, opening, closing, focusing and the action aliases; never
   the reads), a small logo spins on itself in the bottom-right corner of the driven window's screen, like a game
   loading screen (the logo and its shadow only, no halo), and goes away 1.6 s after the last action. Always on top, borderless,

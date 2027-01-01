@@ -11,6 +11,18 @@ and npm (`nexus-windows-codex`), and their MCP registry entries are deprecated i
 
 ## [Unreleased]
 
+## [3.25.6] - 2027-01-01
+
+### Changed
+- Text lent to the clipboard is given back as soon as it has served: when an `act` pastes it with Ctrl+V and reads it back in the
+  field, the user's own content returns at the end of that act, and the answer says so (write again before another paste). It came
+  back only with `restore` or after 61.8 s, which stays as the fallback when the paste cannot be read back, or when another
+  step of the same `act` may have pasted too (another paste shortcut, a click, menu or key after the Ctrl+V).
+
+### Fixed
+- `launch` finds by its name an application installed a moment ago. The list of Start menu applications, kept for ten minutes, is
+  read again once before answering that a name does not exist, or opening an application whose longer name contains it.
+
 ## [3.25.5] - 2027-01-01
 
 ### Fixed
@@ -2133,7 +2145,8 @@ took 64 s and 14 calls; Codex now takes three calls and about 2 s, with no foreg
 - A UIA or Win32 input whose effect is not confirmed no longer triggers another technique or a physical click;
   repeated inputs require a newer observation of the same window; `expanded` and `focused` postconditions are checked.
 
-[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.25.5...HEAD
+[Unreleased]: https://github.com/pironjulien/NexusWindows/compare/v3.25.6...HEAD
+[3.25.6]: https://github.com/pironjulien/NexusWindows/compare/v3.25.5...v3.25.6
 [3.25.5]: https://github.com/pironjulien/NexusWindows/compare/v3.25.4...v3.25.5
 [3.25.4]: https://github.com/pironjulien/NexusWindows/compare/v3.25.3...v3.25.4
 [3.25.3]: https://github.com/pironjulien/NexusWindows/compare/v3.25.2...v3.25.3

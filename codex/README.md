@@ -94,7 +94,7 @@ retired and no longer updated: an older `npx -y nexus-windows-codex` declaration
 | `launch(app)` | Start an application (name, path, Store app id), a folder, a document or a Settings page (`ms-settings:`) and give the foreground back |
 | `window(action, window)` | `restore`, `minimize`, `maximize`, `bottom`, `move`, `resize`, `front` (with `foreground=true`) or `close`: one close message, read back; a "save?" prompt is reported, never answered |
 | `notifications(limit, app)` | Windows notifications read from their database (read-only), nothing opened on screen; security codes masked |
-| `clipboard(action, text)` | `read` (default): copied text (security codes masked), copied file paths, whether an image is there; `write`: lends the clipboard to the task, the user's content given back after 61.8 s or with `restore` (never if they copied something meanwhile); content a password manager marked private is never read |
+| `clipboard(action, text)` | `read` (default): copied text (security codes masked), copied file paths, whether an image is there; `write`: lends the clipboard to the task, the user's content given back once an `act`'s Ctrl+V is read back in its field, with `restore`, or after 61.8 s at the latest (never if they copied something meanwhile); content a password manager marked private is never read |
 | `logs(count, errors_only, source, tool, since)` | Debug log: each call's app, engine version, session, cause of a failure, techniques tried and durations, merged with the shared journal's gestures; server state |
 
 Step kinds (the same step schema for Codex, Claude and Antigravity): `click` (`button`, `count`), `double_click`,

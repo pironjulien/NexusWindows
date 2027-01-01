@@ -734,6 +734,7 @@ static partial class McpServer
     static JsonObject FinishLegacyAct(SessionState state, JsonObject args, JsonObject result)
     {
         var windowsBefore = state.WindowsBefore; state.WindowsBefore = null;
+        GiveBackPastedLoan(state, result);
         var finished = FinishLegacyActWindow(state, args, result);
         if (finished["structuredContent"] is JsonObject data && data["operation"] == null && data["forgotten"] == null)
             try { ReportWindows(data, windowsBefore, windowsBefore == null ? [] : ListDesktopWindows()); }

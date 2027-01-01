@@ -294,7 +294,7 @@ static partial class McpServer
             var single = step.DeepClone().AsObject(); single["key"] = key; single.Remove("expect");
             var before = brief ? snapshot : InspectNative(state); ValidateKeyContext(snapshot, before);
             var focus = brief ? null : ReadKeyFocus(state, before, single, requireReady: false, devtools);
-            var grant = new NativeKeyGrant();
+            var grant = new NativeKeyGrant(); LentPaste? paste = null;
             using var entry = new NativeKeyEntryScope(() =>
             {
                 EmergencyStop.ThrowIfStopped(); state.Interaction?.Check(); GuardClaudeDevtools(state);
@@ -312,6 +312,7 @@ static partial class McpServer
                     CheckGesture(state, single, current, null);
                 });
                 if (title != Win32.Title(window)) throw new ActionRefusedException("Keyboard context changed while authorizing; current combination not sent");
+                if (key == PasteChord) paste = LentPasteInto(current, currentFocus, state.PastesAsked > 0 ? Clipboard.LentText : null);
             });
             var request = NativeRequest(state, "key"); request["key"] = key;
             // A single key's foreground watch runs during the step's proof (FinishForegroundWatch); in a sequence each key
@@ -330,6 +331,7 @@ static partial class McpServer
             { request["operation"] = "physical"; request["action"] = "key"; outcome = NativeFallbackAttempt(() => PhysicalNative(state, request), () => Program.InputStarted); }
             catch (BackgroundNotApplicableException e) when (!devtools && !Program.InputStarted && !physicalAllowed) { throw Keys.NeedsForeground(e); }
             if (!entry.Checked && KeyDeliveryConfirmed(outcome)) throw new AfterInputException("Keyboard transport returned without its entry guard; inspect before deciding anything else", new InvalidOperationException("Missing key entry guard"));
+            if (paste != null && KeyDeliveryConfirmed(outcome)) state.LentPastes.Add(paste);
             last = outcome; return outcome;
         }, () => Program.InputStarted, () => ProveNative(state, step, snapshot, last, inputEverSent: true));
     }

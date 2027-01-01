@@ -272,4 +272,42 @@ public unsafe partial class ShellAutomationTests
         Assert.NotNull(windows);
         Assert.IsType<int>(windows.Get("Count"));
     }
+
+    // The list is kept for ten minutes: an application installed since was refused as unknown, or taken for another one of
+    // the old list that only shares its first word.
+    [Fact]
+    public void An_application_installed_since_the_start_menu_was_read_is_found()
+    {
+        var real = McpServer.ReadStartMenu; var reads = 0;
+        var before = new McpServer.ClaudeStartApp("Nexus Test Old", "NexusTest.Old_1!App");
+        List<McpServer.ClaudeStartApp> menu = [before];
+        McpServer.claudeApps = null;
+        McpServer.ReadStartMenu = () => { reads++; return [.. menu]; };
+        static string Target(string name) => McpServer.PlanClaudeLaunch(name, "", false, false).Target;
+        try
+        {
+            // A list read by this very call is not read again before the refusal.
+            Assert.Throws<ActionRefusedException>(() => Target("Nexuslonetest"));
+            Assert.Equal(1, reads);
+            menu.Add(new("Nexuslonetest", "NexusTest.Lone_1!App"));
+            Assert.Equal("NexusTest.Lone_1!App", Target("Nexuslonetest"));
+            Assert.Equal(2, reads);
+            menu.Add(new("Nexus Test New", "NexusTest.New_1!App"));
+            Assert.Equal("NexusTest.New_1!App", Target("Nexus Test New"));
+            Assert.Equal(3, reads);
+            // A name of the kept list costs no reading; one that exists nowhere costs one, then the refusal.
+            Assert.Equal(before.Id, Target("Nexus Test Old"));
+            Assert.Equal(3, reads);
+            Assert.Throws<ActionRefusedException>(() => Target("Nexusmissingtest"));
+            Assert.Equal(4, reads);
+            // Part of a longer name of the kept list: the application of that very name, installed since, comes first.
+            menu.Add(new("Nexus Test", "NexusTest_1!App"));
+            Assert.Equal("NexusTest_1!App", Target("Nexus Test"));
+            Assert.Equal(5, reads);
+            // Still part of a name only, after the new reading: the longer name is taken, as before.
+            Assert.Equal("NexusTest.Lone_1!App", Target("Nexuslone"));
+            Assert.Equal(6, reads);
+        }
+        finally { McpServer.ReadStartMenu = real; McpServer.claudeApps = null; }
+    }
 }

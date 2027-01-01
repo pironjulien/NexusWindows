@@ -3,8 +3,9 @@ using System.Text.Json.Nodes;
 
 // Windows clipboard (31/10, idea taken from agent-desktop), same rights for the three profiles: reads the text and the
 // copied files, writes text that is read back. Writing is a LOAN (the "invisible" axis): the user's content is set
-// aside, format by format, and given back alone after 61.8 s or on restore, never if they copied something meanwhile;
-// refused while their clipboard holds private content. Content its author marks as sensitive (password managers: formats
+// aside, format by format, and given back once the task's Ctrl+V is read back in its field (McpPastedLoan.cs), on
+// restore, or alone after 61.8 s at the latest, never if they copied something meanwhile; refused while their clipboard
+// holds private content. Content its author marks as sensitive (password managers: formats
 // ExcludeClipboardContentFromMonitorProcessing / CanIncludeInClipboardHistory = 0) is never read; security codes are
 // masked as in notifications. What the agent writes is an ordinary copy: marking it out of the history would make it
 // pass for a secret, unreadable at the next read-back (real trial of 31/10).
@@ -41,7 +42,7 @@ static partial class Clipboard
     static readonly HashSet<uint> NotMemory = [2, 3, 9, 14, 0x80, 0x82, 0x83, 0x8E];
     public const int LendMs = 61_800;
     static readonly object Gate = new();
-    static List<(uint Format, byte[] Bytes)>? lent; static uint lentSequence; static string? lentText; static Timer? giveBack;
+    static List<(uint Format, byte[] Bytes)>? lent; static uint lentSequence; static string? lentText; static Os? lentOs; static Timer? giveBack;
 
     static readonly uint Exclude = RegisterClipboardFormatW("ExcludeClipboardContentFromMonitorProcessing");
     static readonly uint History = RegisterClipboardFormatW("CanIncludeInClipboardHistory");
@@ -141,6 +142,8 @@ static partial class Clipboard
     const int MaxRetries = 10;
     static int retries;
     internal static bool Lending { get { lock (Gate) return lent != null; } }
+    /// <summary>The task's text while the clipboard is lent, null otherwise.</summary>
+    internal static string? LentText { get { lock (Gate) return lent != null ? lentText : null; } }
 
     static void Arm(Os os, int delay)
     {
@@ -169,6 +172,7 @@ static partial class Clipboard
                     // Content that cannot be set aside (a metafile alone, a format its owner does not render) would be
                     // lost for good: the clipboard is left as it is.
                     lent = os.Keep() ?? throw new GuardRailException("The user's clipboard holds content that cannot be set aside and given back; nothing was written");
+                    lentOs = os;
                 }
                 if (!os.Empty()) throw new InvalidOperationException("The clipboard could not be emptied; nothing was written");
                 os.Put(CfUnicodeText, System.Text.Encoding.Unicode.GetBytes(text + "\0"));
@@ -212,6 +216,8 @@ static partial class Clipboard
     // closed only once everything is back: a clipboard held by another application, or a refused format, keeps it and
     // arms another try (it was dropped at the first failure, and the user's content with it).
     public static JsonObject Restore() => Restore(Real);
+    /// <summary>The same, once the task's text has been pasted; null when that text is no longer the one lent.</summary>
+    internal static JsonObject? RestorePasted(string text) { lock (Gate) return lent != null && lentText == text ? Restore(lentOs!) : null; }
 
     internal static JsonObject Restore(Os os)
     {

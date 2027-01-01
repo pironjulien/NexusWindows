@@ -21,7 +21,7 @@ static partial class McpServer
     static readonly HashSet<string> ClaudeControlSwitches = new(StringComparer.OrdinalIgnoreCase)
     { "load-extension", "remote-debugging-port", "remote-debugging-pipe", "remote-debugging-address", "remote-allow-origins", "disable-web-security", "inspect", "inspect-brk", "inspect-port", "cef-enable-debugging", "devtools-port" };
     static readonly object ClaudeAppsLock = new();
-    static List<ClaudeStartApp>? claudeApps;
+    internal static List<ClaudeStartApp>? claudeApps;
     static DateTimeOffset claudeAppsAt;
     internal static readonly ConditionalWeakTable<SessionState, ClaudeLaunchLeases> ClaudeOwnedLaunches = new();
     internal sealed class ClaudeLaunchLeases { public readonly object Sync = new(); public readonly List<ClaudeDevtoolsLease> Items = []; }
@@ -76,48 +76,57 @@ static partial class McpServer
         }
         return false;
     }
-    internal static List<ClaudeStartApp> ClaudeStartApps()
+    internal static List<ClaudeStartApp> ClaudeStartApps() => ClaudeStartApps(out _);
+    // cached: the list was read by an earlier call; an application installed since is missing from it.
+    static List<ClaudeStartApp> ClaudeStartApps(out bool cached, bool reread = false)
     {
         lock (ClaudeAppsLock)
         {
-            if (claudeApps != null && DateTimeOffset.UtcNow - claudeAppsAt < TimeSpan.FromMinutes(10)) return claudeApps;
-            ShellDispatch? shell = null, folder = null, items = null;
-            var rows = new List<ClaudeStartApp>();
-            try
-            {
-                shell = ShellDispatch.CreateShellApplication();
-                folder = shell.CallObject("NameSpace", "shell:AppsFolder");
-                if (folder == null) throw new InvalidOperationException("Windows AppsFolder unavailable");
-                items = folder.CallObject("Items") ?? throw new InvalidOperationException("Windows AppsFolder has no items");
-                var count = Convert.ToInt32(items.Get("Count"), System.Globalization.CultureInfo.InvariantCulture);
-                for (var i = 0; i < count; i++)
-                {
-                    ShellDispatch? item = null;
-                    try
-                    {
-                        item = items.CallObject("Item", i);
-                        if (item == null) continue;
-                        var name = (string?)item.Get("Name");
-                        var id = (string?)item.Get("Path");
-                        try { var explicitId = item.Call("ExtendedProperty", "System.AppUserModel.ID") as string; if (!string.IsNullOrEmpty(explicitId)) id = explicitId; } catch (COMException) { }
-                        string? target = null; var args = "";
-                        try { target = item.Call("ExtendedProperty", "System.Link.TargetParsingPath") as string; args = item.Call("ExtendedProperty", "System.Link.Arguments") as string ?? ""; } catch (COMException) { }
-                        if (!string.IsNullOrWhiteSpace(name) && !string.IsNullOrWhiteSpace(id)) rows.Add(new(name, id, target, args));
-                    }
-                    catch (Exception error) when (error is COMException or InvalidCastException) { }
-                    finally { item?.Dispose(); }
-                }
-                claudeApps = rows; claudeAppsAt = DateTimeOffset.UtcNow; return rows;
-            }
-            catch (Exception error) when (error is COMException or InvalidCastException)
-            { throw new ActionRefusedException("Start menu unreadable; give the executable's absolute path. Nothing was launched: " + error.GetType().Name); }
-            finally { items?.Dispose(); folder?.Dispose(); shell?.Dispose(); }
+            cached = !reread && claudeApps != null && DateTimeOffset.UtcNow - claudeAppsAt < TimeSpan.FromMinutes(10);
+            if (!cached) { claudeApps = ReadStartMenu(); claudeAppsAt = DateTimeOffset.UtcNow; }
+            return claudeApps!;
         }
     }
+    internal static Func<List<ClaudeStartApp>> ReadStartMenu = ReadAppsFolder; // replaced in the tests
+    static List<ClaudeStartApp> ReadAppsFolder()
+    {
+        ShellDispatch? shell = null, folder = null, items = null;
+        var rows = new List<ClaudeStartApp>();
+        try
+        {
+            shell = ShellDispatch.CreateShellApplication();
+            folder = shell.CallObject("NameSpace", "shell:AppsFolder");
+            if (folder == null) throw new InvalidOperationException("Windows AppsFolder unavailable");
+            items = folder.CallObject("Items") ?? throw new InvalidOperationException("Windows AppsFolder has no items");
+            var count = Convert.ToInt32(items.Get("Count"), System.Globalization.CultureInfo.InvariantCulture);
+            for (var i = 0; i < count; i++)
+            {
+                ShellDispatch? item = null;
+                try
+                {
+                    item = items.CallObject("Item", i);
+                    if (item == null) continue;
+                    var name = (string?)item.Get("Name");
+                    var id = (string?)item.Get("Path");
+                    try { var explicitId = item.Call("ExtendedProperty", "System.AppUserModel.ID") as string; if (!string.IsNullOrEmpty(explicitId)) id = explicitId; } catch (COMException) { }
+                    string? target = null; var args = "";
+                    try { target = item.Call("ExtendedProperty", "System.Link.TargetParsingPath") as string; args = item.Call("ExtendedProperty", "System.Link.Arguments") as string ?? ""; } catch (COMException) { }
+                    if (!string.IsNullOrWhiteSpace(name) && !string.IsNullOrWhiteSpace(id)) rows.Add(new(name, id, target, args));
+                }
+                catch (Exception error) when (error is COMException or InvalidCastException) { }
+                finally { item?.Dispose(); }
+            }
+            return rows;
+        }
+        catch (Exception error) when (error is COMException or InvalidCastException)
+        { throw new ActionRefusedException("Start menu unreadable; give the executable's absolute path. Nothing was launched: " + error.GetType().Name); }
+        finally { items?.Dispose(); folder?.Dispose(); shell?.Dispose(); }
+    }
+    static bool ClaudeNamed(ClaudeStartApp app, string wanted) => app.Name.Equals(wanted, StringComparison.OrdinalIgnoreCase) || app.Id.Equals(wanted, StringComparison.OrdinalIgnoreCase);
     static ClaudeStartApp? ClaudePickApp(string wanted, IEnumerable<ClaudeStartApp> apps)
     {
         var rows = apps.ToList();
-        var exact = rows.Where(a => a.Name.Equals(wanted, StringComparison.OrdinalIgnoreCase) || a.Id.Equals(wanted, StringComparison.OrdinalIgnoreCase)).ToList();
+        var exact = rows.Where(a => ClaudeNamed(a, wanted)).ToList();
         if (exact.Count > 1) throw new ActionRefusedException("Several Start menu applications have this exact name; give their AppID or executable path");
         if (exact.Count == 1) return exact[0];
         var matches = rows.Where(a => a.Name.Contains(wanted, StringComparison.OrdinalIgnoreCase)).OrderBy(a => a.Name.Length).ToList();
@@ -201,7 +210,12 @@ static partial class McpServer
         ClaudeStartApp? start = null;
         if (exe == null)
         {
-            var apps = catalogue ?? ClaudeStartApps();
+            var cached = false;
+            var apps = catalogue ?? ClaudeStartApps(out cached);
+            // A name missing from a list read by an earlier call may be an application installed since: read again, once, before
+            // a longer name that contains it is taken (« Visual Studio » opened « Visual Studio Code ») and before the line is
+            // split (« Microsoft Foo » became « Microsoft », another application of the old list).
+            if (cached && !ClaudePackagedId(raw) && !apps.Any(a => ClaudeNamed(a, raw))) apps = ClaudeStartApps(out _, reread: true);
             start = ClaudePickApp(raw, apps);
             if (start == null)
             {
@@ -235,7 +249,7 @@ static partial class McpServer
             ClaudeCheckExecutable(exe, "", false);
             return new("shortcut", AppsFolder + own.Id, "", exe, own.Id, own.Name, false, false, []);
         }
-        if (exe == null && raw.Contains('!') && !raw.Contains('\\') && !raw.Contains('/'))
+        if (exe == null && ClaudePackagedId(raw))
         {
             if (restart) throw new ActionRefusedException("restart=true is supported only for the genuine Steam client");
             ClaudeCheckAppId(raw, raw, args, devtools); return new("packaged", raw, args, null, raw, raw, false, false, []);
@@ -250,6 +264,7 @@ static partial class McpServer
         ClaudeCheckExecutable(exe, args, devtools);
         return new("executable", exe, args, exe, null, start?.Name ?? Path.GetFileName(exe), devtools, false, []);
     }
+    static bool ClaudePackagedId(string raw) => raw.Contains('!') && !raw.Contains('\\') && !raw.Contains('/');
     static ClaudeStartApp? ClaudeOwnShortcut(string exe, IReadOnlyList<ClaudeStartApp>? catalogue)
     {
         IReadOnlyList<ClaudeStartApp> apps;

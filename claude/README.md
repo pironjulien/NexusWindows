@@ -120,7 +120,7 @@ declarations; an entry of your own is never changed.
 | `launch(app, args, devtools, restart)` | Start an application (Start menu name, Store app, executable), a folder, a document or an address (`ms-settings:<page>`, `mailto:`, `https:`) without giving it focus; the opening is verified |
 | `window(action, ...)` | Restore behind, minimize, maximize, close, move, resize |
 | `notifications(limit, app)` | Windows notifications read from their database (read-only), nothing opened on screen; security codes masked |
-| `clipboard(action, text)` | `read` (default): copied text (security codes masked), copied file paths, whether an image is there; `write`: lends the clipboard to the task, the user's content given back after 61.8 s or with `restore` (never if they copied something meanwhile); content a password manager marked private is never read |
+| `clipboard(action, text)` | `read` (default): copied text (security codes masked), copied file paths, whether an image is there; `write`: lends the clipboard to the task, the user's content given back once an `act`'s Ctrl+V is read back in its field, with `restore`, or after 61.8 s at the latest (never if they copied something meanwhile); content a password manager marked private is never read |
 | `logs(count, errors_only, source, tool, since)` | Debug log: each call's app, engine version, session, cause of a failure, techniques tried and durations, merged with the shared journal's gestures; server state |
 
 A step is `kind` + its fields + an optional `expect` (the same step schema for Claude, Codex and Antigravity). Kinds:

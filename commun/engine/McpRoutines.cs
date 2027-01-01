@@ -204,6 +204,7 @@ static partial class McpServer
         var appNote = entryForRun != null && Str(entryForRun, "revision").Length > 0 && Str(entryForRun, "revision") != Str(start, "revision")
             ? "Application updated since the routine was saved" : null;
         state.BatchStart = start; // what the steps change is read against it (FinishLegacyAct)
+        if (operation != "continue") { state.LentPastes.Clear(); state.PastesAsked = PastesIn(steps); }
         var localTargetContext = !structureCheckedBeforeLease
             ? ValidateNativeObservation(observed, start, args, steps)
             : ValidateNativeTargetContext(observed, start, args, steps);
@@ -333,6 +334,7 @@ static partial class McpServer
             stepResult["index"] = i; stepResult["action"] = Str(step, "kind"); results.Add(EngineJson.Node(stepResult));
             JournalAction(state, named.App, Str(step, "kind"), Str(stepResult, "status"), Str(stepResult, "technique"), actionTimer.ElapsedMilliseconds, Bool(stepResult, "foregroundTaken"), Str(stepResult, "message"));
             JournalDialogWatch(state, named.App, Bool(stepResult, "foregroundTaken"));
+            ProveLentPastes(state.LentPastes, () => InspectNative(state));
             if (Str(stepResult, "status") == "verified") transitions++;
             // A step delivered without a postcondition (sent-unconfirmed) no longer ends a one-off batch when the next step
             // names its own target: that step resolves and guards its target again on a fresh observation before any input,
